@@ -96,17 +96,29 @@ case "${1:-}" in
     export BATCH_PUSH_GAP="${BATCH_PUSH_GAP:-150}" BATCH_PUSH_STAMP="$BC.last-push" BATCH_MOVED_DIR="$BC.moved"
     # the sweep (credit still owed, see --sweep) at the start and then every BATCH_SWEEP_MINUTES, in shard 0
     last_sweep=0
-    maybe_sweep() {
-      (( shard == 0 && $(date +%s) < end && $(date +%s) - last_sweep >= ${BATCH_SWEEP_MINUTES:-120} * 60 )) || return 0
-      last_sweep=$(date +%s)
-      # the site's index of main, full loads included (tools/site_batch.sh --main-sync), in the BACKGROUND: never waited
-      # for, so a full load (up to SITE_MAIN_SYNC_FULL_SECONDS) or a stalled fetch never holds a claim; its own lock (one
-      # at a time: a run still going leaves the next to it), its own git dir ($WS/.git/oma-main-sync: no lock of the
-      # checkout's taken or left), its own budget, within the loop. Started BEFORE the credit sweeps below, which can take
-      # an hour: the first load of a job (and the queue's purge after it) never waits for them
+    # the site's index of main, full loads included, and the queue's purge after it (tools/site_batch.sh --main-sync), at
+    # the start and then every SITE_MAIN_SYNC_MINUTES (5 to 1440; default BATCH_SWEEP_MINUTES, as when it went with the
+    # sweep), in shard 0, in the BACKGROUND: never waited for, so a full load (up to SITE_MAIN_SYNC_FULL_SECONDS), the
+    # purge or a stalled fetch never holds a claim; its own lock (one at a time: a run still going leaves the next to it),
+    # its own git dir ($WS/.git/oma-main-sync: no lock of the checkout's taken or left), its own budget, within the loop.
+    # Its own clock (21 Dec): tied to the credit sweep, the purge ran once every 2 hours whatever its rounds allowed.
+    last_main_sync=0
+    maybe_main_sync() {
+      local m=${SITE_MAIN_SYNC_MINUTES:-${BATCH_SWEEP_MINUTES:-120}}
+      [[ $m =~ ^[0-9]{1,4}$ ]] && (( 10#$m >= 5 && 10#$m <= 1440 )) || m=${BATCH_SWEEP_MINUTES:-120}
+      [[ $m =~ ^[0-9]{1,4}$ ]] && (( 10#$m >= 5 && 10#$m <= 1440 )) || m=120
+      (( shard == 0 && $(date +%s) < end && $(date +%s) - last_main_sync >= 10#$m * 60 )) || return 0
+      last_main_sync=$(date +%s)
       if [[ -f $ROOT/tools/site_batch.sh ]]; then
         BC="$BC.site-main" SITE_DEADLINE=$end bash "$ROOT/tools/site_batch.sh" --main-sync < /dev/null &
       fi
+    }
+    maybe_sweep() {
+      # (first: the first load of a job, and the queue's purge after it, never wait for the credit sweeps below, which
+      # can take an hour)
+      maybe_main_sync
+      (( shard == 0 && $(date +%s) < end && $(date +%s) - last_sweep >= ${BATCH_SWEEP_MINUTES:-120} * 60 )) || return 0
+      last_sweep=$(date +%s)
       SWEEP_DEADLINE=$end bash "$0" --sweep || true
       [[ ! -f $ROOT/tools/site_batch.sh ]] || BC="$BC.site-sweep" bash "$ROOT/tools/site_batch.sh" --sweep || true   # the site's receipts (nothing unless live)
     }
@@ -129,7 +141,8 @@ case "${1:-}" in
       # (SITE_CLAIMS_PER_PASS=0: this run takes no site claim at all, the site paused; before, the first claim of a pass
       # was taken whatever the value, which only capped the claims taken again at once)
       (( ${SITE_CLAIMS_PER_PASS:-6} > 0 )) || return 0
-      local k=0 smax
+      local k=0 smax after=${SITE_DEADLINE_AFTER_LOOP:-4200}
+      [[ $after =~ ^[0-9]{1,6}$ ]] && after=$(( 10#$after )) || after=4200   # (leading zeros: decimal; batch-pr.yml: the variable SHARD_SITE_DEADLINE_AFTER_LOOP; garbage: 4200)
       while (( $(date +%s) < end )) && [[ -f $ROOT/tools/site_batch.sh ]]; do
         k=$(( k + 1 ))
         # (its deadline: the loop's end plus SITE_DEADLINE_AFTER_LOOP, 70 minutes, which batch-pr.yml's 280-minute step
@@ -148,7 +161,7 @@ case "${1:-}" in
           # (2, a switch this job cannot read after it started under use: sized as under use; the landing stops itself)
           publisher_lanes_on "$(git -C "$WS" rev-parse -q --verify refs/batch/main 2>/dev/null)"; (( $? == 1 )) || smax=$SITE_BATCH_MAX_LANES
         fi
-        rm -rf "$BC.site"; BC="$BC.site" SITE_BATCH_MAX=$smax SITE_DEADLINE=$(( end + ${SITE_DEADLINE_AFTER_LOOP:-4200} )) \
+        rm -rf "$BC.site"; BC="$BC.site" SITE_BATCH_MAX=$smax SITE_DEADLINE=$(( end + after )) \
           BATCH_MAP_SECONDS=${SITE_PASS_MAP_SECONDS:-60} BATCH_MAP_DIFF_SECONDS=${SITE_PASS_MAP_DIFF_SECONDS:-60} \
           bash "$ROOT/tools/site_batch.sh" 2> "$BC.site.log"; src=$?
         grep -qxE '[0-9]{2}:[0-9]{2}:[0-9]{2} claim c[0-9]+: [0-9]+ files, [1-9][0-9]* landed' "$BC.site.log" 2>/dev/null && did=1   # (its own line)
@@ -209,6 +222,40 @@ case "${1:-}" in
     first_pass=1
     shards=${BATCH_SHARDS:-1} shard=${BATCH_SHARD:-0}
     [[ $shards =~ ^[1-9][0-9]*$ && $shard =~ ^[0-9]+$ ]] && (( shard < shards )) || { echo "bad BATCH_SHARD/BATCH_SHARDS" >&2; exit 2; }
+    # The site's main observed (tools/site_batch.sh --main-observe: one ls-remote of main, then a confirmation of the
+    # site's commit, or a short delta when main moved; no clone) every BATCH_MAIN_OBSERVE_SECONDS (300; 0: never), in
+    # shard 0, in the BACKGROUND for the whole loop, whatever its claims, sweeps and fetches are doing or waiting for.
+    # (300, not 600: 600 s plus up to ~15 min between shard 0's loops could come close to the 30 minutes; 300 keeps the
+    # worst case well under them, for one ls-remote of main each time.)
+    # 19 Dec: GitHub's 429s stalled the claims' fetches from 21:30Z, nothing observed main for hours, and the PR ledger
+    # read UNKNOWN (docs/pr-ledger-put.md section 7: the site's main is usable only if observed within 30 minutes). The
+    # first one BATCH_MAIN_OBSERVE_FIRST_SECONDS (60) after the start (or the interval, if shorter): the loops follow
+    # each other with a gap, and --main-sync at the start (maybe_sweep) needs a fetch; each one bounded
+    # (SITE_MAIN_OBSERVE_SECONDS, 180, never past the loop's end; 400 s at most whatever it does); none begun after the
+    # loop's end, nor once the loop itself has ended (it may end before its time: no new pass). One at a time.
+    obs_every=${BATCH_MAIN_OBSERVE_SECONDS:-300}; [[ $obs_every =~ ^[0-9]{1,6}$ ]] || obs_every=300; obs_every=$(( 10#$obs_every ))
+    obs_first=${BATCH_MAIN_OBSERVE_FIRST_SECONDS:-60}; [[ $obs_first =~ ^[0-9]{1,6}$ ]] || obs_first=60; obs_first=$(( 10#$obs_first ))
+    (( obs_first <= obs_every )) || obs_first=$obs_every
+    # When the loop exits (its end, or before it), the observer goes with it, with its sleep or the observation it runs
+    # (TERM: timeout passes it to the observation's whole process group): left running, it kept the loop's output pipe
+    # (batch-pr.yml's `| tee`) open 300-400 s after the loop.
+    if (( shard == 0 && obs_every > 0 )) && [[ -f $ROOT/tools/site_batch.sh ]]; then
+      (
+        lp=$$ op=""   # (the loop's own process: gone, no more observations; op: the sleep or the observation now)
+        trap '[[ -z $op ]] || kill -TERM "$op" 2> /dev/null; exit 0' TERM
+        w=$obs_first
+        while :; do
+          s=$(( end - $(date +%s) )); (( s > 0 )) || exit 0
+          (( s <= w )) || s=$w
+          w=$obs_every
+          command sleep "$s" & op=$!; wait "$op"; op=""
+          (( $(date +%s) < end )) && kill -0 "$lp" 2> /dev/null || exit 0
+          BC="$BC.site-observe" SITE_DEADLINE=$end timeout -k 10 400 bash "$ROOT/tools/site_batch.sh" --main-observe < /dev/null & op=$!
+          wait "$op" || true; op=""
+        done
+      ) & obs_pid=$!
+      trap 'kill -TERM "$obs_pid" 2> /dev/null || true' EXIT
+    fi
     # BATCH_SWEEP_ALONE=1 (with 2 shards or more): shard 0 only sweeps (and keeps the map and the site lanes going), and
     # the batches are shared by the other shards, number modulo (BATCH_SHARDS - 1). 10 Dec: shard 0's credit sweeps ran
     # 2.5-3.3 hours of each 200-minute loop (133, 93 and 108 batches credited again, the site often answering 503), so it
