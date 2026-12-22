@@ -3,6 +3,11 @@
 
 Usage (from the repository root): python3 -I tools/lint.py <file> data/catalog.json
 Prints JSON {ok, type, problem, ..., errors}. Exit code 0 only if ok.
+       python3 -I tools/lint.py --merged <Lean project> <module>   (the merged reductions and statements <module> needs)
+       python3 -I tools/lint.py --code <file>                      (any other text about to be compiled)
+These two apply only the rules shared by every file (what could run code while it compiles) and need no catalogue:
+tools/check.sh runs --merged before compiling merged files on a contributor's machine (tools/oma.sh), and
+tools/oma.sh bundle runs --code on the lemmas it downloads.
 
 Four kinds of file:
   proofs/<problem id>.lean      proves (or refutes) a catalogue problem: OMA.solution / OMA.disproof
@@ -18,9 +23,11 @@ execute code at compile time is refused outright. Keep the naming rules identica
 from functools import lru_cache
 import gzip
 import hashlib
+import io
 import json
 import os
 import re
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -36,23 +43,65 @@ if hasattr(signal, "SIGALRM"):
     signal.signal(signal.SIGALRM, _lint_timeout)
     signal.alarm(120)
 
-path, catalog_path = sys.argv[1], sys.argv[2]
+# Twins and lineages, for the already-proved rules below (on_base); here so that --base-paths needs no catalogue.
+_STEP = re.compile(r"^(.+)\.R(\d{1,2})\.H([1-4])$")
+_TWINS_FILE = Path(__file__).resolve().parent.parent / "data" / "twins.json"
+try:
+    TWIN = {}
+    for _a, _b in json.load(open(_TWINS_FILE, encoding="utf-8"))["pairs"]:
+        TWIN[_a], TWIN[_b] = _b, _a
+except (OSError, ValueError, KeyError, TypeError):
+    TWIN = {}
+
+
+def lineage(tid):
+    """tid and every target it descends from (X.R1.H2.R3.H1 -> itself, X.R1.H2, X), each with its twin."""
+    chain = [tid]
+    while m := _STEP.fullmatch(chain[-1]):
+        chain.append(m.group(1))
+    return chain + [TWIN[t] for t in chain if t in TWIN]
+
+
+def base_paths(rel):
+    """The base paths the already-proved rules ask about for a submission `rel`, the file itself first."""
+    m = re.fullmatch(r"(proofs|reductions)/([A-Za-z0-9_.'\-]+)\.lean", rel)
+    if not m:
+        return []
+    pid = m.group(2)
+    if m.group(1) == "reductions":
+        r = re.fullmatch(r"(.+)\.R\d{1,2}", pid)
+        ids = lineage(r.group(1)) if r else []
+    elif step := _STEP.fullmatch(pid):
+        ids = lineage(step.group(1))
+    else:
+        ids = [TWIN[pid]] if pid in TWIN else []
+    return [rel] + [f"proofs/{t}.lean" for t in ids]
+
+
+# --base-paths <file>: those paths, one per line (a caller that runs lint where git cannot read the base, the batch
+# check's sandbox, lists which of them the base has into OMA_LINT_BASE_FILES).
+if len(sys.argv) == 3 and sys.argv[1] == "--base-paths":
+    print("\n".join(base_paths(sys.argv[2])))
+    sys.exit(0)
+
+MODE = sys.argv[1] if len(sys.argv) > 2 and sys.argv[1] in ("--merged", "--code") else ""
+path, catalog_path = (sys.argv[2], None) if MODE else (sys.argv[1], sys.argv[2])
 rel = os.path.relpath(path).replace(os.sep, "/")
 errors = []
 out: dict[str, object] = {"file": rel}
 
-cat = json.load(open(catalog_path, encoding="utf-8"))
+cat = json.load(open(catalog_path, encoding="utf-8")) if catalog_path else {"problems": []}
 PROBLEMS = {p["id"]: p for p in cat["problems"]}
 # formal-conjectures can lag behind erdosproblems.com: a main statement (not a variant) still tagged "research open"
 # whose Erdős problem is proved, disproved or solved is a known result. Same rule in scripts/build_data.mjs.
 for _p in PROBLEMS.values():
     if _p["kind"] == "open" and re.match(r"(proved|disproved|solved)\b", _p.get("erdosState") or "") and not re.search(r"\.variants?\.", _p["id"]):
         _p["kind"] = "known"
-_extra_path = os.path.join(os.path.dirname(os.path.abspath(catalog_path)), "extra.json")
+_extra_path = os.path.join(os.path.dirname(os.path.abspath(catalog_path or __file__)), "extra.json")
 EXTRA = {p["id"] for p in json.load(open(_extra_path, encoding="utf-8"))["problems"]} if os.path.exists(_extra_path) else set()
 # The long tail waits for statements too: OEIS / MathOverflow / Math.SE / curated (extra2.json) and the MathOverflow
 # dump (extra3.json.gz). Only their ids matter here.
-_data_dir = Path(os.path.abspath(catalog_path)).parent
+_data_dir = Path(os.path.abspath(catalog_path or __file__)).parent
 _extra2 = _data_dir / "extra2.json"
 _extra3 = _data_dir / "extra3.json.gz"
 
@@ -85,6 +134,94 @@ def trivially_true(stmt):
     if last in parts[:-1]: return True
     eq = _top_split(last, "=")
     return len(eq) == 2 and _unwrap(eq[0]) == _unwrap(eq[1])
+
+# Uninterpreted notions (12 Dec 2026). wpc-hilbert-twelfth-problem carried "is a number field", "is analytic" and "its
+# special values generate all abelian extensions" as structure fields of type Prop; the merged proof is
+# ⟨⟨fun z => z, True, True⟩, True.intro, True.intro⟩. wpc-final-state-conjecture and wpc-local-langlands carried their key
+# notions as predicate fields of a "model" structure that main quantifies over; both were "refuted" by a model with
+# fun _ => True / fun _ => False. oeis-a131396 defined its two notions as `Prop := True`. opg-realisation-… asked for
+# `Nonempty (Decidable …)`, which classical logic always gives. A notion Mathlib lacks must be defined from Mathlib, not
+# left as a free field the prover (or refuter) picks; otherwise the problem is not ready to be stated.
+_PROPERTY_NAME = re.compile(r"^(is|Is|has|Has|satisfies|Satisfies|admits|Admits|generates|Generates)(?=[A-Z_])")
+
+
+def _struct_fields(body):
+    """(name, type text) of each field of a structure/class body (the text after `where`)."""
+    fields, cur = [], None
+    for ln in body.split("\n"):
+        fm = re.match(r"^\s{1,8}([A-Za-z_][\w']*)\s*((?:(?:\([^()]*\)|\{[^{}]*\}|\[[^\[\]]*\]|⦃[^⦃⦄]*⦄)\s*)*):\s*(.*)$", ln)
+        if fm:
+            cur = [fm.group(1), (fm.group(2) + " : " + fm.group(3)).strip()]
+            fields.append(cur)
+        elif cur and ln.strip() and re.match(r"^\s{3,}", ln):
+            cur[1] += " " + ln.strip()
+    return fields
+
+
+def vacuity_issues(code):
+    """Statement shapes that a prover or refuter can satisfy without touching the problem."""
+    issues = []
+    # A nullary placeholder (def P : Prop := True), or a property-named one with parameters (def IsPerm (a) : Prop := True).
+    # Not every predicate defined as True: mo-509294's InFm2 K c := True is the top step F^{-2} of a filtration.
+    for m in re.finditer(r"^(?:@\[[^\]\n]*\]\s*)*(?:(?:private|protected|noncomputable)\s+)*(?:def|abbrev)\s+([^\s:({\[⦃]+)([^\n]*?):\s*Prop\s*:=\s*(True|False)\s*$",
+                         code, re.M):
+        if not re.search(r"[(⦃]", m.group(2)) or _PROPERTY_NAME.match(m.group(1).split(".")[-1]):
+            issues.append(f"{m.group(1)} is defined as {m.group(3)}: define the notion itself (a placeholder Prop makes the statement vacuous)")
+    if re.search(r"\b(Nonempty|Inhabited)\s*\(?\s*(Decidable|DecidableEq|DecidablePred|DecidableRel)\b", code):
+        issues.append("Nonempty (Decidable …) holds for every proposition in classical logic: "
+                      "state decidability with ComputablePred / Computable instead")
+    heads = list(re.finditer(r"^(?:@\[[^\]\n]*\]\s*)*(?:(?:private|protected|noncomputable)\s+)*(structure|class|def|abbrev|theorem|inductive|instance|variable|end|namespace|open|section)\b[ \t]*([^\s:({\[⦃]*)",
+                             code, re.M))
+    seg = lambda j: code[heads[j].start():heads[j + 1].start() if j + 1 < len(heads) else len(code)]
+    structs = []          # (structure name, segment index, fields, header up to `where`)
+    for j, h in enumerate(heads):
+        if h.group(1) in ("structure", "class"):
+            w = re.search(r"\bwhere\b", seg(j))
+            if w:
+                structs.append((h.group(2).split(".{")[0].rstrip("."), j, _struct_fields(seg(j)[w.end():]), seg(j)[:w.start()]))
+    # Where a prover or refuter picks a value of the structure: a binder or ascription `: S` in main, in a Prop-valued
+    # def, or in a field of another structure. mo-451791's Info (size, free variables, well : Prop, holds) is a record
+    # that only its defs build: its fields are computed, not chosen.
+    chosen_in = [seg(j) for j, h in enumerate(heads) if h.group(1) == "theorem" or
+                 (h.group(1) in ("def", "abbrev") and re.split(r":=|\n\s*\|", seg(j), maxsplit=1)[0].rstrip().endswith("Prop"))]
+    chosen = set()
+    for t in chosen_in + [t for _, _, f, _ in structs for _, t in f]:
+        chosen.update(n.rsplit(".", 1)[-1] for n in re.findall(r":\s*@?([A-Za-z_][\w'.]*?)(?=\.\{|[^\w'.]|$)", t))
+    # Fields of a structure that extends this one constrain it as its own fields do. A structure that only bundles it
+    # (Sch : SchemeCat, with axioms on Sch.IsSmooth) does not: mo-368079's witness took IsSmooth := fun _ => True.
+    heirs, parents = {}, {}
+    for sname, _, f, hd in structs:
+        for parent in re.findall(r"[A-Za-z_][\w'.]*", hd.split("extends", 1)[1] if re.search(r"\bextends\b", hd) else ""):
+            heirs.setdefault(parent.rsplit(".", 1)[-1], []).extend(t for _, t in f)
+            parents.setdefault(sname.rsplit(".", 1)[-1], []).append(parent.rsplit(".", 1)[-1])
+    todo = list(chosen)   # a value of a structure that is chosen carries a chosen value of each structure it extends
+    while todo:
+        for parent in parents.pop(todo.pop(), []):
+            if parent not in chosen:
+                chosen.add(parent)
+                todo.append(parent)
+    for sname, j, fields, _ in structs:
+        if sname.rsplit(".", 1)[-1] not in chosen:
+            continue
+        # identifiers each field mentions (not after a dot): one pass, so a file with thousands of fields stays linear
+        mentions = [set(re.findall(r"(?<![\w.'])[A-Za-z_][\w']*", t)) for _, t in fields]
+        inherited = set(re.findall(r"(?<![\w.'])[A-Za-z_][\w']*", " ".join(heirs.get(sname.rsplit(".", 1)[-1], []))))
+        named = {}
+        for i, s in enumerate(mentions):
+            for n in s:
+                named[n] = named.get(n, 0) + 1
+        for i, (name, ty) in enumerate(fields):
+            ty = ty.split(":=")[0].strip()
+            if not re.search(r"(^|[\s→>:])Prop\s*$", ty):
+                continue
+            used = named.get(name, 0) > (name in mentions[i]) or name in inherited
+            nullary = re.fullmatch(r":\s*Prop", ty) is not None
+            if nullary or (_PROPERTY_NAME.match(name) and not used):
+                issues.append(f"{sname}.{name} is a free {'proposition' if nullary else 'predicate'} field"
+                              f"{'' if nullary else ' that no other field constrains'}: a prover or refuter can set it to "
+                              f"True or False. Define the notion from Mathlib (or release the lease: reason other, note: missing definitions)")
+    return issues
+
 
 def secondary_ids():
     if _extra2.exists():
@@ -200,7 +337,8 @@ def ssan(pid):
 # Where Lean's reading depends on its token table or grammar, which a text scanner cannot know, the scan reports it:
 #   "char"      a character literal ('a', '\n')
 #   "char?"     a quote after a symbol that may be a character literal or the end of a token such as ∑'
-#               (not after ( [ { ⟨ , where it is a character literal, nor after ], where it is the token ]')
+#               (not after ( [ { ⟨ , where it is a character literal, nor after ], where it is the token ]', nor
+#               for 'c' with c a letter followed by whitespace, ) ] } ⟩ or a comma, which reads the same either way)
 #   "comment?"  -- or /- right after a symbol, which may be a comment or part of a token such as // or <-
 #               (not after brackets or a comma, which no token continues with - or /)
 #   "interp?"   a string with { that an s!/m!/f! interpolation would read differently
@@ -341,10 +479,11 @@ def _lean_char_error_at(s, p):
 
 
 def _lean_starts_special(s, a, b):
-    """True if the scan would start a comment, literal or «» identifier at some position in a..b-1."""
+    """True if the scan would start a comment, literal or «» identifier at some position in a..b-1. (A
+    backslash outside a literal starts nothing, for the scan as for Lean: in ⁻¹' V' \\ it is the token \\.)"""
     for q in range(a, min(b, len(s))):
         c = s[q]
-        if c in "'\"\u00ab\u00bb\\`" or s.startswith(("--", "/-"), q):
+        if c in "'\"\u00ab\u00bb`" or s.startswith(("--", "/-"), q):
             return True
         if c == "r":
             k = q + 1
@@ -503,7 +642,11 @@ def lean_scan(s):
                 spans.append((p, p + 1))
                 i, prev = p + 1, "symbol"
                 continue
-            issues.append(("char" if before == "space" else "char?", p, len(spans)))
+            # After a symbol, 'c' with c a letter and then whitespace, a closing bracket or a comma reads the same either
+            # way: a character literal, or the quote ends a token (∑') and c' is an identifier; both end there (tag='D' then).
+            plain = (before == "symbol" and j == p + 3 and _lean_id_first(s[p + 1]) and j < n
+                     and s[j] in _LEAN_WS + _LEAN_CLOSE + ",")
+            issues.append(("char" if before == "space" or plain else "char?", p, len(spans)))
             spans.append((p, j))
             i, prev = j, "start"
         else:  # a string: " or r#*"
@@ -609,6 +752,169 @@ def describe_target(tid):
     return None
 
 
+# ---- already proved on the base (21 Dec 2026) -----------------------------------------------------
+# Two ways a duplicate used to land: a proof of a twin (one problem listed under two ids, data/twins.json, the list
+# lib/taken-core.ts uses) when the other id is proved, and a reduction or a step proof of a target that is already
+# proved (proofs/<T>.lean), or whose ancestor is. Only NEW files are refused: a file already on the base (a re-check,
+# or the shorter-proof replacement of a proof on main) is judged as before.
+# What is on the base: OMA_LINT_BASE, the commit lint is checked against (the merger's lint_main, the pull request's
+# base in check-proof, origin/main in tools/oma.sh), read with git ls-tree in the current repository (trees only:
+# proofs/ is not checked out in the merger's sparse slots, nor in check-proof). Unset, not a commit, or unreadable:
+# these rules are skipped and lint judges exactly as before (no caller that does not name its base is affected).
+# Where git cannot run (the batch check's sandbox), the caller lists instead which of the paths lint --base-paths names
+# the base has, in the file OMA_LINT_BASE_FILES (tools/batch_check.sh stage_lint_base); unreadable: skipped.
+def on_base(paths):
+    """The subset of `paths` (repository paths) present on the base: listed in OMA_LINT_BASE_FILES, or read with
+    git from the commit OMA_LINT_BASE; None when no base is named or it cannot be read."""
+    paths = sorted(set(paths))
+    listed = os.environ.get("OMA_LINT_BASE_FILES", "")
+    if listed:
+        # The paths of `paths` the base has, listed by the caller (NUL or newline separated); unreadable: skipped.
+        try:
+            names = open(listed, "rb").read().decode("utf-8", "replace").replace("\0", "\n").split("\n")
+        except OSError:
+            print("lint: OMA_LINT_BASE_FILES unreadable: the already-proved rules were skipped", file=sys.stderr)
+            return None
+        return {n for n in names if n} & set(paths)
+    rev = os.environ.get("OMA_LINT_BASE", "")
+    if not re.fullmatch(r"[0-9a-f]{40}", rev):
+        return None
+    try:
+        r = subprocess.run(["git", "--literal-pathspecs", "ls-tree", "-z", "--name-only", rev, "--", *paths],
+                           stdin=subprocess.DEVNULL, capture_output=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        r = None
+    if r is None or r.returncode != 0:
+        print(f"lint: base {rev} unreadable here: the already-proved rules were skipped", file=sys.stderr)
+        return None
+    return {n for n in r.stdout.decode("utf-8", "replace").split("\0") if n} & set(paths)
+
+
+def already_proved_issues(rel, ftype, pid):
+    """Errors for a NEW proof of a twin whose twin is proved on the base, and for a NEW reduction or step proof whose
+    target, an ancestor of it, or their twin, is proved on the base."""
+    if ftype == "proof":
+        twin = TWIN.get(pid)
+        if not twin:
+            return []
+        ask = {f"proofs/{twin}.lean": twin}
+        why = lambda t: (f"already proved: twin {t} of {pid} is on main (proofs/{t}.lean: the same problem, listed "
+                         f"twice, data/twins.json); take another problem")
+    elif ftype in ("step", "reduction"):
+        target = STEP_RE.fullmatch(pid).group(1) if ftype == "step" else pid.rsplit(".R", 1)[0]
+        ask = {f"proofs/{t}.lean": t for t in lineage(target)}
+        what = "a step proof under" if ftype == "step" else "a reduction of"
+        why = lambda t: (f"already proved: proofs/{t}.lean is on main, so {what} {target} adds nothing "
+                         f"({t} is {'its target' if t == target else 'an ancestor or a twin of it'}); take another problem")
+    else:
+        return []
+    present = on_base([rel, *ask])
+    if present is None or rel in present:
+        return []   # no base named, or the file is on it already (a re-check, a shorter replacement): as before
+    ask.pop(rel, None)
+    hit = [t for q, t in ask.items() if q in present]
+    if not hit:
+        return []
+    order = list(ask.values())
+    return [why(min(hit, key=order.index))]
+
+
+# ---- rules shared by every file ----------------------------------------------------------------
+def shared_rules(code, ftype):
+    """What could run code while the file compiles, and what Lean may read differently from this linter (with
+    strip_comments): every file, and with --merged / --code the files a check compiles beside the submission."""
+    if '"' in code:
+        errors.append("no double-quote characters (string literals) allowed")
+    if "\u0000" in code:
+        errors.append("NUL byte")
+
+    BANNED = [
+        r"\bsorry\b", r"\badmit\b", r"\baxiom\b", r"\baxioms\b", r"\bnative_decide\b", r"\bunsafe\b", r"\bpartial\b",
+        r"\bopaque\b", r"\bimplemented_by\b", r"\bextern\b", r"\bmacro\w*", r"\bsyntax\w*", r"\belab\w*", r"\bnotation\w*",
+        r"\binfix[lr]?\b", r"\bprefix\b", r"\bpostfix\b", r"\binitialize\b", r"\bbuiltin_initialize\b",
+        r"\brun_(cmd|elab|meta|tac)\w*", r"(?m)^run_\w+", r"\bin\s+run_\w+", r"\bby_elab\b", r"\battribute\b", r"\bdeclare_\w+",
+        r"\bmeta\b", r"\bIO\b", r"\bd?simproc\w*", r"\bregister_\w+",
+        r"\baddDecl\w*", r"\bwithOptions\b", r"\bskipKernel\w*", r"\bdebug\.", r"\bsorryAx\b",
+        r"\b(Base|E)IO\b", r"\bunsafe\w*IO\b", r"MessageData", r"\b(MonadLog|logMessage)\b",
+        r"\b(CommandElabM|CoreM|TermElabM|MetaM|TacticM)\b", r"\b(Repr|ToString|ToFormat)\s*\(?\s*((List|Array)\s*\(?\s*)?(Lean\.)?Name\b",
+        r"\bexport\b[^()]*«", r"\bexport\b[^()]*\([^)]*(«|\b(solution|disproof|main)\b)",
+        r"\bdbg\w*", r"\b(reduceBool|reduceNat|ofReduceBool|ofReduceNat|trustCompiler)\b", r"\bElab\.",
+        r"\bLean\.(Elab|Meta|Compiler|Environment|IR|ofReduceBool|trustCompiler)", r"\bdecide\s*:=\s*true", r"\bimport\s+Lean\b",
+        r"#(eval|print|check|reduce|exit|guard|help|lint|find|synth|where|show|time|output|widget|html|norm_num|simp|conv|"
+        r"parse|test|explode|long_names|search|loogle|leansearch|moogle|import|min_imports|unused|sample|allow|define|stop|"
+        r"count_heartbeats|adaptation_note|align|mathlib|tactic|kernel|compile|leanchecker|version|guard_msgs|trans|redundant)\w*",
+    ]
+    if ftype == "statement":
+        BANNED = [b for b in BANNED if b != r"\bsorry\b"]
+    for pat in BANNED:
+        m = re.search(pat, code)
+        if m:
+            errors.append(f"forbidden: {m.group(0)!r}")
+
+    for m in re.finditer(r"@\[([^\]]*)\]", code):
+        if m.group(1).strip() not in ("simp", "local simp"):
+            errors.append(f"attribute @[{m.group(1)}] not allowed (only @[simp], @[local simp])")
+
+    for m in re.finditer(r"\bset_option\b(\s+([\w.]+)\s+(\S+)(\s+in\b)?)?", code):
+        name, val, has_in = m.group(2) or "", m.group(3) or "", m.group(4)
+        if name not in ("maxHeartbeats", "maxRecDepth", "synthInstance.maxHeartbeats", "synthInstance.maxSize") or not val.isdigit() or not has_in:
+            errors.append(f"set_option {name} {val} not allowed (only numeric maxHeartbeats/maxRecDepth/synthInstance.* with `in`)")
+
+
+def merged_imports(text):
+    """Every merged module a file may import, read generously (comments too): Lake builds what Lean's header names."""
+    return sorted({(m.group(1), m.group(2)) for m in
+                   re.finditer(r"\b(OMAReductions|OMAStatements)\s*\.\s*\u00ab?([A-Za-z0-9_]+)\u00bb?", text)})
+
+
+def lint_merged_or_code():
+    """--merged <project> <module>: lint the merged reductions and statements <module> imports, directly or not, as the
+    project holds them; --code <file>: lint one file. Rules shared by every file, plus imports from Mathlib,
+    FormalConjectures and the merged libraries only. Prints {ok, checked, errors}; exit code 0 only if ok."""
+    if MODE == "--code":
+        todo, project = [(None, path)], None
+    else:
+        project, module = sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else ""
+        todo = [tuple(module.split(".", 1))] if re.fullmatch(r"(OMAReductions|OMAStatements)\.[A-Za-z0-9_]+", module) else []
+    seen, checked, problems = set(), [], []
+    while todo:
+        item = todo.pop()
+        if item in seen:
+            continue
+        seen.add(item)
+        name = item[1] if MODE == "--code" else f"{item[0]}/{item[1]}.lean"
+        file = name if MODE == "--code" else os.path.join(project, name)
+        try:
+            raw = open(file, "rb").read()
+        except FileNotFoundError:
+            continue  # not staged: Lake fails on it, nothing of it compiles
+        except OSError as e:
+            problems.append(f"{name}: unreadable ({e.strerror})")
+            continue
+        checked.append(name)
+        n = len(errors)
+        try:
+            src = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            src = ""
+            errors.append("file is not UTF-8")
+        code = strip_comments(src)
+        shared_rules(code, "statement" if name.startswith("OMAStatements/") else "")
+        for m in re.finditer(r"(?m)^\s*import\s+(\S+)", code):
+            if not re.fullmatch(r"(Mathlib|FormalConjectures|OMAReductions|OMAStatements)(\.[^\s.]+)*", m.group(1)):
+                errors.append(f"import {m.group(1)} not allowed")
+        problems += [f"{name}: {e}" for e in errors[n:]]
+        del errors[n:]
+        if MODE == "--merged":
+            todo += merged_imports(src)
+    print(json.dumps({"ok": not problems, "checked": checked, "errors": problems}, ensure_ascii=False))
+    sys.exit(1 if problems else 0)
+
+
+if MODE:
+    lint_merged_or_code()
+
+
 # ---- which kind of file ------------------------------------------------------------------------
 ms = re.fullmatch(r"statements/([A-Za-z0-9_.'\-]+)\.lean", rel)
 mp = re.fullmatch(r"proofs/([A-Za-z0-9_.'\-]+)\.lean", rel)
@@ -649,6 +955,8 @@ else:
     sys.exit(1)
 
 out.update(type=ftype, problem=pid)
+if not errors:
+    errors.extend(already_proved_issues(rel, ftype, pid))
 if errors:
     out.update(ok=False, errors=errors)
     print(json.dumps(out, ensure_ascii=False))
@@ -657,12 +965,11 @@ if errors:
 # (unknown id, statement missing, reduction whose target is unknown), so it is set below.
 assert target is not None
 
-raw = open(path, "rb").read()
-# Proofs are capped at 512 KiB. A problem listed in tools/large_proofs.txt ("<id> <max KiB>", for a proof whose
+# Proofs are capped at 512 KiB. A problem or step listed in tools/large_proofs.txt ("<id> <max KiB>", for a proof whose
 # smallest known form is larger, e.g. a long formal reduction) allows that much for its proof file only; the sandbox,
 # the time limit, the axiom audit and the statement guard are the same as for every other proof.
 cap_kib = 512
-if ftype == "proof":
+if ftype in ("proof", "step"):
     try:
         for line in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "large_proofs.txt"), encoding="utf-8"):
             f = line.split("#", 1)[0].split()
@@ -670,8 +977,18 @@ if ftype == "proof":
                 cap_kib = max(cap_kib, min(int(f[1]), 4096))
     except OSError:
         pass
-if len(raw) > cap_kib * 1024:
-    errors.append(f"file larger than {cap_kib} KiB")
+# One extra byte distinguishes an exact fit from an oversized submission.
+limit = cap_kib * 1024
+try:
+    # Retry short reads through EOF without rounding up to a larger block.
+    with io.BufferedReader(open(path, "rb", buffering=0), buffer_size=1) as candidate:
+        raw = candidate.read(limit + 1)
+    if len(raw) > limit:
+        errors.append(f"file larger than {cap_kib} KiB")
+except (FileNotFoundError, NotADirectoryError, IsADirectoryError, PermissionError) as e:
+    # Leave runner failures such as EIO to the batch checker's no-verdict retry path.
+    errors.append(f"{rel}: unreadable ({e.strerror})")
+if errors:
     out.update(ok=False, errors=errors)
     print(json.dumps(out, ensure_ascii=False))
     sys.exit(1)
@@ -682,43 +999,8 @@ except UnicodeDecodeError:
     errors.append("file is not UTF-8")
 code = strip_comments(src)
 
-# ---- rules shared by every file ----------------------------------------------------------------
-if '"' in code:
-    errors.append("no double-quote characters (string literals) allowed")
-if "\u0000" in code:
-    errors.append("NUL byte")
-
-BANNED = [
-    r"\bsorry\b", r"\badmit\b", r"\baxiom\b", r"\baxioms\b", r"\bnative_decide\b", r"\bunsafe\b", r"\bpartial\b",
-    r"\bopaque\b", r"\bimplemented_by\b", r"\bextern\b", r"\bmacro\w*", r"\bsyntax\w*", r"\belab\w*", r"\bnotation\w*",
-    r"\binfix[lr]?\b", r"\bprefix\b", r"\bpostfix\b", r"\binitialize\b", r"\bbuiltin_initialize\b",
-    r"\brun_(cmd|elab|meta|tac)\w*", r"(?m)^run_\w+", r"\bin\s+run_\w+", r"\bby_elab\b", r"\battribute\b", r"\bdeclare_\w+",
-    r"\bmeta\b", r"\bIO\b", r"\bd?simproc\w*", r"\bregister_\w+",
-    r"\baddDecl\w*", r"\bwithOptions\b", r"\bskipKernel\w*", r"\bdebug\.", r"\bsorryAx\b",
-    r"\b(Base|E)IO\b", r"\bunsafe\w*IO\b", r"MessageData", r"\b(MonadLog|logMessage)\b",
-    r"\b(CommandElabM|CoreM|TermElabM|MetaM|TacticM)\b", r"\b(Repr|ToString|ToFormat)\s*\(?\s*((List|Array)\s*\(?\s*)?(Lean\.)?Name\b",
-    r"\bexport\b[^()]*«", r"\bexport\b[^()]*\([^)]*(«|\b(solution|disproof|main)\b)",
-    r"\bdbg\w*", r"\b(reduceBool|reduceNat|ofReduceBool|ofReduceNat|trustCompiler)\b", r"\bElab\.",
-    r"\bLean\.(Elab|Meta|Compiler|Environment|IR|ofReduceBool|trustCompiler)", r"\bdecide\s*:=\s*true", r"\bimport\s+Lean\b",
-    r"#(eval|print|check|reduce|exit|guard|help|lint|find|synth|where|show|time|output|widget|html|norm_num|simp|conv|"
-    r"parse|test|explode|long_names|search|loogle|leansearch|moogle|import|min_imports|unused|sample|allow|define|stop|"
-    r"count_heartbeats|adaptation_note|align|mathlib|tactic|kernel|compile|leanchecker|version|guard_msgs|trans|redundant)\w*",
-]
-if ftype == "statement":
-    BANNED = [b for b in BANNED if b != r"\bsorry\b"]
-for pat in BANNED:
-    m = re.search(pat, code)
-    if m:
-        errors.append(f"forbidden: {m.group(0)!r}")
-
-for m in re.finditer(r"@\[([^\]]*)\]", code):
-    if m.group(1).strip() not in ("simp", "local simp"):
-        errors.append(f"attribute @[{m.group(1)}] not allowed (only @[simp], @[local simp])")
-
-for m in re.finditer(r"\bset_option\b(\s+([\w.]+)\s+(\S+)(\s+in\b)?)?", code):
-    name, val, has_in = m.group(2) or "", m.group(3) or "", m.group(4)
-    if name not in ("maxHeartbeats", "maxRecDepth", "synthInstance.maxHeartbeats", "synthInstance.maxSize") or not val.isdigit() or not has_in:
-        errors.append(f"set_option {name} {val} not allowed (only numeric maxHeartbeats/maxRecDepth/synthInstance.* with `in`)")
+# ---- rules shared by every file (shared_rules, above) ---------------------------------------------
+shared_rules(code, ftype)
 
 lines = [l for l in code.splitlines() if l.strip()]
 imports = [l.strip() for l in lines if re.match(r"\s*import\b", l)]
@@ -816,6 +1098,10 @@ elif ftype == "statement":
     elif trivially_true(mains[0][0]):
         # 29 Nov: statements "∀ n, a n = a n" and "∀ k, P → P" were merged and then "solved" (oeis-a340726, oeis-a387383)
         errors.append("the statement of main is trivially true (P → P, x = x): state the actual problem")
+    elif _top_split(" ".join(mains[0][0].split()), "→")[-1].strip() in ("True", "(True)"):
+        # 12 Dec: oeis-a201268 (main: ∀ n, 1 ≤ n → True) was merged and proved by `trivial`
+        errors.append("the statement of main concludes True: state the actual problem")
+    errors.extend(vacuity_issues(code))
     if len(re.findall(r"\bsorry\b", code)) != 1:
         errors.append("exactly one sorry is allowed: the body of main (definitions must be complete)")
     if re.search(r"\b(theorem|lemma)\s+(?!main\b)\S+", code):
