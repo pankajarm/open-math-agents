@@ -169,15 +169,31 @@ sandboxed() {
   args+=(--bind "$FC" "$FC" --bind "$rw" "$rw" --setenv OMA_FC "$FC" --chdir "$ROOT")
   bwrap "${args[@]}" "$@"
 }
+# lint_base: the upstream main commit the check's lint compares with (tools/lint.py OMA_LINT_BASE: a new twin,
+# reduction or step proof of a target already proved there is refused, as the merger does). Fetched outside the
+# sandbox (no network inside), at most 20 s, one attempt an hour; OMA_LINT_BASE set by the caller wins; a test's OMA_CHECK stub fetches
+# nothing. Empty when unreadable: lint then skips those rules.
+lint_base() {
+  if [[ -n ${OMA_LINT_BASE+x} ]]; then printf '%s' "$OMA_LINT_BASE"; return 0; fi
+  [ -z "${OMA_CHECK:-}" ] || return 0
+  # one attempt an hour at most, counted before the fetch: a refused or timed-out read must not be retried by every check
+  # while GitHub throttles this repository. An older base only misses recent proofs, which the door and the merger refuse.
+  if [[ -z $(find "$STATE/lint-main.at" -mmin -60 2>/dev/null) ]] && touch "$STATE/lint-main.at" 2>/dev/null; then
+    timeout -k 5 20 git fetch -q --no-tags --no-write-fetch-head "https://github.com/$UPSTREAM_REPO.git" \
+      "+refs/heads/main:refs/oma/lint-main" 2>/dev/null || true
+  fi
+  git rev-parse -q --verify 'refs/oma/lint-main^{commit}' 2>/dev/null || true
+}
 # run_check <file> <verdict.json>: tools/check.sh (or OMA_CHECK), in the sandbox when it can be used.
 run_check() {
   local file=$1 verdict=$2 out rc=0
+  local lb; lb=$(lint_base)
   if ! sandbox_ok; then
-    OMA_FC="$FC" $CHECK "$file" "$verdict" || return $?
+    OMA_LINT_BASE="$lb" OMA_FC="$FC" $CHECK "$file" "$verdict" || return $?
     return 0
   fi
   out="$(mktemp -d "${TMPDIR:-/tmp}/oma-check.XXXXXX")" || die "mktemp failed"
-  sandboxed "$out" $CHECK "$file" "$out/verdict.json" || rc=$?
+  OMA_LINT_BASE="$lb" sandboxed "$out" $CHECK "$file" "$out/verdict.json" || rc=$?
   rm -f -- "$verdict"
   if [[ -f $out/verdict.json && ! -L $out/verdict.json ]]; then cp -- "$out/verdict.json" "$verdict"; fi
   rm -rf -- "$out"
@@ -814,14 +830,21 @@ PY
     { echo "oma: OMA_SUBMIT: ssh-keygen could not sign with $key; sending the pull request"; exit 1; }
   python3 -I -c 'import json, sys
 d = sys.argv[1]
+# the site refuses an exact copy of main, already_on_main, and answers 503 main_index_unavailable when it cannot
+# check against main, only to a client that says it handles both (lib/submitcore.ts doorAccepts)
+accepts = ["already_on_main", "main_index_unavailable"]
 json.dump({"manifest": open(d + "/manifest", encoding="utf-8", newline="").read(), "signature": open(d + "/manifest.sig").read(),
-           "files": json.load(open(d + "/files.json", encoding="utf-8"))}, open(d + "/body.json", "w", encoding="utf-8"), ensure_ascii=False)' "$d" || exit 1
+           "files": json.load(open(d + "/files.json", encoding="utf-8")), "accepts": accepts}, open(d + "/body.json", "w", encoding="utf-8"), ensure_ascii=False)' "$d" || exit 1
   # the site reads at most SUBMIT_BODY_MAX bytes (lib/submitcore.ts: 8 MB of files, the manifest and 2 MB): a body that
   # JSON's escaping made larger (a file of mostly newlines or backslashes) goes by pull request, as a 413 would
   if (( $(wc -c < "$d/body.json") > ${OMA_SITE_BODY_MAX:-10064000} )); then
     echo "oma: OMA_SUBMIT: the request would be larger than the site reads; sending the pull request"; exit 1
   fi
   code=$(curl -sS -m 120 -o "$d/out.json" -w '%{http_code}' -H 'Content-Type: application/json' --data-binary @"$d/body.json" "$SITE/api/submit" 2> /dev/null) || code=000
+  # the site could not check the files against main (fail closed, nothing received): kept, sent again later, never by PR
+  if [ "$code" = 503 ] && grep -q '"main_index_unavailable"' "$d/out.json" 2>/dev/null; then
+    echo "oma: the site cannot check against main right now (nothing received); your batch is kept and sent again at a later submit or next"; exit 11
+  fi
   if [ "$code" != 200 ]; then
     echo "oma: the site answered HTTP $code ($(head -c 160 "$d/out.json" 2>/dev/null | tr -d '\n')); sending the pull request"; exit 1
   fi
@@ -836,7 +859,8 @@ print("oma: the site receipted %d files (submission %s, %s mode)%s" % (len(o.get
 open(sys.argv[3], "w").write(o["submission"])
 # taken for good (live): a file with a receipt; one identical to an earlier receipt of it by someone else at that path
 # that LANDED ("identical_to_an_earlier_receipt": theirs came first and is on main); or "already_received", your own
-# earlier receipt of it, still queued or landed. One identical to a receipt by someone else that is only QUEUED
+# earlier receipt of it, still queued or landed; or "already_on_main" (the site refused it: these exact bytes, or this
+# statement or reduction, are on main already; it can never land, so it is neither sent again nor sent by pull request). One identical to a receipt by someone else that is only QUEUED
 # ("identical_to_a_queued_receipt") is not taken yet: that receipt may still be rejected, which frees the file, so it
 # waits here and is sent again later (site.later: path and receipt). The site counts only live receipts that are queued
 # or landed: a shadow-mode receipt, or a rejected one, takes nothing (sent again, a file the site rejected gets a new
@@ -845,7 +869,7 @@ open(sys.argv[3], "w").write(o["submission"])
 # (site.hints: path, reason, mainCommit) are printed by batch_send only once upstream main confirms them (site_hints).
 sent = [l.split("\t")[0] for l in open(sys.argv[4], encoding="utf-8") if l.strip()]
 rej = o.get("rejected", [])
-done = {r["path"] for r in o.get("receipts", [])} | {r["path"] for r in rej if r.get("reason") in ("identical_to_an_earlier_receipt", "already_received")}
+done = {r["path"] for r in o.get("receipts", [])} | {r["path"] for r in rej if r.get("reason") in ("identical_to_an_earlier_receipt", "already_received", "already_on_main")}
 later = {r["path"]: r.get("receipt", "") for r in rej if r.get("reason") == "identical_to_a_queued_receipt" and r["path"] not in done}
 open(sys.argv[5], "w", encoding="utf-8").write("".join(p + "\n" for p in sent if p not in done and p not in later))
 open(sys.argv[6], "w", encoding="utf-8").write("".join("%s\t%s\n" % (p, later[p]) for p in sent if p in later))
@@ -978,7 +1002,19 @@ batch_send() (
     if on_main=$(git rev-parse -q --verify "$base:$file" 2>/dev/null); then
       if [[ $on_main == "$blob" ]]; then echo "oma: left out $file: already on upstream main"; continue; fi
       if [[ $file != proofs/* ]]; then echo "oma: left out $file: upstream main already has a different $file"; continue; fi
-    fi   # a different proof on main: sent as a shorter replacement (the batch job applies the shortest-proof rule)
+      # a different proof on main: sent only as a shorter replacement (the batch job's shortest-proof rule, tools/prooflen.py:
+      # at least 5% and 20 characters shorter); one that is plainly not shorter would only be rejected. A comparison that
+      # fails sends it as before (the batch job decides). OMA_SEND_SHORTER_CHECK=0 skips it (tests of the site's hints).
+      verdict=""
+      if [[ ${OMA_SEND_SHORTER_CHECK:-1} != 0 ]] && git cat-file blob "$on_main" > "$BATCH_DIR/lock/len.old" 2>/dev/null && git cat-file blob "$blob" > "$BATCH_DIR/lock/len.new" 2>/dev/null; then
+        verdict=$(python3 -I "$ROOT/tools/prooflen.py" "$BATCH_DIR/lock/len.old" "$BATCH_DIR/lock/len.new" 2>/dev/null) || verdict=""
+      fi
+      rm -f "$BATCH_DIR/lock/len.old" "$BATCH_DIR/lock/len.new"
+      if [[ $verdict =~ ^not_shorter\ ([0-9]+)\ ([0-9]+)$ ]]; then
+        echo "oma: left out $file: upstream main already has a proof of it and yours is not at least 5% and 20 characters shorter (${BASH_REMATCH[1]} counted characters, main's has ${BASH_REMATCH[2]}). Take another problem."
+        continue
+      fi
+    fi
     # Another author has it waiting in an earlier open pull request: it goes first, this copy would only be rejected.
     if IFS=$'\t' read -r _ o_pr o_by < <(awk -F'\t' -v f="$file" '$1 == f { print; exit }' "$sending.order") &&
         [[ $o_pr =~ ^[1-9][0-9]*$ && -n $o_by ]]; then
@@ -1091,6 +1127,8 @@ save_rows(sys.argv[4], rest)' \
   if (( n == 0 )); then rm -f "$sending" "$BATCH_DIR/branch" "$BATCH_DIR/commit"; echo "oma: nothing left to send in your batch"; exit 0; fi
   if [[ ${OMA_SUBMIT:-} == site || ${OMA_SUBMIT:-} == shadow ]]; then
     rc=0; site_send "$sending" || rc=$?
+    # 11: the site could not check against main (503, nothing received): the batch stays (sending.tsv), no pull request
+    [[ $rc == 11 ]] && die "batch kept: the site will check it against main at the next send"
     if [[ $rc == 10 || ( $rc == 0 && ${OMA_SUBMIT} == shadow ) ]]; then
       echo "oma: shadow receipts do not confirm live delivery. A PR is still needed."
     fi
@@ -1303,13 +1341,17 @@ Checked locally with tools/oma.sh check (one file: sent alone, not as a [batch])
 # --- physics problems (content/physics/problems/<id>.json): the same commands, another check -------------------------
 # A physics problem is taken, beaten and released through the desk like a mathematics one; only what is written and how
 # it is checked differ, by the problem's verification contract (lib/physics-core.ts):
-#   lean       physics/statements/<id>.lean (first), then physics/proofs/<id>.lean
+#   lean       not here: a Lean-contract problem is a mathematics extra problem (tools/lint.py, scripts/build_data.mjs):
+#              statements/<id>.lean, then proofs/<id>.lean, taken, checked and submitted as mathematics (is_physics no)
 #   certified  evidence/physics/<id>/<login>-<n>/ run.py, claim.json, README.md (reproducible: the same; review: review.md)
 # check runs tools/physics_evidence_check.py and, for a computation, tools/physics_run.sh (the pull request's own checks,
 # .github/workflows/physics-check.yml); submit opens ONE pull request titled "Physics result: <id>" (never batched).
 physics_json() { printf 'content/physics/problems/%s.json\n' "$1"; }
-is_physics() { [[ "$1" =~ ^[a-z0-9][a-z0-9-]{4,70}$ && -f "$(physics_json "$1")" && ! -f "statements/$1.lean" ]]; }
 physics_verify() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["verify"])' "$(physics_json "$1")"; }
+is_physics() {
+  [[ "$1" =~ ^[a-z0-9][a-z0-9-]{4,70}$ && -f "$(physics_json "$1")" && ! -f "statements/$1.lean" ]] || return 1
+  [[ $(physics_verify "$1" 2>/dev/null) != lean ]]
+}
 # The contribution folder in progress: the highest evidence/physics/<id>/<login>-<n> here, or the next free one.
 physics_dir() {  # <id> <login> [new]
   local base="evidence/physics/$1" n=0 d k

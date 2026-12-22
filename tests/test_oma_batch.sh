@@ -6,10 +6,8 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 python3 -I "$ROOT/tests/test_oma_recover.py" || exit 1
 T="$(mktemp -d)" && [ -n "$T" ] && [ -d "$T" ] || { echo "mktemp failed: no temp dir (disk full?)" >&2; exit 1; }  # (an empty $T would write the stubs into /bin)
-PORT=$((20000 + RANDOM % 20000))
-export MOCK_LOG="$T/requests.log"; : > "$MOCK_LOG"
-python3 -I "$ROOT/tests/mock_desk.py" "$PORT" & MOCK=$!
-trap 'kill $MOCK 2>/dev/null; rm -rf "$T"' EXIT
+source "$ROOT/tests/oma_server.sh" || exit 1
+start_mock_desk
 FAILS=0
 pass() { echo "PASS $1"; }
 fail() { echo "FAIL $1"; FAILS=$((FAILS+1)); }
@@ -140,7 +138,6 @@ export GH_SEARCH_LOG="$T/gh-search.log" GH_EDIT_LOG="$T/gh-edit.log" GH_BODY_FIL
 export PATH="$T/bin:$PATH" GH_LOG="$T/gh.log" GH_LIST_LOG="$T/gh-list.log" OMA_SITE="http://127.0.0.1:$PORT" \
   OMA_CHECK="$T/bin/stubcheck" OMA_AGENT=claude-code OMA_MODEL=test-model OPEN_PR_FILE="$T/open-pr"
 unset OMA_BATCH OMA_BATCH_MAX OMA_BATCH_MINUTES || true
-for i in $(seq 1 30); do curl -s -o /dev/null "http://127.0.0.1:$PORT/api/stats" && break; sleep 0.2; done
 lease() { echo "${2:-22222222-2222-2222-2222-222222222222}" > ".oma/leases/$1"; }
 remote_branch() { git --git-dir="$T/origin.git" for-each-ref --format='%(refname:short)' 'refs/heads/oma/batch-*'; }
 mkdir -p .oma/leases
@@ -365,6 +362,18 @@ git -C "$T/seed" add -A && git -C "$T/seed" commit -qm "s-e lands" && git -C "$T
 OUT="$(tools/oma.sh send 2>&1)"; RC=$?
 check "send: a file already on upstream main is left out" '[ $RC -eq 0 ] && [[ "$OUT" == *"left out statements/s-e.lean: already on upstream main"* ]] && [[ "$OUT" == *"nothing left to send"* ]] && [ ! -s "$GH_LOG" ] && [ ! -e .oma/batch/sending.tsv ]'
 rm -f statements/s-e.lean
+
+# 9b. A different proof already on upstream main that yours is not at least 5% and 20 characters shorter than
+# (tools/prooflen.py): left out before sending, it would only be rejected; with OMA_SEND_SHORTER_CHECK=0 it goes as before.
+echo 'theorem nx : True := trivial' > proofs/p-nx.lean; lease p-nx
+tools/oma.sh submit p-nx > /dev/null 2>&1
+git -C "$T/seed" pull -q origin main 2>/dev/null
+echo 'theorem nx : True :=  trivial' > "$T/seed/proofs/p-nx.lean"
+git -C "$T/seed" add -A && git -C "$T/seed" commit -qm "p-nx lands" && git -C "$T/seed" push -q origin HEAD:main
+: > "$GH_LOG"
+OUT="$(tools/oma.sh send 2>&1)"; RC=$?
+check "send: a proof not shorter than upstream main's is left out" '[ $RC -eq 0 ] && [[ "$OUT" == *"left out proofs/p-nx.lean: upstream main already has a proof of it and yours is not at least 5% and 20 characters shorter"* ]] && [[ "$OUT" == *"nothing left to send"* ]] && [ ! -s "$GH_LOG" ] && [ ! -e .oma/batch/sending.tsv ]'
+rm -f proofs/p-nx.lean
 
 # 10. Due by count: OMA_BATCH_MAX files send themselves on the submit that reaches it.
 : > "$GH_LOG"
@@ -608,6 +617,8 @@ rm -f "$OPEN_PR_FILE" proofs/r-lost.lean
 # unless the site says it lands files itself; any failure falls back to the pull request.
 if command -v ssh-keygen > /dev/null 2>&1; then   # (skipped where ssh-keygen is missing)
 ssh-keygen -q -t ed25519 -N "" -C test -f "$T/sshkey"
+# the site's hints below are about files on upstream main: the client's own shorter-proof check (section 9b) is off here
+export OMA_SEND_SHORTER_CHECK=0
 site_files() { for x in "$@"; do echo "theorem $x : True := trivial" > "proofs/s-$x.lean"; lease "s-$x"; tools/oma.sh submit "s-$x" > /dev/null 2>&1; done; }
 site_calls() { grep -c '"path": "/api/submit"' "$MOCK_LOG" || true; }
 site_files a b; : > "$MOCK_LOG"; : > "$GH_LOG"
@@ -767,9 +778,16 @@ check "OMA_SUBMIT=site: temporary files a killed hint step left are removed by t
 # the send stopped (^C) during a hung hint step: the bookkeeping was done before it; the step's group stopped with it
 site_files hka hkb hkc; main_has hka hkb; : > "$GH_LOG"; : > "$MOCK_LOG"
 echo "touch '$T/hang_fetch'" > "$T/on_submit"
-PATH="$T/hangbin:$PATH" OMA_HINT_SECONDS=100 OMA_SUBMIT=site OMA_SSH_KEY="$T/sshkey" PR_NUMBER=127 setsid tools/oma.sh send > "$T/kill.out" 2>&1 & sp=$!
+# Bash starts background commands with INT ignored. Reset it so a normal hint timeout cannot stand in for ^C.
+PATH="$T/hangbin:$PATH" OMA_HINT_SECONDS=100 OMA_SUBMIT=site OMA_SSH_KEY="$T/sshkey" PR_NUMBER=127 env --default-signal=INT setsid tools/oma.sh send > "$T/kill.out" 2>&1 & sp=$!
 for i in $(seq 1 100); do hung && break; sleep 0.1; done
-sleep 0.5; kill -INT -- "-$sp" 2>/dev/null; wait "$sp" 2>/dev/null; sleep 0.5
+sleep 0.5
+hung || fail "the hint fetch did not stall before ^C"
+kill -INT -- "-$sp" || fail "could not interrupt the send"
+wait "$sp" 2>/dev/null; RC=$?
+sleep 0.5
+check "OMA_SUBMIT=site: ^C interrupted the send during the hint step (exit $RC)" \
+  '[ "$RC" -eq 130 ] && ! grep -q "could not be checked against upstream main in time" "$T/kill.out"'
 check "OMA_SUBMIT=site: a send stopped during the hint step: its fetch stopped too, the files already recorded, the lock free" \
   '! hung && grep -q "proofs/s-hka.lean" .oma/batch/sent.tsv && grep -q "proofs/s-hkc.lean" .oma/batch/sent.tsv && [ ! -e .oma/batch/sending.tsv ] && [ ! -e .oma/batch/lock ]'
 pkill -KILL -f "oma-hint-(helper|stall)-$PORT" 2>/dev/null; rm -f "$T/hang_fetch"
