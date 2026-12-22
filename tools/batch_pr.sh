@@ -96,17 +96,29 @@ case "${1:-}" in
     export BATCH_PUSH_GAP="${BATCH_PUSH_GAP:-150}" BATCH_PUSH_STAMP="$BC.last-push" BATCH_MOVED_DIR="$BC.moved"
     # the sweep (credit still owed, see --sweep) at the start and then every BATCH_SWEEP_MINUTES, in shard 0
     last_sweep=0
-    maybe_sweep() {
-      (( shard == 0 && $(date +%s) < end && $(date +%s) - last_sweep >= ${BATCH_SWEEP_MINUTES:-120} * 60 )) || return 0
-      last_sweep=$(date +%s)
-      # the site's index of main, full loads included (tools/site_batch.sh --main-sync), in the BACKGROUND: never waited
-      # for, so a full load (up to SITE_MAIN_SYNC_FULL_SECONDS) or a stalled fetch never holds a claim; its own lock (one
-      # at a time: a run still going leaves the next to it), its own git dir ($WS/.git/oma-main-sync: no lock of the
-      # checkout's taken or left), its own budget, within the loop. Started BEFORE the credit sweeps below, which can take
-      # an hour: the first load of a job (and the queue's purge after it) never waits for them
+    # the site's index of main, full loads included, and the queue's purge after it (tools/site_batch.sh --main-sync), at
+    # the start and then every SITE_MAIN_SYNC_MINUTES (5 to 1440; default BATCH_SWEEP_MINUTES, as when it went with the
+    # sweep), in shard 0, in the BACKGROUND: never waited for, so a full load (up to SITE_MAIN_SYNC_FULL_SECONDS), the
+    # purge or a stalled fetch never holds a claim; its own lock (one at a time: a run still going leaves the next to it),
+    # its own git dir ($WS/.git/oma-main-sync: no lock of the checkout's taken or left), its own budget, within the loop.
+    # Its own clock (21 Dec): tied to the credit sweep, the purge ran once every 2 hours whatever its rounds allowed.
+    last_main_sync=0
+    maybe_main_sync() {
+      local m=${SITE_MAIN_SYNC_MINUTES:-${BATCH_SWEEP_MINUTES:-120}}
+      [[ $m =~ ^[0-9]{1,4}$ ]] && (( 10#$m >= 5 && 10#$m <= 1440 )) || m=${BATCH_SWEEP_MINUTES:-120}
+      [[ $m =~ ^[0-9]{1,4}$ ]] && (( 10#$m >= 5 && 10#$m <= 1440 )) || m=120
+      (( shard == 0 && $(date +%s) < end && $(date +%s) - last_main_sync >= 10#$m * 60 )) || return 0
+      last_main_sync=$(date +%s)
       if [[ -f $ROOT/tools/site_batch.sh ]]; then
         BC="$BC.site-main" SITE_DEADLINE=$end bash "$ROOT/tools/site_batch.sh" --main-sync < /dev/null &
       fi
+    }
+    maybe_sweep() {
+      # (first: the first load of a job, and the queue's purge after it, never wait for the credit sweeps below, which
+      # can take an hour)
+      maybe_main_sync
+      (( shard == 0 && $(date +%s) < end && $(date +%s) - last_sweep >= ${BATCH_SWEEP_MINUTES:-120} * 60 )) || return 0
+      last_sweep=$(date +%s)
       SWEEP_DEADLINE=$end bash "$0" --sweep || true
       [[ ! -f $ROOT/tools/site_batch.sh ]] || BC="$BC.site-sweep" bash "$ROOT/tools/site_batch.sh" --sweep || true   # the site's receipts (nothing unless live)
     }
@@ -129,7 +141,8 @@ case "${1:-}" in
       # (SITE_CLAIMS_PER_PASS=0: this run takes no site claim at all, the site paused; before, the first claim of a pass
       # was taken whatever the value, which only capped the claims taken again at once)
       (( ${SITE_CLAIMS_PER_PASS:-6} > 0 )) || return 0
-      local k=0 smax
+      local k=0 smax after=${SITE_DEADLINE_AFTER_LOOP:-4200}
+      [[ $after =~ ^[0-9]{1,6}$ ]] && after=$(( 10#$after )) || after=4200   # (leading zeros: decimal; batch-pr.yml: the variable SHARD_SITE_DEADLINE_AFTER_LOOP; garbage: 4200)
       while (( $(date +%s) < end )) && [[ -f $ROOT/tools/site_batch.sh ]]; do
         k=$(( k + 1 ))
         # (its deadline: the loop's end plus SITE_DEADLINE_AFTER_LOOP, 70 minutes, which batch-pr.yml's 280-minute step
@@ -148,7 +161,7 @@ case "${1:-}" in
           # (2, a switch this job cannot read after it started under use: sized as under use; the landing stops itself)
           publisher_lanes_on "$(git -C "$WS" rev-parse -q --verify refs/batch/main 2>/dev/null)"; (( $? == 1 )) || smax=$SITE_BATCH_MAX_LANES
         fi
-        rm -rf "$BC.site"; BC="$BC.site" SITE_BATCH_MAX=$smax SITE_DEADLINE=$(( end + ${SITE_DEADLINE_AFTER_LOOP:-4200} )) \
+        rm -rf "$BC.site"; BC="$BC.site" SITE_BATCH_MAX=$smax SITE_DEADLINE=$(( end + after )) \
           BATCH_MAP_SECONDS=${SITE_PASS_MAP_SECONDS:-60} BATCH_MAP_DIFF_SECONDS=${SITE_PASS_MAP_DIFF_SECONDS:-60} \
           bash "$ROOT/tools/site_batch.sh" 2> "$BC.site.log"; src=$?
         grep -qxE '[0-9]{2}:[0-9]{2}:[0-9]{2} claim c[0-9]+: [0-9]+ files, [1-9][0-9]* landed' "$BC.site.log" 2>/dev/null && did=1   # (its own line)
@@ -404,7 +417,7 @@ case "${1:-}" in
     # landed files and their prerequisites, and the review files); else it is planned again.
     while (( attempts < 20 )); do
       attempts=$(( attempts + 1 ))
-      merger_t0=$(date +%s); git -C "$WS" fetch -q --no-tags origin "+refs/heads/main:refs/batch/main" || { sleep 5; continue; }
+      main_tips; merger_t0=$(date +%s); git -C "$WS" fetch -q --no-tags "${MAIN_TIPS[@]}" origin "+refs/heads/main:refs/batch/main" || { sleep 5; continue; }
       live=$(git -C "$WS" rev-parse refs/batch/main)
       # a push GitHub took without answering: that attempt's chain is on main already
       late=0; group_took_late "$live" || late=$?
@@ -757,13 +770,17 @@ fi   # (not SAVED)
 # A commit of $1 plus the files whose indexes follow (their blobs at the paths they have in the pull request).
 with_files() {
   local base=$1; shift
-  local idx tree
+  local idx tree i mok=()
   idx=$(mktemp "$BC/index.XXXXXX") || return 1
   GIT_INDEX_FILE=$idx "${G[@]}" read-tree "$base" || { rm -f "$idx"; return 1; }
   for i in "$@"; do
     GIT_INDEX_FILE=$idx "${G[@]}" update-index --add --cacheinfo "100644,${BLOB[$i]},${PATHS[$i]}" || { rm -f "$idx"; return 1; }
   done
-  tree=$(GIT_INDEX_FILE=$idx "${G[@]}" write-tree) || { rm -f "$idx"; return 1; }
+  # (LAND_TREE=1, the commit pushed: main's own files are on GitHub, none fetched for it: tools/site_batch.sh with_files)
+  if [[ ${LAND_TREE:-0} == 1 ]]; then
+    mok=(--missing-ok); for i in "$@"; do "${G[@]}" cat-file -e "${BLOB[$i]}" || { rm -f "$idx"; return 1; }; done
+  fi
+  tree=$(GIT_INDEX_FILE=$idx "${G[@]}" write-tree "${mok[@]}") || { rm -f "$idx"; return 1; }
   rm -f "$idx"
   printf '%s\n' "$tree"
 }
@@ -926,8 +943,10 @@ fi
 declare -A LAND=(); FLAGS_UNKNOWN=0
 plan_landing() {
   local live=$1 chain=${2:-/dev/null} changed kind i p pre j
-  changed=$("${G[@]}" diff --name-only "$START" "$live")
   LANDED=(); NEWPRE=(); LAND=()
+  # (no renames: a catalogue file renamed away is listed under its old name too; a diff that fails is no "nothing
+  # changed": nothing of this batch lands now, it is tried again)
+  changed=$("${G[@]}" diff --no-renames --name-only "$START" "$live") || { log "#$PR: what changed on main since the checks could not be read: tried again"; FLAGS_UNKNOWN=1; return 0; }
   for kind in statements reductions proofs; do
     for (( i = 0; i < N; i++ )); do
       [[ ${KIND[$i]} == "$kind" && ${VERDICT[$i]} == accepted ]] || continue
@@ -947,6 +966,11 @@ plan_landing() {
           VERDICT[$i]=rejected; REASON[$i]="its statement is flagged in review (content/open_review.json or community_review.json): send it again once the flag is resolved"; continue
         fi
       fi
+      # the problem's own catalogue file (an accepted proposal, or a physics problem with the Lean contract: the lint's
+      # extra problems, tools/lint.py) changed on main while this batch was checked: what the lint accepts may differ
+      if [[ $p == statements/* || $p == reductions/* || $p == proofs/* ]] && catalogue_changed "$p" "$changed"; then
+        VERDICT[$i]=rejected; REASON[$i]="its problem's catalogue file changed on main while this batch was checked: send this file again"; continue
+      fi
       if pre=$(prerequisite_of "$p"); then
         if [[ -n ${LAND[$pre]:-} ]]; then NEWPRE[$i]=1
         elif j=$(index_of "$pre"); then
@@ -964,7 +988,7 @@ plan_landing() {
 }
 batch_commit() {  # $1 parent: the commit of the landed files on it, the pull request's head as second parent
   local tree msg
-  tree=$(with_files "$1" "${LANDED[@]}") || return 1
+  tree=$(LAND_TREE=1 with_files "$1" "${LANDED[@]}") || return 1
   msg=$(printf '[batch] %d files from @%s (#%s)\n\n' "${#LANDED[@]}" "$AUTHOR" "$PR"; for i in "${LANDED[@]}"; do printf '%s\n' "${PATHS[$i]}"; done)
   "${G[@]}" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
     commit-tree "$tree" -p "$1" -p "$HEAD_SHA" -m "$msg"
@@ -1120,7 +1144,7 @@ if (( accepted_any && ! DRY_RUN && ! CREDIT_ONLY && ! SAVED )); then
     cur=$(timeout 20 "${G[@]}" ls-remote origin "refs/pull/$PR/head" 2>/dev/null | cut -f1)
     if [[ -z $cur ]]; then sleep 5; continue; fi
     if [[ $cur != "$HEAD_SHA" ]]; then HEAD_MOVED=1; break; fi
-    merger_t0=$(date +%s); "${G[@]}" fetch -q --no-tags origin "+refs/heads/main:refs/batch/main" || { sleep 5; continue; }
+    main_tips; merger_t0=$(date +%s); "${G[@]}" fetch -q --no-tags "${MAIN_TIPS[@]}" origin "+refs/heads/main:refs/batch/main" || { sleep 5; continue; }
     LIVE=$("${G[@]}" rev-parse refs/batch/main)
     # (.github/publisher-lanes on main: the publisher lands it, lane_land below; read at every attempt, so a landing that
     # waited through the switch never pushes after it; a push of its own tried before and found on main now is landed)

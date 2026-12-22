@@ -499,6 +499,13 @@ accept_admit() {  # <index> <the env_commit it was checked at> <the index's comm
     flagged_on "$at" "$(basename "${PATHS[$i]}" .lean)"; fr=$?
     case $fr in 1) ;; 0) printf 'flagged_in_review'; return 0 ;; *) printf 'flags_unknown'; return 0 ;; esac
   fi
+  # (its root problem's catalogue file, the lint's extra problems: changed between the check and <main>, the lint may
+  # not accept it now; unreadable is no "unchanged")
+  local cf=()
+  mapfile -t cf < <(catalogue_files "${PATHS[$i]}")
+  (( ${#cf[@]} == 2 )) || { printf 'rules_unknown'; return 0; }
+  GIT_NO_LAZY_FETCH=1 "${G[@]}" diff-tree -r --no-renames --quiet "$c" "$at" -- "${cf[@]}" 2>/dev/null < /dev/null; case $? in
+    0) ;; 1) printf 'catalogue_changed'; return 0 ;; *) printf 'rules_unknown'; return 0 ;; esac
   printf 'ok'
 }
 # accept_pre_state <env_commit> <path>: the file's pre-state where the checking server checked it (r2 review P1-a), sent
@@ -700,7 +707,7 @@ ms_gitdir() {
   if [[ ! -f $d/HEAD ]]; then
     rm -rf "$d.new" && ms_t git init -q --bare "$d.new" && mv "$d.new" "$d" || return 1
     if [[ -d $d.old ]]; then
-      for k in "$d.old"/oma-added "$d.old"/oma-normlen.*.tsv "$d.old"/oma-purge-last; do [[ -e $k ]] && mv "$k" "$d/"; done
+      for k in "$d.old"/oma-added "$d.old"/oma-normlen.*.tsv "$d.old"/oma-purge-last "$d.old"/oma-purge-len.*; do [[ -e $k ]] && mv "$k" "$d/"; done
     fi
   fi
   rm -rf "$d.old"
@@ -1128,37 +1135,70 @@ ms_bounded() {
 #     0 and the tail is drained (tailDone).
 # Any failure (the fetch, a call, the tree) confirms nothing: the receipts stay queued for a claim to decide.
 PG_DIR="$BC/purge"
+# main's proof lengths measured by the purge, one file per blob, in a folder of --main-sync's own git dir named by the
+# hash of tools/prooflen.py (a length is the blob's AND the rule's: another rule never reads them; older folders are
+# deleted, as main_sync.py's oma-normlen.<hash>.tsv): kept from pass to pass (21 Dec: each pass measured every blob
+# again, one lazy fetch each, and its first round ran out of time). Emptied past PG_LEN_MAX files. Set by purge_run.
+PG_LEN_MAX=100000
+PG_LEN=""
+pg_lendir() { echo "$PG_LEN"; }
 # pg_secs: a blob read's time, at most 30 s, and always 10 s left after it for the round's purge_confirm
 pg_secs() { local s=$(( ms_end - $(date +%s) - 10 )); (( s > 30 )) && s=30; (( s >= 2 )) && echo "$s"; }
 # pg_len <main's blob> <the candidate's normLen>: "shorter|not_shorter <main's length>" (cached by blob), or fails: 2
-# when it ran out of time (no time left for a read, or a read stopped at its time: the proof not judged), 1 otherwise
+# when the proof was not judged (no time left for a read, a read stopped at its time, or the blob not here: never
+# fetched by this read, GIT_NO_LAZY_FETCH, it comes only from pg_prefetch), 1 when it cannot be measured
 pg_len() {
-  local b=$1 n=$2 f="$PG_DIR/blob.$1" s m rc h
-  if [[ ! -f $f.len ]]; then
+  local b=$1 n=$2 f="$PG_DIR/blob.$1" c s m rc h
+  c="$(pg_lendir)/$1"
+  if [[ ! -f $c ]]; then
     # (each in a process group of its own, stopped whole at its time: run_grp, as every bounded git call of the job; its
     # stdin never the list of candidates being read; the time taken again for each call)
     s=$(pg_secs) || return 2
-    rc=0; run_grp "$s" 2 "${G[@]}" cat-file blob "$b" > "$f" 2> /dev/null < /dev/null || rc=$?   # (a blob-less clone fetches it)
-    (( rc == 124 )) && return 2; (( rc == 0 )) || return 1
+    rc=0; GIT_NO_LAZY_FETCH=1 run_grp "$s" 2 "${G[@]}" cat-file blob "$b" > "$f" 2> /dev/null < /dev/null || rc=$?
+    (( rc == 0 )) || return 2
     s=$(pg_secs) || return 2
     rc=0; h=$(run_grp "$s" 2 "${G[@]}" hash-object --no-filters -t blob "$f" 2> /dev/null < /dev/null) || rc=$?
     (( rc == 124 )) && return 2; [[ $rc == 0 && $h == "$b" ]] || return 1   # (read whole)
-    python3 -I "$ROOT/tools/prooflen.py" "$f" > "$f.len.tmp" 2> /dev/null && mv "$f.len.tmp" "$f.len" || return 1
+    python3 -I "$ROOT/tools/prooflen.py" "$f" > "$c.tmp" 2> /dev/null && [[ $(cat "$c.tmp") =~ ^[0-9]+$ ]] && mv "$c.tmp" "$c" ||
+      { rm -f "$c.tmp"; return 1; }
+    rm -f "$f"
   fi
-  m=$(cat "$f.len"); [[ $m =~ ^[0-9]+$ ]] || return 1
+  m=$(cat "$c"); [[ $m =~ ^[0-9]+$ ]] || return 1
   python3 -I -c 'import runpy, sys
 m = runpy.run_path(sys.argv[1])
 o, n = int(sys.argv[2]), int(sys.argv[3])
 print("shorter" if m["shorter"](o, n) else "not_shorter", o)' "$ROOT/tools/prooflen.py" "$m" "$n" 2> /dev/null
 }
+# pg_prefetch: the blobs of main that this round must measure (proofs on main with other bytes, no length kept for them:
+# $PG_DIR/need, one id a line) fetched in ONE request, as git's own lazy fetch asks for missing objects (the ids on
+# stdin, a blob-less filter, no negotiation, protocol v2: wants only, no ref listed), within the round's time (at most
+# 120 s, 10 s always left). Fails (1) when it could not: the round's proofs to measure are then not judged (whole=0: the
+# cursors stay, the pass ends; never one fetch per blob, pg_len never fetches).
+pg_prefetch() {
+  local s n
+  n=$(wc -l < "$PG_DIR/need"); (( n > 0 )) || return 0
+  s=$(( ms_end - $(date +%s) - 10 )); (( s > 120 )) && s=120
+  (( s >= 5 )) || { log "purge: no time to fetch $n of main's blobs"; return 1; }
+  if run_grp "$s" 2 "${G[@]}" -c protocol.version=2 -c fetch.negotiationAlgorithm=noop "${SYNC_FETCH[@]}" --recurse-submodules=no \
+      --filter=blob:none --stdin origin < "$PG_DIR/need" > /dev/null 2>&1; then
+    log "purge: $n of main's blobs fetched at once"
+  else
+    log "purge: $n of main's blobs could not be fetched: their proofs not judged this pass"; return 1
+  fi
+}
 purge_run() {
-  local C0 lastf last round rounds ans sk n PC="" pobs="" k seq path blob len line mb conf=0 rej res cur whole
+  local C0 lastf last round rounds ans sk n PC="" pobs="" k seq path blob len line mb conf=0 rej res cur whole pf h
   local -a P=()
   local -A on=()
   rm -rf "${PG_DIR:?}"; mkdir -p "$PG_DIR" "$MS_DIR" || return 1
   C0=$("${G[@]}" rev-parse --verify -q "$MAIN_REF") || return 1
   [[ $GD != "$WS" && -d $GD ]] || return 1   # (--main-sync only: its own git dir, never the checkout's)
   lastf="$GD/oma-purge-last"
+  h=$(sha256sum "$ROOT/tools/prooflen.py" | cut -c1-12) && [[ $h =~ ^[0-9a-f]{12}$ ]] || return 1
+  PG_LEN="$GD/oma-purge-len.$h"
+  for k in "$GD"/oma-purge-len*; do [[ -e $k && $k != "$PG_LEN" ]] && rm -rf "$k"; done   # (another rule's lengths)
+  mkdir -p "$PG_LEN" || return 1
+  (( $(find "$PG_LEN" -maxdepth 1 -type f | wc -l) <= PG_LEN_MAX )) || { rm -rf "$PG_LEN"; mkdir -p "$PG_LEN" || return 1; }
   last=$(cat "$lastf" 2> /dev/null) || last=""
   : > "$PG_DIR/paths"
   if [[ $last =~ ^[0-9a-f]{40}$ && $last != "$C0" ]]; then
@@ -1198,6 +1238,14 @@ purge_run() {
           [[ $line =~ ^(100644|100755)\ blob\ ([0-9a-f]{40})$'\t'(.+)$ ]] && on[${BASH_REMATCH[3]}]=${BASH_REMATCH[2]}
         done < "$PG_DIR/tree"
       fi
+      # main's blobs to measure this round, fetched together (pg_prefetch) before the candidates are judged one by one
+      : > "$PG_DIR/need"
+      while IFS=$'\t' read -r seq path blob len; do
+        mb=${on[$path]:-}
+        [[ -n $mb && $mb != "$blob" && $path == proofs/* && $len =~ ^[0-9]{1,9}$ && $mb =~ ^[0-9a-f]{40}$ ]] || continue
+        [[ -f $(pg_lendir)/$mb ]] || echo "$mb"
+      done < "$PG_DIR/cands.tsv" | sort -u > "$PG_DIR/need.tmp" && mv -f "$PG_DIR/need.tmp" "$PG_DIR/need"
+      pf=1; pg_prefetch || pf=0
       while IFS=$'\t' read -r seq path blob len; do
         [[ $seq =~ ^[1-9][0-9]{0,15}$ && $path =~ $SUB_RE && $blob =~ ^[0-9a-f]{40}$ ]] || continue
         mb=${on[$path]:-}; [[ -n $mb ]] || continue   # not on main as fetched: not confirmed
@@ -1206,6 +1254,8 @@ purge_run() {
         elif [[ $len =~ ^[0-9]{1,9}$ ]]; then
           # (out of time: what is confirmed so far is sent, without the cursors: the rest is offered again)
           (( ms_end - $(date +%s) >= 15 )) || { whole=0; break; }
+          # (main's blobs not fetched: not judged, the offer not whole; the statements and same blobs still confirmed)
+          (( pf )) || [[ -f $PG_LEN/$mb ]] || { whole=0; continue; }
           # (a proof not judged for want of time: as above, the offer not whole, its cursors not moved past it)
           res=$(pg_len "$mb" "$len") || { (( $? == 2 )) && { whole=0; break; }; continue; }
           [[ $res =~ ^not_shorter\ ([0-9]+)$ ]] || continue
@@ -2547,7 +2597,7 @@ defer_dependents
 # --- checks, one phase per kind (as tools/batch_pr.sh) ---------------------------------------------------------------
 with_files() {  # a tree of commit $1 plus the files whose indexes follow
   local base=$1; shift
-  local idx tree k=1 tries p
+  local idx tree k=1 tries p i mok=()
   idx=$(mktemp "$BC/index.XXXXXX") || return 1
   GIT_INDEX_FILE=$idx "${G[@]}" read-tree "$base" || { rm -f "$idx"; return 1; }
   for i in "$@"; do
@@ -2560,7 +2610,13 @@ with_files() {  # a tree of commit $1 plus the files whose indexes follow
   # tree; the blobs fetched by a try that failed are kept)
   tries=${SITE_TREE_TRIES:-3}; [[ $tries =~ ^[1-9]$ ]] || tries=3
   p=${SITE_TREE_RETRY_SECONDS:-10}; [[ $p =~ ^[0-9]{1,3}$ ]] || p=10
-  until tree=$(GIT_INDEX_FILE=$idx "${G[@]}" write-tree); do
+  # (LAND_TREE=1, a landing's commit: only pushed, never checked out here. Every other blob of its index is main's own,
+  # which GitHub has: --missing-ok, so nothing is fetched for them (as group_rebase in tools/batch_lib.sh); the landed
+  # files' own blobs are looked for first (one not here is fetched). The trees of the checks: as before)
+  if [[ ${LAND_TREE:-0} == 1 ]]; then
+    mok=(--missing-ok); for i in "$@"; do "${G[@]}" cat-file -e "${BLOB[$i]}" || { rm -f "$idx"; return 1; }; done
+  fi
+  until tree=$(GIT_INDEX_FILE=$idx "${G[@]}" write-tree "${mok[@]}"); do
     (( k < tries )) || { rm -f "$idx"; return 1; }
     log "the tree on ${base:0:12} could not be written (main's files not fetched?): try $(( k + 1 )) of $tries in $(( 10#$p * k )) s"
     sleep $(( 10#$p * k )); k=$(( k + 1 ))
@@ -2634,9 +2690,11 @@ TIP=$START; declare -A LATE=(); checked=0
 # (a function, run after the landing's definitions below: on the remote path, after remote_checks, on what is left to
 # check here; else on every file, as before)
 run_phases() {
-if (( NOLOCAL )); then   # (no Lean here: the checks here never start; whatever is left undecided goes back for a
+if (( NOLOCAL || ${r_early:-0} )); then   # (no Lean here: the checks here never start; whatever is left undecided goes back for a
   # hosted runner, never checked: an exit here instead would leave the claim to lapse, its files neither checked nor back)
-  log "SITE_NO_LOCAL_LEAN=1 ($nl_src): the checks here do not start"
+  # (r_early, tools/site_batch_remote.sh r_checked_early: the lane's next claim may be checking: the same, LCE1 P1)
+  if (( NOLOCAL )); then log "SITE_NO_LOCAL_LEAN=1 ($nl_src): the checks here do not start"
+  else log "the lane's overlap: this claim said its checks were over (r_checked_early): the checks here do not start"; fi
   for (( i = 0; i < N; i++ )); do
     [[ -z ${VERDICT[$i]} && -z ${WAIT[$i]:-} ]] && needs_hosted "$i" "${LOCALWHY[$i]:-not decided by the checking server}"
   done
@@ -2868,6 +2926,11 @@ plan() {  # $1 main as fetched: LANDED (indexes; only those in ONLY when it is s
         if (( fr == 2 )); then FLAGS_UNKNOWN=1; LANDED=(); return 0; fi
         if (( fr == 0 )); then block "$i" "its statement is flagged in review" 7200; continue; fi
       fi
+      # the problem's own catalogue file (an accepted proposal, or a physics problem with the Lean contract: the lint's
+      # extra problems, tools/lint.py) changed on main while it was checked: what the lint accepts may differ now
+      if [[ $p == statements/* || $p == reductions/* || $p == proofs/* ]] && catalogue_changed "$p" "$changed"; then
+        keep_place "$i" "its problem's catalogue file changed on main while it was checked: checked again"; continue
+      fi
       if pre=$(prerequisite_of "$p"); then
         if [[ -n ${LAND[$pre]:-} ]]; then :
         elif [[ -n ${UNK[$pre]:-} ]]; then keep_place "$i" "whether $pre is on main could not be read: tried again"; continue
@@ -3068,10 +3131,11 @@ yield_capped() {  # 0 while this landing may still wait for the merger's turn: S
 yield_stamp() { (( ${yield_t0:-0} > 0 )) || yield_t0=$(date +%s); }   # (the landing's first wait for the merger's turn)
 lu_fetch() {  # main fetched into refs/batch/main (BATCH_MAIN_REF), cut at land_until (none set: as before, no limit of its own)
   local w
+  main_tips
   merger_t0=$(date +%s)   # (the look's start: tools/batch_lib.sh merger_yield_for)
   if (( land_until > 0 )); then w=$(lu_cap 120); (( w >= 1 )) || return 1
-    timeout -k 2 "$w" "${G[@]}" fetch -q --no-tags origin "+refs/heads/main:${BATCH_MAIN_REF:-refs/batch/main}"
-  else "${G[@]}" fetch -q --no-tags origin "+refs/heads/main:${BATCH_MAIN_REF:-refs/batch/main}"; fi
+    timeout -k 2 "$w" "${G[@]}" fetch -q --no-tags "${MAIN_TIPS[@]}" origin "+refs/heads/main:${BATCH_MAIN_REF:-refs/batch/main}"
+  else "${G[@]}" fetch -q --no-tags "${MAIN_TIPS[@]}" origin "+refs/heads/main:${BATCH_MAIN_REF:-refs/batch/main}"; fi
 }
 # retip (land_accepted, right before a push): main moved since this landing was planned (the plan's renewal, review
 # flags and checks take tens of seconds; the merger and the other lanes push to main every few seconds, so the push of
@@ -3085,8 +3149,9 @@ lu_fetch() {  # main fetched into refs/batch/main (BATCH_MAIN_REF), cut at land_
 # on a main that went back it would bring back what was removed), the caller plans again.
 retip() {
   local new ch i p pre watch=$'content/open_review.json\ncontent/community_review.json' t c rc w
+  main_tips
   if (( land_until > 0 )); then lu_fetch 2> "${OVL_GE:-/dev/null}" || { { [[ ${OVL_GE:-/dev/null} == /dev/null ]] || ovl_gitwarn; }; return 1; }
-  else timeout -k 2 30 "${G[@]}" fetch -q --no-tags origin "+refs/heads/main:${BATCH_MAIN_REF:-refs/batch/main}" 2> "${OVL_GE:-/dev/null}" || { { [[ ${OVL_GE:-/dev/null} == /dev/null ]] || ovl_gitwarn; }; return 1; }; fi
+  else timeout -k 2 30 "${G[@]}" fetch -q --no-tags "${MAIN_TIPS[@]}" origin "+refs/heads/main:${BATCH_MAIN_REF:-refs/batch/main}" 2> "${OVL_GE:-/dev/null}" || { { [[ ${OVL_GE:-/dev/null} == /dev/null ]] || ovl_gitwarn; }; return 1; }; fi
   { [[ ${OVL_GE:-/dev/null} == /dev/null ]] || ovl_gitwarn; }
   new=$("${G[@]}" rev-parse -q --verify ${BATCH_MAIN_REF:-refs/batch/main}) || return 1
   [[ $new != "$LIVE" ]] || return 0
@@ -3105,13 +3170,13 @@ retip() {
     if [[ -n ${ENVC[$i]:-} ]] && land_stop_at "$new"; then log "main moved since the plan, and has the land audit stop ($LAND_STOP_FILE): planned again"; return 2; fi
   done
   for i in "${LANDED[@]}"; do
-    p=${PATHS[$i]}; watch+=$'\n'"$p"
+    p=${PATHS[$i]}; watch+=$'\n'"$p"$'\n'"$(catalogue_files "$p")"
     while pre=$(prerequisite_of "$p"); do watch+=$'\n'"$pre"; p=$pre; done
   done
   rc=0; grep -qxF -f <(printf '%s\n' "$watch") <<< "$ch" || rc=$?
   if (( rc == 0 )); then log "main moved since the plan, on a path of this landing: planned again"; return 2; fi
   (( rc == 1 )) || { log "main moved since the plan, its paths could not be compared: planned again"; return 2; }
-  t=$(with_files "$new" "${LANDED[@]}") || return 2
+  t=$(LAND_TREE=1 with_files "$new" "${LANDED[@]}") || return 2
   c=$(GIT_AUTHOR_NAME=$BOT_NAME GIT_AUTHOR_EMAIL=$BOT_EMAIL GIT_COMMITTER_NAME=$BOT_NAME GIT_COMMITTER_EMAIL=$BOT_EMAIL \
        "${G[@]}" commit-tree "$t" -p "$new" -m "$(message)") || return 2
   [[ $SPLIT != land ]] || split_diff_ok "$new" "$c" "${LANDED[@]}" || return 2
@@ -3419,7 +3484,7 @@ lane_land_site() {
       done
     fi
     if (( again )); then continue; fi
-    t=$(with_files "$LIVE" "${LANDED[@]}") || die "cannot build the landing commit"
+    t=$(LAND_TREE=1 with_files "$LIVE" "${LANDED[@]}") || die "cannot build the landing commit"
     c=$(GIT_AUTHOR_NAME=$BOT_NAME GIT_AUTHOR_EMAIL=$BOT_EMAIL GIT_COMMITTER_NAME=$BOT_NAME GIT_COMMITTER_EMAIL=$BOT_EMAIL \
          "${G[@]}" commit-tree "$t" -p "$LIVE" -m "$(message)") || die "cannot commit"
     [[ $SPLIT != land ]] || split_diff_ok "$LIVE" "$c" "${LANDED[@]}" || die "the landing commit is not exactly the gated files: nothing offered"
@@ -3640,7 +3705,7 @@ if (( has_accepted )); then
       done
       (( lo )) && continue
     fi
-    tree=$(with_files "$LIVE" "${LANDED[@]}") || die "cannot build the landing commit"
+    tree=$(LAND_TREE=1 with_files "$LIVE" "${LANDED[@]}") || die "cannot build the landing commit"
     C=$(GIT_AUTHOR_NAME=$BOT_NAME GIT_AUTHOR_EMAIL=$BOT_EMAIL GIT_COMMITTER_NAME=$BOT_NAME GIT_COMMITTER_EMAIL=$BOT_EMAIL \
          "${G[@]}" commit-tree "$tree" -p "$LIVE" -m "$(message)") || die "cannot commit"
     # (SITE_SPLIT=land: the commit's diff against main, checked before it is pushed: the gated files, added (a replacing
@@ -3806,7 +3871,7 @@ if [[ $SPLIT == land ]] && (( deadline > SPLIT_SETTLE )); then land_until=$(( de
 # (SITE_LAND_WAIT_MAX: the landing's bound from here, the end of the checks; land_wait_over)
 [[ -n $SPLIT ]] || LAND_WAIT_T0=$(date +%s)
 # (the lane's overlap: the checks are over, the lane may claim its next; this landing waits for the previous claim's)
-ovl_mark "${SITE_CHECKED_FILE:-}"
+[[ -n ${SITE_CHECKED_FILE:-} && -e $SITE_CHECKED_FILE ]] || ovl_mark "${SITE_CHECKED_FILE:-}"   # (said already: r_checked_early)
 LAND_FINAL=1; land_accepted; LAND_FINAL=0
 ovl_mark "${SITE_LANDED_FILE:-}"   # (the next claim of the lane may land now: this landing pushes nothing more)
 LAND_WAIT_T0=0
