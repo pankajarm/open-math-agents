@@ -1,46 +1,41 @@
 import OMAStatements.S_mo_388985
 import Mathlib
 
-namespace OMA.W3001b
+namespace OMA.P388985
 
 open OMA.S_mo_388985
 
-theorem aux :
-    ∀ (U : Set Spacetime), IsOpen U →
-    ∀ (star : Spacetime → (Fiber 2 ≃ₗ[ℝ] Fiber 2)),
-      (∀ x ∈ U, ∀ b : Fiber 2, star x (star x b) = -b) →
-    ∀ (A V : Form 1), ContDiffOn ℝ 2 A U → ContDiffOn ℝ 2 V U →
-    ∀ (F : Form 2) (Kₑ Kₘ : Form 3),
-      Set.EqOn F (extDerivWithin A U) U →
-      Set.EqOn F (fun x ↦ star x (extDerivWithin V U x)) U →
-      Set.EqOn (extDerivWithin F U) Kₘ U →
-      Set.EqOn (extDerivWithin (fun x ↦ star x (F x)) U) Kₑ U →
-      Set.EqOn Kₑ 0 U ∧ Set.EqOn Kₘ 0 U := by
-  intro U hU star hstar A V hA hV F Ke Km hFA hFV hKm hKe
-  have hUD : UniqueDiffOn ℝ U := hU.uniqueDiffOn
-  have hcl : ∀ x ∈ U, x ∈ closure (interior U) := by
-    intro x hx
-    rw [hU.interior_eq]
-    exact subset_closure hx
+theorem sources_vanish (W : Set Pt) (hW : IsOpen W) (hs : Pt → (Covec 2 ≃ₗ[ℝ] Covec 2))
+    (hstar : LorentzStar W hs) (A V : KForm 1)
+    (hA : ContDiffOn ℝ 2 A W) (hV : ContDiffOn ℝ 2 V W)
+    (F : KForm 2) (Je Jm : KForm 3)
+    (hpot : DualPotentials W hs A V F) (hmax : MaxwellWithSources W hs F Je Jm) :
+    (∀ p ∈ W, Je p = 0) ∧ (∀ p ∈ W, Jm p = 0) := by
+  obtain ⟨hFA, hFV⟩ := hpot
+  obtain ⟨hJm, hJe⟩ := hmax
+  have hUD : UniqueDiffOn ℝ W := hW.uniqueDiffOn
+  have hcl : ∀ p ∈ W, p ∈ closure (interior W) := by
+    intro p hp
+    rw [hW.interior_eq]
+    exact subset_closure hp
   have hr : minSmoothness ℝ 2 ≤ (2 : WithTop ℕ∞) := by simp
   constructor
-  · intro x hx
-    have h1 : Set.EqOn (fun y ↦ star y (F y)) ((-1 : ℝ) • extDerivWithin V U) U := by
-      intro y hy
+  · intro p hp
+    -- on W, the dual field strength is minus dV, whose exterior derivative vanishes
+    have h1 : Set.EqOn (fun q => hs q (F q)) ((-1 : ℝ) • extDerivWithin V W) W := by
+      intro q hq
       simp only [Pi.smul_apply, neg_one_smul]
-      rw [hFV hy]
-      exact hstar y hy _
-    rw [← hKe hx, extDerivWithin_congr' h1 hx,
-      extDerivWithin_smul _ _ (hUD.uniqueDiffWithinAt hx),
-      extDerivWithin_extDerivWithin_apply (hV.contDiffWithinAt hx) hr hUD (hcl x hx) hx,
+      rw [hFV q hq]
+      exact hstar q hq _
+    rw [← hJe p hp, extDerivWithin_congr' h1 hp,
+      extDerivWithin_smul _ _ (hUD.uniqueDiffWithinAt hp),
+      extDerivWithin_extDerivWithin_apply (hV.contDiffWithinAt hp) hr hUD (hcl p hp) hp,
       smul_zero]
-    rfl
-  · intro x hx
-    rw [← hKm hx, extDerivWithin_congr' hFA hx,
-      extDerivWithin_extDerivWithin_apply (hA.contDiffWithinAt hx) hr hUD (hcl x hx) hx]
-    rfl
+  · intro p hp
+    have h2 : Set.EqOn F (extDerivWithin A W) W := fun q hq => hFA q hq
+    rw [← hJm p hp, extDerivWithin_congr' h2 hp,
+      extDerivWithin_extDerivWithin_apply (hA.contDiffWithinAt hp) hr hUD (hcl p hp) hp]
 
-end OMA.W3001b
+end OMA.P388985
 
-theorem OMA.solution : type_of% @OMA.S_mo_388985.main := OMA.W3001b.aux
-
+theorem OMA.solution : type_of% @OMA.S_mo_388985.main := OMA.P388985.sources_vanish
