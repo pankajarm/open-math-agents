@@ -2,7 +2,7 @@ import OMAStatements.S_mo_56728
 import Mathlib
 -- Credit: @pankajarm
 
-namespace X229w1C
+namespace OMA.S_mo_56728.Pf
 open OMA.S_mo_56728
 
 /-- Semantic tail predicate. -/
@@ -10,51 +10,51 @@ def TailP {V : Type} (R : V → V → Prop) : ℕ → V → Prop
   | 0, a => ¬ R a a ∧ ¬ ∃ b, R a b
   | n + 1, a => ∃ b, ¬ R b b ∧ R a b ∧ TailP R n b
 
-theorem third_ne : ∀ u v : Fin 3, thirdVar u v ≠ u ∧ thirdVar u v ≠ v := by decide
+theorem third_ne : ∀ u v : Fin 3, spareVar u v ≠ u ∧ spareVar u v ≠ v := by decide
 
-theorem other_ne : ∀ u : Fin 3, otherVar u ≠ u := by decide
+theorem other_ne : ∀ u : Fin 3, nextVar u ≠ u := by decide
 
 theorem tail_eval {V : Type} (R : V → V → Prop) : ∀ (n : ℕ) (u v : Fin 3) (ρ : Fin 3 → V),
-    u ≠ v → (evalBin R ρ (tailFormula n u v) ↔ TailP R n (ρ u))
+    u ≠ v → (PureFml.holds R ρ (chainTo n u v) ↔ TailP R n (ρ u))
   | 0, u, v, ρ, huv => by
-    simp only [tailFormula, evalBin, TailP, Function.update_self,
+    simp only [chainTo, PureFml.holds, TailP, Function.update_self,
       Function.update_of_ne huv]
   | n + 1, u, v, ρ, huv => by
-    simp only [tailFormula, evalBin, TailP]
+    simp only [chainTo, PureFml.holds, TailP]
     refine exists_congr (fun a => ?_)
     rw [tail_eval R n v u _ (Ne.symm huv)]
     simp only [Function.update_self, Function.update_of_ne huv]
 
 theorem edge_eval {V : Type} (R : V → V → Prop) (u v : Fin 3) (ρ : Fin 3 → V) :
-    evalBin R ρ (edgeFormula u v) ↔ ∃ w, ¬ R w w ∧ R (ρ u) w ∧ R w (ρ v) := by
+    PureFml.holds R ρ (viaWitness u v) ↔ ∃ w, ¬ R w w ∧ R (ρ u) w ∧ R w (ρ v) := by
   obtain ⟨h1, h2⟩ := third_ne u v
-  simp only [edgeFormula, evalBin, Function.update_self, Function.update_of_ne h1.symm,
+  simp only [viaWitness, PureFml.holds, Function.update_self, Function.update_of_ne h1.symm,
     Function.update_of_ne h2.symm]
 
 /-! Reverse direction: looped-vertex subtype. -/
 
 theorem rev_agree {V : Type} (R : V → V → Prop) :
-    ∀ (φ : FO3BinUn) (ρ : Fin 3 → {x // R x x}),
-      evalBin R (fun i => (ρ i).1) (transInner φ) ↔
-        evalBinUn (fun a b : {x // R x x} => ∃ w, ¬ R w w ∧ R a.1 w ∧ R w b.1)
+    ∀ (φ : MixFml) (ρ : Fin 3 → {x // R x x}),
+      PureFml.holds R (fun i => (ρ i).1) (relativize φ) ↔
+        MixFml.holds (fun a b : {x // R x x} => ∃ w, ¬ R w w ∧ R a.1 w ∧ R w b.1)
           (fun k a => TailP R (k + 2) a.1) ρ φ
-  | .rel u v, ρ => by
-    simp only [transInner, evalBinUn]; exact edge_eval R u v _
-  | .un k u, ρ => by
-    simp only [transInner, evalBinUn]
-    exact tail_eval R (k + 2) u (otherVar u) _ (other_ne u).symm
-  | .not φ, ρ => by
-    simp only [transInner, evalBin, evalBinUn, rev_agree R φ ρ]
-  | .and φ ψ, ρ => by
-    simp only [transInner, evalBin, evalBinUn, rev_agree R φ ρ, rev_agree R ψ ρ]
-  | .ex v φ, ρ => by
+  | .atomE u v, ρ => by
+    simp only [relativize, MixFml.holds]; exact edge_eval R u v _
+  | .atomP k u, ρ => by
+    simp only [relativize, MixFml.holds]
+    exact tail_eval R (k + 2) u (nextVar u) _ (other_ne u).symm
+  | .neg φ, ρ => by
+    simp only [relativize, PureFml.holds, MixFml.holds, rev_agree R φ ρ]
+  | .conj φ ψ, ρ => by
+    simp only [relativize, PureFml.holds, MixFml.holds, rev_agree R φ ρ, rev_agree R ψ ρ]
+  | .exi v φ, ρ => by
     have hupd : ∀ a : {x // R x x},
         Function.update (fun i => (ρ i).1) v a.1 = (fun i => (Function.update ρ v a i).1) := by
       intro a; funext i
       by_cases hi : i = v
       · subst hi; simp
       · simp [Function.update_of_ne hi]
-    simp only [transInner, evalBin, evalBinUn, Function.update_self]
+    simp only [relativize, PureFml.holds, MixFml.holds, Function.update_self]
     constructor
     · rintro ⟨x, hx, h⟩
       refine ⟨⟨x, hx⟩, (rev_agree R φ _).mp ?_⟩
@@ -63,9 +63,9 @@ theorem rev_agree {V : Type} (R : V → V → Prop) :
       refine ⟨a.1, a.2, ?_⟩
       rw [hupd a]; exact (rev_agree R φ _).mpr h
 
-theorem loops_of_sat {V : Type} (R : V → V → Prop) (ρ : Fin 3 → V) (φ : FO3BinUn)
-    (h : evalBin R ρ (translateSat φ)) : (∀ i, R (ρ i) (ρ i)) ∧ evalBin R ρ (transInner φ) := by
-  simp only [translateSat, evalBin] at h
+theorem loops_of_sat {V : Type} (R : V → V → Prop) (ρ : Fin 3 → V) (φ : MixFml)
+    (h : PureFml.holds R ρ (toPure φ)) : (∀ i, R (ρ i) (ρ i)) ∧ PureFml.holds R ρ (relativize φ) := by
+  simp only [toPure, PureFml.holds] at h
   obtain ⟨h0, h1, h2, h3⟩ := h
   refine ⟨fun i => ?_, h3⟩
   fin_cases i
@@ -166,18 +166,18 @@ theorem tail_start (a : A) (k : ℕ) (hk : k < B) :
 end fwd
 
 /-- Largest unary-predicate index occurring in a formula. -/
-def maxIdx : FO3BinUn → ℕ
-  | .rel _ _ => 0
-  | .un k _ => k
-  | .not φ => maxIdx φ
-  | .and φ ψ => max (maxIdx φ) (maxIdx ψ)
-  | .ex _ φ => maxIdx φ
+def maxIdx : MixFml → ℕ
+  | .atomE _ _ => 0
+  | .atomP k _ => k
+  | .neg φ => maxIdx φ
+  | .conj φ ψ => max (maxIdx φ) (maxIdx ψ)
+  | .exi _ φ => maxIdx φ
 
 theorem fwd_agree {A : Type} {B : ℕ} (E : A → A → Prop) (P : ℕ → A → Prop) :
-    ∀ (φ : FO3BinUn), maxIdx φ < B → ∀ ρ : Fin 3 → A,
-      (evalBin (Rm (B := B) E P) (fun i => .inl (ρ i)) (transInner φ) ↔ evalBinUn E P ρ φ)
-  | .rel u v, _, ρ => by
-    simp only [transInner, evalBinUn]
+    ∀ (φ : MixFml), maxIdx φ < B → ∀ ρ : Fin 3 → A,
+      (PureFml.holds (Rm (B := B) E P) (fun i => .inl (ρ i)) (relativize φ) ↔ MixFml.holds E P ρ φ)
+  | .atomE u v, _, ρ => by
+    simp only [relativize, MixFml.holds]
     rw [edge_eval]
     constructor
     · rintro ⟨w, hw, h1, h2⟩
@@ -189,25 +189,25 @@ theorem fwd_agree {A : Type} {B : ℕ} (E : A → A → Prop) (P : ℕ → A →
       · simp [Rm] at h2
     · intro he
       refine ⟨.inr (.inl (ρ u, ρ v)), by simp [Rm], by simp [Rm], by simp [Rm, he]⟩
-  | .un k u, hB, ρ => by
-    simp only [transInner, evalBinUn]
-    rw [tail_eval _ (k + 2) u (otherVar u) _ (other_ne u).symm]
+  | .atomP k u, hB, ρ => by
+    simp only [relativize, MixFml.holds]
+    rw [tail_eval _ (k + 2) u (nextVar u) _ (other_ne u).symm]
     exact tail_start E P (ρ u) k (by simp [maxIdx] at hB; omega)
-  | .not φ, hB, ρ => by
-    simp only [transInner, evalBin, evalBinUn, fwd_agree E P φ hB ρ]
-  | .and φ ψ, hB, ρ => by
+  | .neg φ, hB, ρ => by
+    simp only [relativize, PureFml.holds, MixFml.holds, fwd_agree E P φ hB ρ]
+  | .conj φ ψ, hB, ρ => by
     simp only [maxIdx] at hB
     have h1 : maxIdx φ < B := lt_of_le_of_lt (le_max_left _ _) hB
     have h2 : maxIdx ψ < B := lt_of_le_of_lt (le_max_right _ _) hB
-    simp only [transInner, evalBin, evalBinUn, fwd_agree E P φ h1 ρ, fwd_agree E P ψ h2 ρ]
-  | .ex v φ, hB, ρ => by
+    simp only [relativize, PureFml.holds, MixFml.holds, fwd_agree E P φ h1 ρ, fwd_agree E P ψ h2 ρ]
+  | .exi v φ, hB, ρ => by
     have hupd : ∀ a : A, Function.update (fun i => (Sum.inl (ρ i) : Vx A B)) v (.inl a) =
         (fun i => .inl (Function.update ρ v a i)) := by
       intro a; funext i
       by_cases hi : i = v
       · subst hi; simp
       · simp [Function.update_of_ne hi]
-    simp only [transInner, evalBin, evalBinUn, Function.update_self]
+    simp only [relativize, PureFml.holds, MixFml.holds, Function.update_self]
     constructor
     · rintro ⟨x, hx, h⟩
       obtain ⟨a, rfl⟩ := (Rm_loop E P x).mp hx
@@ -218,20 +218,20 @@ theorem fwd_agree {A : Type} {B : ℕ} (E : A → A → Prop) (P : ℕ → A →
       rw [hupd a]; exact (fwd_agree E P φ hB _).mpr h
 
 theorem fwd_sat {A : Type} (E : A → A → Prop) (P : ℕ → A → Prop) (ρ : Fin 3 → A)
-    (φ : FO3BinUn) (h : evalBinUn E P ρ φ) :
-    evalBin (Rm (B := maxIdx φ + 1) E P) (fun i => .inl (ρ i)) (translateSat φ) := by
-  simp only [translateSat, evalBin]
+    (φ : MixFml) (h : MixFml.holds E P ρ φ) :
+    PureFml.holds (Rm (B := maxIdx φ + 1) E P) (fun i => .inl (ρ i)) (toPure φ) := by
+  simp only [toPure, PureFml.holds]
   exact ⟨by simp [Rm], by simp [Rm], by simp [Rm], (fwd_agree E P φ (by omega) ρ).mpr h⟩
 
-theorem rev_sat {V : Type} (R : V → V → Prop) (ρ : Fin 3 → V) (φ : FO3BinUn)
-    (h : evalBin R ρ (translateSat φ)) :
+theorem rev_sat {V : Type} (R : V → V → Prop) (ρ : Fin 3 → V) (φ : MixFml)
+    (h : PureFml.holds R ρ (toPure φ)) :
     ∃ hl : ∀ i, R (ρ i) (ρ i),
-      evalBinUn (fun a b : {x // R x x} => ∃ w, ¬ R w w ∧ R a.1 w ∧ R w b.1)
+      MixFml.holds (fun a b : {x // R x x} => ∃ w, ¬ R w w ∧ R a.1 w ∧ R w b.1)
         (fun k a => TailP R (k + 2) a.1) (fun i => ⟨ρ i, hl i⟩) φ := by
   obtain ⟨hl, h'⟩ := loops_of_sat R ρ φ h
   exact ⟨hl, (rev_agree R φ (fun i => ⟨ρ i, hl i⟩)).mp h'⟩
 
-theorem sat_iff (φ : FO3BinUn) : SatBinUn φ ↔ SatBin (translateSat φ) := by
+theorem sat_iff (φ : MixFml) : MixFml.Satisfiable φ ↔ PureFml.Satisfiable (toPure φ) := by
   constructor
   · rintro ⟨A, _, E, P, ρ, h⟩
     exact ⟨Vx A (maxIdx φ + 1), ⟨.inl (ρ 0)⟩, Rm E P, _, fwd_sat E P ρ φ h⟩
@@ -239,7 +239,7 @@ theorem sat_iff (φ : FO3BinUn) : SatBinUn φ ↔ SatBin (translateSat φ) := by
     obtain ⟨hl, h'⟩ := rev_sat R ρ φ h
     exact ⟨{x // R x x}, ⟨⟨ρ 0, hl 0⟩⟩, _, _, _, h'⟩
 
-theorem finsat_iff (φ : FO3BinUn) : FinSatBinUn φ ↔ FinSatBin (translateSat φ) := by
+theorem finsat_iff (φ : MixFml) : MixFml.FinSatisfiable φ ↔ PureFml.FinSatisfiable (toPure φ) := by
   constructor
   · rintro ⟨A, _, _, E, P, ρ, h⟩
     exact ⟨Vx A (maxIdx φ + 1), inferInstance, ⟨.inl (ρ 0)⟩, Rm E P, _, fwd_sat E P ρ φ h⟩
@@ -247,14 +247,14 @@ theorem finsat_iff (φ : FO3BinUn) : FinSatBinUn φ ↔ FinSatBin (translateSat 
     obtain ⟨hl, h'⟩ := rev_sat R ρ φ h
     exact ⟨{x // R x x}, Fintype.ofFinite _, ⟨⟨ρ 0, hl 0⟩⟩, _, _, _, h'⟩
 
-theorem validBin_not (ψ : FO3Bin) : ValidBin (.not ψ) ↔ ¬ SatBin ψ := by
+theorem validBin_not (ψ : PureFml) : PureFml.Valid (.neg ψ) ↔ ¬ PureFml.Satisfiable ψ := by
   constructor
   · rintro h ⟨A, _, R, ρ, hs⟩
     exact h A R ρ hs
   · intro h A _ R ρ hs
     exact h ⟨A, inferInstance, R, ρ, hs⟩
 
-theorem validBinUn_iff (φ : FO3BinUn) : ValidBinUn φ ↔ ¬ SatBinUn (.not φ) := by
+theorem validBinUn_iff (φ : MixFml) : MixFml.Valid φ ↔ ¬ MixFml.Satisfiable (.neg φ) := by
   constructor
   · rintro h ⟨A, _, E, P, ρ, hs⟩
     exact hs (h A E P ρ)
@@ -262,24 +262,24 @@ theorem validBinUn_iff (φ : FO3BinUn) : ValidBinUn φ ↔ ¬ SatBinUn (.not φ)
     by_contra hs
     exact h ⟨A, inferInstance, E, P, ρ, hs⟩
 
-theorem valid_iff (φ : FO3BinUn) : ValidBinUn φ ↔ ValidBin (translateValid φ) := by
+theorem valid_iff (φ : MixFml) : MixFml.Valid φ ↔ PureFml.Valid (toPureValid φ) := by
   rw [validBinUn_iff, sat_iff]
   exact (validBin_not _).symm
 
 theorem embed_eval {A : Type} (E : A → A → Prop) (P : ℕ → A → Prop) :
-    ∀ (ψ : FO3Bin) (ρ : Fin 3 → A), evalBinUn E P ρ (embedBin ψ) ↔ evalBin E ρ ψ
-  | .rel u v, ρ => by simp only [embedBin, evalBinUn, evalBin]
-  | .not φ, ρ => by simp only [embedBin, evalBinUn, evalBin, embed_eval E P φ ρ]
-  | .and φ ψ, ρ => by
-    simp only [embedBin, evalBinUn, evalBin, embed_eval E P φ ρ, embed_eval E P ψ ρ]
-  | .ex v φ, ρ => by
-    simp only [embedBin, evalBinUn, evalBin]
+    ∀ (ψ : PureFml) (ρ : Fin 3 → A), MixFml.holds E P ρ (liftPure ψ) ↔ PureFml.holds E ρ ψ
+  | .atomR u v, ρ => by simp only [liftPure, MixFml.holds, PureFml.holds]
+  | .neg φ, ρ => by simp only [liftPure, MixFml.holds, PureFml.holds, embed_eval E P φ ρ]
+  | .conj φ ψ, ρ => by
+    simp only [liftPure, MixFml.holds, PureFml.holds, embed_eval E P φ ρ, embed_eval E P ψ ρ]
+  | .exi v φ, ρ => by
+    simp only [liftPure, MixFml.holds, PureFml.holds]
     exact exists_congr (fun a => embed_eval E P φ _)
 
-theorem embed_part (ψ : FO3Bin) :
-    (SatBin ψ ↔ SatBinUn (embedBin ψ)) ∧
-      (FinSatBin ψ ↔ FinSatBinUn (embedBin ψ)) ∧
-      (ValidBin ψ ↔ ValidBinUn (embedBin ψ)) := by
+theorem embed_part (ψ : PureFml) :
+    (PureFml.Satisfiable ψ ↔ MixFml.Satisfiable (liftPure ψ)) ∧
+      (PureFml.FinSatisfiable ψ ↔ MixFml.FinSatisfiable (liftPure ψ)) ∧
+      (PureFml.Valid ψ ↔ MixFml.Valid (liftPure ψ)) := by
   refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
   · rintro ⟨A, hn, R, ρ, h⟩
     exact ⟨A, hn, R, fun _ _ => True, ρ, (embed_eval R _ ψ ρ).mpr h⟩
@@ -297,6 +297,6 @@ theorem embed_part (ψ : FO3Bin) :
 theorem final : type_of% @OMA.S_mo_56728.main :=
   ⟨sat_iff, finsat_iff, valid_iff, embed_part⟩
 
-end X229w1C
+end OMA.S_mo_56728.Pf
 
-theorem OMA.solution : type_of% @OMA.S_mo_56728.main := X229w1C.final
+theorem OMA.solution : type_of% @OMA.S_mo_56728.main := OMA.S_mo_56728.Pf.final
