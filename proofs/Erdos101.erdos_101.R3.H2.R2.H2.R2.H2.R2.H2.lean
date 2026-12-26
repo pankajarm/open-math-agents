@@ -10,10 +10,12 @@ points of `U`, and restrict `NonCollinearFor 5` from `T` to `U ⊆ T`.
 Credit: @DPS0340
 -/
 
+namespace Proof45778R2H2
 
 open EuclideanGeometry
 open scoped Classical
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R2.H2 := by
+
+theorem h2 : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R2.H2 := by
   intro T B hcap
   dsimp only
   intro hcap2 h4dist
@@ -42,3 +44,8 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R2.H2 := by
     intro S hSU hcard
     exact hcap S (hSU.trans (Finset.coe_subset.mpr Finset.sdiff_subset)) hcard
   exact ⟨hUcov, hUnc⟩
+
+end Proof45778R2H2
+
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R2.H2 :=
+  Proof45778R2H2.h2

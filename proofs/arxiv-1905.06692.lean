@@ -69,15 +69,19 @@ theorem maximal_image {c : Set Point} (hc : IsMaxChain (· ≤ ·) c) :
     have hchain : IsChain (· ≤ ·) (insert x c) := by
       apply hc.1.insert
       intro y hy _
-      rcases lt_or_gt_of_ne (fun he => hmiss ⟨y, hy, he⟩) with h | h
+      have hne : rank y ≠ rank x := fun he => hmiss ⟨y, hy, he⟩
+      rcases lt_or_gt_of_ne hne with h | h
       · exact Or.inr (Or.inr h)
       · exact Or.inl (Or.inr h)
-    exact hmiss ⟨x, (hc.2 hchain (Set.subset_insert x c)).symm ▸ Set.mem_insert x c, rfl⟩
+    have he := hc.2 hchain (Set.subset_insert x c)
+    exact hmiss ⟨x, he.symm ▸ Set.mem_insert x c, rfl⟩
 
 theorem graded : IsGraded Point := by
   intro c d hc hd
-  rw [← (rank_injective_on_chain hc.1).ncard_image, maximal_image hc, ← maximal_image hd,
-    (rank_injective_on_chain hd.1).ncard_image]
+  calc
+    c.ncard = (rank '' c).ncard := (rank_injective_on_chain hc.1).ncard_image.symm
+    _ = (rank '' d).ncard := by rw [maximal_image hc, maximal_image hd]
+    _ = d.ncard := (rank_injective_on_chain hd.1).ncard_image
 
 instance : DecidableLT Point := fun x y =>
   inferInstanceAs (Decidable (x ≤ y ∧ ¬ y ≤ x))
@@ -122,11 +126,14 @@ theorem sperner : StronglySperner rank := by
   choose r hr using fun j => antichain_level (hA j)
   let S := Finset.univ.image r
   let layer := fun i => Finset.univ.filter (fun x : Point => rank x = i)
-  refine ⟨S, Finset.card_image_le.trans (by simp), ?_⟩
-  exact (Finset.card_le_card (fun x hx =>
-    let ⟨j, _, hj⟩ := Finset.mem_biUnion.mp hx
-    Finset.mem_biUnion.mpr ⟨r j, Finset.mem_image_of_mem r (Finset.mem_univ j),
-      Finset.mem_filter.mpr ⟨Finset.mem_univ x, hr j x hj⟩⟩)).trans Finset.card_biUnion_le
+  refine ⟨S, ?_, ?_⟩
+  · exact Finset.card_image_le.trans (by simp)
+  · have hsub : Finset.univ.biUnion A ⊆ S.biUnion layer := by
+      intro x hx
+      obtain ⟨j, _, hj⟩ := Finset.mem_biUnion.mp hx
+      exact Finset.mem_biUnion.mpr ⟨r j, Finset.mem_image_of_mem r (Finset.mem_univ j),
+        Finset.mem_filter.mpr ⟨Finset.mem_univ x, hr j x hj⟩⟩
+    exact (Finset.card_le_card hsub).trans Finset.card_biUnion_le
 
 theorem peck : IsPeck Point := ⟨rank, ranked, symmetric, unimodal, sperner⟩
 
@@ -160,7 +167,12 @@ theorem antichainPolynomial :
   have he : (Finset.univ.filter fun s : Finset Point => IsAntichain (· ≤ ·) (s : Set Point))
       = antiSets := by
     ext s
-    simp [antiSets, enumerableAntichain, IsAntichain, Set.Pairwise]
+    simp only [antiSets, Finset.mem_filter, Finset.mem_univ, true_and]
+    constructor
+    · intro h x hx y hy hxy
+      exact h hx hy hxy
+    · intro h x hx y hy hxy
+      exact h x hx y hy hxy
   rw [antichainPoly, he, Finset.sum_eq_multiset_sum]
   change ((antiSets.val.map ((fun n : ℕ => (X : Polynomial ℕ) ^ n) ∘ Finset.card)).sum) = _
   rw [← Multiset.map_map, antiSizes]
@@ -174,8 +186,8 @@ theorem antichainDegree : (antichainPoly Point).natDegree = 4 := by
 theorem fails : ¬ LogConcave (antichainPoly Point) := by
   intro h
   have hf := h 2 (by decide) (by rw [antichainDegree]; decide)
-  norm_num [antichainPolynomial, coeff_add, coeff_C_mul_X, coeff_C_mul_X_pow, coeff_X_pow,
-    coeff_X, coeff_one] at hf
+  rw [antichainPolynomial] at hf
+  norm_num [coeff_add, coeff_C_mul_X, coeff_C_mul_X_pow, coeff_X_pow, coeff_X, coeff_one] at hf
 
 end ARXIV190506692
 

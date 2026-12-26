@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a299017
+import Mathlib.Tactic
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a299017.main) := by
   rintro ⟨_, _, i, _, _, f, r⟩

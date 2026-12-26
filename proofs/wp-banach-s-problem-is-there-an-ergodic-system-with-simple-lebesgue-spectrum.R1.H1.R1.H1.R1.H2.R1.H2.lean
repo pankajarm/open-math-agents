@@ -1,4 +1,5 @@
 import OMAReductions.R_wp_banach_s_problem_is_there_an_ergodic_system_with_simple_lebesgue_spectrum_R1_H1_R1_H1_R1_H2_R1
+-- Adapted from OpenAI openai/math @3344da59991ed94f9ba711217b29c1d760badfa6, Apache-2.0.
 import Mathlib
 namespace OAI
 noncomputable section
@@ -100,6 +101,8 @@ lemma packet_spectral_moment {φ : UnitAddCircle → UnitAddCircle} (hφ : Conti
   simp only [Pi.pow_apply,Function.comp_apply,Pi.smul_apply]
   rw [ENNReal.toReal_ofReal (sq_nonneg _),Complex.real_smul,mul_comm]
 end ThreeTorus
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 end OAI
@@ -156,6 +159,10 @@ lemma contDiff_periodize {f : ℝ → ℝ}
   filter_upwards [hs] with y hy
   exact finsum_eq_sum_of_support_subset _ hy
 end ThreeTorus
+namespace ThreeTorus
+open Set Function MeasureTheory
+open scoped Topology
+end ThreeTorus
 end
 end
 end OAI
@@ -166,6 +173,10 @@ open scoped Topology SchwartzMap FourierTransform Real
 open scoped Topology
 open MeasureTheory Set
 open scoped ENNReal Topology
+namespace ThreeTorus
+end ThreeTorus
+namespace ThreeTorus
+end ThreeTorus
 namespace ThreeTorus
 open Function
 def branchDensity (I : Set ℝ) (J g D q : ℝ → ℝ) (y : ℝ) : ℝ :=
@@ -244,6 +255,8 @@ lemma branchFamily_congr_branch {Ω : Type*} {C I : Set ℝ} {J : ℝ → ℝ} {
   · have hpi : p.1 ∉ J '' I := fun h => hp (him h)
     simp [branchFamily,hp,hpi]
 open scoped NNReal
+end ThreeTorus
+namespace ThreeTorus
 end ThreeTorus
 namespace ThreeTorus
 open Function
@@ -414,9 +427,31 @@ end ThreeTorus
 noncomputable section
 open Set Function Filter
 open scoped Topology NNReal
+namespace ThreeTorus
+end ThreeTorus
 noncomputable section
 open MeasureTheory Filter Set
 open scoped Topology NNReal
+namespace ThreeTorus
+end ThreeTorus
+namespace ThreeTorus
+end ThreeTorus
+namespace ThreeTorus
+end ThreeTorus
+namespace ThreeTorus
+end ThreeTorus
+namespace ThreeTorus
+open MeasureTheory Set Function Filter
+open scoped Topology
+end ThreeTorus
+namespace ThreeTorus
+open MeasureTheory Set Function Filter
+open scoped Topology
+end ThreeTorus
+namespace ThreeTorus
+open MeasureTheory Set Function Filter
+open scoped Topology
+end ThreeTorus
 namespace ThreeTorus
 open Function Set MeasureTheory Filter
 open scoped Topology
@@ -442,6 +477,14 @@ end ThreeTorus
 namespace ThreeTorus
 open Function Set MeasureTheory Filter
 open scoped Topology
+end ThreeTorus
+namespace ThreeTorus
+open Function Set MeasureTheory Filter
+open scoped Topology
+end ThreeTorus
+namespace ThreeTorus
+open Function Set MeasureTheory Filter
+open scoped Topology
 lemma scaled_speed_good_branch {V : ℝ → ℝ} {m : ℤ} {l u R : ℝ}
     (hm : m ≠ 0) (hR : 0 < R)
     (hV : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) V)
@@ -461,6 +504,14 @@ lemma scaled_speed_good_branch {V : ℝ → ℝ} {m : ℤ} {l u R : ℝ}
   · intro x hx
     rw [deriv_const_mul _ (hV.differentiable (by simp) x)]
     exact mul_ne_zero hm' (hd x (hsub (Ioo_subset_Icc_self hx))).ne'
+end ThreeTorus
+namespace ThreeTorus
+open Function Set MeasureTheory Filter
+open scoped Topology
+end ThreeTorus
+namespace ThreeTorus
+open Function Set MeasureTheory Filter
+open scoped Topology
 end ThreeTorus
 noncomputable section
 open MeasureTheory Set Function
@@ -628,6 +679,10 @@ lemma vectorMeasure_map_comp {X Y Z E : Type*} [MeasurableSpace X] [MeasurableSp
     VectorMeasure.map_apply _ (hg.comp hf) hs]
   rfl
 end ThreeTorus
+namespace ThreeTorus
+open Function Set MeasureTheory Filter
+open scoped Topology
+end ThreeTorus
 end
 end
 end
@@ -639,15 +694,25 @@ section
 noncomputable section
 open MeasureTheory Set Filter
 open scoped Topology
+namespace ThreeTorus
+end ThreeTorus
 noncomputable section
 open MeasureTheory Set Function Filter
 open scoped Topology
+namespace ThreeTorus
+end ThreeTorus
 noncomputable section
 open Set Function Filter
 open scoped Topology
+namespace ThreeTorus
+end ThreeTorus
 noncomputable section
 open MeasureTheory Set Filter Function
 open scoped Topology
+namespace ThreeTorus
+namespace CompactParameter
+end CompactParameter
+end ThreeTorus
 noncomputable section
 open MeasureTheory Set Function Filter
 open scoped Topology ENNReal
@@ -962,36 +1027,48 @@ section
 noncomputable section
 open MeasureTheory Set Function Filter
 open scoped Topology BigOperators ENNReal
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open MeasureTheory Set Function Filter
 open scoped Topology BigOperators ENNReal
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open MeasureTheory Set Function Filter
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open MeasureTheory Set Function Filter
 open scoped Topology BigOperators FourierTransform
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open MeasureTheory Set Function Filter
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open MeasureTheory Set Function Filter
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 end OAI
@@ -1000,42 +1077,59 @@ section
 noncomputable section
 open MeasureTheory Set Function Filter
 open scoped Topology
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open MeasureTheory Set Function Filter
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open MeasureTheory Set Function Filter
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open MeasureTheory Set Function Filter
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open MeasureTheory Set Function Filter
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
+namespace ThreeTorus
+open Set
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter
 open scoped Topology
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open MeasureTheory Set Function Filter
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
@@ -1080,30 +1174,42 @@ section
 noncomputable section
 open MeasureTheory Set Function Filter
 open scoped Topology BigOperators FourierTransform
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open MeasureTheory Set Function Filter
 open scoped Topology BigOperators FourierTransform
+namespace ThreeTorus
+universe u
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter
 open scoped Topology
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open MeasureTheory Set Function Filter
 open scoped Topology BigOperators FourierTransform
+namespace ThreeTorus
+universe u
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 end OAI
@@ -1207,42 +1313,56 @@ section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open MeasureTheory Set Function Filter
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open MeasureTheory Set Function Filter
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open MeasureTheory Set Function Filter
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
@@ -1294,12 +1414,19 @@ section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+namespace PassagePackets
+variable {ι κ : Type*} (F : PassagePackets ι)
+end PassagePackets
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
@@ -1324,18 +1451,31 @@ section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+namespace PassagePackets
+variable {ι : Type*} (F : PassagePackets ι)
+end PassagePackets
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+universe u
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+namespace PassagePackets
+variable {ι : Type*} (F : PassagePackets ι)
+end PassagePackets
+end ThreeTorus
 end
 end
 end OAI
@@ -1344,18 +1484,34 @@ section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+namespace PassageGeometryFamily
+end PassageGeometryFamily
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+namespace PassageGeometryFamily
+end PassageGeometryFamily
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+namespace PhysicalFrame
+end PhysicalFrame
+namespace PassageGeometryFamily
+end PassageGeometryFamily
+namespace PhysicalFrame
+end PhysicalFrame
+end ThreeTorus
 end
 end
 section
@@ -1373,6 +1529,8 @@ namespace OAI
 section
 noncomputable section
 open scoped BigOperators
+namespace ThreeTorus
+end ThreeTorus
 noncomputable section
 open MeasureTheory Complex Set Filter
 open scoped Topology ComplexConjugate
@@ -1382,15 +1540,25 @@ end ThreeTorus
 noncomputable section
 open MeasureTheory Complex
 open scoped BigOperators ComplexConjugate
+namespace ThreeTorus
+end ThreeTorus
 noncomputable section
 open MeasureTheory Complex
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+variable {X : Type*} [MeasurableSpace X] {mu : Measure X} [SigmaFinite mu]
+variable [TopologicalSpace X] [CompactSpace X] [SecondCountableTopology X] [BorelSpace X] [IsFiniteMeasure mu]
+end ThreeTorus
 noncomputable section
 open MeasureTheory Complex
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+end ThreeTorus
 noncomputable section
 open MeasureTheory Set Filter Function
 open scoped Topology RealInnerProductSpace FourierTransform
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 end
@@ -1402,6 +1570,8 @@ section
 noncomputable section
 open MeasureTheory Complex Set Function Filter
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 end OAI
@@ -1420,18 +1590,24 @@ section
 noncomputable section
 open MeasureTheory Complex Set Function Filter
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open MeasureTheory Complex Set Function Filter
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open MeasureTheory Complex Set Function Filter
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
@@ -1451,54 +1627,75 @@ section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+universe u
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+universe u
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+universe u
+end ThreeTorus
 end
 end
 section
@@ -1528,6 +1725,8 @@ section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
@@ -1554,6 +1753,8 @@ lemma density_continuous (r : R) : Continuous (C.density r) :=
 lemma density_nonneg (r : R) (z : UnitAddCircle) : 0 ≤ C.density r z :=
   colorDensity_nonneg C.packets C.color r z
 end ColoredState
+namespace ColoredPair
+end ColoredPair
 end ThreeTorus
 end
 end
@@ -1563,6 +1764,11 @@ section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+namespace PassagePackets
+variable {ι κ : Type*}
+end PassagePackets
+end ThreeTorus
 end
 end
 section
@@ -1584,42 +1790,60 @@ section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+universe u
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+universe u
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+universe u
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+universe u
+end ThreeTorus
 end
 end
 section
@@ -1654,36 +1878,54 @@ section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+namespace PhysicalJetData
+end PhysicalJetData
+namespace ColoredPair
+end ColoredPair
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+namespace NeutralStep
+end NeutralStep
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 end OAI
@@ -2206,36 +2448,57 @@ section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators ComplexConjugate ENNReal
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+namespace NeutralStep
+end NeutralStep
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped BigOperators
+namespace ThreeTorus
+namespace PassagePackets
+end PassagePackets
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+namespace NeutralStep
+end NeutralStep
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function MeasureTheory
 open scoped BigOperators ComplexConjugate
+namespace ThreeTorus
+namespace PassagePackets
+variable {ι : Type*} [Fintype ι] (F : PassagePackets ι)
+end PassagePackets
+end ThreeTorus
 end
 end
 section
@@ -2496,6 +2759,9 @@ namespace ThreeTorus
 lemma packetSpectralMeasure_zero (φ : UnitAddCircle → UnitAddCircle) (m : ℤ) :
     packetSpectralMeasure φ m (fun _ => 0) = 0 := by
   simp [packetSpectralMeasure]
+namespace PassagePackets
+variable {ι : Type*} [Fintype ι] (F : PassagePackets ι)
+end PassagePackets
 end ThreeTorus
 end
 end
@@ -2503,12 +2769,17 @@ section
 noncomputable section
 open MeasureTheory Filter
 open scoped Topology
+namespace ThreeTorus
+variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open MeasureTheory Set Function Filter
 open scoped ENNReal Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
@@ -2526,24 +2797,37 @@ section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped BigOperators ENNReal
+namespace ThreeTorus
+namespace PassagePackets
+variable {ι κ : Type*} [Fintype ι] [Fintype κ]
+end PassagePackets
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Function
 open scoped BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Function Set MeasureTheory
 open scoped BigOperators ComplexConjugate ENNReal
+namespace ThreeTorus
+variable {ι : Type*} [Fintype ι]
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function MeasureTheory
 open scoped BigOperators ComplexConjugate ENNReal
+namespace ThreeTorus
+variable {ι : Type} [Fintype ι] (F : PassagePackets ι)
+end ThreeTorus
 end
 end
 end OAI
@@ -2552,66 +2836,92 @@ section
 noncomputable section
 open MeasureTheory Set Filter
 open scoped NNReal ENNReal
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped ENNReal NNReal Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open MeasureTheory Set
 open scoped ENNReal NNReal
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped ENNReal NNReal Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped ENNReal NNReal Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology ENNReal
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators ENNReal
+namespace ThreeTorus
+variable {d : Type*} [Fintype d]
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators ENNReal
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators ComplexConjugate ENNReal
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function MeasureTheory
 open scoped BigOperators ComplexConjugate ENNReal
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function MeasureTheory
 open scoped BigOperators ComplexConjugate
+namespace ThreeTorus
+namespace PassagePackets
+variable {ι κ : Type*} [Fintype ι] [Fintype κ]
+end PassagePackets
+end ThreeTorus
 end
 end
 section
@@ -2645,48 +2955,67 @@ section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+variable {d : Type*} [Fintype d]
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open MeasureTheory Set
 open scoped ENNReal Topology
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators RealInnerProductSpace ENNReal
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators ComplexConjugate ENNReal
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+namespace NeutralStep
+end NeutralStep
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 end OAI
@@ -3143,30 +3472,43 @@ section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators ComplexConjugate ENNReal
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators ComplexConjugate ENNReal
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function MeasureTheory
 open scoped BigOperators ComplexConjugate ENNReal
+namespace ThreeTorus
+namespace MeasurablePackets
+variable (F : MeasurablePackets)
+end MeasurablePackets
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function MeasureTheory
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 end OAI
@@ -3175,24 +3517,41 @@ section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+namespace ActualColoredBlocks
+variable {m : ℕ} {C E : ColoredState (Fin m)} {k : ℕ} {α : Equiv.Perm TripleTorus}
+end ActualColoredBlocks
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+namespace ColoredState
+variable {m : ℕ} (C : ColoredState (Fin m))
+def weightedVector (a : C.Index → UnitAddCircle → ℂ) (x : TripleTorus) : ℂ :=
+  ∑ i, packet (C.packets.m i)
+    (fun u => a i (C.packets.m i • (C.packets.periodic.lift u.1:UnitAddCircle))*C.packets.A i u) x
+end ColoredState
+end ThreeTorus
 end
 end
 section
@@ -3213,18 +3572,24 @@ section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function MeasureTheory
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function MeasureTheory
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 end OAI
@@ -3452,18 +3817,29 @@ section
 noncomputable section
 open Set Function MeasureTheory
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+end ThreeTorus
 end
 end
 section
 noncomputable section
 open Set Function Filter MeasureTheory
 open scoped Topology BigOperators ComplexConjugate
+namespace ThreeTorus
+namespace PhysicalTest
+variable (h : PhysicalTest)
+end PhysicalTest
+namespace StageState
+end StageState
+end ThreeTorus
 end
 end
 end OAI

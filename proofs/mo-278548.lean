@@ -1,5 +1,14 @@
 import OMAStatements.S_mo_278548
-import Mathlib
+import Mathlib.Data.Nat.Log
+import Mathlib.Data.Fintype.Card
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Positivity
 
 /-!
 We bound all red points in a full square at each dyadic scale, which also

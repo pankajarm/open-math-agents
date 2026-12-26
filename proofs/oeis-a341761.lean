@@ -1,5 +1,13 @@
 import OMAStatements.S_oeis_a341761
-import Mathlib
+import Mathlib.Data.List.OfFn
+import Mathlib.Data.List.Basic
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Tactic.Ring
+import Mathlib.Data.Setoid.Basic
+import Mathlib.Data.Fintype.CardEmbedding
+import Mathlib.RingTheory.Polynomial.Pochhammer
+import Mathlib.Algebra.Polynomial.Roots
 
 /-! # Counting distinct nonempty contiguous subwords
 

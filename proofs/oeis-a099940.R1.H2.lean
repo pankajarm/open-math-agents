@@ -1,4 +1,16 @@
 import OMAReductions.R_oeis_a099940_R1
+import Mathlib.NumberTheory.Bernoulli
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Data.Nat.Totient
+import Mathlib.RingTheory.Coprime.Lemmas
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Ring.GeomSum
+import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.Data.Nat.Factorization.Basic
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Tactic.NormNum
 -- Derived from the merged proof of oeis-a099940.
 -- The declarations below are copied from that proof. Its statement gives
 -- phi(n) * n divides n times the sum, so phi(n) divides the sum.
@@ -32,13 +44,19 @@ def pint_mul {x y : ℚ} (hx : PInt p x) (hy : PInt p y) : PInt p (x*y) :=
   ((Rat.padicValuation p).map_mul x y).trans_le (mul_le_one' hx hy)
 
 def pint_inv_nat {q : ℕ} (hq : ¬p ∣ q) : PInt p (q : ℚ)⁻¹ := by
-  have hq0 : q ≠ 0 := by tauto
+  have hq0 : q ≠ 0 := by
+    intro h
+    subst q
+    exact hq (dvd_zero p)
   apply Rat.padicValuation_le_one_iff.mpr
   simpa only [Rat.inv_natCast_den,if_neg hq0] using hq
 
 def pint_prime_quotient {q : ℕ} (hq : q.Prime) : PInt p ((p : ℚ)/q) := by
   by_cases he : p=q
-  · aesop
+  · subst q
+    have hp0 : (p : ℚ) ≠ 0 := by exact_mod_cast (Fact.out : p.Prime).ne_zero
+    rw [div_self hp0]
+    exact pint_int 1
   · have hn : ¬p ∣ q := by
       intro hd
       exact he ((Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) hq).mp hd)
@@ -106,7 +124,8 @@ def pint_pow_div {n b : ℕ} (hn : p ∣ n) (hb : 3 ≤ b) :
 def pint_two_pow_div {n b : ℕ} (hn : p ∣ n) (hb : 2 ≤ b) :
     PInt p (2*(n : ℚ)^(b-2)/b) := by
   by_cases he : b=2
-  · aesop
+  · subst b
+    norm_num [PInt]
   · have hp := pint_pow_div hn (by omega : 3 ≤ b)
     simpa only [Int.cast_ofNat,mul_div_assoc] using pint_mul (pint_int 2) hp
 
@@ -181,7 +200,8 @@ def coprime_sum_expansion {n : ℕ} (hn : n ≠ 0) (f : ℕ→ℚ) :
       ∑t∈n.primeFactors.powerset, (-1:ℚ)^t.card *
         ∑x∈range n with (∏q∈t,q) ∣ x,f x := by
   calc
-    _ = ∑x∈range n,f x*(if x.Coprime n then (1:ℚ) else 0) := by simp [sum_filter, mul_one, mul_zero]
+    _ = ∑x∈range n,f x*(if x.Coprime n then (1:ℚ) else 0) := by
+      simp only [sum_filter,mul_ite,mul_one,mul_zero]
     _ = ∑x∈range n,f x*(∑t∈n.primeFactors.powerset,(-1:ℚ)^t.card *
         (if (∏q∈t,q) ∣ x then 1 else 0)) := by
       apply sum_congr rfl
@@ -193,7 +213,9 @@ def coprime_sum_expansion {n : ℕ} (hn : n ≠ 0) (f : ℕ→ℚ) :
       apply sum_congr rfl
       intro t ht
       rw [sum_filter]
-      grind
+      apply sum_congr rfl
+      intro x hx
+      split_ifs <;> simp <;> ring
 
 def sum_dvd_range {n d : ℕ} (hd : d ∣ n) (hd0 : 0 < d) (f : ℕ→ℚ) :
     (∑x∈range n with d ∣ x,f x) = ∑k∈range (n/d),f (d*k) := by
@@ -202,7 +224,12 @@ def sum_dvd_range {n d : ℕ} (hd : d ∣ n) (hd0 : 0 < d) (f : ℕ→ℚ) :
     apply mem_range.mpr
     rw [Nat.div_lt_iff_lt_mul hd0,Nat.div_mul_cancel hd]
     exact mem_range.mp (mem_filter.mp hx).1
-  · aesop
+  · intro x hx y hy he
+    have hdx := (mem_filter.mp hx).2
+    have hdy := (mem_filter.mp hy).2
+    calc x = d*(x/d) := (Nat.mul_div_cancel' hdx).symm
+         _ = d*(y/d) := by rw [he]
+         _ = y := Nat.mul_div_cancel' hdy
   · intro k hk
     have hlt : d*k < n := by
       calc d*k  <  d*(n/d) := Nat.mul_lt_mul_of_pos_left (mem_range.mp hk) hd0
@@ -221,11 +248,11 @@ def sum_dvd_range_pow {n d : ℕ} (hd : d ∣ n) (hd0 : 0 < d) (r : ℕ) :
 def scaled_power_identity {n d r i : ℕ} (hd : d ∣ n) (hd0 : 0 < d) (hi : i ≤ r) :
     (d:ℚ)^r * ((n/d:ℕ):ℚ)^(r+1-i) =
       (n:ℚ)^(r+1-i) * ((d:ℚ)^i/d) := by
-  have hdQ : (d:ℚ) ≠ 0 := by positivity
+  have hdQ : (d:ℚ) ≠ 0 := by exact_mod_cast hd0.ne'
   have he : r+1=i+(r+1-i) := by omega
   have hp : (d:ℚ)^r*d=(d:ℚ)^i*(d:ℚ)^(r+1-i) := by
     rw [←pow_succ,←pow_add]
-    grind
+    exact congrArg (fun j=>(d:ℚ)^j) he
   rw [Nat.cast_div_charZero hd]
   apply (mul_right_cancel₀ hdQ)
   calc
@@ -234,7 +261,9 @@ def scaled_power_identity {n d r i : ℕ} (hd : d ∣ n) (hd0 : 0 < d) (hi : i �
     _ = (d:ℚ)^i*((d:ℚ)*((n:ℚ)/d))^(r+1-i) := by
       rw [hp,mul_pow]
       ring
-    _ = (d:ℚ)^i*(n:ℚ)^(r+1-i) := by grind
+    _ = (d:ℚ)^i*(n:ℚ)^(r+1-i) := by
+      have hcancel : (d:ℚ)*((n:ℚ)/d)=n := by field_simp
+      rw [hcancel]
     _ = ((n:ℚ)^(r+1-i)*((d:ℚ)^i/d))*d := by field_simp
 
 def bernoulliFactor (s : Finset ℕ) (i : ℕ) : ℚ :=
@@ -276,6 +305,8 @@ def coprime_power_faulhaber {n : ℕ} (hn : n ≠ 0) (r : ℕ) :
       apply sum_congr rfl
       intro i hi
       rw [bernoulliFactor_expansion,mul_sum]
+      apply sum_congr rfl
+      intro t ht
       ring
 
 def integralFactor (n i : ℕ) : ℤ :=
@@ -321,7 +352,7 @@ def integralFactor_one {n : ℕ} (hn : 1 < n) : integralFactor n 1=0 := by
   obtain ⟨q,hq⟩ := hne
   unfold integralFactor
   apply prod_eq_zero hq
-  ring
+  norm_num
 
 
 end TotativePowerSums
@@ -345,11 +376,13 @@ def faulhaberTerm (n r i : ℕ) : ℚ :=
 def normalized_leading {n r : ℕ} (hn : n ≠ 0) (hr : 1 ≤ r) :
     2*faulhaberTerm n r 0/((n:ℚ)*n.totient) = 2*(n:ℚ)^(r-1)/(r+1) := by
   have hnQ : (n:ℚ) ≠ 0 := by exact_mod_cast hn
-  have hφQ : (n.totient:ℚ) ≠ 0 := by aesop
+  have hφQ : (n.totient:ℚ) ≠ 0 := by
+    exact_mod_cast (Nat.totient_pos.mpr (Nat.pos_of_ne_zero hn)).ne'
   have hrQ : (r+1:ℚ) ≠ 0 := by positivity
   have hp : (n:ℚ)^(r+1)=(n:ℚ)^(r-1)*(n:ℚ)^2 := by
     rw [←pow_add]
-    grind
+    congr 1
+    omega
   simp only [faulhaberTerm,bernoulli_zero,Nat.choose_zero_right,Nat.cast_one,
     Nat.sub_zero,one_mul]
   rw [bernoulliFactor_zero hn,hp]
@@ -361,7 +394,8 @@ def normalized_positive {n r i : ℕ} (hn : n ≠ 0) (hi : 1  ≤  i)
       (2*(n:ℚ)^(r+1-i-2)/(r+1-i:ℕ)) * (r.choose i) *
         ((integralFactor n i:ℚ)*bernoulli i) := by
   have hnQ : (n:ℚ) ≠ 0 := by exact_mod_cast hn
-  have hφQ : (n.totient:ℚ) ≠ 0 := by aesop
+  have hφQ : (n.totient:ℚ) ≠ 0 := by
+    exact_mod_cast (Nat.totient_pos.mpr (Nat.pos_of_ne_zero hn)).ne'
   have hrQ : (r+1:ℚ) ≠ 0 := by positivity
   have hjQ : (r+1-i:ℕ) ≠ 0 := by omega
   have hjQ' : ((r+1-i:ℕ):ℚ) ≠ 0 := by exact_mod_cast hjQ
@@ -371,14 +405,15 @@ def normalized_positive {n r i : ℕ} (hn : n ≠ 0) (hi : 1  ≤  i)
     exact_mod_cast (Nat.choose_mul_succ_eq r i).symm
   have hp : (n:ℚ)^(r+1-i)=(n:ℚ)^(r+1-i-2)*(n:ℚ)^2 := by
     rw [←pow_add]
-    grind
+    congr 1
+    omega
   calc
     _ = ((((r+1).choose i:ℕ):ℚ)/(r+1)) *
         (2*bernoulli i*(n:ℚ)^(r+1-i)*bernoulliFactor n.primeFactors i /
           ((n:ℚ)*n.totient)) := by unfold faulhaberTerm; ring
     _ = _ := by
       rw [hc,hp,bernoulliFactor_positive hn hi]
-      grind
+      field_simp <;> ring
 
 def odd_power_sum_integral {n r : ℕ} (hn : 1 < n) (hd : p ∣ n) (hr : Odd r) :
     PInt p (2*(∑x∈range n with x.Coprime n,(x:ℚ)^r)/((n:ℚ)*n.totient)) := by
@@ -392,7 +427,7 @@ def odd_power_sum_integral {n r : ℕ} (hn : 1 < n) (hd : p ∣ n) (hr : Odd r) 
   rw [he]
   apply (Rat.padicValuation p).map_sum_le
   intro i hi
-  have hir : i ≤ r := by grind
+  have hir : i ≤ r := by simpa only [mem_range,Nat.lt_succ_iff] using hi
   by_cases hi0 : i=0
   · subst i
     rw [normalized_leading hn0 hr1]
@@ -416,7 +451,7 @@ def odd_power_sum_integral {n r : ℕ} (hn : 1 < n) (hd : p ∣ n) (hr : Odd r) 
     apply pint_mul (pint_two_pow_div hd hj)
     simpa only [Int.cast_natCast] using pint_int (p:=p) (r.choose i)
   · rw [faulhaberTerm,bernoulli_eq_zero_of_odd hoi (by omega)]
-    simp only [zero_mul, mul_zero, zero_div, map_zero]
+    simp only [zero_mul,mul_zero,zero_div,PInt,map_zero]
     exact zero_le_one
 
 
@@ -434,7 +469,7 @@ def primePower_dvd_of_pint {A B K : ℕ} (hB0 : B ≠ 0) (hB : p^K ∣ B)
   let q : ℚ := (A:ℚ)/B
   have hq : ¬p ∣ q.den := Rat.padicValuation_le_one_iff.mp h
   have hB0Q : (B:ℚ) ≠ 0 := by exact_mod_cast hB0
-  have hdenQ : (q.den:ℚ) ≠ 0 := by simp
+  have hdenQ : (q.den:ℚ) ≠ 0 := by exact_mod_cast q.den_ne_zero
   have heQ : (q.num:ℚ)*(B:ℚ)=(A:ℚ)*q.den :=
     (div_eq_div_iff hdenQ hB0Q).mp q.num_div_den
   have heZ : q.num*(B:ℤ)=(A:ℤ)*(q.den:ℤ) := by exact_mod_cast heQ
@@ -453,8 +488,10 @@ def erased_sum_mod (s : Finset ℕ) (m r : ℕ)
   apply sum_congr rfl
   intro k hk
   calc
-    _ = (∏j∈s.erase k,(j:ZMod m))*(k:ZMod m)^(r+1) := by grind
-    _ = ((∏j∈s.erase k,(j:ZMod m))*(k:ZMod m))*(k:ZMod m)^r := by ring
+    _ = (∏j∈s.erase k,(j:ZMod m))*(k:ZMod m)^(r+1) := by rw [he k hk,mul_one]
+    _ = ((∏j∈s.erase k,(j:ZMod m))*(k:ZMod m))*(k:ZMod m)^r := by
+      rw [pow_succ]
+      ring
     _ = _ := by rw [prod_erase_mul s (fun j:ℕ=>(j:ZMod m)) hk]
 
 def erased_sum_dvd (s : Finset ℕ) (m r : ℕ)
@@ -489,7 +526,12 @@ def value_dvd_prod {s : Finset ℕ} {d a : ℕ} (ha : a∈s) (hd : d ∣ a) :
 
 def pair_dvd_prod {s : Finset ℕ} {a b : ℕ} (ha : a∈s) (hb : b∈s) (hab : a ≠ b) :
     a*b ∣ ∏j∈s,j := by
-  have hsub : ({a,b}:Finset ℕ)⊆s := by grind
+  have hsub : ({a,b}:Finset ℕ)⊆s := by
+    intro x hx
+    simp only [mem_insert,mem_singleton] at hx
+    rcases hx with rfl | rfl
+    · exact ha
+    · exact hb
   simpa [hab] using prod_dvd_prod_of_subset {a,b} s id hsub
 
 def two_mem_divides_erased_sum {s : Finset ℕ} {d a b : ℕ}
@@ -548,7 +590,8 @@ def two_units_of_large_quotient {q m : ℕ} (hq : q.Prime) (hq3 : 3 < q) (hm : 3
   have hm2 : (m+1).Coprime m := by simp
   have hm3 : (2*m-1).Coprime m := by
     apply (Nat.coprime_sub_self_left (by omega : m ≤ 2*m-1)).mp
-    grind
+    have he : 2*m-1-m=m-1 := by omega
+    rwa [he]
   have lift {a : ℕ} (ha : a.Coprime m) (hqa : ¬q ∣ a) : a.Coprime (q*m) :=
     ((hq.coprime_iff_not_dvd.mpr hqa).symm).mul_right ha
   by_cases hq1 : q ∣ m-1
@@ -584,8 +627,9 @@ def prime_dvd_prod_extract {p : ℕ} (hp : p.Prime) (s : Finset ℕ) (f : ℕ→
   | insert a s ha ih =>
     rw [prod_insert ha] at hd
     rcases hp.dvd_mul.mp hd with hda | hds
-    · grind
-    · grind
+    · exact ⟨a,mem_insert_self a s,hda⟩
+    · obtain ⟨q,hq,hqd⟩ := ih hds
+      exact ⟨q,mem_insert_of_mem hq,hqd⟩
 
 def prime_of_totient_divisor {p n : ℕ} (hp : p.Prime) (hn : ¬p ∣ n) (hφ : p ∣ n.totient) :
     ∃q,q.Prime ∧ q ∣ n ∧ p ∣ q-1 := by
@@ -598,7 +642,10 @@ def prime_of_totient_divisor {p n : ℕ} (hp : p.Prime) (hn : ¬p ∣ n) (hφ : 
 def twice_prime_lt {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.Prime) (hd : p ∣ q-1) :
     2*p < q := by
   have hqpos : 0 < q := hq.pos
-  have hq2 : q ≠ 2 := by aesop
+  have hq2 : q ≠ 2 := by
+    intro h
+    subst q
+    exact hp.not_dvd_one (by simpa using hd)
   have hc : (2:ℕ).Coprime p := (Nat.coprime_primes Nat.prime_two hp).mpr hp2.symm
   have htwo : 2 ∣ q-1 := even_iff_two_dvd.mp (hq.even_sub_one hq2)
   have hdp : 2*p ∣ q-1 := hc.mul_dvd_of_dvd_of_dvd htwo hd
@@ -607,7 +654,8 @@ def twice_prime_lt {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.Prime) (hd
 
 def reducedResidues (n : ℕ) : Finset ℕ := (range n).filter (fun k=>k.Coprime n)
 
-def mem_reducedResidues {n k : ℕ} : k∈reducedResidues n ↔ k < n ∧ k.Coprime n := by simp [reducedResidues, mem_range]
+def mem_reducedResidues {n k : ℕ} : k∈reducedResidues n ↔ k < n ∧ k.Coprime n := by
+  simp only [reducedResidues,mem_filter,mem_range]
 
 def unit_power_mem {p n K i : ℕ} (hp : p.Prime) (hn : 1 < n) (hpn : ¬p ∣ n)
     (hK : p^K ∣ n.totient) (hi : i ≤ K) : p^i∈reducedResidues n := by
@@ -624,7 +672,10 @@ def large_quotient_square {p q m : ℕ} (hp : p.Prime) (hq : q.Prime)
   have hq3 : 3 < q := by have:=hp.two_le;omega
   obtain ⟨a,b,ha2,hab,hb2m,hca,hcb⟩ := two_units_of_large_quotient hq hq3 hm
   have hcp : p.Coprime (q*m) := hp.coprime_iff_not_dvd.mpr hpn
-  have hmul {c : ℕ} (hc : c < 2*m) : p*c < q*m := by nlinarith
+  have hmul {c : ℕ} (hc : c < 2*m) : p*c < q*m := by
+    calc p*c  <  p*(2*m) := Nat.mul_lt_mul_of_pos_left hc hp.pos
+         _ = (2*p)*m := by ring
+         _  <  q*m := Nat.mul_lt_mul_of_pos_right hqp (by omega)
   have hpa : p < p*a := by nlinarith [hp.pos]
   have hpab : p*a < p*b := Nat.mul_lt_mul_of_pos_left hab hp.pos
   have hpa_mem : p*a∈reducedResidues (q*m) :=
@@ -721,9 +772,13 @@ def outside_low {p n K : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : 1 < n)
   have hφ : p ∣ n.totient := (dvd_pow_self p (by omega : K ≠ 0)).trans hK
   obtain ⟨q,hq,hqn,hpqd⟩ := prime_of_totient_divisor hp hpn hφ
   have hqp := twice_prime_lt hp hp2 hq hpqd
-  have hq2 : q ≠ 2 := by aesop
+  have hq2 : q ≠ 2 := by have:=hp.two_le;omega
   obtain ⟨m,rfl⟩ := hqn
-  have hm0 : 0 < m := by grind
+  have hm0 : 0 < m := by
+    by_contra! h
+    have he : m=0 := by omega
+    simp only [he,mul_zero] at hn
+    omega
   by_cases hm3 : 3 ≤ m
   · exact (pow_dvd_pow p hK2).trans (large_quotient_square hp hq hqp hm3 hpn)
   have hm : m=1 ∨ m=2 := by omega
@@ -801,15 +856,28 @@ def totatives_set_eq {n : ℕ} (hn : 1 < n) :
   ext k
   simp only [reducedResidues,mem_filter,mem_Icc,mem_range]
   constructor
-  · grind
-  · grind
+  · rintro ⟨⟨hk1,hkn⟩,hc⟩
+    have hne : k ≠ n := by
+      intro h
+      subst k
+      have he : n=1 := by simpa only [Nat.Coprime,Nat.gcd_self] using hc
+      omega
+    exact ⟨by omega,hc⟩
+  · rintro ⟨hkn,hc⟩
+    have hne : k ≠ 0 := by
+      intro h
+      subst k
+      have he : n=1 := by simpa only [Nat.Coprime,Nat.gcd_zero_left] using hc
+      omega
+    exact ⟨⟨by omega,by omega⟩,hc⟩
 
 def complete_solution : ∀n:ℕ,1 ≤ n→n.totient*n ∣
     2*(∑k∈(Icc 1 n).filter (fun k=>k.Coprime n),
       ∏j∈((Icc 1 n).filter (fun k=>k.Coprime n)).erase k,j) := by
   intro n hn
   by_cases h1 : n=1
-  · aesop
+  · subst n
+    norm_num
   have hn2 : 1 < n := by omega
   rw [totatives_set_eq hn2]
   exact solution_internal hn2
@@ -820,7 +888,8 @@ end TotativeProof
 theorem ancestor_main : type_of% @OMA.S_oeis_a099940.main := by
   intro n hn
   by_cases h1 : n=1
-  · aesop
+  · subst n
+    norm_num
   have hn2 : 1 < n := by omega
   have hset : OMA.S_oeis_a099940.totatives n=TotativeCounting.reducedResidues n :=
     TotativeProof.totatives_set_eq hn2

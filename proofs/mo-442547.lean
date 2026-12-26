@@ -1,14 +1,17 @@
 import OMAStatements.S_mo_442547
-import Mathlib.Probability.UniformOn
 
-open MeasureTheory ProbabilityTheory
+open MeasureTheory
+open scoped ENNReal
 
--- For the displayed assumptions alone, take the constant envelope as in
--- fedja's source comment and a two-point space as in #86364. The L¹ bound
--- is 3/2 < 2, but the proposed conclusion at r = 2 would be 9/2 ≤ 3.
+-- Evaluate the original two-point probability counterexample directly.
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_442547.main) := by
   intro h
-  specialize h (Fin 2) (uniformOn .univ) 2 0 ![3, 0] 1 (by norm_num)
-    measurable_zero (measurable_of_finite _) measurable_one
-    (by simp) (integrable_const _)
-  norm_num [uniformOn, ProbabilityTheory.cond, Fin.sum_univ_two, Real.rpow_two] at h
+  let Q : Measure (Fin 2) := (1 / 2 : ℝ≥0∞) • Measure.count
+  let : IsProbabilityMeasure Q := ⟨by
+    norm_num [Q, Measure.smul_apply, Measure.count_univ]
+    exact ENNReal.inv_mul_cancel (by simp) (by simp)⟩
+  have := h (Fin 2) Q 2 0 ![1, 0] ![0, 1] (by norm_num)
+    (measurable_of_finite _) (measurable_of_finite _) (measurable_of_finite _)
+    (by intro i; fin_cases i <;> norm_num) Integrable.of_finite
+    (by norm_num [Q, Fin.sum_univ_two])
+  norm_num [Q, Fin.sum_univ_two, Real.rpow_two] at this

@@ -9,62 +9,70 @@ import OMAStatements.S_oeis_a211516
 -- Hence the term for w is w^2 - 1 for w <= sqrt n, 2n + 1 - w^2 for sqrt n < w <= sqrt (2n), and 0
 -- beyond; summing with 1^2 + ... + K^2 = K(K+1)(2K+1)/6 gives the formula.
 
-open OMA.S_oeis_a211516 Finset in
+open OMA.S_oeis_a211516 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a211516.main := by
-  have inner : ∀ n s x : ℕ, (∑ y ∈ Icc 1 n, (if s = x + y then 1 else 0 : ℕ)) =
+  have inner : ∀ n s x : ℕ, (∑ y ∈ Finset.Icc 1 n, (if s = x + y then 1 else 0 : ℕ)) =
       if x < s ∧ s ≤ x + n then 1 else 0 := by
     intro n s x
     by_cases h : x < s ∧ s ≤ x + n
-    · rw [if_pos h, sum_eq_single (s - x)]
+    · rw [if_pos h, Finset.sum_eq_single (s - x)]
       · rw [if_pos (show s = x + (s - x) by omega)]
       · intro y _ hy
         rw [if_neg (show ¬ s = x + y by omega)]
       · intro hn
-        exact (hn (mem_Icc.mpr ⟨by omega, by omega⟩)).elim
+        exact (hn (Finset.mem_Icc.mpr ⟨by omega, by omega⟩)).elim
     · rw [if_neg h]
-      apply sum_eq_zero
+      apply Finset.sum_eq_zero
       intro y hy
-      rw [mem_Icc] at hy
+      rw [Finset.mem_Icc] at hy
       rw [if_neg (show ¬ s = x + y by omega)]
   have pairs : ∀ n s : ℕ,
-      (∑ x ∈ Icc 1 n, ∑ y ∈ Icc 1 n, (if s = x + y then 1 else 0 : ℕ)) =
+      (∑ x ∈ Finset.Icc 1 n, ∑ y ∈ Finset.Icc 1 n, (if s = x + y then 1 else 0 : ℕ)) =
         if s ≤ n + 1 then s - 1 else 2 * n + 1 - s := by
     intro n s
-    rw [sum_congr rfl (fun x _ => inner n s x), ← card_filter]
+    rw [Finset.sum_congr rfl (fun x _ => inner n s x), ← Finset.card_filter]
     by_cases hs : s ≤ n + 1
     · rw [if_pos hs]
-      have e : (Icc 1 n).filter (fun x => x < s ∧ s ≤ x + n) = Icc 1 (s - 1) := by
+      have e : (Finset.Icc 1 n).filter (fun x => x < s ∧ s ≤ x + n) = Finset.Icc 1 (s - 1) := by
         ext x
-        simp only [mem_filter, mem_Icc]
-        constructor <;> intro <;> omega
+        simp only [Finset.mem_filter, Finset.mem_Icc]
+        constructor
+        · intro hx
+          omega
+        · intro hx
+          omega
       rw [e, Nat.card_Icc]
       omega
     · rw [if_neg hs]
-      have e : (Icc 1 n).filter (fun x => x < s ∧ s ≤ x + n) = Icc (s - n) n := by
+      have e : (Finset.Icc 1 n).filter (fun x => x < s ∧ s ≤ x + n) = Finset.Icc (s - n) n := by
         ext x
-        simp only [mem_filter, mem_Icc]
-        constructor <;> intro <;> omega
+        simp only [Finset.mem_filter, Finset.mem_Icc]
+        constructor
+        · intro hx
+          omega
+        · intro hx
+          omega
       rw [e, Nat.card_Icc]
       omega
   have sq_sum : ∀ K : ℕ,
-      ∑ w ∈ Icc 1 K, (w : ℚ) ^ 2 = (K : ℚ) * (K + 1) * (2 * K + 1) / 6 := by
+      ∑ w ∈ Finset.Icc 1 K, (w : ℚ) ^ 2 = (K : ℚ) * (K + 1) * (2 * K + 1) / 6 := by
     intro K
     induction K with
     | zero => simp
     | succ k ih =>
-      rw [sum_Icc_succ_top (by omega : 1 ≤ k + 1), ih]
+      rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ k + 1), ih]
       push_cast
       ring
-  have csum : ∀ K : ℕ, ∀ c : ℚ, ∑ _w ∈ Icc 1 K, c = (K : ℚ) * c := by
+  have csum : ∀ K : ℕ, ∀ c : ℚ, ∑ _w ∈ Finset.Icc 1 K, c = (K : ℚ) * c := by
     intro K c
-    rw [sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul]
+    rw [Finset.sum_const, Nat.card_Icc, Nat.add_sub_cancel, nsmul_eq_mul]
   intro n
-  have hA : a n = ∑ w ∈ Icc 1 n,
+  have hA : a n = ∑ w ∈ Finset.Icc 1 n,
       (if w ^ 2 ≤ n + 1 then w ^ 2 - 1 else 2 * n + 1 - w ^ 2) := by
     unfold a
-    rw [card_filter, sum_product]
-    refine sum_congr rfl (fun w _ => ?_)
-    rw [sum_product]
+    rw [Finset.card_filter, Finset.sum_product]
+    refine Finset.sum_congr rfl (fun w _ => ?_)
+    rw [Finset.sum_product]
     exact pairs n (w ^ 2)
   have W1n : Nat.sqrt n ≤ n := Nat.sqrt_le_self n
   have W2n : Nat.sqrt (2 * n) ≤ n := by
@@ -100,17 +108,21 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a211516.main := by
           split_ifs <;> omega
         rw [e]
         simp
-  have filt : ∀ K : ℕ, K ≤ n → (Icc 1 n).filter (fun w => w ≤ K) = Icc 1 K := by
+  have filt : ∀ K : ℕ, K ≤ n → (Finset.Icc 1 n).filter (fun w => w ≤ K) = Finset.Icc 1 K := by
     intro K hK
     ext w
-    simp only [mem_filter, mem_Icc]
-    constructor <;> intro <;> omega
+    simp only [Finset.mem_filter, Finset.mem_Icc]
+    constructor
+    · intro hx
+      omega
+    · intro hx
+      omega
   have hsplit : ∀ K : ℕ, K ≤ n → ∀ f : ℕ → ℚ,
-      ∑ w ∈ Icc 1 n, (if w ≤ K then f w else 0) = ∑ w ∈ Icc 1 K, f w := by
+      ∑ w ∈ Finset.Icc 1 n, (if w ≤ K then f w else 0) = ∑ w ∈ Finset.Icc 1 K, f w := by
     intro K hK f
-    rw [← sum_filter, filt K hK]
+    rw [← Finset.sum_filter, filt K hK]
   rw [hA, Nat.cast_sum,
-    sum_congr rfl (fun w (hw : w ∈ Icc 1 n) => point w (mem_Icc.mp hw).1),
-    sum_sub_distrib, sum_add_distrib, hsplit _ W1n, hsplit _ W2n, hsplit _ W1n]
-  simp only [sum_sub_distrib, sq_sum, csum]
+    Finset.sum_congr rfl (fun w (hw : w ∈ Finset.Icc 1 n) => point w (Finset.mem_Icc.mp hw).1),
+    Finset.sum_sub_distrib, Finset.sum_add_distrib, hsplit _ W1n, hsplit _ W2n, hsplit _ W1n]
+  simp only [Finset.sum_sub_distrib, sq_sum, csum]
   ring

@@ -1,4 +1,0 @@
-import OMAReductions.R_Erdos931_erdos_931_variants_additional_condition_R3
-
-theorem OMA.solution : OMA.R_Erdos931_erdos_931_variants_additional_condition_R3.H1 :=
-  OMA.R_Erdos931_erdos_931_variants_additional_condition_R3.primeRich_bound

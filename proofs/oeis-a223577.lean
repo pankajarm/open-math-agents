@@ -19,8 +19,15 @@ theorem comb (w : ℕ → ℕ) (h1 : w 1 = 0) (h2 : w 2 = 1)
     induction j, hij using Nat.le_induction with
     | base => exact le_rfl
     | succ j hj ih => exact ih.trans (hs j (by omega)).1
-  have smono : ∀ i j, Q i → i < j → w i < w j := by grind
-  have smono' : ∀ i j, Q i → 1 ≤ j → j < i → w j < w i := by grind
+  have smono : ∀ i j, Q i → i < j → w i < w j := by
+    intro i j hi hij
+    have := (hQ i).1 hi
+    exact lt_of_lt_of_le this.2.2 (mono (i + 1) j (by omega) hij)
+  have smono' : ∀ i j, Q i → 1 ≤ j → j < i → w j < w i := by
+    intro i j hi hj hij
+    have := (hQ i).1 hi
+    have := mono j (i - 1) hj (by omega)
+    omega
   -- the counting identity
   have L : ∀ j, 1 ≤ j →
       (2 * w j = j - 1 + Nat.count Q (j + 1) ∧ w j < w (j + 1)) ∨
@@ -38,10 +45,21 @@ theorem comb (w : ℕ → ℕ) (h1 : w 1 = 0) (h2 : w 2 = 1)
       have hsj := hs j hj
       have hsj1 := hs (j + 1) (by omega)
       have h3j : w j < w (j + 1 + 1) := h3 j hj
-      have hQj : Q (j + 1) ↔ w j < w (j + 1) ∧ w (j + 1) < w (j + 1 + 1) := by grind
+      have hQj : Q (j + 1) ↔ w j < w (j + 1) ∧ w (j + 1) < w (j + 1 + 1) := by
+        rw [hQ]; simp only [Nat.add_sub_cancel]; constructor
+        · rintro ⟨_, a, b⟩; exact ⟨a, b⟩
+        · rintro ⟨a, b⟩; exact ⟨by omega, a, b⟩
       rcases ih with ⟨e, lt⟩ | ⟨e, eq⟩
-      · grind
-      · grind
+      · by_cases hq : w (j + 1) < w (j + 1 + 1)
+        · left
+          have : Q (j + 1) := hQj.2 ⟨lt, hq⟩
+          rw [hc, if_pos this]; omega
+        · right
+          have : ¬ Q (j + 1) := fun h => hq (hQj.1 h).2
+          rw [hc, if_neg this]; omega
+      · left
+        have : ¬ Q (j + 1) := fun h => by have := (hQj.1 h).1; omega
+        rw [hc, if_neg this]; omega
   -- Q is infinite
   have hinf : (Set.ofPred Q).Infinite := by
     intro hfin
@@ -144,7 +162,8 @@ lemma step1 (j : ℕ) (hj : 2 ≤ j) : c j ≤ c (j + 1) ∧ c (j + 1) ≤ c j +
   have hdiff : c (j + 1) - c j = sin (b - a) / (sin a * sin b) := by
     unfold c; rw [← ha, ← hb]; exact cot_sub a b hsa.ne' hsb.ne'
   have hsd : 0 ≤ sin (b - a) := (sin_pos_of_pos_of_lt_pi (by linarith) (by linarith [pi_gt_d2])).le
-  have hba : b - a = 2 * a * b / π := by grind
+  have hba : b - a = 2 * a * b / π := by
+    rw [ha, hb]; field_simp; push_cast; ring
   have hla := sin_gt_sub_cube ha0
   have hlb := sin_gt_sub_cube hb0
   have hp : 2 * a * b / π ≤ 0.64 * (a * b) := by
@@ -184,7 +203,8 @@ lemma step2 (j : ℕ) (hj : 2 ≤ j) : c j + 11 / 10 ≤ c (j + 2) := by
   have hsb : 0 < sin b := sin_pos_of_pos_of_lt_pi hb0 (by linarith [pi_gt_d2])
   have hdiff : c (j + 2) - c j = sin (b - a) / (sin a * sin b) := by
     unfold c; rw [← ha, ← hb]; exact cot_sub a b hsa.ne' hsb.ne'
-  have hba : b - a = 4 * a * b / π := by grind
+  have hba : b - a = 4 * a * b / π := by
+    rw [ha, hb]; field_simp; push_cast; ring
   have hd0 : 0 < b - a := by linarith
   have hld := sin_gt_sub_cube hd0
   have hp : 1.26 * (a * b) ≤ 4 * a * b / π := by
@@ -193,10 +213,12 @@ lemma step2 (j : ℕ) (hj : 2 ≤ j) : c j + 11 / 10 ≤ c (j + 2) := by
   have hsb' := sin_le hb0.le
   have hss : sin a * sin b ≤ a * b := mul_le_mul hsa' hsb' hsb.le ha0.le
   have e : 0.89 ≤ 1 - (b - a) ^ 2 / 6 := by nlinarith
-  have hlow : 1.1 * (a * b) ≤ sin (b - a) := by nlinarith
+  have hlow : 1.1 * (a * b) ≤ sin (b - a) := by
+    have : (b - a) - (b - a) ^ 3 / 6 = (b - a) * (1 - (b - a) ^ 2 / 6) := by ring
+    nlinarith [mul_pos ha0 hb0]
   have : 11 / 10 ≤ c (j + 2) - c j := by
     rw [hdiff, le_div_iff₀ (by positivity)]
-    grind
+    nlinarith [mul_pos ha0 hb0, mul_pos hsa hsb]
   linarith
 
 /-- `w j = ⌈cot (π / (2 j))⌉₊`. -/
@@ -221,7 +243,7 @@ lemma w_step2 (j : ℕ) (hj : 1 ≤ j) : w j < w (j + 2) := by
     rw [w_two] at this
     show w 1 < w 3
     rw [w_one]
-    grind
+    exact lt_of_lt_of_le one_pos this
   have := step2 j hj2
   have h0 := c_nonneg j hj
   have : w j + 1 ≤ w (j + 2) := by
@@ -270,8 +292,8 @@ lemma hQ (k : ℕ) : InA223578 k ↔ 2 ≤ k ∧ w (k - 1) < w k ∧ w k < w (k 
     unfold InA223578
     rw [e1, e2, e3]
     constructor
-    · omega
-    · omega
+    · rintro ⟨_, a, b⟩; exact ⟨hk, by omega, by omega⟩
+    · rintro ⟨_, a, b⟩; exact ⟨hk, by omega, by omega⟩
   · unfold InA223578; constructor
     · rintro ⟨h, _⟩; exact absurd h hk
     · rintro ⟨h, _⟩; exact absurd h hk

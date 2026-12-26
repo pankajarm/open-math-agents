@@ -1,8 +1,11 @@
 import OMAStatements.S_arxiv_2308_13882
-def W8 : Fin (2 * 4) → Fin 3 := ![0, 0, 0, 1, 1, 0, 2, 2]
+import Mathlib
+
+private def W8 : Fin (2 * 4) → Fin 3 := ![0, 0, 0, 1, 1, 0, 2, 2]
 
 set_option maxRecDepth 100000 in
-lemma no_sim : ∀ u : Fin 4 → Fin (2 * 4), StrictMono u →
+set_option maxHeartbeats 1000000 in
+private lemma no_sim : ∀ u : Fin 4 → Fin (2 * 4), StrictMono u →
     ∀ v : Fin 4 → Fin (2 * 4), StrictMono v → (∀ i j, u i ≠ v j) → ∀ c : Fin 4,
       (¬ ∀ i, W8 (u i) = W8 (v (c + i))) ∧ ¬ ∀ i, W8 (u i) = W8 (v (c - i)) := by
   decide +kernel

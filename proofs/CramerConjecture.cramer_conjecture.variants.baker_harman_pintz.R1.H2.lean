@@ -8,7 +8,9 @@ and sqrt x = o(x^0.525). -/
 open Filter Real Asymptotics ArithmeticFunction Finset
 open scoped Topology
 
-theorem OMA.solution : OMA.R_CramerConjecture_cramer_conjecture_variants_baker_harman_pintz_R1.H2 := by
+namespace OMA.P2bCr
+
+theorem sol : OMA.R_CramerConjecture_cramer_conjecture_variants_baker_harman_pintz_R1.H2 := by
   unfold OMA.R_CramerConjecture_cramer_conjecture_variants_baker_harman_pintz_R1.H2
   obtain ⟨C, hC⟩ := Chebyshev.psi_sub_theta_le_mul_sqrt
   rw [Asymptotics.isLittleO_iff]
@@ -57,3 +59,7 @@ theorem OMA.solution : OMA.R_CramerConjecture_cramer_conjecture_variants_baker_h
     _ = (3 * |C|) * Real.sqrt x := by ring
     _ ≤ ((x:ℝ) ^ (0.025:ℝ) * ε) * Real.sqrt x := mul_le_mul_of_nonneg_right hx hsx
     _ = ε * (Real.sqrt x * (x:ℝ) ^ (0.025:ℝ)) := by ring
+
+end OMA.P2bCr
+
+theorem OMA.solution : OMA.R_CramerConjecture_cramer_conjecture_variants_baker_harman_pintz_R1.H2 := OMA.P2bCr.sol

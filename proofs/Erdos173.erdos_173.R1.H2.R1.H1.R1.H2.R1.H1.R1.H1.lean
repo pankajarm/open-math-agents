@@ -11,6 +11,10 @@ namespace ParishMix
 
 noncomputable section
 open scoped ComplexConjugate
+noncomputable section
+open scoped BigOperators
+
+noncomputable section
 open scoped BigOperators BoundedContinuousFunction
 open Filter Topology
 namespace PlaneFiveColor.InvariantMean
@@ -19,10 +23,14 @@ local instance (α : Type*) : DecidableEq α := Classical.decEq α
 
 variable {G : Type*} [AddCommGroup G] [TopologicalSpace G] [DiscreteTopology G]
 
-def shift (g : G) (f : G →ᵇ ℝ) : G →ᵇ ℝ :=
+private def shift (g : G) (f : G →ᵇ ℝ) : G →ᵇ ℝ :=
   f.compContinuous ⟨fun x => x + g, continuous_of_discreteTopology⟩
 
 @[simp] lemma shift_apply (g x : G) (f : G →ᵇ ℝ) : shift g f x = f (x+g) := rfl
+
+lemma shift_comm (g h : G) (f : G →ᵇ ℝ) : shift g (shift h f) = shift h (shift g f) := by
+  ext x
+  simp only [shift_apply, add_assoc, add_comm g h]
 
 @[simp] lemma shift_add (g : G) (f h : G →ᵇ ℝ) : shift g (f+h) = shift g f + shift g h := by
   ext x
@@ -39,7 +47,7 @@ def shift (g : G) (f : G →ᵇ ℝ) : G →ᵇ ℝ :=
 lemma shift_norm_le (g : G) (f : G →ᵇ ℝ) : ‖shift g f‖ ≤ ‖f‖ := by
   exact BoundedContinuousFunction.norm_compContinuous_le _ _
 
-def single (g : G) (n : ℕ) (f : G →ᵇ ℝ) : G →ᵇ ℝ :=
+private def single (g : G) (n : ℕ) (f : G →ᵇ ℝ) : G →ᵇ ℝ :=
   ((n+1 : ℕ) : ℝ)⁻¹ • ∑ k ∈ Finset.range (n+1), shift (k • g) f
 
 @[simp] lemma single_apply (g x : G) (n : ℕ) (f : G →ᵇ ℝ) :
@@ -120,7 +128,7 @@ lemma single_coboundary_norm (g : G) (n : ℕ) (f : G →ᵇ ℝ) :
     _ ≤ ((n+1 : ℕ) : ℝ)⁻¹ * (2 * ‖f‖) := mul_le_mul_of_nonneg_left hb (by positivity)
     _ = _ := by ring
 
-def cube : List G → ℕ → (G →ᵇ ℝ) → (G →ᵇ ℝ)
+private def cube : List G → ℕ → (G →ᵇ ℝ) → (G →ᵇ ℝ)
   | [], _, f => f
   | g::L, n, f => single g n (cube L n f)
 
@@ -177,13 +185,13 @@ lemma cube_coboundary_norm (L : List G) (g : G) (hg : g ∈ L) (n : ℕ) (f : G 
         (mul_le_mul_of_nonneg_left (cube_norm_le L n f) (by norm_num)) (by positivity)
     · exact (single_norm_le h n _).trans (ih hg)
 
-def approx (i : Finset G × ℕ) (f : G →ᵇ ℝ) : ℝ :=
+private def approx (i : Finset G × ℕ) (f : G →ᵇ ℝ) : ℝ :=
   cube i.1.toList i.2 f 0
 
 lemma approx_norm_le (i : Finset G × ℕ) (f : G →ᵇ ℝ) : ‖approx i f‖ ≤ ‖f‖ :=
   ((cube i.1.toList i.2 f).norm_coe_le_norm 0).trans (cube_norm_le _ _ _)
 
-def averagingUF (G : Type*) [AddCommGroup G] : Ultrafilter (Finset G × ℕ) :=
+private def averagingUF (G : Type*) [AddCommGroup G] : Ultrafilter (Finset G × ℕ) :=
   Ultrafilter.of atTop
 
 omit [TopologicalSpace G] [DiscreteTopology G] in
@@ -202,7 +210,7 @@ lemma approx_has_limit (f : G →ᵇ ℝ) :
     (Ultrafilter.map (fun i => approx i f) (averagingUF G)) hb
   exact ⟨r, hr⟩
 
-def mean (f : G →ᵇ ℝ) : ℝ :=
+private def mean (f : G →ᵇ ℝ) : ℝ :=
   (averagingUF G : Filter _).limUnder (fun i => approx i f)
 
 lemma tendsto_approx (f : G →ᵇ ℝ) :
@@ -270,12 +278,15 @@ lemma mean_shift (g : G) (f : G →ᵇ ℝ) : mean (shift g f) = mean f := by
     simpa only [cube_sub, BoundedContinuousFunction.sub_apply, approx] using h
   exact sub_eq_zero.mp (tendsto_nhds_unique ((tendsto_approx _).sub (tendsto_approx _)) hz)
 
-def meanCLM : (G →ᵇ ℝ) →L[ℝ] ℝ :=
+private def meanCLM : (G →ᵇ ℝ) →L[ℝ] ℝ :=
   LinearMap.mkContinuous
     { toFun := mean, map_add' := mean_add, map_smul' := mean_smul }
     1 (by intro f; change ‖mean f‖ ≤ 1 * ‖f‖; simpa only [one_mul] using mean_norm_le f)
 
+@[simp] lemma meanCLM_apply (f : G →ᵇ ℝ) : meanCLM f = mean f := rfl
 end PlaneFiveColor.InvariantMean
+end
+end
 end
 end ParishMix
 end
@@ -293,13 +304,13 @@ open scoped RealInnerProductSpace BoundedContinuousFunction
 namespace EuclideanFiveColor.Amenable
 variable (G : Type*) [AddCommGroup G] [TopologicalSpace G] [DiscreteTopology G]
 
-def shift {E : Type*} [PseudoMetricSpace E] (g : G) (f : G →ᵇ E) : G →ᵇ E :=
+private def shift {E : Type*} [PseudoMetricSpace E] (g : G) (f : G →ᵇ E) : G →ᵇ E :=
   f.compContinuous ⟨fun x => x + g, continuous_of_discreteTopology⟩
 
 @[simp] lemma shift_apply {E : Type*} [PseudoMetricSpace E] (g x : G) (f : G →ᵇ E) :
     shift G g f x = f (x+g) := rfl
 
-structure Mean where
+private structure Mean where
   map : (G →ᵇ ℝ) →L[ℝ] ℝ
   map_const : ∀ c, map (BoundedContinuousFunction.const G c) = c
   positive : ∀ f, (∀ x, 0 ≤ f x) → 0 ≤ map f
@@ -319,15 +330,22 @@ lemma abs_le (f h : G →ᵇ ℝ) (hf : ∀ x, |f x| ≤ h x) : |M.map f| ≤ M.
     simpa only [map_neg] using this
   · exact M.mono f h fun x => (_root_.abs_le.mp (hf x)).2
 
+lemma exists_lt {f : G →ᵇ ℝ} {ε : ℝ} (h : M.map f < ε) : ∃ g, f g < ε := by
+  by_contra hn
+  push Not at hn
+  have := M.mono (BoundedContinuousFunction.const G ε) f hn
+  rw [M.map_const] at this
+  exact (not_lt_of_ge this) h
+
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
-def normFn (V : G →ᵇ H) : G →ᵇ ℝ :=
+private def normFn (V : G →ᵇ H) : G →ᵇ ℝ :=
   BoundedContinuousFunction.ofNormedAddCommGroup (fun x => ‖V x‖)
     (continuous_norm.comp V.continuous) ‖V‖ (fun x => by simpa using V.norm_coe_le_norm x)
 omit [AddCommGroup G] [DiscreteTopology G] [InnerProductSpace ℝ H] [CompleteSpace H] in
 @[simp] lemma normFn_apply (V : G →ᵇ H) (x : G) : normFn V x = ‖V x‖ := rfl
 
-def pairing (V : G →ᵇ H) (v : H) : G →ᵇ ℝ :=
+private def pairing (V : G →ᵇ H) (v : H) : G →ᵇ ℝ :=
   BoundedContinuousFunction.ofNormedAddCommGroup (fun x => inner ℝ (V x) v)
     (V.continuous.inner continuous_const) (‖V‖ * ‖v‖)
     (fun x => (norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_right (V.norm_coe_le_norm x) (norm_nonneg v)))
@@ -344,7 +362,7 @@ lemma pairing_bound (V : G →ᵇ H) (v : H) :
   intro x
   simpa [mul_comm] using (norm_inner_le_norm (𝕜 := ℝ) (V x) v)
 
-def pairingMap (V : G →ᵇ H) : H →L[ℝ] ℝ :=
+private def pairingMap (V : G →ᵇ H) : H →L[ℝ] ℝ :=
   LinearMap.mkContinuous
     { toFun := fun v => M.map (pairing V v)
       map_add' := by
@@ -357,10 +375,27 @@ def pairingMap (V : G →ᵇ H) : H →L[ℝ] ℝ :=
         rw [he, map_smul]; rfl }
     (M.map (normFn V)) (fun v => M.pairing_bound V v)
 
-def vector (V : G →ᵇ H) : H := (InnerProductSpace.toDual ℝ H).symm (M.pairingMap V)
+private def vector (V : G →ᵇ H) : H := (InnerProductSpace.toDual ℝ H).symm (M.pairingMap V)
 
 lemma vector_pair (V : G →ᵇ H) (v : H) :
     inner ℝ (M.vector V) v = M.map (pairing V v) := InnerProductSpace.toDual_symm_apply
+
+lemma vector_norm_le (V : G →ᵇ H) : ‖M.vector V‖ ≤ M.map (normFn V) := by
+  rw [vector, LinearIsometryEquiv.norm_map]
+  apply (M.pairingMap V).opNorm_le_bound (M.positive _ (fun x => by simp))
+  exact M.pairing_bound V
+
+lemma vector_add (V W : G →ᵇ H) : M.vector (V+W) = M.vector V + M.vector W := by
+  apply ext_inner_right ℝ; intro v
+  rw [inner_add_left, M.vector_pair, M.vector_pair, M.vector_pair]
+  have he : pairing (V+W) v = pairing V v + pairing W v := by ext; simp [inner_add_left]
+  rw [he, map_add]
+
+lemma vector_smul (c : ℝ) (V : G →ᵇ H) : M.vector (c • V) = c • M.vector V := by
+  apply ext_inner_right ℝ; intro v
+  rw [real_inner_smul_left, M.vector_pair, M.vector_pair]
+  have he : pairing (c • V) v = c • pairing V v := by ext; simp [real_inner_smul_left]
+  rw [he, map_smul]; rfl
 
 lemma vector_shift (V : G →ᵇ H) (g : G) : M.vector (shift G g V) = M.vector V := by
   apply ext_inner_right ℝ; intro v
@@ -384,7 +419,7 @@ variable {G : Type*} [AddCommGroup G] [TopologicalSpace G] [DiscreteTopology G]
 variable (M : Mean G)
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
-def orbit (U : G → H ≃ₗᵢ[ℝ] H) (v : H) : G →ᵇ H :=
+private def orbit (U : G → H ≃ₗᵢ[ℝ] H) (v : H) : G →ᵇ H :=
   BoundedContinuousFunction.ofNormedAddCommGroup (fun g => U g v)
     continuous_of_discreteTopology ‖v‖ (fun g => le_of_eq ((U g).norm_map v))
 
@@ -413,7 +448,7 @@ variable {G X E : Type*} [AddCommGroup G] [MeasurableSpace X]
   [VAddInvariantMeasure G X μ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-def linear (g : G) : Lp E 2 μ →ₗᵢ[ℝ] Lp E 2 μ :=
+private def linear (g : G) : Lp E 2 μ →ₗᵢ[ℝ] Lp E 2 μ :=
   Lp.compMeasurePreservingₗᵢ ℝ (fun x => g +ᵥ x) (measurePreserving_vadd g μ)
 
 lemma linear_add (g h : G) (f : Lp E 2 μ) :
@@ -433,9 +468,11 @@ lemma linear_add (g h : G) (f : Lp E 2 μ) :
   have he : (fun x : X => (0 : G) +ᵥ x) = id := funext (fun x => zero_vadd G x)
   simpa only [he] using Lp.compMeasurePreserving_id_apply f
 
-def action (g : G) : Lp E 2 μ ≃ₗᵢ[ℝ] Lp E 2 μ :=
+private def action (g : G) : Lp E 2 μ ≃ₗᵢ[ℝ] Lp E 2 μ :=
   LinearIsometryEquiv.ofSurjective (linear μ g) (fun f =>
     ⟨linear μ (-g) f, by rw [← linear_add, add_neg_cancel, linear_zero]⟩)
+
+@[simp] lemma action_apply (g : G) (f : Lp E 2 μ) : action μ g f = linear μ g f := rfl
 
 lemma action_add (g h : G) (f : Lp E 2 μ) :
     action μ (g+h) f = action μ g (action μ h f) := linear_add μ g h f
@@ -462,7 +499,7 @@ namespace EuclideanFiveColor.BoundedMeasurable
 section
 variable (X : Type*) [MeasurableSpace X]
 
-def algebra : Subalgebra ℂ (X → ℂ) where
+private def algebra : Subalgebra ℂ (X → ℂ) where
   carrier := {f | Measurable f ∧ ∃ C : ℝ≥0, ∀ x, ‖f x‖ ≤ C}
   zero_mem' := ⟨measurable_const, ⟨0, by simp⟩⟩
   one_mem' := ⟨measurable_const, ⟨1, by simp⟩⟩
@@ -476,22 +513,29 @@ def algebra : Subalgebra ℂ (X → ℂ) where
       mul_le_mul (hC x) (hD x) (norm_nonneg _) C.coe_nonneg
   algebraMap_mem' c := ⟨measurable_const, ‖c‖₊, fun _ => le_rfl⟩
 
-abbrev Func := ↥(algebra X)
+private abbrev Func := ↥(algebra X)
 variable {X}
-instance : CoeFun (Func X) (fun _ => X → ℂ) := ⟨Subtype.val⟩
+private instance : CoeFun (Func X) (fun _ => X → ℂ) := ⟨Subtype.val⟩
 
 lemma measurable (f : Func X) : Measurable (f : X → ℂ) := f.property.1
 
-def bound (f : Func X) : ℝ≥0 := f.property.2.choose
+private def bound (f : Func X) : ℝ≥0 := f.property.2.choose
 lemma norm_le_bound (f : Func X) (x : X) : ‖f x‖ ≤ bound f := f.property.2.choose_spec x
 
 lemma ext {f g : Func X} (h : ∀ x, f x = g x) : f = g := Subtype.ext (funext h)
 @[simp] lemma add_apply (f g : Func X) (x : X) : (f+g) x = f x + g x := rfl
 @[simp] lemma mul_apply (f g : Func X) (x : X) : (f*g) x = f x * g x := rfl
 @[simp] lemma sub_apply (f g : Func X) (x : X) : (f-g) x = f x - g x := rfl
-def bmConj (f : Func X) : Func X :=
+@[simp] lemma zero_apply (x : X) : (0 : Func X) x = 0 := rfl
+@[simp] lemma one_apply (x : X) : (1 : Func X) x = 1 := rfl
+@[simp] lemma smul_apply (c : ℂ) (f : Func X) (x : X) : (c • f) x = c * f x := rfl
+@[simp] lemma real_smul_apply (c : ℝ) (f : Func X) (x : X) : (c • f) x = c • f x := rfl
+
+private def bmConj (f : Func X) : Func X :=
   ⟨fun x => star (f x), continuous_star.measurable.comp (measurable f), bound f, fun x => by simpa using norm_le_bound f x⟩
-def comp {Y : Type*} [MeasurableSpace Y] (f : Func Y) (q : X → Y) (hq : Measurable q) : Func X :=
+@[simp] lemma conj_apply (f : Func X) (x : X) : bmConj f x = star (f x) := rfl
+
+private def comp {Y : Type*} [MeasurableSpace Y] (f : Func Y) (q : X → Y) (hq : Measurable q) : Func X :=
   ⟨fun x => f (q x), (measurable f).comp hq, bound f, fun x => norm_le_bound f (q x)⟩
 @[simp] lemma comp_apply {Y : Type*} [MeasurableSpace Y]
     (f : Func Y) (q : X → Y) (hq : Measurable q) (x : X) : comp f q hq x = f (q x) := rfl
@@ -501,8 +545,11 @@ variable (μ : Measure X) [IsFiniteMeasure μ]
 lemma memLp (f : Func X) (p : ℝ≥0∞) : MemLp (f : X → ℂ) p μ :=
   MemLp.of_bound (measurable f).aestronglyMeasurable (bound f) (.of_forall (norm_le_bound f))
 
-def lp (p : ℝ≥0∞) (f : Func X) : Lp ℂ p μ := (memLp μ f p).toLp f
+private def lp (p : ℝ≥0∞) (f : Func X) : Lp ℂ p μ := (memLp μ f p).toLp f
 lemma coe_lp (p : ℝ≥0∞) (f : Func X) : lp μ p f =ᵐ[μ] f := MemLp.coeFn_toLp _
+
+lemma lp_congr (p : ℝ≥0∞) {f g : Func X} (h : f =ᵐ[μ] g) : lp μ p f = lp μ p g :=
+  MemLp.toLp_congr _ _ h
 
 lemma lp_add (p : ℝ≥0∞) (f g : Func X) : lp μ p (f+g) = lp μ p f + lp μ p g :=
   (MemLp.toLp_add (memLp μ f p) (memLp μ g p)).symm
@@ -540,12 +587,16 @@ section
 variable {G X : Type*} [AddCommGroup G] [MeasurableSpace X]
   [AddAction G X] [MeasurableConstVAdd G X]
 
-def act (g : G) (f : Func X) : Func X := comp f (fun x => g +ᵥ x) (measurable_const_vadd g)
+private def act (g : G) (f : Func X) : Func X := comp f (fun x => g +ᵥ x) (measurable_const_vadd g)
 @[simp] lemma act_apply (g : G) (f : Func X) (x : X) : act g f x = f (g +ᵥ x) := rfl
 lemma act_add (g h : G) (f : Func X) : act (g+h) f = act g (act h f) := by
   apply ext
   intro x
   simp only [act_apply, ← add_vadd, add_comm g h]
+lemma act_mul (g : G) (f h : Func X) : act g (f*h) = act g f * act g h := rfl
+lemma act_conj (g : G) (f : Func X) : act g (bmConj f) = bmConj (act g f) := rfl
+lemma act_sub (g : G) (f h : Func X) : act g (f-h) = act g f - act g h := rfl
+
 variable (μ : Measure X) [IsProbabilityMeasure μ] [VAddInvariantMeasure G X μ]
 lemma l2_act (g : G) (f : Func X) :
     l2 μ (act g f) = Amenable.Koopman.action μ g (l2 μ f) := by
@@ -729,7 +780,7 @@ lemma vector_mem_closedConvexHull (M : Amenable.Mean G) (V : G →ᵇ H) :
   linarith
 end EuclideanFiveColor.Amenable.Mean
 namespace EuclideanFiveColor
-structure ConvexAverage (G : Type*) where
+private structure ConvexAverage (G : Type*) where
   n : ℕ
   pt : Fin n → G
   weight : Fin n → ℝ
@@ -738,7 +789,7 @@ structure ConvexAverage (G : Type*) where
 namespace ConvexAverage
 variable {G H : Type*}
 variable [NormedAddCommGroup H] [NormedSpace ℝ H]
-def apply (A : ConvexAverage G) (f : G → H) : H := ∑ i, A.weight i • f (A.pt i)
+private def apply (A : ConvexAverage G) (f : G → H) : H := ∑ i, A.weight i • f (A.pt i)
 lemma norm_le (A : ConvexAverage G) (f : G → H) {C : ℝ} (hf : ∀ g, ‖f g‖ ≤ C) : ‖A.apply f‖ ≤ C := by
   calc
     _ ≤ ∑ i, ‖A.weight i • f (A.pt i)‖ := norm_sum_le _ _
@@ -780,7 +831,7 @@ namespace ConvexAverage
 open BoundedMeasurable
 variable {G X : Type*} [AddCommGroup G] [MeasurableSpace X]
   [AddAction G X] [MeasurableConstVAdd G X]
-def bm (A : ConvexAverage G) (f : Func X) : Func X := ∑ i, A.weight i • act (A.pt i) f
+private def bm (A : ConvexAverage G) (f : Func X) : Func X := ∑ i, A.weight i • act (A.pt i) f
 lemma bm_apply (A : ConvexAverage G) (f : Func X) (x : X) : A.bm f x = A.apply (fun g => f (g +ᵥ x)) := by
   simp [bm,apply,Func,Finset.sum_apply]
 lemma bm_bound (A : ConvexAverage G) (f : Func X) (x : X) : ‖A.bm f x‖ ≤ bound f := by
@@ -796,7 +847,7 @@ variable {G X : Type*} [AddCommGroup G] [TopologicalSpace G] [DiscreteTopology G
   [MeasurableSpace X] [AddAction G X] [MeasurableConstVAdd G X]
   (μ : Measure X) [IsProbabilityMeasure μ] [VAddInvariantMeasure G X μ]
   (M : Amenable.Mean G)
-def limit (f : Func X) : Lp ℂ 2 μ := M.vector (Amenable.Mean.orbit (Amenable.Koopman.action μ) (l2 μ f))
+private def limit (f : Func X) : Lp ℂ 2 μ := M.vector (Amenable.Mean.orbit (Amenable.Koopman.action μ) (l2 μ f))
 lemma limit_measurable (f : Func X) : Measurable (limit μ M f : X → ℂ) := (Lp.stronglyMeasurable _).measurable
 lemma limit_fixed (f : Func X) (g : G) :
     (fun x => limit μ M f (g +ᵥ x)) =ᵐ[μ] (limit μ M f : X → ℂ) := by
@@ -854,7 +905,7 @@ lemma setIntegral_of_limit (f : Func X) (A : ℕ → ConvexAverage G) (c : ℂ)
 end ConvexAverage
 namespace ErgodicCriterion
 variable (X : Type*) [MeasurableSpace X] [MeasurableSpace.CountablyGenerated X]
-def testSet (s : Finset ℕ) : Set X := ⋂ n ∈ s, MeasurableSpace.natGeneratingSequence X n
+private def testSet (s : Finset ℕ) : Set X := ⋂ n ∈ s, MeasurableSpace.natGeneratingSequence X n
 lemma measurable_testSet (s : Finset ℕ) : MeasurableSet (testSet X s) :=
   Finset.measurableSet_biInter s (fun n _ => MeasurableSpace.measurableSet_natGeneratingSequence n)
 lemma testSet_union (s t : Finset ℕ) : testSet X (s ∪ t) = testSet X s ∩ testSet X t := by
@@ -870,7 +921,7 @@ lemma generate_testSet : MeasurableSpace.generateFrom (Set.range (testSet X)) = 
     apply MeasurableSpace.generateFrom_mono
     rintro _ ⟨n,rfl⟩
     exact ⟨{n},by simp [testSet]⟩
-def test (s : Finset ℕ) : Func X :=
+private def test (s : Finset ℕ) : Func X :=
   ⟨(testSet X s).indicator (fun _ => 1),(measurable_const.indicator (measurable_testSet X s)),1,
     fun x => by by_cases hx : x ∈ testSet X s <;> simp [hx]⟩
 lemma test_apply (s : Finset ℕ) (x : X) : test X s x = (testSet X s).indicator (fun _ => (1:ℂ)) x := rfl
@@ -928,7 +979,7 @@ variable {G X : Type*} [AddCommGroup G] [Countable G] [TopologicalSpace G] [Disc
   [AddAction G X] [MeasurableConstVAdd G X]
   (μ : Measure X) [IsProbabilityMeasure μ] [VAddInvariantMeasure G X μ]
   (M : Amenable.Mean G)
-def code (x : X) : Finset ℕ → ℂ := fun i => InvariantSequence.limit μ M (test X i) x
+private def code (x : X) : Finset ℕ → ℂ := fun i => InvariantSequence.limit μ M (test X i) x
 omit [Countable G] [Nonempty X] in
 lemma code_measurable : Measurable (code μ M) :=
   measurable_pi_iff.mpr (fun i => InvariantSequence.limit_measurable μ M (test X i))

@@ -86,10 +86,10 @@ namespace A004432Congruence
 
 /-- Rows generate all integer vectors with first two coordinates congruent
 to A s + B t and B s - A t for the last two coordinates s,t. -/
-def generators (p A B : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+private def generators (p A B : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   !![p,0,0,0; 0,p,0,0; A,B,1,0; B,-A,0,1]
 
-theorem det_generators (p A B : ℝ) :
+private theorem det_generators (p A B : ℝ) :
     (generators p A B).det = p ^ 2 := by
   rw [Matrix.det_of_isLowerTriangular]
   · simp [Fin.prod_univ_four, generators, pow_two]
@@ -202,6 +202,7 @@ namespace A004432Neighbors
 
 open OMA.S_oeis_a004432
 
+set_option maxHeartbeats 4000000 in
 /-- Convert three nonzero signed coordinates with distinct magnitudes into the
 ordered natural-number representation used by the exact OEIS statement. -/
 theorem signed_to_distinct (n : ℕ) (x y z : ℤ)
@@ -232,6 +233,7 @@ theorem signed_to_distinct (n : ℕ) (x y z : ℤ)
 section
 variable {K : Type*} [Field K]
 
+set_option maxHeartbeats 4000000 in
 /-- For a nonzero norm-zero quaternion in odd characteristic, its
 conjugation action on pure quaternions is nonzero. In fact, at least one
 of the three diagonal coefficients is nonzero. -/
@@ -269,37 +271,46 @@ structure Vec (R : Type*) where
   y : R
   z : R
 
-theorem Vec.extensional {R : Type*} {v w : Vec R}
+private theorem Vec.extensional {R : Type*} {v w : Vec R}
     (hx : v.x = w.x) (hy : v.y = w.y) (hz : v.z = w.z) : v = w := by
   cases v
   cases w
   simp_all
 
+set_option maxHeartbeats 4000000 in
 instance {R : Type*} [Zero R] : Zero (Vec R) := ⟨⟨0,0,0⟩⟩
 
 @[simp] private theorem zero_x {R} [Zero R] : (0 : Vec R).x = 0 := rfl
 @[simp] private theorem zero_y {R} [Zero R] : (0 : Vec R).y = 0 := rfl
 @[simp] private theorem zero_z {R} [Zero R] : (0 : Vec R).z = 0 := rfl
 
-def scale {R} [Mul R] (a : R) (v : Vec R) : Vec R :=
+set_option maxHeartbeats 4000000 in
+private def scale {R} [Mul R] (a : R) (v : Vec R) : Vec R :=
   ⟨a*v.x, a*v.y, a*v.z⟩
 
-def diff {R} [Sub R] (v w : Vec R) : Vec R :=
+set_option maxHeartbeats 4000000 in
+private def diff {R} [Sub R] (v w : Vec R) : Vec R :=
   ⟨v.x-w.x, v.y-w.y, v.z-w.z⟩
 
+set_option maxHeartbeats 4000000 in
 def dot {R} [CommRing R] (v w : Vec R) : R :=
   v.x*w.x + v.y*w.y + v.z*w.z
 
+set_option maxHeartbeats 4000000 in
 def lenSq {R} [CommRing R] (v : Vec R) : R := v.x^2 + v.y^2 + v.z^2
 
-def cross {R} [CommRing R] (v w : Vec R) : Vec R :=
+set_option maxHeartbeats 4000000 in
+private def cross {R} [CommRing R] (v w : Vec R) : Vec R :=
   ⟨v.y*w.z-v.z*w.y, v.z*w.x-v.x*w.z, v.x*w.y-v.y*w.x⟩
 
-def cycle {R} (v : Vec R) : Vec R := ⟨v.y,v.z,v.x⟩
+set_option maxHeartbeats 4000000 in
+private def cycle {R} (v : Vec R) : Vec R := ⟨v.y,v.z,v.x⟩
 
+set_option maxHeartbeats 4000000 in
 def red (p : ℕ) (v : Vec ℤ) : Vec (ZMod p) := ⟨v.x, v.y, v.z⟩
 
-theorem vec_zero_iff {R} [Zero R] (v : Vec R) :
+set_option maxHeartbeats 4000000 in
+private theorem vec_zero_iff {R} [Zero R] (v : Vec R) :
     v = 0 ↔ v.x = 0 ∧ v.y = 0 ∧ v.z = 0 := by
   constructor
   · rintro rfl
@@ -313,11 +324,13 @@ theorem vec_zero_iff {R} [Zero R] (v : Vec R) :
 @[simp] private theorem scale_one_left {R} [CommRing R] (v : Vec R) : scale 1 v = v := by
   apply Vec.extensional <;> simp [scale]
 
-theorem scale_eq_zero {R} [CommRing R] [IsDomain R] {a : R} {v : Vec R}
+set_option maxHeartbeats 4000000 in
+private theorem scale_eq_zero {R} [CommRing R] [IsDomain R] {a : R} {v : Vec R}
     (ha : a ≠ 0) : scale a v = 0 ↔ v = 0 := by
   simp only [vec_zero_iff, scale, mul_eq_zero, ha, false_or]
 
-theorem diff_zero {R} [CommRing R] {v w : Vec R} :
+set_option maxHeartbeats 4000000 in
+private theorem diff_zero {R} [CommRing R] {v w : Vec R} :
     diff v w = 0 ↔ v = w := by
   rw [vec_zero_iff]
   simp only [diff, sub_eq_zero]
@@ -327,33 +340,41 @@ theorem diff_zero {R} [CommRing R] {v w : Vec R} :
   · rintro rfl
     exact ⟨rfl,rfl,rfl⟩
 
-theorem dot_comm {R} [CommRing R] (v w : Vec R) : dot v w = dot w v := by
+set_option maxHeartbeats 4000000 in
+private theorem dot_comm {R} [CommRing R] (v w : Vec R) : dot v w = dot w v := by
   unfold dot
   ring
 
-theorem dot_self {R} [CommRing R] (v : Vec R) : dot v v = lenSq v := by
+set_option maxHeartbeats 4000000 in
+private theorem dot_self {R} [CommRing R] (v : Vec R) : dot v v = lenSq v := by
   simp [dot, lenSq, pow_two]
 
-theorem len_scale {R} [CommRing R] (a : R) (v : Vec R) :
+set_option maxHeartbeats 4000000 in
+private theorem len_scale {R} [CommRing R] (a : R) (v : Vec R) :
     lenSq (scale a v) = a^2 * lenSq v := by
   unfold lenSq scale
   ring
 
-theorem dot_scale {R} [CommRing R] (a : R) (v w : Vec R) :
+set_option maxHeartbeats 4000000 in
+private theorem dot_scale {R} [CommRing R] (a : R) (v w : Vec R) :
     dot (scale a v) w = a * dot v w := by
   unfold dot scale
   ring
 
-theorem len_nonneg (v : Vec ℤ) : 0 ≤ lenSq v := by unfold lenSq; positivity
+set_option maxHeartbeats 4000000 in
+private theorem len_nonneg (v : Vec ℤ) : 0 ≤ lenSq v := by unfold lenSq; positivity
 
-theorem cross_zero_right {R} [CommRing R] (v : Vec R) : cross v 0 = 0 := by
+set_option maxHeartbeats 4000000 in
+private theorem cross_zero_right {R} [CommRing R] (v : Vec R) : cross v 0 = 0 := by
   apply Vec.extensional <;> change _ * 0 - _ * 0 = 0 <;> ring
 
-theorem cross_cross {R} [CommRing R] (b v w : Vec R) :
+set_option maxHeartbeats 4000000 in
+private theorem cross_cross {R} [CommRing R] (b v w : Vec R) :
     cross b (cross v w) = diff (scale (dot b w) v) (scale (dot b v) w) := by
   apply Vec.extensional <;> dsimp [cross, diff, scale, dot] <;> ring
 
-theorem len_cross {R} [CommRing R] (u w : Vec R) :
+set_option maxHeartbeats 4000000 in
+private theorem len_cross {R} [CommRing R] (u w : Vec R) :
     lenSq (cross u w) = lenSq u * lenSq w - (dot u w)^2 := by
   dsimp [lenSq, cross, dot]
   ring
@@ -361,24 +382,30 @@ theorem len_cross {R} [CommRing R] (u w : Vec R) :
 @[simp] private theorem red_zero (p : ℕ) : red p 0 = 0 := by
   apply Vec.extensional <;> simp [red]
 
-theorem red_cross (p : ℕ) (u w : Vec ℤ) :
+set_option maxHeartbeats 4000000 in
+private theorem red_cross (p : ℕ) (u w : Vec ℤ) :
     red p (cross u w) = cross (red p u) (red p w) := by
   apply Vec.extensional <;> simp [red,cross]
 
-theorem red_scale (p : ℕ) (a : ℤ) (v : Vec ℤ) :
+set_option maxHeartbeats 4000000 in
+private theorem red_scale (p : ℕ) (a : ℤ) (v : Vec ℤ) :
     red p (scale a v) = scale (a : ZMod p) (red p v) := by
   apply Vec.extensional <;> simp [red,scale]
 
-theorem red_len (p : ℕ) (v : Vec ℤ) :
+set_option maxHeartbeats 4000000 in
+private theorem red_len (p : ℕ) (v : Vec ℤ) :
     ((lenSq v : ℤ) : ZMod p) = lenSq (red p v) := by simp [red,lenSq]
 
-theorem red_dot (p : ℕ) (v w : Vec ℤ) :
+set_option maxHeartbeats 4000000 in
+private theorem red_dot (p : ℕ) (v w : Vec ℤ) :
     ((dot v w : ℤ) : ZMod p) = dot (red p v) (red p w) := by simp [red,dot]
 
+set_option maxHeartbeats 4000000 in
 /-- A primitive integral vector is nonzero modulo every prime. -/
 def Primitive (v : Vec ℤ) : Prop := ∀ p : ℕ, p.Prime → red p v ≠ 0
 
-theorem bezout_of_primitive (v : Vec ℤ) (h : Primitive v) :
+set_option maxHeartbeats 4000000 in
+private theorem bezout_of_primitive (v : Vec ℤ) (h : Primitive v) :
     ∃ b : Vec ℤ, dot b v = 1 := by
   let g := Int.gcd v.y v.z
   let d := Int.gcd v.x (g : ℤ)
@@ -404,6 +431,7 @@ theorem bezout_of_primitive (v : Vec ℤ) (h : Primitive v) :
   dsimp only [dot]
   linear_combination -h₁ - b*h₂
 
+set_option maxHeartbeats 4000000 in
 /-- Two short integral vectors perpendicular to a primitive vector cannot span
 a parallelogram of positive area smaller than the length of that vector. -/
 theorem short_perpendiculars_parallel (v u w : Vec ℤ) (hpr : Primitive v)
@@ -432,7 +460,8 @@ theorem short_perpendiculars_parallel (v u w : Vec ℤ) (hpr : Primitive v)
   change c = 0
   simpa [hk] using he.symm
 
-theorem isotropic_cross_ne {F} [Field F] (u w : Vec F) (hu : u ≠ 0)
+set_option maxHeartbeats 4000000 in
+private theorem isotropic_cross_ne {F} [Field F] (u w : Vec F) (hu : u ≠ 0)
     (hl : lenSq u = 0) (hw : lenSq w ≠ 0) : cross u w ≠ 0 := by
   intro he
   have h := cross_cross w u w
@@ -446,9 +475,11 @@ theorem isotropic_cross_ne {F} [Field F] (u w : Vec F) (hu : u ≠ 0)
   rw [hdu, scale_zero_left] at h'
   exact hu ((scale_eq_zero hw).mp h')
 
-def Wall (w : Vec ℤ) := lenSq w = 1 ∨ lenSq w = 2
+set_option maxHeartbeats 4000000 in
+private def Wall (w : Vec ℤ) := lenSq w = 1 ∨ lenSq w = 2
 
-theorem bad_normal (n : ℕ) (v : Vec ℤ) (hn : (n : ℤ) = lenSq v)
+set_option maxHeartbeats 4000000 in
+private theorem bad_normal (n : ℕ) (v : Vec ℤ) (hn : (n : ℤ) = lenSq v)
     (hbad : ¬IsSumOfThreeDistinctNonzeroSquares n) :
     ∃ w : Vec ℤ, Wall w ∧ dot v w = 0 := by
   by_contra H
@@ -499,19 +530,22 @@ theorem bad_normal (n : ℕ) (v : Vec ℤ) (hn : (n : ℤ) = lenSq v)
       rw [e]
       ring
 
-theorem zmod_two_ne {p : ℕ} (hp : 2 < p) : (2 : ZMod p) ≠ 0 := by
+set_option maxHeartbeats 4000000 in
+private theorem zmod_two_ne {p : ℕ} (hp : 2 < p) : (2 : ZMod p) ≠ 0 := by
   intro hz
   have hd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp (by simpa using hz)
   have := Nat.le_of_dvd (by decide : 0 < 2) hd
   omega
 
-theorem wall_unit {p : ℕ} [Fact p.Prime] (ho : 2 < p) {w : Vec ℤ}
+set_option maxHeartbeats 4000000 in
+private theorem wall_unit {p : ℕ} [Fact p.Prime] (ho : 2 < p) {w : Vec ℤ}
     (hw : Wall w) : lenSq (red p w) ≠ 0 := by
   rw [← red_len]
   rcases hw with h | h
   · simp [h]
   · simpa [h] using zmod_two_ne ho
 
+set_option maxHeartbeats 4000000 in
 /-- An isotropic short normal certifies a strict representation of the same integer. -/
 theorem strict_of_short_normal {p n : ℕ} [Fact p.Prime] (ho : 2 < p) (v u : Vec ℤ)
     (hn : (n : ℤ) = lenSq v) (hv : Primitive v) (hperp : dot v u = 0)
@@ -525,33 +559,39 @@ theorem strict_of_short_normal {p n : ℕ} [Fact p.Prime] (ho : 2 < p) (v u : Ve
   apply isotropic_cross_ne (red p u) (red p w) hu hi (wall_unit ho hw)
   rw [← red_cross, he, red_zero]
 
+set_option maxHeartbeats 4000000 in
 /-- The transpose of the integral quaternion conjugation matrix. -/
-def turn {R} [CommRing R] (r s t u : R) (v : Vec R) : Vec R :=
+private def turn {R} [CommRing R] (r s t u : R) (v : Vec R) : Vec R :=
   ⟨(r^2+s^2-t^2-u^2)*v.x + 2*(s*t+r*u)*v.y + 2*(s*u-r*t)*v.z,
    2*(s*t-r*u)*v.x + (r^2-s^2+t^2-u^2)*v.y + 2*(t*u+r*s)*v.z,
    2*(s*u+r*t)*v.x + 2*(t*u-r*s)*v.y + (r^2-s^2-t^2+u^2)*v.z⟩
 
-theorem turn_dot {R} [CommRing R] (r s t u : R) (v w : Vec R) :
+set_option maxHeartbeats 4000000 in
+private theorem turn_dot {R} [CommRing R] (r s t u : R) (v w : Vec R) :
     dot (turn r s t u v) (turn r s t u w) = (r^2+s^2+t^2+u^2)^2 * dot v w := by
   dsimp [dot,turn]
   ring
 
-theorem unturn {R} [CommRing R] (r s t u : R) (v : Vec R) :
+set_option maxHeartbeats 4000000 in
+private theorem unturn {R} [CommRing R] (r s t u : R) (v : Vec R) :
     turn r (-s) (-t) (-u) (turn r s t u v) = scale ((r^2+s^2+t^2+u^2)^2) v := by
   apply Vec.extensional <;> dsimp [turn,scale] <;> ring
 
 @[simp] private theorem turn_zero {R} [CommRing R] (r s t u : R) :
     turn r s t u 0 = 0 := by apply Vec.extensional <;> simp [turn]
 
-theorem red_turn (p : ℕ) (r s t u : ℤ) (v : Vec ℤ) :
+set_option maxHeartbeats 4000000 in
+private theorem red_turn (p : ℕ) (r s t u : ℤ) (v : Vec ℤ) :
     red p (turn r s t u v) = turn (r : ZMod p) s t u (red p v) := by
   apply Vec.extensional <;> simp [red,turn]
 
-def lineCoeff {F} [Field F] (A B s t : F) : Vec F :=
+set_option maxHeartbeats 4000000 in
+private def lineCoeff {F} [Field F] (A B s t : F) : Vec F :=
   ⟨2*(B*(s^2-t^2)-2*A*s*t), 2*(A*(s^2-t^2)+2*B*s*t), -2*(s^2+t^2)⟩
 
+set_option maxHeartbeats 4000000 in
 /-- Modulo the prime, the rotation is the product of a column and a row. -/
-theorem turn_factor {F} [Field F] (A B r s t u : F) (v : Vec F)
+private theorem turn_factor {F} [Field F] (A B r s t u : F) (v : Vec F)
     (hab : A^2+B^2+1 = 0) (hr : r = A*s+B*t) (hu : u = B*s-A*t) :
     turn r s t u v = scale (dot ⟨-B,A,1⟩ v) (lineCoeff A B s t) := by
   rw [hr,hu]
@@ -560,7 +600,8 @@ theorem turn_factor {F} [Field F] (A B r s t u : F) (v : Vec F)
   · linear_combination (2*s*t*v.x-(s^2-t^2)*v.y)*hab
   · linear_combination ((s^2+t^2)*v.z)*hab
 
-theorem nonzero_quaternion {p : ℕ} (hp : p.Prime) (r s t u : ℤ)
+set_option maxHeartbeats 4000000 in
+private theorem nonzero_quaternion {p : ℕ} (hp : p.Prime) (r s t u : ℤ)
     (hn : r^2+s^2+t^2+u^2 = (p:ℤ)) :
     (r : ZMod p) ≠ 0 ∨ (s : ZMod p) ≠ 0 ∨ (t : ZMod p) ≠ 0 ∨ (u : ZMod p) ≠ 0 := by
   by_contra h
@@ -586,11 +627,13 @@ private structure Rotation (p : ℕ) (l : Vec (ZMod p)) where
   kernel_at : ∀ v, red p (act v) = 0 ↔ dot l (red p v) = 0
   away : ∀ q : ℕ, q.Prime → q ≠ p → ∀ v, red q (act v) = 0 → red q v = 0
 
-theorem len_act {p l} (R : Rotation p l) (v : Vec ℤ) :
+set_option maxHeartbeats 4000000 in
+private theorem len_act {p l} (R : Rotation p l) (v : Vec ℤ) :
     lenSq (R.act v) = (p:ℤ)^2 * lenSq v := by
   simpa only [dot_self] using R.inner_eq v v
 
-theorem rotation_chart {p : ℕ} [Fact p.Prime] (hp : p.Prime) (ho : 2 < p)
+set_option maxHeartbeats 4000000 in
+private theorem rotation_chart {p : ℕ} [Fact p.Prime] (hp : p.Prime) (ho : 2 < p)
     (A B : ZMod p) (hab : A^2+B^2+1 = 0) : Nonempty (Rotation p ⟨-B,A,1⟩) := by
   obtain ⟨az,ha⟩ := ZMod.intCast_surjective (n := p) A
   obtain ⟨bz,hb⟩ := ZMod.intCast_surjective (n := p) B
@@ -640,10 +683,12 @@ theorem rotation_chart {p : ℕ} [Fact p.Prime] (hp : p.Prime) (ho : 2 < p)
     rw [hv, turn_zero, modnorm q] at hu'
     exact (scale_eq_zero (pow_ne_zero 2 hpn)).mp hu'.symm
 
-theorem cycle_dot {F} [CommRing F] (l v : Vec F) :
+set_option maxHeartbeats 4000000 in
+private theorem cycle_dot {F} [CommRing F] (l v : Vec F) :
     dot (cycle l) (cycle v) = dot l v := by dsimp [dot,cycle]; ring
 
-theorem rotation_uncycle {p l} (R : Rotation p (cycle l)) :
+set_option maxHeartbeats 4000000 in
+private theorem rotation_uncycle {p l} (R : Rotation p (cycle l)) :
     Nonempty (Rotation p l) := by
   refine ⟨⟨fun v => R.act (cycle v), ?_, ?_, ?_⟩⟩
   · intro v w
@@ -656,7 +701,8 @@ theorem rotation_uncycle {p l} (R : Rotation p (cycle l)) :
     obtain ⟨h1,h2,h3⟩ := (vec_zero_iff _).mp (R.away q hq hqp (cycle v) h)
     exact (vec_zero_iff _).mpr ⟨h3,h1,h2⟩
 
-theorem rotation_of_isotropic {p : ℕ} [Fact p.Prime] (hp : p.Prime) (ho : 2 < p)
+set_option maxHeartbeats 4000000 in
+private theorem rotation_of_isotropic {p : ℕ} [Fact p.Prime] (hp : p.Prime) (ho : 2 < p)
     (l : Vec (ZMod p)) (hi : lenSq l = 0) (hne : l ≠ 0) : Nonempty (Rotation p l) := by
   have chart (k : Vec (ZMod p)) (h : lenSq k = 0) (hz : k.z ≠ 0) :
       Nonempty (Rotation p k) := by
@@ -684,7 +730,8 @@ theorem rotation_of_isotropic {p : ℕ} [Fact p.Prime] (hp : p.Prime) (ho : 2 < 
     obtain ⟨R'⟩ := rotation_uncycle R
     exact rotation_uncycle R'
 
-theorem integral_factor {p : ℕ} {v : Vec ℤ} (h : red p v = 0) :
+set_option maxHeartbeats 4000000 in
+private theorem integral_factor {p : ℕ} {v : Vec ℤ} (h : red p v = 0) :
     ∃ b : Vec ℤ, v = scale (p : ℤ) b := by
   obtain ⟨h1,h2,h3⟩ := (vec_zero_iff _).mp h
   obtain ⟨a,ha⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp h1
@@ -692,25 +739,30 @@ theorem integral_factor {p : ℕ} {v : Vec ℤ} (h : red p v = 0) :
   obtain ⟨c,hc⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp h3
   exact ⟨⟨a,b,c⟩, Vec.extensional ha hb hc⟩
 
-def tangent {F} [Field F] (v w : Vec F) (t : F) : Vec F :=
+set_option maxHeartbeats 4000000 in
+private def tangent {F} [Field F] (v w : Vec F) (t : F) : Vec F :=
   let c := cross v w
   ⟨c.x+t*w.x,c.y+t*w.y,c.z+t*w.z⟩
 
-theorem tangent_len {F} [Field F] (v w : Vec F) (t : F) :
+set_option maxHeartbeats 4000000 in
+private theorem tangent_len {F} [Field F] (v w : Vec F) (t : F) :
     lenSq (tangent v w t) = (lenSq v + t^2)*lenSq w - (dot v w)^2 := by
   dsimp [lenSq,tangent,cross,dot]
   ring
 
-theorem tangent_v {F} [Field F] (v w : Vec F) (t : F) :
+set_option maxHeartbeats 4000000 in
+private theorem tangent_v {F} [Field F] (v w : Vec F) (t : F) :
     dot (tangent v w t) v = t * dot v w := by
   dsimp [dot,tangent,cross]
   ring
 
-theorem tangent_w {F} [Field F] (v w : Vec F) (t : F) :
+set_option maxHeartbeats 4000000 in
+private theorem tangent_w {F} [Field F] (v w : Vec F) (t : F) :
     dot (tangent v w t) w = t * lenSq w := by
   dsimp [lenSq,dot,tangent,cross]
   ring
 
+set_option maxHeartbeats 4000000 in
 /-- A split prime smaller than half the radius suffices for a primitive
 representation, including when its norm has square factors. -/
 theorem strict_of_primitive_split {p n : ℕ} (hp : p.Prime) (ho : 2 < p)
@@ -767,8 +819,9 @@ theorem strict_of_primitive_split {p n : ℕ} (hp : p.Prime) (ho : 2 < p)
   exact hbad (strict_of_short_normal ho y (R.act w) (hn.trans hlen.symm) hpy hpyw
     (fun h => hlw ((R.kernel_at w).mp h)) hiw hshort)
 
+set_option maxHeartbeats 4000000 in
 /-- An isotropic vector pairs nontrivially with any given nonzero vector. -/
-theorem transverse_isotropic {p : ℕ} [Fact p.Prime] (ho : 2 < p)
+private theorem transverse_isotropic {p : ℕ} [Fact p.Prime] (ho : 2 < p)
     (v : Vec (ZMod p)) (hv : v ≠ 0) :
     ∃ l : Vec (ZMod p), lenSq l = 0 ∧ dot l v ≠ 0 := by
   obtain ⟨a,b,hab⟩ := ZMod.sq_add_sq p (-1)
@@ -793,6 +846,7 @@ theorem transverse_isotropic {p : ℕ} [Fact p.Prime] (ho : 2 < p)
     have hc : (2:ZMod p)*v.z=0 := by linear_combination h-h'
     exact (mul_eq_zero.mp hc).resolve_left h2
 
+set_option maxHeartbeats 4000000 in
 /-- Multiplication by an odd prime square preserves primitive representability. -/
 theorem primitive_prime_scale {p : ℕ} (hp : p.Prime) (ho : 2 < p)
     (v : Vec ℤ) (hv : Primitive v) :
@@ -808,7 +862,8 @@ theorem primitive_prime_scale {p : ℕ} (hp : p.Prime) (ho : 2 < p)
     exact ht ((R.kernel_at v).mp hzero)
   · exact hv q hq (R.away q hq he v hzero)
 
-theorem primitive_replace (n : ℕ) :
+set_option maxHeartbeats 4000000 in
+private theorem primitive_replace (n : ℕ) :
     0 < n → ¬4 ∣ n → ∀ v : Vec ℤ, (n:ℤ) = lenSq v →
     ∃ u : Vec ℤ, Primitive u ∧ (n:ℤ) = lenSq u := by
   induction n using Nat.strong_induction_on with
@@ -851,6 +906,7 @@ theorem primitive_replace (n : ℕ) :
     rw [hwn, ← hum]
     exact_mod_cast hnm
 
+set_option maxHeartbeats 4000000 in
 /-- The split-prime test for every positive four-free represented core. -/
 theorem distinct_of_small_split_prime {n p : ℕ} (hn : 0 < n) (h4 : ¬ 4 ∣ n)
     (hsum : IsSumOfThreeSquares n) (hp : p.Prime) (ho : 2 < p) (hs : 4*p^2 < n)
@@ -881,8 +937,9 @@ private structure SieveRow where
   mask : ℕ
   deriving DecidableEq
 
+set_option maxHeartbeats 4000000 in
 /-- Bit r is clear precisely on the negatives of nonzero squares modulo p. -/
-def rows : List SieveRow :=
+private def rows : List SieveRow :=
   [⟨3,16,3⟩, ⟨5,15,13⟩, ⟨7,15,23⟩,
    ⟨11,14,571⟩, ⟨13,14,2533⟩, ⟨17,13,23785⟩,
    ⟨19,13,199411⟩, ⟨23,13,340831⟩, ⟨29,13,204397837⟩,
@@ -896,20 +953,26 @@ def rows : List SieveRow :=
    ⟨131,10,736595995152387833549853625256200223419⟩, ⟨137,10,30179077125861480759279369339831925617769⟩, ⟨139,10,264983527547230301571683161851591864167155⟩,
    ⟨149,10,271771707175801987860979625893642796133580045⟩]
 
-def Valid (d : SieveRow) : Prop :=
+set_option maxHeartbeats 4000000 in
+private def Valid (d : SieveRow) : Prop :=
   d.p.Prime ∧ 2 < d.p ∧ 4*d.p^2 < 131072 ∧ 131072 + d.p ≤ d.p*2^d.depth ∧
   ∀ r : Fin d.p, d.mask.testBit r.val = false →
     ∃ t : Fin d.p, 0 < t.val ∧ (t.val^2 + r.val) % d.p = 0
 
+set_option maxHeartbeats 4000000 in
 private instance (d : SieveRow) : Decidable (Valid d) := by unfold Valid; infer_instance
 
 set_option maxRecDepth 100000 in
-theorem rows_cert : rows.all (fun d => decide (Valid d)) = true := by decide +kernel
+set_option maxHeartbeats 0 in
+set_option maxHeartbeats 4000000 in
+private theorem rows_cert : rows.all (fun d => decide (Valid d)) = true := by decide +kernel
 
-theorem row_valid (d : SieveRow) (hd : d ∈ rows) : Valid d :=
+set_option maxHeartbeats 4000000 in
+private theorem row_valid (d : SieveRow) (hd : d ∈ rows) : Valid d :=
   of_decide_eq_true ((List.all_eq_true.mp rows_cert) d hd)
 
-theorem split_of_bit {n : ℕ} {d : SieveRow} (h : Valid d)
+set_option maxHeartbeats 4000000 in
+private theorem split_of_bit {n : ℕ} {d : SieveRow} (h : Valid d)
     (hlt : 4*d.p^2 < n) (hbit : d.mask.testBit (n % d.p) = false) : HasSmallSplit n := by
   obtain ⟨hp,ho,_,_,hr⟩ := h
   obtain ⟨t,ht,he⟩ := hr ⟨n % d.p,Nat.mod_lt _ hp.pos⟩ hbit
@@ -920,7 +983,8 @@ theorem split_of_bit {n : ℕ} {d : SieveRow} (h : Valid d)
       (ZMod.natCast_eq_zero_iff _ _).mpr (Nat.dvd_of_mod_eq_zero he)
     simpa using hz
 
-def remaining : List (ℕ × ℕ × ℕ × ℕ) :=
+set_option maxHeartbeats 4000000 in
+private def remaining : List (ℕ × ℕ × ℕ × ℕ) :=
   [(1,0,0,0), (2,0,0,0), (3,0,0,0), (5,0,0,0), (6,0,0,0),
    (9,0,0,0), (10,0,0,0), (11,0,0,0), (13,0,0,0), (14,1,2,3),
    (17,0,0,0), (18,0,0,0), (19,0,0,0), (21,1,2,4), (22,0,0,0),
@@ -957,18 +1021,22 @@ def remaining : List (ℕ × ℕ × ℕ × ℕ) :=
    (3315,1,17,55), (4075,5,9,63), (4158,1,26,59), (5377,6,21,70), (5413,2,15,72),
    (7065,7,46,70)]
 
-def entryOK (d : ℕ × ℕ × ℕ × ℕ) : Prop :=
+set_option maxHeartbeats 4000000 in
+private def entryOK (d : ℕ × ℕ × ℕ × ℕ) : Prop :=
   d.1 ∈ exceptions ∨
     0 < d.2.1 ∧ d.2.1 < d.2.2.1 ∧ d.2.2.1 < d.2.2.2 ∧
     d.1 = d.2.1^2 + d.2.2.1^2 + d.2.2.2^2
 
+set_option maxHeartbeats 4000000 in
 private instance (d) : Decidable (entryOK d) := by unfold entryOK; infer_instance
 
 set_option maxRecDepth 100000 in
-theorem entries_cert : remaining.all (fun d => decide (entryOK d)) = true := by
+set_option maxHeartbeats 4000000 in
+private theorem entries_cert : remaining.all (fun d => decide (entryOK d)) = true := by
   decide +kernel
 
-theorem remaining_covered {n : ℕ} (h : n ∈ remaining.map Prod.fst) :
+set_option maxHeartbeats 4000000 in
+private theorem remaining_covered {n : ℕ} (h : n ∈ remaining.map Prod.fst) :
     n ∈ exceptions ∨ IsSumOfThreeDistinctNonzeroSquares n := by
   obtain ⟨d,hd,rfl⟩ := List.mem_map.mp h
   have h' : entryOK d := of_decide_eq_true ((List.all_eq_true.mp entries_cert) d hd)
@@ -976,21 +1044,26 @@ theorem remaining_covered {n : ℕ} (h : n ∈ remaining.map Prod.fst) :
   · exact Or.inl he
   · exact Or.inr ⟨d.2.1,d.2.2.1,d.2.2.2,hs⟩
 
-def hit (n : ℕ) (d : SieveRow) : Bool :=
+set_option maxHeartbeats 4000000 in
+private def hit (n : ℕ) (d : SieveRow) : Bool :=
   decide (4*d.p^2 < n) && !(d.mask.testBit (n % d.p))
 
-def lowOK (n : ℕ) : Prop :=
+set_option maxHeartbeats 4000000 in
+private def lowOK (n : ℕ) : Prop :=
   n % 4 = 0 ∨ n % 8 = 7 ∨ rows.any (hit n) = true ∨ n ∈ remaining.map Prod.fst
 
+set_option maxHeartbeats 4000000 in
 private instance (n) : Decidable (lowOK n) := by unfold lowOK; infer_instance
 
+set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
-theorem low_cert (b : Fin 256) :
+private theorem low_cert (b : Fin 256) :
     ∀ k : Fin 512, lowOK (b.val*512+k.val) := by
   fin_cases b <;> decide +kernel
 
-theorem low_coverage {n : ℕ} (hn : n < 131072) (h4 : n%4 ≠ 0) (h7 : n%8 ≠ 7) :
+set_option maxHeartbeats 4000000 in
+private theorem low_coverage {n : ℕ} (hn : n < 131072) (h4 : n%4 ≠ 0) (h7 : n%8 ≠ 7) :
     HasSmallSplit n ∨ n ∈ exceptions ∨ IsSumOfThreeDistinctNonzeroSquares n := by
   have h := low_cert ⟨n/512,by omega⟩ ⟨n%512,Nat.mod_lt _ (by decide)⟩
   change lowOK (n/512*512+n%512) at h
@@ -1003,15 +1076,17 @@ theorem low_coverage {n : ℕ} (hn : n < 131072) (h4 : n%4 ≠ 0) (h7 : n%8 ≠ 
     exact Or.inl (split_of_bit (row_valid d hd) hc.1 hc.2)
   · exact Or.inr (remaining_covered h)
 
+set_option maxHeartbeats 4000000 in
 /-- Repeat a p-bit pattern by doubling. Retaining a bit is sufficient for
 the sieve soundness argument. -/
-def tile (p mask : ℕ) : ℕ → ℕ
+private def tile (p mask : ℕ) : ℕ → ℕ
   | 0 => mask
   | k+1 =>
     let old := tile p mask k
     old ||| (old <<< (p*2^k))
 
-theorem tile_keeps (p mask k i : ℕ) (hi : i < p*2^k)
+set_option maxHeartbeats 4000000 in
+private theorem tile_keeps (p mask k i : ℕ) (hi : i < p*2^k)
     (hbit : mask.testBit (i%p) = true) : (tile p mask k).testBit i = true := by
   induction k generalizing i with
   | zero =>
@@ -1033,13 +1108,15 @@ theorem tile_keeps (p mask k i : ℕ) (hi : i < p*2^k)
       change ((tile p mask k) ||| (tile p mask k <<< t)).testBit i = true
       simp [Nat.testBit_or, Nat.testBit_shiftLeft, hle, hx]
 
-def filterBlock (base : ℕ) : List SieveRow → ℕ → ℕ
+set_option maxHeartbeats 4000000 in
+private def filterBlock (base : ℕ) : List SieveRow → ℕ → ℕ
   | [], bits => bits
   | d::tail, bits =>
     if bits = 0 then 0 else
       filterBlock base tail (bits &&& (tile d.p d.mask d.depth >>> (base%d.p)))
 
-theorem block_keeps (base k : ℕ) (hb : 131072 ≤ base) (hk : k < 131072)
+set_option maxHeartbeats 4000000 in
+private theorem block_keeps (base k : ℕ) (hb : 131072 ≤ base) (hk : k < 131072)
     (hn : ¬HasSmallSplit (base+k)) :
     ∀ ds : List SieveRow, (∀ d ∈ ds, Valid d) → ∀ bits : ℕ, bits.testBit k = true →
       (filterBlock base ds bits).testBit k = true := by
@@ -1064,12 +1141,15 @@ theorem block_keeps (base k : ℕ) (hb : 131072 ≤ base) (hk : k < 131072)
     simp only [Nat.testBit_and, Nat.testBit_shiftRight, hbits, htile, Bool.true_and]
 
 set_option maxRecDepth 100000 in
-theorem high_cert (b : Fin 128) :
+set_option maxHeartbeats 0 in
+set_option maxHeartbeats 4000000 in
+private theorem high_cert (b : Fin 128) :
     ∀ k : Fin 64, b.val*64+k.val = 0 ∨
       filterBlock ((b.val*64+k.val)*131072) rows (2^131072-1) = 0 := by
   fin_cases b <;> decide +kernel
 
-theorem high_coverage {n : ℕ} (hl : 131072 ≤ n) (hu : n < 1073741824) :
+set_option maxHeartbeats 4000000 in
+private theorem high_coverage {n : ℕ} (hl : 131072 ≤ n) (hu : n < 1073741824) :
     HasSmallSplit n := by
   by_contra hn
   let j := n/131072
@@ -1086,11 +1166,13 @@ theorem high_coverage {n : ℕ} (hl : 131072 ≤ n) (hu : n < 1073741824) :
     (2^131072-1) (by simp [hk])
   simp [hzero] at hb
 
-theorem strict_of_split {n : ℕ} (hn : 0 < n) (h4 : ¬4 ∣ n)
+set_option maxHeartbeats 4000000 in
+private theorem strict_of_split {n : ℕ} (hn : 0 < n) (h4 : ¬4 ∣ n)
     (hrep : IsSumOfThreeSquares n) (h : HasSmallSplit n) : IsSumOfThreeDistinctNonzeroSquares n := by
   obtain ⟨p,hp,ho,hs,t,ht,he⟩ := h
   exact distinct_of_small_split_prime hn h4 hrep hp ho hs t ht he
 
+set_option maxHeartbeats 4000000 in
 /-- The numerical sieve and quaternion criterion classify every core below 2³⁰. -/
 theorem bounded_core_classification {n : ℕ} (hn : 0 < n) (h4 : ¬4 ∣ n)
     (hrep : IsSumOfThreeSquares n) (hu : n < 1073741824)
@@ -1108,7 +1190,7 @@ namespace A004432RationalDescent
 
 open OMA.S_oeis_a004432
 
-theorem rounded_remainder (a d : ℤ) (hd : 0 < d) :
+private theorem rounded_remainder (a d : ℤ) (hd : 0 < d) :
     ∃ q r : ℤ, a = d * q + r ∧ 2 * |r| ≤ d := by
   have h := Int.mul_ediv_add_emod a d
   have h0 := Int.emod_nonneg a hd.ne'
@@ -1121,14 +1203,14 @@ theorem rounded_remainder (a d : ℤ) (hd : 0 < d) :
     · rw [abs_of_nonpos (by omega : a % d - d ≤ 0)]
       omega
 
-theorem rounded_square_bound (r d : ℤ) (hd : 0 < d) (hr : 2 * |r| ≤ d) :
+private theorem rounded_square_bound (r d : ℤ) (hd : 0 < d) (hr : 2 * |r| ≤ d) :
     4 * r^2 ≤ d^2 := by
   have h := (sq_le_sq₀ (by positivity : 0 ≤ 2 * |r|) hd.le).mpr hr
   simpa [mul_pow] using h
 
 /-- Rounding the coordinates of an integral-norm rational triple and reflecting
 in the rounding error lowers its common denominator unless it is integral. -/
-theorem integral_triple (m : ℕ) (d : ℕ) (hd : 0 < d)
+private theorem integral_triple (m : ℕ) (d : ℕ) (hd : 0 < d)
     (a b c : ℤ) (h : a^2 + b^2 + c^2 = (m : ℤ) * (d : ℤ)^2) :
     ∃ x y z : ℤ, (m : ℤ) = x^2 + y^2 + z^2 := by
   induction d using Nat.strong_induction_on generalizing a b c with
@@ -1190,7 +1272,7 @@ theorem integral_triple (m : ℕ) (d : ℕ) (hd : 0 < d)
       apply ih e.toNat heD he0 (e*x+(S-(m : ℤ))*r) (e*y+(S-(m : ℤ))*s) (e*z+(S-(m : ℤ))*t)
       simpa only [heNat] using hnext
 
-theorem natAbs_square (n : ℤ) : ((n.natAbs : ℕ) : ℤ)^2 = n^2 := by
+private theorem natAbs_square (n : ℤ) : ((n.natAbs : ℕ) : ℤ)^2 = n^2 := by
   rcases Int.natAbs_eq n with h | h
   · exact congrArg (fun x : ℤ => x^2) h.symm
   · calc
@@ -1219,7 +1301,7 @@ namespace A004432Neighbors
 
 open OMA.S_oeis_a004432
 
-theorem scale_distinct (k m : ℕ) (hk : 0 < k)
+private theorem scale_distinct (k m : ℕ) (hk : 0 < k)
     (hm : IsSumOfThreeDistinctNonzeroSquares m) :
     IsSumOfThreeDistinctNonzeroSquares (k^2*m) := by
   obtain ⟨a,b,c,ha,hab,hbc,he⟩ := hm
@@ -1228,10 +1310,11 @@ theorem scale_distinct (k m : ℕ) (hk : 0 < k)
   rw [he]
   ring
 
+set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 8000 in
 /-- One splitting prime and one strict triple at its square suffice for
 every sufficiently large square multiple of each entry. -/
-theorem listed_seed {s : ℕ} (hs : s ∈ exceptions) :
+private theorem listed_seed {s : ℕ} (hs : s ∈ exceptions) :
     ∃ p t a b c : ℕ, p.Prime ∧ 2 < p ∧ p ≤ 41 ∧ 0 < t ∧ t < p ∧
       (t^2+s)%p=0 ∧ 0<a ∧ a<b ∧ b<c ∧ p^2*s=a^2+b^2+c^2 := by
   fin_cases hs

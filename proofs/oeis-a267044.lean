@@ -1,6 +1,13 @@
 import OMAStatements.S_oeis_a267044
 
+/-!
+# A267044: the middle column of Rule 91, written in base 10
 
+Rule 91 turns a cell ON when its two neighbours differ, or when all three cells are OFF. From
+stage 3 on the pattern has period 2: at odd stages exactly the cells `-1, 0, 1` are OFF, at even
+stages exactly the cells `-2, ..., 2` are ON. So the middle cell of stage `n + 3` is ON exactly
+when `n` is odd.
+-/
 
 namespace OMA.S_oeis_a267044
 
@@ -8,7 +15,7 @@ open PowerSeries
 
 lemma bit_iff (l c r : Bool) : Nat.testBit 91 (4 * l.toNat + 2 * c.toNat + r.toNat) = true ↔
     ¬(l = true ↔ r = true) ∨ ¬(l = true ∨ c = true ∨ r = true) := by
-  revert l c r; decide
+  cases l <;> cases c <;> cases r <;> decide
 
 lemma state_iff (t : ℕ) : ∀ x : ℤ, state 91 (t + 3) x = true ↔
     t % 2 = 0 ∧ (x < -1 ∨ 1 < x) ∨ t % 2 = 1 ∧ -2 ≤ x ∧ x ≤ 2 := by
@@ -42,12 +49,16 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267044.main := by
     | succ n ih => rw [pow_succ, pow_succ]; linarith [a_step n]
   have P : ∀ n, 4 < n → (a n : ℤ) = 10 * a (n - 1) + a (n - 2) - 10 * a (n - 3) := fun n hn => by
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 5 := ⟨n - 5, by omega⟩
-    show (a (m + 5) : ℤ) = _
-    exact_mod_cast (by linear_combination (K (m + 3) - 10 * K (m + 2) - K (m + 1) + 10 * K m) / 9900 :
-      (a (m + 5) : ℚ) = 10 * a (m + 4) + a (m + 3) - 10 * a (m + 2))
+    have h1 : (2 * a (m + 5) : ℚ) = 20 * a (m + 4) + 1 - (-1) ^ (m + 2) := a_step (m + 2)
+    rw [pow_succ, pow_succ] at h1
+    have : (a (m + 5) : ℚ) = 10 * a (m + 4) + a (m + 3) - 10 * a (m + 2) := by
+      linarith [a_step m]
+    show (a (m + 5) : ℤ) = 10 * a (m + 4) + a (m + 3) - 10 * a (m + 2)
+    exact_mod_cast this
   refine ⟨fun n hn => ?_, P, ?_⟩
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
-    linear_combination K m / 9900
+    rw [eq_div_iff (by norm_num)]
+    linear_combination K m
   · have e : ∀ B : ℚ⟦X⟧, B * ((1 - X) * (1 + X) * (1 - 10 * X)) =
         B - C 10 * (B * X ^ 1) - B * X ^ 2 + C 10 * (B * X ^ 3) := fun B => by
       simp only [map_ofNat]; ring
@@ -55,10 +66,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267044.main := by
       rw [e, A]
       ext n
       simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow', coeff_X_pow, coeff_one, coeff_mk]
-      by_cases h : n < 5
+      rcases Nat.lt_or_ge n 5 with h | h
       · interval_cases n <;> norm_num [show a 0 = 1 by decide, show a 1 = 10 by decide,
           show a 2 = 100 by decide, show a 3 = 1000 by decide, show a 4 = 10001 by decide]
       · have q : (a n : ℚ) = 10 * a (n - 1) + a (n - 2) - 10 * a (n - 3) := by
-          exact_mod_cast P n (by omega)
+          exact_mod_cast P n h
         split_ifs <;> first | omega | linarith
     rw [← key, mul_assoc, PowerSeries.mul_inv_cancel _ (by simp), mul_one]

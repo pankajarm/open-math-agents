@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a240434
-open OMA.S_oeis_a240434
 
 -- Problem: A240434 (statement of PR #7604). By Pascal's rule a(n+1) = 2 a(n) + 4 sum_k C(n,k) (k+1)^2, and
 -- sum_k C(n,k) (k+1)^2 = 2^n (n+1)(n+4)/4, so by induction a(n) = 2^n n (n+1)(n+5)/6, the closed form.
@@ -21,9 +20,9 @@ lemma pascal (f : ℕ → ℚ) (n : ℕ) :
     Nat.choose_zero_right]
   ring
 
-lemma ess_succ (k : ℕ) : evenSquareSum (k + 1)
-    = evenSquareSum k + 4 * ((k : ℚ) + 1) ^ 2 := by
-  unfold evenSquareSum
+lemma ess_succ (k : ℕ) : OMA.S_oeis_a240434.evenSquareSum (k + 1)
+    = OMA.S_oeis_a240434.evenSquareSum k + 4 * ((k : ℚ) + 1) ^ 2 := by
+  unfold OMA.S_oeis_a240434.evenSquareSum
   rw [sum_range_succ]; ring
 
 lemma d_eq (n : ℕ) : ∑ k ∈ range (n + 1), (n.choose k : ℚ) * (2 * k + 3) = (2 : ℚ) ^ n * ((n : ℚ) + 3) := by
@@ -51,14 +50,14 @@ lemma c_eq (n : ℕ) : ∑ k ∈ range (n + 1), (n.choose k : ℚ) * ((k : ℚ) 
       rw [← sum_add_distrib]; exact sum_congr rfl fun k _ => by push_cast; ring
     rw [this, d_eq, ih]; push_cast; ring
 
-lemma a_eq (n : ℕ) : a n = (2 : ℚ) ^ n * n * ((n : ℚ) + 1) * ((n : ℚ) + 5) / 6 := by
+lemma a_eq (n : ℕ) : OMA.S_oeis_a240434.a n = (2 : ℚ) ^ n * n * ((n : ℚ) + 1) * ((n : ℚ) + 5) / 6 := by
   induction n with
-  | zero => simp [a, evenSquareSum]
+  | zero => simp [OMA.S_oeis_a240434.a, OMA.S_oeis_a240434.evenSquareSum]
   | succ n ih =>
-    unfold a at ih ⊢
-    rw [pascal evenSquareSum]
-    have h1 : ∑ k ∈ range (n + 1), (n.choose k : ℚ) * evenSquareSum (k + 1)
-        = ∑ k ∈ range (n + 1), (n.choose k : ℚ) * evenSquareSum k
+    unfold OMA.S_oeis_a240434.a at ih ⊢
+    rw [pascal OMA.S_oeis_a240434.evenSquareSum]
+    have h1 : ∑ k ∈ range (n + 1), (n.choose k : ℚ) * OMA.S_oeis_a240434.evenSquareSum (k + 1)
+        = ∑ k ∈ range (n + 1), (n.choose k : ℚ) * OMA.S_oeis_a240434.evenSquareSum k
           + 4 * ∑ k ∈ range (n + 1), (n.choose k : ℚ) * ((k : ℚ) + 1) ^ 2 := by
       rw [mul_sum, ← sum_add_distrib]
       exact sum_congr rfl fun k _ => by rw [ess_succ]; ring

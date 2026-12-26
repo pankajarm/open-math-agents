@@ -4,10 +4,9 @@ open OMA.S_mo_29939 TensorProduct
 
 theorem OMA.solution : type_of% @OMA.S_mo_29939.main := by
   intro A B M _ _ _ _ _ _ _ p _ q _ _ hflat
-  let P := Localization.AtPrime p
-  let Q := Localization.AtPrime q
+  let : Module.Flat A M := hflat
   let N := LocalizedModule q.primeCompl M
-  let g := LocalizedModule.mkLinearMap q.primeCompl M
+  let g : M →ₗ[B] N := LocalizedModule.mkLinearMap q.primeCompl M
   have hN : Module.Flat A N := by
     refine Module.Flat.iff_lTensor_injectiveₛ.mpr fun P _ _ U => ?_
     rw [← AlgebraTensorModule.coe_lTensor (A := B)]
@@ -15,12 +14,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_29939.main := by
     apply IsLocalizedModule.map_injective
     rw [AlgebraTensorModule.coe_lTensor]
     exact Module.Flat.lTensor_preserves_injective_linearMap U.subtype Subtype.val_injective
-  let : Algebra P Q :=
+  let : Algebra (Localization.AtPrime p) (Localization.AtPrime q) :=
     Localization.AtPrime.algebraOfLiesOver p q
-  let : Module P N := localizedScalars p q
-  have hcompat : IsScalarTower A P N :=
+  let : Module (Localization.AtPrime p) N := localizedScalars (M := M) p q
+  have hcompat : IsScalarTower A (Localization.AtPrime p) N :=
     IsScalarTower.of_algebraMap_smul fun r x => by
-      change algebraMap _ Q (algebraMap A P r) • x = _
-      rw [← IsScalarTower.algebraMap_apply A _ _]
-      exact IsScalarTower.algebraMap_smul _ r x
-  exact (Module.flat_iff_of_isLocalization P p.primeCompl N).mpr hN
+      change algebraMap (Localization.AtPrime p) (Localization.AtPrime q)
+        (algebraMap A (Localization.AtPrime p) r) • x = r • x
+      rw [← IsScalarTower.algebraMap_apply A (Localization.AtPrime p) (Localization.AtPrime q)]
+      exact IsScalarTower.algebraMap_smul (Localization.AtPrime q) r x
+  exact (Module.flat_iff_of_isLocalization (Localization.AtPrime p) p.primeCompl N).mpr hN
