@@ -1,6 +1,5 @@
 import OMAStatements.S_mo_237535
-
-/-! Möbius inversion groups the weighted sums by the span of each finite subset. -/
+import Mathlib
 
 open OMA.S_mo_237535
 
@@ -18,8 +17,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_237535.main := by
     unfold elementary
     simp only [fiber]
     rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun s _ => ?_
-    simp [Finset.sum_ite_eq, sp, Submodule.span_le, w, ite_and]
+    apply Finset.sum_congr rfl
+    intro s _
+    simp only [Finset.sum_ite_eq, Finset.mem_Iic]
+    by_cases hs : (s : Set (V p n)) ⊆ W
+    · have hl : sp s ≤ W := Submodule.span_le.mpr hs
+      simp [hs,hl,w]
+    · have hl : ¬sp s ≤ W := fun h => hs (Submodule.span_le.mp h)
+      simp [hs,hl]
   have inv (k : ℕ) (W : Spaces p n) : invert a k W = fiber k W :=
     (IncidenceAlgebra.moebius_inversion_bot (fiber k) (elementary a k) (hsum k) W).symm
   have ind (s : Finset (V p n)) : independent s ↔ s.card = Module.finrank K (sp s) := by
@@ -48,4 +53,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_237535.main := by
         rw [ht, finrank_top, dimV, hc]
     change (if independent s ∧ s.card = n then w s else 0) =
       (if sp s = ⊤ then (if s.card = n then w s else 0) else 0)
-    simp only [htop, ite_and]
+    by_cases h : independent s ∧ s.card = n
+    · obtain ⟨h1,h2⟩ := htop.mp h
+      simp [h,h1]
+    · have hn := mt htop.mpr h
+      by_cases ht : sp s = ⊤ <;> simp_all

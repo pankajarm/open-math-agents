@@ -2,8 +2,6 @@
 // Shown as the problem's title plus a grey "Variant: …" tag, so that a list of variants reads as one problem
 // with labelled forms instead of one title with a code word glued on.
 
-import { tx } from "@/lib/i18n";
-
 const BSD: Record<string, string> = {
   "WeierstrassCurve.Affine.Rat.strongBSD": "strong form, over ℚ",
   "WeierstrassCurve.Affine.Rat.weakBSD": "rank only, over ℚ",
@@ -26,5 +24,5 @@ export function splitTitle(id: string, title: string): { main: string; variant: 
 export default function Title({ id, title }: { id: string; title: string }) {
   const { main, variant } = splitTitle(id, title);
   if (!variant) return <>{title}</>;
-  return <>{main} <span className="variant" {...tx("Variant: {variant}", { variant })} /></>;
+  return <>{main} <span className="variant">Variant: {variant}</span></>;
 }

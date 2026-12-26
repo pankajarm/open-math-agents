@@ -18,6 +18,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_371175.main := by
     simp [ite_mul]
   refine ⟨m * p, A, B, ?_⟩
   intro u v
-  simp [Matrix.sum_mul, Matrix.mul_sum, Finset.smul_sum, smul_smul, hAB]
+  simp only [Matrix.sum_mul, Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul,
+    Finset.smul_sum, smul_smul, hAB]
   rw [Finset.sum_comm]
   simp only [mul_comm]

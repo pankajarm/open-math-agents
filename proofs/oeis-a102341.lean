@@ -32,12 +32,14 @@ lemma orbit_inv (n : ℕ) : 16 * (orbit n).2 ^ 2 = (3 * (orbit n).1 + 4) * (orbi
 /-- Both coordinates stay positive. -/
 lemma orbit_pos (n : ℕ) : 0 < (orbit n).1 ∧ 0 < (orbit n).2 := by
   induction n with
-  | zero => decide
+  | zero => exact ⟨by decide, by decide⟩
   | succ n ih => simp only [orbit]; omega
 
 /-- The first coordinate is strictly increasing. -/
-lemma orbit_strictMono : StrictMono fun n => (orbit n).1 :=
-  strictMono_nat_of_lt_succ fun n => by simp only [orbit]; omega
+lemma orbit_strictMono : StrictMono fun n => (orbit n).1 := by
+  refine strictMono_nat_of_lt_succ fun n => ?_
+  simp only [orbit]
+  omega
 
 /-- Every point of the orbit gives a close-to-equilateral Heronian triangle. -/
 lemma orbit_mem (n : ℕ) :
@@ -51,7 +53,9 @@ lemma orbit_mem (n : ℕ) :
   have e2 : b + 1 + (b + 1) - (b + 2) = b := by omega
   have e3 : b + 1 + (b + 2) - (b + 1) = b + 2 := by omega
   rw [e1, e2, e3]
-  linear_combination (b + 2) ^ 2 * hinv
+  calc 16 * ((b + 2) * w) ^ 2 = (b + 2) ^ 2 * (16 * w ^ 2) := by ring
+    _ = (b + 2) ^ 2 * ((3 * b + 4) * b) := by rw [hinv]
+    _ = (3 * b + 4) * b * (b + 2) * (b + 2) := by ring
 
 end OMA.S_oeis_a102341
 
@@ -59,6 +63,8 @@ open OMA.S_oeis_a102341 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a102341.main) := by
   intro hfin
   have hinj : Function.Injective
-      fun n : ℕ => ((orbit n).1 + 1, (orbit n).1 + 1, (orbit n).1 + 2) :=
-    fun m n h => orbit_strictMono.injective (Nat.succ_injective (congrArg Prod.fst h))
+      fun n : ℕ => ((orbit n).1 + 1, (orbit n).1 + 1, (orbit n).1 + 2) := by
+    intro m n h
+    have h1 : (orbit m).1 + 1 = (orbit n).1 + 1 := congrArg Prod.fst h
+    exact orbit_strictMono.injective (Nat.succ_injective h1)
   exact Set.infinite_of_injective_forall_mem hinj orbit_mem hfin

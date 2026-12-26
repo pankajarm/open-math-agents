@@ -3,10 +3,13 @@ import OMAReductions.R_Erdos101_erdos_101_R2_H1_R2_H2_R3_H2_R3_H3_R2
 -- Step Erdos101.erdos_101.R2.H1.R2.H2.R3.H2.R3.H3.R2.H1: hypothesis H1 of reduction Erdos101.erdos_101.R2.H1.R2.H2.R3.H2.R3.H3.R2
 -- Credit: @dogaozden
 
-open EuclideanGeometry
+namespace ODStep_Erdos101_erdos_101_R2_H1_R2_H2_R3_H2_R3_H3_R2_H1
+
+open EuclideanGeometry 
 open scoped BigOperators Classical
 
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R2_H1_R2_H2_R3_H2_R3_H3_R2.H1 := by
+
+theorem leaf : OMA.R_Erdos101_erdos_101_R2_H1_R2_H2_R3_H2_R3_H3_R2.H1 := by
   unfold OMA.R_Erdos101_erdos_101_R2_H1_R2_H2_R3_H2_R3_H3_R2.H1
   intro S A d hd
   classical
@@ -50,3 +53,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R2_H1_R2_H2_R3_H2_R3_H3_R2.H1 :=
         have := mul_nonneg hd (Nat.cast_nonneg (α := ℝ) S.card)
         linarith
   exact key _ A S rfl
+
+end ODStep_Erdos101_erdos_101_R2_H1_R2_H2_R3_H2_R3_H3_R2_H1
+
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R2_H1_R2_H2_R3_H2_R3_H3_R2.H1 := ODStep_Erdos101_erdos_101_R2_H1_R2_H2_R3_H2_R3_H3_R2_H1.leaf

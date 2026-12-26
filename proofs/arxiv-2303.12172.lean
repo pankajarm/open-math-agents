@@ -31,9 +31,16 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2303_12172.main := by
       by_cases nonneg : 0 ≤ w m
       · have hn : 0 ≤ ∑ j, (-A m j) * (w m - w j) :=
           Finset.sum_nonneg (fun j _ => row_terms_nonneg A off w m hmax j)
-        linarith [hw m, row_identity A w m, mul_le_mul_of_nonneg_right (rows m) nonneg]
+        have hmul := mul_le_mul_of_nonneg_right (rows m) nonneg
+        have hrow := hw m
+        rw [row_identity] at hrow
+        linarith
       · exact (mul_nonpos_of_nonpos_of_nonneg (le_of_not_ge nonneg) hd.le).trans he
-    exact abs_le.mpr ⟨neg_le.mp (upper (-v) (fun j => by rw [Matrix.mulVec_neg]; exact neg_le.mpr (abs_le.mp (h j)).1)), upper v (fun j => (abs_le.mp (h j)).2)⟩
+    have hp := upper v (fun j => (abs_le.mp (h j)).2)
+    have hn := upper (-v) (fun j => by
+      rw [Matrix.mulVec_neg]
+      exact neg_le.mpr (abs_le.mp (h j)).1)
+    exact abs_le.mpr ⟨neg_le.mp hn, hp⟩
   refine ⟨?_, stable, ?_⟩
   · intro a ε ha he lower rows v h i j
     obtain ⟨m, _, hm⟩ := Finset.exists_max_image Finset.univ v ⟨i, Finset.mem_univ i⟩
@@ -45,13 +52,17 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2303_12172.main := by
       · apply (le_div_iff₀ ha).mpr
         have hcoef := lower m k hmk
         rw [abs_of_neg (off m k hmk)] at hcoef
+        have single := Finset.single_le_sum (s := Finset.univ)
+          (fun j _ => row_terms_nonneg A off v m hmax j) (Finset.mem_univ k)
+        have hmul := mul_le_mul_of_nonneg_right hcoef (sub_nonneg.mpr (hmax k))
         have hrow := h m
         rw [row_identity, rows m, zero_mul, zero_add] at hrow
-        linarith [mul_le_mul_of_nonneg_right hcoef (sub_nonneg.mpr (hmax k)), Finset.single_le_sum (s := Finset.univ) (fun j _ => row_terms_nonneg A off v m hmax j) (Finset.mem_univ k)]
+        linarith
     exact abs_le.mpr ⟨by linarith [excess i, hmax j], by linarith [excess j, hmax i]⟩
   · intro rows v hv
     funext i
     obtain ⟨m, _, hm⟩ := Finset.exists_min_image Finset.univ (fun i => ∑ j, A i j)
       ⟨i, Finset.mem_univ i⟩
-    simpa using stable (∑ j, A m j) 0 (rows m) le_rfl
+    have h := stable (∑ j, A m j) 0 (rows m) le_rfl
       (fun j => hm j (Finset.mem_univ j)) v (by simp [hv]) i
+    exact abs_eq_zero.mp (le_antisymm (by simpa using h) (abs_nonneg _))

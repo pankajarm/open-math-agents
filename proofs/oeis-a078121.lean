@@ -36,24 +36,39 @@ private lemma invPow2_mul_one_sub (j : ℕ) :
     (1 - PowerSeries.X ^ (2 ^ j)) * invPow2 j = 1 := by
   ext r
   rw [sub_mul, one_mul, map_sub, PowerSeries.coeff_X_pow_mul']
-  have h1 : PowerSeries.coeff r (1 : PowerSeries ℤ) = if r = 0 then 1 else 0 := by simp
+  have h1 : PowerSeries.coeff r (1 : PowerSeries ℤ) = if r = 0 then 1 else 0 := by
+    cases r with
+    | zero => simp
+    | succ r => simp
   rw [h1]
   simp only [invPow2, PowerSeries.coeff_mk]
   by_cases hr0 : r = 0
-  · simp_all
+  · subst hr0
+    have h3 : 0 < 2 ^ j := by positivity
+    simp [show ¬(2 ^ j ≤ 0) by omega]
   · simp only [hr0, ↓reduceIte]
     by_cases hle : 2 ^ j ≤ r
     · simp only [hle, ↓reduceIte]
       have hiff : 2 ^ j ∣ r ↔ 2 ^ j ∣ r - 2 ^ j := by
         constructor
-        · simp_all
+        · rintro ⟨q, hq⟩
+          exact ⟨q - 1, by
+            have hq1 : 1 ≤ q := by
+              by_contra h0; push Not at h0
+              have : q = 0 := by omega
+              subst this; simp at hq; omega
+            rw [Nat.mul_sub_left_distrib, mul_one, ← hq]⟩
         · rintro ⟨q, hq⟩
           exact ⟨q + 1, by rw [Nat.mul_add, mul_one, ← hq, Nat.sub_add_cancel hle]⟩
       by_cases hd : 2 ^ j ∣ r
-      · omega
-      · omega
+      · rw [if_pos hd, if_pos (hiff.mp hd), sub_self]
+      · rw [if_neg hd, if_neg (mt hiff.mpr hd), sub_self]
     · simp only [hle, ↓reduceIte, sub_zero]
-      have hnd : ¬(2 ^ j ∣ r) := fun ⟨q, hq⟩ => by simp_all
+      have hnd : ¬(2 ^ j ∣ r) := fun ⟨q, hq⟩ => by
+        rcases q with _ | q
+        · simp at hq; omega
+        · have : 2 ^ j ≤ 2 ^ j * (q + 1) := Nat.le_mul_of_pos_right _ (Nat.succ_pos q)
+          omega
       rw [if_neg hnd]
 
 private lemma b_sub_step (d N : ℕ) (hN : 2 ^ (d + 1) ≤ N) :
@@ -70,7 +85,8 @@ private lemma c_step (d q : ℕ) :
   have hle : 2 ^ (d + 1) ≤ 2 ^ (d + 1) * (q + 1) :=
     Nat.le_mul_of_pos_right _ (Nat.succ_pos q)
   have h := b_sub_step d (2 ^ (d + 1) * (q + 1)) hle
-  have hsub : 2 ^ (d + 1) * (q + 1) - 2 ^ (d + 1) = 2 ^ (d + 1) * q := by grind
+  have hsub : 2 ^ (d + 1) * (q + 1) - 2 ^ (d + 1) = 2 ^ (d + 1) * q := by
+    rw [Nat.mul_add, mul_one, Nat.add_sub_cancel]
   have h3 : 2 ^ (d + 1) * (q + 1) = 2 ^ d * (2 * (q + 1)) := by
     rw [pow_succ]; ring
   rw [hsub] at h
@@ -154,9 +170,13 @@ private lemma T_pow (m : ℕ) (hm : 1 ≤ m) (i j : ℕ) :
     · rw [if_pos hji]
       rw [Finset.sum_eq_single i]
       · simp [T, hji]
-      · grind
-      · simp
-    · aesop
+      · intro k _ hki; simp [show i ≠ k by omega]
+      · intro h; exact absurd (Finset.mem_range.mpr (Nat.lt_succ_self i)) h
+    · rw [if_neg hji]
+      rw [Finset.sum_eq_single i]
+      · simp [T, hji]
+      · intro k _ hki; simp [show i ≠ k by omega]
+      · intro h; exact absurd (Finset.mem_range.mpr (Nat.lt_succ_self i)) h
   | succ m' ih =>
     change ltMatMul (ltMatPow T (m' + 1)) T i j = _
     simp only [ltMatMul]
@@ -174,15 +194,15 @@ private lemma T_pow (m : ℕ) (hm : 1 ≤ m) (i j : ℕ) :
           simp [T, show ¬(j ≤ k) by omega]
         rw [hfilt]
         refine Finset.sum_nbij' (fun k => k - j) (fun r => j + r) ?_ ?_ ?_ ?_ ?_
-        · grind
-        · grind
-        · grind
+        · intro k hk; simp only [Finset.mem_filter, Finset.mem_range] at hk ⊢; omega
+        · intro r hr; simp only [Finset.mem_range, Finset.mem_filter] at hr ⊢; omega
+        · intro k hk; simp only [Finset.mem_filter] at hk; omega
         · intro r _; omega
         · intro k hk
           simp only [Finset.mem_filter, Finset.mem_range] at hk
           rw [ih i k (Nat.succ_pos m'), if_pos (by omega)]
           simp only [T, if_pos hk.2]
-          grind
+          rw [show i - k = i - j - (k - j) by omega, show j + (k - j) = k by omega]
       rw [hsum]
       have hconv := c_conv (i - j) ((m' + 1) * 2 ^ j) (2 ^ j)
         (Nat.one_le_iff_ne_zero.mpr (by positivity)) (Nat.one_le_iff_ne_zero.mpr (by positivity))
@@ -203,8 +223,9 @@ private lemma T_shift (i j : ℕ) : ltMatPow T 2 i j = T (i + 1) (j + 1) := by
   simp only [T]
   have hiff : j ≤ i ↔ j + 1 ≤ i + 1 := by omega
   by_cases h : j ≤ i
-  · grind
-  · omega
+  · rw [if_pos h, if_pos (hiff.mp h), show i + 1 - (j + 1) = i - j by omega,
+      show 2 ^ (j + 1) = 2 * 2 ^ j by rw [pow_succ']]
+  · rw [if_neg h, if_neg (mt hiff.mpr h)]
 
 private lemma ltMatPow_agree (M N : ℕ → ℕ → ℤ) (n : ℕ)
     (hMN : ∀ i j, i ≤ n → j ≤ n → M i j = N i j) :

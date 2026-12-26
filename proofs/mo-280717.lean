@@ -11,13 +11,15 @@ theorem OMA.solution : type_of% @OMA.S_mo_280717.main := by
     integrableOn_const (by simp [Real.volume_Ioo])
   have hg : IntegrableOn g (Ioo a T) := (hone.add hsq).const_mul C
   let K := ∫ t in Ioo a T, g t
-  obtain ⟨b, hb, hbig⟩ := (Eventually.and (Ioo_mem_nhdsLT ha) (hblow.eventually_gt_atTop (K + ‖x a‖))).exists
+  have hevent : ∀ᶠ t in 𝓝[<] T, t ∈ Ioo a T := Ioo_mem_nhdsLT ha
+  obtain ⟨b, hb, hbig⟩ := (hevent.and (hblow.eventually_gt_atTop (K + ‖x a‖))).exists
   have sub : Ioc a b ⊆ Ioo a T := fun t ht => ⟨ht.1, ht.2.trans_lt hb.2⟩
   have der : ∀ t ∈ uIcc a b, HasDerivAt x (f (x t)) t := by
     rw [uIcc_of_le hb.1.le]
     exact fun t ht => hx t ⟨ht.1, ht.2.trans_lt hb.2⟩
+  have hxt : ContinuousOn x (uIcc a b) := fun t ht => (der t ht).continuousAt.continuousWithinAt
   have ftc := intervalIntegral.integral_eq_sub_of_hasDerivAt der
-    (hf.comp_continuousOn fun t ht => (der t ht).continuousAt.continuousWithinAt).intervalIntegrable
+    (hf.comp_continuousOn hxt).intervalIntegrable
   have hnorm : ‖x b - x a‖ ≤ K := by
     rw [← ftc]
     calc
@@ -28,4 +30,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_280717.main := by
         rw [intervalIntegral.integral_of_le hb.1.le]
         exact setIntegral_mono_set hg (Eventually.of_forall fun t => mul_nonneg hc (by positivity))
           (Eventually.of_forall fun _ ht => sub ht)
-  linarith [norm_sub_norm_le (x b) (x a)]
+  have htriangle' := norm_sub_norm_le (x b) (x a)
+  linarith

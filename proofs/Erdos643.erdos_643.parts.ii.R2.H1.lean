@@ -3,10 +3,6 @@ import OMAReductions.R_Erdos643_erdos_643_parts_ii_R2
 -- Credit: @Raimo33
 -- Proof adapted from the merged proof of Erdos643.erdos_643.parts.ii.R1.H1 (same statement word for word).
 import Mathlib
-open Finset renaming mem_filter → 𝒜,mem_singleton → 𝒝,mem_insert → 𝒞,mem_powersetCard → 𝒠,mem_erase → 𝒡,mem_union → 𝒢,pair_comm → 𝒣,disjoint_left → 𝒤,card_le_card → 𝒥,card_pos → 𝒦,card_pair → 𝒧,sum_congr → 𝒨,card_erase_add_one → 𝒩,mem_sdiff → 𝒪,card_pair_eq_two_iff → 𝒭,eq_of_subset_of_card_le → 𝒯,card_powersetCard → 𝒰,mem_image → 𝒱,sum_le_sum → 𝒲,sum_const → 𝒳,not_nonempty_iff_eq_empty → 𝒴,card_union_of_disjoint → 𝒵,card_eq_two → 𝒶,sum_add_distrib → 𝒷,card_insert_of_notMem → 𝒸,card_eq_one → 𝒹,sum_sub_distrib → 𝒺,sum_subset → 𝒻,sum_eq_zero → 𝒼,mem_product → 𝒽,sum_comm' → 𝒾,mem_inter → 𝒿,subset_union_left → 𝓀,sum_erase_add → 𝓁,sum_filter → 𝓂,card_image_le → 𝓃,mul_sum → 𝓄,mem_union_left → 𝓆,card_sdiff_of_subset → 𝓇,subset_union_right → 𝓈,mem_symmDiff → 𝓉,erase_subset → 𝓊,card_eq_zero → 𝓋,filter → 𝓌,sum_comm → 𝓍,union_singleton → 𝓎,mem_union_right → 𝓏,sdiff_eq_empty_iff_subset → 𝓐,card_filter_le → 𝓑,filter_subset → 𝓒,union_subset → 𝓔,sdiff_subset → 𝓖,erase_insert → 𝓗,sum_eq_single_of_mem → 𝓘,one_lt_card → 𝓙,mem_biUnion → 𝓚,card_le_one → 𝓛,card_filter → 𝓜,card_insert_le → 𝓡,card_union_le → 𝓢,card_filter_add_card_filter_not → 𝓣,sum_le_sum_of_subset_of_nonneg → 𝓥,disjoint_iff_inter_eq_empty → 𝓦,sum_nonneg → 𝓧,card_sdiff_add_card_inter → 𝓨,card → 𝓩,nonempty_iff_ne_empty → 𝓪,sdiff_sdiff_eq_self → 𝓫,filter_eq_empty_iff → 𝓬,mem_image_of_mem → 𝓭,mem_insert_self → 𝓮,single_le_sum → 𝓰,filter_erase → 𝓱,card_bij → 𝓲,sum_bij → 𝓳,univ → 𝓴,union_sdiff_of_subset → 𝓷,union_empty → 𝓸,union_comm → 𝓹,sup_le → 𝓺,sum_singleton → 𝓻,sum_mul → 𝓼,sum_insert → 𝓽,sum_filter_add_sum_filter_not → 𝓾,subset_univ → 𝓿,subset_inter → 𝔀,ssubset_iff_of_subset → 𝔁,singleton_subset_iff → 𝔂,singleton_biUnion → 𝔃,sdiff_union_inter → 𝔄,not_subset → 𝔅,mem_singleton_self → 𝔆,mem_powerset → 𝔇,inter_subset_right → 𝔈,inter_eq_left → 𝔉,image_injective → 𝔊,ext → 𝔋,erase_eq_of_notMem → 𝔌,eq_empty_iff_forall_notMem → 𝔍,card_sdiff_add_card_eq_card → 𝔎,card_lt_card → 𝔏,card_le_three → 𝔐,card_le_card_of_injOn → 𝔑,card_image_of_injective → 𝔒,card_image_of_injOn → 𝔓,card_eq_three → 𝔔,card_biUnion_le → 𝔕,card_biUnion → 𝔖,biUnion_insert → 𝔗
-open Finset.Subset renaming antisymm → 𝓠,refl → 𝓵
-open Nat renaming pos_of_ne_zero → 𝒬,zero_le → 𝓅,add_le_add_right → 𝓓,strong_induction_on → 𝓯
-
 
 /-
 Port of the rank-three upper bound of Erdos Problem 643 from
@@ -79,11 +75,11 @@ def Ζac (H : Family α) (V : Finset α) : Family α := by
 theorem Ζhj (H : Family α) (V : Finset α) :
     Ζbp H V ⊆ V.powersetCard 2 := by
   intro p hp
-  exact (𝒜.mp hp).1
+  exact (Finset.mem_filter.mp hp).1
 theorem Ζbr (H : Family α) (V : Finset α) :
     Ζac H V ⊆ V.powersetCard 2 := by
   intro q hq
-  exact (𝒜.mp hq).1
+  exact (Finset.mem_filter.mp hq).1
 theorem Ζas
     (H : Family α) (V : Finset α) (q : Edge α) :
     q ∈ Ζac H V ↔
@@ -91,13 +87,13 @@ theorem Ζas
   constructor
   · intro hq
     obtain ⟨hqV, p, hpV, x, hx, y, hy, hxy, hpq, hpx, hpy⟩ :=
-      𝒜.mp hq
+      Finset.mem_filter.mp hq
     refine ⟨hqV, ⟨p, ?_⟩⟩
-    exact 𝒜.mpr
+    exact Finset.mem_filter.mpr
       ⟨hpV, ⟨x, hx, y, hy, hxy, hpq, hpx, hpy⟩⟩
   · rintro ⟨hqV, ⟨p, hp⟩⟩
-    obtain ⟨hpV, hcert⟩ := 𝒜.mp hp
-    exact 𝒜.mpr ⟨hqV, ⟨p, hpV, hcert⟩⟩
+    obtain ⟨hpV, hcert⟩ := Finset.mem_filter.mp hp
+    exact Finset.mem_filter.mpr ⟨hqV, ⟨p, hpV, hcert⟩⟩
 end Supports
 end JSP523.Rank3
 end
@@ -110,17 +106,17 @@ private theorem Ζsc
     (hpq : Disjoint p q)
     (huq : u ∉ q) (hvp : v ∉ p) (huv : u ≠ v) :
     Disjoint (p ∪ {u}) (q ∪ {v}) := by
-  apply 𝒤.mpr
+  apply Finset.disjoint_left.mpr
   intro t htL htR
-  rcases 𝒢.mp htL with htp | htu
-  · rcases 𝒢.mp htR with htq | htv
-    · exact (𝒤.mp hpq) htp htq
-    · have htv' : t = v := 𝒝.mp htv
+  rcases Finset.mem_union.mp htL with htp | htu
+  · rcases Finset.mem_union.mp htR with htq | htv
+    · exact (Finset.disjoint_left.mp hpq) htp htq
+    · have htv' : t = v := Finset.mem_singleton.mp htv
       exact hvp (htv' ▸ htp)
-  · have htu' : t = u := 𝒝.mp htu
-    rcases 𝒢.mp htR with htq | htv
+  · have htu' : t = u := Finset.mem_singleton.mp htu
+    rcases Finset.mem_union.mp htR with htq | htv
     · exact huq (htu' ▸ htq)
-    · have htv' : t = v := 𝒝.mp htv
+    · have htv' : t = v := Finset.mem_singleton.mp htv
       exact huv (htu'.symm.trans htv')
 private theorem Ζif
     {p q : Edge α} {u v : α}
@@ -129,19 +125,19 @@ private theorem Ζif
   intro heq
   have huL : u ∈ p ∪ {u} := by simp
   have huR : u ∈ q ∪ {v} := heq ▸ huL
-  rcases 𝒢.mp huR with huq' | huv'
+  rcases Finset.mem_union.mp huR with huq' | huv'
   · exact huq huq'
-  · exact huv (𝒝.mp huv')
+  · exact huv (Finset.mem_singleton.mp huv')
 private theorem Ζpt
     {p q : Edge α} {u v t : α}
     (htp : t ∈ p) (htq : t ∉ q) (htv : t ≠ v) :
     p ∪ {u} ≠ q ∪ {v} := by
   intro heq
-  have htL : t ∈ p ∪ {u} := 𝒢.mpr (Or.inl htp)
+  have htL : t ∈ p ∪ {u} := Finset.mem_union.mpr (Or.inl htp)
   have htR : t ∈ q ∪ {v} := heq ▸ htL
-  rcases 𝒢.mp htR with htq' | htv'
+  rcases Finset.mem_union.mp htR with htq' | htv'
   · exact htq htq'
-  · exact htv (𝒝.mp htv')
+  · exact htv (Finset.mem_singleton.mp htv')
 theorem Ζkn
     {H : Family α} {p q : Edge α} {x y : α}
     (hH : Admissible H)
@@ -157,10 +153,10 @@ theorem Ζkn
   obtain ⟨s, hsq⟩ := hqNonempty
   have htq : t ∉ q := by
     intro htq
-    exact (𝒤.mp hpq) htp htq
+    exact (Finset.disjoint_left.mp hpq) htp htq
   have hsp : s ∉ p := by
     intro hsp
-    exact (𝒤.mp hpq) hsp hsq
+    exact (Finset.disjoint_left.mp hpq) hsp hsq
   have htx : t ≠ x := by
     intro heq
     exact hxp (heq ▸ htp)
@@ -183,7 +179,7 @@ theorem Ζkn
   have hunion : (p ∪ {x}) ∪ (q ∪ {y}) =
       (p ∪ {y}) ∪ (q ∪ {x}) := by
     ext z
-    simp only [𝒢, 𝒝]
+    simp only [Finset.mem_union, Finset.mem_singleton]
     constructor
     · intro h
       rcases h with (hpz | hzx) | (hqz | hzy)
@@ -211,24 +207,24 @@ theorem Ζdu
     (hq : q ∈ Ζe H V x y) :
     ¬ Disjoint p q := by
   intro hpq
-  obtain ⟨hpV, hpOut, hpx, hpy⟩ := 𝒜.mp hp
-  obtain ⟨hqV, hqOut, hqx, hqy⟩ := 𝒜.mp hq
-  have hp2 : p.card = 2 := (𝒠.mp hpV).2
-  have hq2 : q.card = 2 := (𝒠.mp hqV).2
-  have hpNonempty : p.Nonempty := 𝒦.mp (by omega)
-  have hqNonempty : q.Nonempty := 𝒦.mp (by omega)
+  obtain ⟨hpV, hpOut, hpx, hpy⟩ := Finset.mem_filter.mp hp
+  obtain ⟨hqV, hqOut, hqx, hqy⟩ := Finset.mem_filter.mp hq
+  have hp2 : p.card = 2 := (Finset.mem_powersetCard.mp hpV).2
+  have hq2 : q.card = 2 := (Finset.mem_powersetCard.mp hqV).2
+  have hpNonempty : p.Nonempty := Finset.card_pos.mp (by omega)
+  have hqNonempty : q.Nonempty := Finset.card_pos.mp (by omega)
   have hxp : x ∉ p := by
     intro hx
-    exact (𝒤.mp hpOut) hx (by simp)
+    exact (Finset.disjoint_left.mp hpOut) hx (by simp)
   have hyp : y ∉ p := by
     intro hy
-    exact (𝒤.mp hpOut) hy (by simp)
+    exact (Finset.disjoint_left.mp hpOut) hy (by simp)
   have hxq : x ∉ q := by
     intro hx
-    exact (𝒤.mp hqOut) hx (by simp)
+    exact (Finset.disjoint_left.mp hqOut) hx (by simp)
   have hyq : y ∉ q := by
     intro hy
-    exact (𝒤.mp hqOut) hy (by simp)
+    exact (Finset.disjoint_left.mp hqOut) hy (by simp)
   exact Ζkn hH hxy hpq
     hpNonempty hqNonempty hxp hyp hxq hyq hpx hpy hqx hqy
 theorem Ζr
@@ -239,8 +235,8 @@ theorem Ζr
   constructor
   · intro hp
     obtain ⟨hpV, u, hu, v, hv, huv, hout, hpu, hpv⟩ :=
-      𝒜.mp hp
-    simp only [𝒞, 𝒝] at hu hv
+      Finset.mem_filter.mp hp
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hu hv
     have hedges : p ∪ {x} ∈ H ∧ p ∪ {y} ∈ H := by
       rcases hu with hux | huy
       · rcases hv with hvx | hvy
@@ -253,10 +249,10 @@ theorem Ζr
           · simpa only [hvx] using hpv
           · simpa only [huy] using hpu
         · exact False.elim (huv (huy.trans hvy.symm))
-    exact 𝒜.mpr ⟨hpV, hout, hedges.1, hedges.2⟩
+    exact Finset.mem_filter.mpr ⟨hpV, hout, hedges.1, hedges.2⟩
   · intro hp
-    obtain ⟨hpV, hout, hpx, hpy⟩ := 𝒜.mp hp
-    exact 𝒜.mpr
+    obtain ⟨hpV, hout, hpx, hpy⟩ := Finset.mem_filter.mp hp
+    exact Finset.mem_filter.mpr
       ⟨hpV, ⟨x, by simp, y, by simp, hxy, hout, hpx, hpy⟩⟩
 theorem Ζfn
     {H : Family α} {V : Edge α} {x y : α}
@@ -282,12 +278,12 @@ def Ζis (H : Family α) (V p : Edge α) : Family α :=
 theorem Ζgg (H : Family α) (V p : Edge α) :
     Ζb H V p ⊆ V := by
   intro x hx
-  exact (𝒜.mp hx).1
+  exact (Finset.mem_filter.mp hx).1
 theorem Ζsd (H : Family α) (V p : Edge α) :
     Ζis H V p ⊆ V.powersetCard 2 := by
   intro q hq
-  obtain ⟨hsub, hcard⟩ := 𝒠.mp hq
-  exact 𝒠.mpr
+  obtain ⟨hsub, hcard⟩ := Finset.mem_powersetCard.mp hq
+  exact Finset.mem_powersetCard.mpr
     ⟨hsub.trans (Ζgg H V p), hcard⟩
 theorem Ζha
     (H : Family α) (V q p : Edge α)
@@ -297,47 +293,47 @@ theorem Ζha
   constructor
   · intro hlink
     obtain ⟨_, x, hx, y, hy, hxy, hdis, hpx, hpy⟩ :=
-      𝒜.mp hlink
-    have hqcard : q.card = 2 := (𝒠.mp hq).2
-    have hqsub : q ⊆ V := (𝒠.mp hq).1
+      Finset.mem_filter.mp hlink
+    have hqcard : q.card = 2 := (Finset.mem_powersetCard.mp hq).2
+    have hqsub : q ⊆ V := (Finset.mem_powersetCard.mp hq).1
     have hpair : ({x, y} : Edge α) = q := by
-      apply 𝒯
+      apply Finset.eq_of_subset_of_card_le
       · intro t ht
-        rcases 𝒞.mp ht with htx | hty
+        rcases Finset.mem_insert.mp ht with htx | hty
         · exact htx ▸ hx
-        · exact (𝒝.mp hty) ▸ hy
-      · rw [𝒧 hxy, hqcard]
-    apply 𝒠.mpr
+        · exact (Finset.mem_singleton.mp hty) ▸ hy
+      · rw [Finset.card_pair hxy, hqcard]
+    apply Finset.mem_powersetCard.mpr
     constructor
     · intro t ht
       have ht' : t ∈ ({x, y} : Edge α) := hpair.symm ▸ ht
-      rcases 𝒞.mp ht' with htx | hty
+      rcases Finset.mem_insert.mp ht' with htx | hty
       · subst t
-        apply 𝒜.mpr
+        apply Finset.mem_filter.mpr
         refine ⟨hqsub hx, ?_, hpx⟩
         intro hxp
-        exact (𝒤.mp hdis) hxp hx
-      · have hty' : t = y := 𝒝.mp hty
+        exact (Finset.disjoint_left.mp hdis) hxp hx
+      · have hty' : t = y := Finset.mem_singleton.mp hty
         subst t
-        apply 𝒜.mpr
+        apply Finset.mem_filter.mpr
         refine ⟨hqsub hy, ?_, hpy⟩
         intro hyp
-        exact (𝒤.mp hdis) hyp hy
+        exact (Finset.disjoint_left.mp hdis) hyp hy
     · exact hqcard
   · intro hcell
-    obtain ⟨hsub, hcard⟩ := 𝒠.mp hcell
-    obtain ⟨x, y, hxy, rfl⟩ := 𝒶.mp hcard
-    have hx := 𝒜.mp (hsub (by simp : x ∈ ({x, y} : Edge α)))
-    have hy := 𝒜.mp (hsub (by simp : y ∈ ({x, y} : Edge α)))
+    obtain ⟨hsub, hcard⟩ := Finset.mem_powersetCard.mp hcell
+    obtain ⟨x, y, hxy, rfl⟩ := Finset.card_eq_two.mp hcard
+    have hx := Finset.mem_filter.mp (hsub (by simp : x ∈ ({x, y} : Edge α)))
+    have hy := Finset.mem_filter.mp (hsub (by simp : y ∈ ({x, y} : Edge α)))
     obtain ⟨_, hxp, hpx⟩ := hx
     obtain ⟨_, hyp, hpy⟩ := hy
     have hdis : Disjoint p ({x, y} : Edge α) := by
-      apply 𝒤.mpr
+      apply Finset.disjoint_left.mpr
       intro t htp htq
-      rcases 𝒞.mp htq with htx | hty
+      rcases Finset.mem_insert.mp htq with htx | hty
       · exact hxp (htx ▸ htp)
-      · exact hyp ((𝒝.mp hty) ▸ htp)
-    exact 𝒜.mpr
+      · exact hyp ((Finset.mem_singleton.mp hty) ▸ htp)
+    exact Finset.mem_filter.mpr
       ⟨hp, ⟨x, by simp, y, by simp, hxy, hdis, hpx, hpy⟩⟩
 theorem Ζdw
     {H : Family α} {V q p t : Edge α}
@@ -347,7 +343,7 @@ theorem Ζdw
     (ht : t ∈ Ζc H V q) :
     ¬ Disjoint p t := by
   obtain ⟨x, y, hxy, rfl⟩ :=
-    𝒶.mp (𝒠.mp hq).2
+    Finset.card_eq_two.mp (Finset.mem_powersetCard.mp hq).2
   exact Ζfn hH hxy hp ht
 private theorem Ζmc
     {β : Type*} [DecidableEq β] (s t : Finset β) (hsub : t ⊆ s) :
@@ -356,13 +352,14 @@ private theorem Ζmc
     ext x
     constructor
     · intro hx
-      exact (𝒜.mp hx).2
+      exact (Finset.mem_filter.mp hx).2
     · intro hx
-      exact 𝒜.mpr ⟨hsub hx, hx⟩
+      exact Finset.mem_filter.mpr ⟨hsub hx, hx⟩
   calc
     t.card = (s.filter (fun x => x ∈ t)).card :=
-      congrArg 𝓩 hfilter.symm
-    _ = ∑ x ∈ s, if x ∈ t then (1 : ℕ) else 0 := 𝓜 (fun x => x ∈ t) s
+      congrArg Finset.card hfilter.symm
+    _ = ∑ x ∈ s, if x ∈ t then (1 : ℕ) else 0 :=
+      Finset.card_filter (fun x => x ∈ t) s
 theorem Ζrr
     (H : Family α) (V : Edge α) :
     (∑ q ∈ V.powersetCard 2, (Ζc H V q).card) =
@@ -374,30 +371,31 @@ theorem Ζrr
     (∑ q ∈ P, (Ζc H V q).card) =
         ∑ q ∈ P, ∑ p ∈ P,
           if p ∈ Ζc H V q then (1 : ℕ) else 0 := by
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro q _
       exact Ζmc P (Ζc H V q)
-        (fun p hp => (𝒜.mp hp).1)
+        (fun p hp => (Finset.mem_filter.mp hp).1)
     _ = ∑ p ∈ P, ∑ q ∈ P,
-          if p ∈ Ζc H V q then (1 : ℕ) else 0 := 𝓍
+          if p ∈ Ζc H V q then (1 : ℕ) else 0 :=
+      Finset.sum_comm
     _ = ∑ p ∈ P, ∑ q ∈ P,
           if q ∈ Ζis H V p then (1 : ℕ) else 0 := by
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro p hp
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro q hq
       exact if_congr
         (Ζha H V q p hq hp) rfl rfl
     _ = ∑ p ∈ P, (Ζis H V p).card := by
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro p _
       exact (Ζmc P (Ζis H V p)
         (Ζsd H V p)).symm
     _ = ∑ p ∈ P,
           (Ζb H V p).card.choose 2 := by
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro p _
-      exact 𝒰 2 (Ζb H V p)
+      exact Finset.card_powersetCard 2 (Ζb H V p)
 end Incidence
 end JSP523.Rank3
 end
@@ -412,12 +410,12 @@ theorem Ζjw
     p ∪ {x} = E := by
   have hsub : p ∪ {x} ⊆ E := by
     intro y hy
-    rcases 𝒢.mp hy with hyp | hyx
+    rcases Finset.mem_union.mp hy with hyp | hyx
     · exact hpE hyp
-    · exact (𝒝.mp hyx) ▸ hxE
+    · exact (Finset.mem_singleton.mp hyx) ▸ hxE
   have hUnion : p ∪ {x} = insert x p := by
     ext y
-    simp only [𝒢, 𝒝, 𝒞]
+    simp only [Finset.mem_union, Finset.mem_singleton, Finset.mem_insert]
     constructor
     · intro hy
       rcases hy with hyp | hyx
@@ -428,8 +426,8 @@ theorem Ζjw
       · exact Or.inr hyx
       · exact Or.inl hyp
   have hcard : (p ∪ {x}).card = 3 := by
-    rw [hUnion, 𝒸 hxp, hp2]
-  exact 𝒯 hsub (by rw [hE3, hcard])
+    rw [hUnion, Finset.card_insert_of_notMem hxp, hp2]
+  exact Finset.eq_of_subset_of_card_le hsub (by rw [hE3, hcard])
 theorem Ζmd
     {p E : Edge α}
     (hp2 : p.card = 2) (hE3 : E.card = 3)
@@ -440,7 +438,7 @@ theorem Ζmd
     intro x hx
     by_contra hxp
     exact h ⟨x, hx, hxp⟩
-  have hbound := 𝒥 hsub
+  have hbound := Finset.card_le_card hsub
   omega
 theorem Ζod
     (H : Family α) (V p : Edge α)
@@ -448,26 +446,26 @@ theorem Ζod
     (hnon : (Ζb H V p).Nonempty) :
     p ∈ Ζbp H V := by
   obtain ⟨x, hx⟩ := hnon
-  obtain ⟨_, _, hpx⟩ := 𝒜.mp hx
-  apply 𝒜.mpr
+  obtain ⟨_, _, hpx⟩ := Finset.mem_filter.mp hx
+  apply Finset.mem_filter.mpr
   refine ⟨hp, ⟨p ∪ {x}, hpx, ?_⟩⟩
   intro y hy
-  exact 𝒢.mpr (Or.inl hy)
+  exact Finset.mem_union.mpr (Or.inl hy)
 theorem Ζon
     (H : Family α) (V p : Edge α)
     (hUniform : Uniform 3 H)
     (hground : ∀ E ∈ H, E ⊆ V)
     (hp : p ∈ Ζbp H V) :
     (Ζb H V p).Nonempty := by
-  obtain ⟨hpV, E, hEH, hpE⟩ := 𝒜.mp hp
-  have hp2 : p.card = 2 := (𝒠.mp hpV).2
+  obtain ⟨hpV, E, hEH, hpE⟩ := Finset.mem_filter.mp hp
+  have hp2 : p.card = 2 := (Finset.mem_powersetCard.mp hpV).2
   have hE3 : E.card = 3 := hUniform hEH
   have hthird : ∃ x ∈ E, x ∉ p :=
     Ζmd hp2 hE3 hpE
   obtain ⟨x, hxE, hxp⟩ := hthird
   have hEq : p ∪ {x} = E :=
     Ζjw hp2 hE3 hpE hxE hxp
-  refine ⟨x, 𝒜.mpr ⟨hground E hEH hxE, hxp, ?_⟩⟩
+  refine ⟨x, Finset.mem_filter.mpr ⟨hground E hEH hxE, hxp, ?_⟩⟩
   exact hEq.symm ▸ hEH
 theorem Ζfg
     (H : Family α) (V p : Edge α)
@@ -493,29 +491,29 @@ theorem Ζgh
     (hground : ∀ E ∈ H, E ⊆ V)
     (hp : p ∈ V.powersetCard 2) :
     (Ζb H V p).card = (Ζeg H p).card := by
-  apply 𝓲 (fun x _ => p ∪ {x})
+  apply Finset.card_bij (fun x _ => p ∪ {x})
   · intro x hx
-    obtain ⟨_, _, hxH⟩ := 𝒜.mp hx
-    apply 𝒜.mpr
+    obtain ⟨_, _, hxH⟩ := Finset.mem_filter.mp hx
+    apply Finset.mem_filter.mpr
     refine ⟨hxH, ?_⟩
     intro y hy
-    exact 𝒢.mpr (Or.inl hy)
+    exact Finset.mem_union.mpr (Or.inl hy)
   · intro x hx y hy heq
-    have hxp : x ∉ p := (𝒜.mp hx).2.1
+    have hxp : x ∉ p := (Finset.mem_filter.mp hx).2.1
     have hxUnion : x ∈ p ∪ ({x} : Edge α) := by simp
     have hxY : x ∈ p ∪ ({y} : Edge α) := heq ▸ hxUnion
-    rcases 𝒢.mp hxY with hxP | hxSingle
+    rcases Finset.mem_union.mp hxY with hxP | hxSingle
     · exact False.elim (hxp hxP)
-    · exact 𝒝.mp hxSingle
+    · exact Finset.mem_singleton.mp hxSingle
   · intro E hE
-    obtain ⟨hEH, hpE⟩ := 𝒜.mp hE
-    have hp2 : p.card = 2 := (𝒠.mp hp).2
+    obtain ⟨hEH, hpE⟩ := Finset.mem_filter.mp hE
+    have hp2 : p.card = 2 := (Finset.mem_powersetCard.mp hp).2
     have hE3 : E.card = 3 := hUniform hEH
     obtain ⟨x, hxE, hxp⟩ :=
       Ζmd hp2 hE3 hpE
     have heq : p ∪ {x} = E :=
       Ζjw hp2 hE3 hpE hxE hxp
-    refine ⟨x, 𝒜.mpr ⟨hground E hEH hxE, hxp, ?_⟩, heq⟩
+    refine ⟨x, Finset.mem_filter.mpr ⟨hground E hEH hxE, hxp, ?_⟩, heq⟩
     exact heq.symm ▸ hEH
 theorem Ζsq
     (H : Family α) (V : Edge α)
@@ -528,36 +526,36 @@ theorem Ζsq
   calc
     (∑ p ∈ P, (Ζeg H p).card) =
         ∑ p ∈ P, ∑ E ∈ H, if p ⊆ E then (1 : ℕ) else 0 := by
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro p _
-      exact 𝓜 (fun E : Edge α => p ⊆ E) H
+      exact Finset.card_filter (fun E : Edge α => p ⊆ E) H
     _ = ∑ E ∈ H, ∑ p ∈ P,
-          if p ⊆ E then (1 : ℕ) else 0 := 𝓍
+          if p ⊆ E then (1 : ℕ) else 0 := Finset.sum_comm
     _ = ∑ E ∈ H, (E.powersetCard 2).card := by
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro E hEH
       have hfilter : P.filter (fun p => p ⊆ E) =
           E.powersetCard 2 := by
         ext p
         constructor
         · intro hp
-          obtain ⟨hpP, hpE⟩ := 𝒜.mp hp
-          exact 𝒠.mpr
-            ⟨hpE, (𝒠.mp hpP).2⟩
+          obtain ⟨hpP, hpE⟩ := Finset.mem_filter.mp hp
+          exact Finset.mem_powersetCard.mpr
+            ⟨hpE, (Finset.mem_powersetCard.mp hpP).2⟩
         · intro hp
-          obtain ⟨hpE, hp2⟩ := 𝒠.mp hp
-          apply 𝒜.mpr
-          exact ⟨𝒠.mpr
+          obtain ⟨hpE, hp2⟩ := Finset.mem_powersetCard.mp hp
+          apply Finset.mem_filter.mpr
+          exact ⟨Finset.mem_powersetCard.mpr
             ⟨hpE.trans (hground E hEH), hp2⟩, hpE⟩
       calc
         (∑ p ∈ P, if p ⊆ E then (1 : ℕ) else 0) =
             (P.filter (fun p => p ⊆ E)).card :=
-          (𝓜 (fun p => p ⊆ E) P).symm
-        _ = (E.powersetCard 2).card := congrArg 𝓩 hfilter
+          (Finset.card_filter (fun p => p ⊆ E) P).symm
+        _ = (E.powersetCard 2).card := congrArg Finset.card hfilter
     _ = ∑ E ∈ H, (3 : ℕ) := by
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro E hEH
-      rw [𝒰, hUniform hEH]
+      rw [Finset.card_powersetCard, hUniform hEH]
       decide
     _ = 3 * H.card := by simp [mul_comm]
 theorem Ζrd
@@ -570,7 +568,7 @@ theorem Ζrd
     (∑ p ∈ V.powersetCard 2,
         (Ζb H V p).card) =
       ∑ p ∈ V.powersetCard 2, (Ζeg H p).card := by
-        apply 𝒨 rfl
+        apply Finset.sum_congr rfl
         intro p hp
         exact Ζgh
           H V p hUniform hground hp
@@ -586,13 +584,14 @@ theorem Ζpx
         (Ζb H V p).card) =
       ∑ p ∈ V.powersetCard 2,
         (Ζb H V p).card := by
-        apply 𝒻 (Ζhj H V)
+        apply Finset.sum_subset (Ζhj H V)
         intro p hp hnot
         by_cases hz : (Ζb H V p).card = 0
         · exact hz
-        · have hpos : 0 < (Ζb H V p).card := 𝒬 hz
+        · have hpos : 0 < (Ζb H V p).card :=
+            Nat.pos_of_ne_zero hz
           have hnon : (Ζb H V p).Nonempty :=
-            𝒦.mp hpos
+            Finset.card_pos.mp hpos
           exact False.elim (hnot
             ((Ζfg H V p
               hUniform hground hp).mpr hnon))
@@ -605,13 +604,14 @@ theorem Ζoy
   calc
     (∑ q ∈ Ζac H V, (Ζc H V q).card) =
       ∑ q ∈ V.powersetCard 2, (Ζc H V q).card := by
-        apply 𝒻 (Ζbr H V)
+        apply Finset.sum_subset (Ζbr H V)
         intro q hq hnot
         by_cases hz : (Ζc H V q).card = 0
         · exact hz
-        · have hpos : 0 < (Ζc H V q).card := 𝒬 hz
+        · have hpos : 0 < (Ζc H V q).card :=
+            Nat.pos_of_ne_zero hz
           have hnon : (Ζc H V q).Nonempty :=
-            𝒦.mp hpos
+            Finset.card_pos.mp hpos
           exact False.elim (hnot
             ((Ζas H V q).mpr ⟨hq, hnon⟩))
     _ = ∑ p ∈ V.powersetCard 2,
@@ -678,12 +678,12 @@ theorem Ζoz
         (Ζb H V p).card.choose 2) =
         ∑ p ∈ V.powersetCard 2,
           (Ζb H V p).card.choose 2 := by
-      apply 𝒻 (Ζhj H V)
+      apply Finset.sum_subset (Ζhj H V)
       intro p hp hnot
       by_cases hz : (Ζb H V p).card = 0
       · simp [hz]
       · have hnon : (Ζb H V p).Nonempty :=
-          𝒦.mp (𝒬 hz)
+          Finset.card_pos.mp (Nat.pos_of_ne_zero hz)
         exact False.elim (hnot
           ((Ζfg H V p
             hUniform hground hp).mpr hnon))
@@ -695,7 +695,7 @@ private theorem Ζhv
     ((s.filter P).card : ℚ) =
       ∑ x ∈ s, if P x then (1 : ℚ) else 0 := by
   simpa using
-    congrArg (fun n : ℕ => (n : ℚ)) (𝓜 P s)
+    congrArg (fun n : ℕ => (n : ℚ)) (Finset.card_filter P s)
 theorem Ζug
     (H : Family α) (V : Edge α)
     (hUniform : Uniform 3 H)
@@ -722,16 +722,16 @@ theorem Ζug
       (∑ p ∈ U, (2 * ((d p).choose 2 : ℚ) - Ζcm (d p))) =
         ∑ p ∈ U, (4 * (d p : ℚ) - 6 +
           (if d p = 1 then (2 : ℚ) else 0)) := by
-    apply 𝒨 rfl
+    apply Finset.sum_congr rfl
     intro p hp
     have hnon : (Ζb H V p).Nonempty :=
       Ζon H V p hUniform hground hp
-    exact Ζvf (d p) (𝒦.mpr hnon)
+    exact Ζvf (d p) (Finset.card_pos.mpr hnon)
   have hL :
       (∑ p ∈ U, (2 * ((d p).choose 2 : ℚ) - Ζcm (d p))) =
         2 * (∑ p ∈ U, ((d p).choose 2 : ℚ)) -
           Ζdx H V := by
-    simp [Ζdx, U, d, 𝒺, 𝓄]
+    simp [Ζdx, U, d, Finset.sum_sub_distrib, Finset.mul_sum]
   have hR :
       (∑ p ∈ U, (4 * (d p : ℚ) - 6 +
         (if d p = 1 then (2 : ℚ) else 0))) =
@@ -740,12 +740,12 @@ theorem Ζug
     have htwo :
         (∑ p ∈ U, if d p = 1 then (2 : ℚ) else 0) =
           2 * (∑ p ∈ U, if d p = 1 then (1 : ℚ) else 0) := by
-      rw [𝓄]
-      apply 𝒨 rfl
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
       intro p hp
       split_ifs <;> ring
-    rw [𝒷, 𝒺, htwo]
-    simp [𝓄]
+    rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, htwo]
+    simp [Finset.mul_sum]
     ring
   rw [hL, hR, hfirst, hsecond, hK] at hpoint
   dsimp [U] at hpoint
@@ -769,16 +769,16 @@ theorem Ζts (H : Family α) (V : Edge α) :
         ∑ q ∈ C, ((c q : ℚ) - 3 +
           (if c q = 1 then (2 : ℚ) else 0) +
           (if c q = 2 then (1 : ℚ) else 0)) := by
-    apply 𝒨 rfl
+    apply Finset.sum_congr rfl
     intro q hq
     have hnon : (Ζc H V q).Nonempty :=
       ((Ζas H V q).mp hq).2
-    exact Ζve (c q) (𝒦.mpr hnon)
+    exact Ζve (c q) (Finset.card_pos.mpr hnon)
   have htwice :
       (∑ q ∈ C, if c q = 1 then (2 : ℚ) else 0) =
         2 * (∑ q ∈ C, if c q = 1 then (1 : ℚ) else 0) := by
-    rw [𝓄]
-    apply 𝒨 rfl
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
     intro q hq
     split_ifs <;> ring
   have hR :
@@ -788,7 +788,7 @@ theorem Ζts (H : Family α) (V : Edge α) :
       (∑ q ∈ C, (c q : ℚ)) - 3 * (C.card : ℚ) +
         2 * (∑ q ∈ C, if c q = 1 then (1 : ℚ) else 0) +
         (∑ q ∈ C, if c q = 2 then (1 : ℚ) else 0) := by
-    simp only [𝒷, 𝒺, htwice]
+    simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, htwice]
     simp
     ring
   rw [hR, hOne, hTwo] at hpoint
@@ -822,7 +822,8 @@ theorem Ζrs
     (H : Family α) (A : Edge α) (hU : Uniform 3 H) :
     Ζfq H A = A.powersetCard 3 ∩ H := by
   ext E
-  simp only [Ζfq, 𝒜, 𝒿, 𝒠]
+  simp only [Ζfq, Finset.mem_filter, Finset.mem_inter,
+    Finset.mem_powersetCard]
   constructor
   · rintro ⟨hEH, hEA⟩
     exact ⟨⟨hEA, hU hEH⟩, hEH⟩
@@ -834,9 +835,9 @@ theorem Ζql
     (Ζdo H A).card ≤ 1 := by
   obtain ⟨hAcard, hDense⟩ := hA
   have hAll : (A.powersetCard 3).card = 10 := by
-    rw [𝒰, hAcard]
+    rw [Finset.card_powersetCard, hAcard]
     decide
-  have hPart := 𝓨
+  have hPart := Finset.card_sdiff_add_card_inter
     (A.powersetCard 3) H
   rw [← Ζrs H A hU] at hPart
   change (Ζdo H A).card +
@@ -848,7 +849,7 @@ theorem Ζhw
     {S T : Edge α}
     (hS : S ∈ Ζdo H A)
     (hT : T ∈ Ζdo H A) : S = T := by
-  exact (𝓛.mp
+  exact (Finset.card_le_one.mp
     (Ζql H A hU hA)) S hS T hT
 theorem Ζer
     (H : Family α) (A : Edge α) (hU : Uniform 3 H)
@@ -859,9 +860,9 @@ theorem Ζer
     (hST : S ≠ T) : S ∈ H ∨ T ∈ H := by
   by_contra h
   have hs : S ∈ Ζdo H A :=
-    𝒪.mpr ⟨hS, fun hSH => h (Or.inl hSH)⟩
+    Finset.mem_sdiff.mpr ⟨hS, fun hSH => h (Or.inl hSH)⟩
   have ht : T ∈ Ζdo H A :=
-    𝒪.mpr ⟨hT, fun hTH => h (Or.inr hTH)⟩
+    Finset.mem_sdiff.mpr ⟨hT, fun hTH => h (Or.inr hTH)⟩
   exact hST (Ζhw H A hU hA hs ht)
 def Ζcz (H : Family α) (A : Edge α) (x : α) : Family α :=
   (A.powersetCard 2).filter fun p => p ∪ {x} ∈ H
@@ -872,17 +873,17 @@ private theorem Ζcp
     (A p : Edge α) (hp : p ∈ A.powersetCard 2)
     {y : α} (hy : y ∈ A \ p) :
     p ∪ {y} ∈ A.powersetCard 3 := by
-  obtain ⟨hpA, hp2⟩ := 𝒠.mp hp
-  obtain ⟨hyA, hyp⟩ := 𝒪.mp hy
-  apply 𝒠.mpr
+  obtain ⟨hpA, hp2⟩ := Finset.mem_powersetCard.mp hp
+  obtain ⟨hyA, hyp⟩ := Finset.mem_sdiff.mp hy
+  apply Finset.mem_powersetCard.mpr
   constructor
-  · exact 𝓔 hpA (𝔂.mpr hyA)
-  · rw [𝓎, 𝒸 hyp, hp2]
+  · exact Finset.union_subset hpA (Finset.singleton_subset_iff.mpr hyA)
+  · rw [Finset.union_singleton, Finset.card_insert_of_notMem hyp, hp2]
 private theorem Ζsr
     (p : Edge α) {y z : α} (hy : y ∉ p) (_hz : z ∉ p)
     (h : p ∪ {y} = p ∪ {z}) : y = z := by
   have hyMem : y ∈ p ∪ {z} := h ▸ (by simp : y ∈ p ∪ {y})
-  rcases 𝒢.mp hyMem with hP | hZ
+  rcases Finset.mem_union.mp hyMem with hP | hZ
   · exact False.elim (hy hP)
   · simpa using hZ
 theorem Ζib
@@ -894,27 +895,27 @@ theorem Ζib
   let C := A \ p
   let Bad := C.filter fun y => p ∪ {y} ∉ H
   have hCcard : C.card = 3 := by
-    rw [𝓇
-      (𝒠.mp hp).1,
-      hA.1, (𝒠.mp hp).2]
+    rw [Finset.card_sdiff_of_subset
+      (Finset.mem_powersetCard.mp hp).1,
+      hA.1, (Finset.mem_powersetCard.mp hp).2]
   have hBad : Bad.card ≤ 1 := by
-    apply 𝓛.mpr
+    apply Finset.card_le_one.mpr
     intro y hy z hz
-    have hyC : y ∈ C := (𝒜.mp hy).1
-    have hzC : z ∈ C := (𝒜.mp hz).1
-    have hyNot : p ∪ {y} ∉ H := (𝒜.mp hy).2
-    have hzNot : p ∪ {z} ∉ H := (𝒜.mp hz).2
+    have hyC : y ∈ C := (Finset.mem_filter.mp hy).1
+    have hzC : z ∈ C := (Finset.mem_filter.mp hz).1
+    have hyNot : p ∪ {y} ∉ H := (Finset.mem_filter.mp hy).2
+    have hzNot : p ∪ {z} ∉ H := (Finset.mem_filter.mp hz).2
     have hyMissing : p ∪ {y} ∈ Ζdo H A :=
-      𝒪.mpr
+      Finset.mem_sdiff.mpr
         ⟨Ζcp A p hp hyC, hyNot⟩
     have hzMissing : p ∪ {z} ∈ Ζdo H A :=
-      𝒪.mpr
+      Finset.mem_sdiff.mpr
         ⟨Ζcp A p hp hzC, hzNot⟩
     have hEq := Ζhw H A hU hA hyMissing hzMissing
     exact Ζsr p
-      (𝒪.mp hyC).2
-      (𝒪.mp hzC).2 hEq
-  have hPartition := 𝓣
+      (Finset.mem_sdiff.mp hyC).2
+      (Finset.mem_sdiff.mp hzC).2 hEq
+  have hPartition := Finset.card_filter_add_card_filter_not
     (s := C) (p := fun y => p ∪ {y} ∈ H)
   change (Ζaw H A p).card + Bad.card = C.card
     at hPartition
@@ -923,22 +924,23 @@ private theorem Ζnx
     (A p q : Edge α) (hp : p ⊆ A) (hq : q ⊆ A)
     (h : A \ p = A \ q) : p = q := by
   have h' := congrArg (fun S : Edge α => A \ S) h
-  simpa [𝓫 hp, 𝓫 hq] using h'
+  simpa [Finset.sdiff_sdiff_eq_self hp,
+    Finset.sdiff_sdiff_eq_self hq] using h'
 private theorem Ζit
     (A p : Edge α) (x : α) (hx : x ∉ A) :
     Disjoint (p ∪ {x}) (A \ p) := by
-  apply 𝒤.mpr
+  apply Finset.disjoint_left.mpr
   intro v hv hComp
-  obtain ⟨hvA, hvp⟩ := 𝒪.mp hComp
-  rcases 𝒢.mp hv with hP | hX
+  obtain ⟨hvA, hvp⟩ := Finset.mem_sdiff.mp hComp
+  rcases Finset.mem_union.mp hv with hP | hX
   · exact hvp hP
-  · exact hx ((𝒝.mp hX) ▸ hvA)
+  · exact hx ((Finset.mem_singleton.mp hX) ▸ hvA)
 private theorem Ζjx
     (A p : Edge α) (x : α) (hp : p ⊆ A) :
     (p ∪ {x}) ∪ (A \ p) = A ∪ {x} := by
   calc
     (p ∪ {x}) ∪ (A \ p) = (p ∪ (A \ p)) ∪ {x} := by ac_rfl
-    _ = A ∪ {x} := by rw [𝓷 hp]
+    _ = A ∪ {x} := by rw [Finset.union_sdiff_of_subset hp]
 theorem Ζjy
     (H : Family α) (A : Edge α) (x : α)
     (hAdm : Admissible H) (hxA : x ∉ A)
@@ -948,35 +950,36 @@ theorem Ζjy
     (hpq : p ≠ q)
     (hpComp : A \ p ∈ H)
     (hqComp : A \ q ∈ H) : False := by
-  obtain ⟨hpCand, hpEdge⟩ := 𝒜.mp hp
-  obtain ⟨hqCand, hqEdge⟩ := 𝒜.mp hq
-  have hpA := (𝒠.mp hpCand).1
-  have hqA := (𝒠.mp hqCand).1
+  obtain ⟨hpCand, hpEdge⟩ := Finset.mem_filter.mp hp
+  obtain ⟨hqCand, hqEdge⟩ := Finset.mem_filter.mp hq
+  have hpA := (Finset.mem_powersetCard.mp hpCand).1
+  have hqA := (Finset.mem_powersetCard.mp hqCand).1
   have hxp : x ∉ p := fun h => hxA (hpA h)
   have hxq : x ∉ q := fun h => hxA (hqA h)
   have hExtNe : p ∪ {x} ≠ q ∪ {x} := by
     intro h
     have h' := congrArg (fun S : Edge α => S.erase x) h
-    rw [𝓎, 𝓗 hxp, 𝓎, 𝓗 hxq] at h'
+    rw [Finset.union_singleton, Finset.erase_insert hxp,
+      Finset.union_singleton, Finset.erase_insert hxq] at h'
     exact hpq h'
   have hCompNe : A \ p ≠ A \ q :=
     fun h => hpq (Ζnx A p q hpA hqA h)
   have hExtPNeCompP : p ∪ {x} ≠ A \ p := by
     intro h
     have hx : x ∈ A \ p := h ▸ (by simp : x ∈ p ∪ {x})
-    exact hxA (𝒪.mp hx).1
+    exact hxA (Finset.mem_sdiff.mp hx).1
   have hExtPNeCompQ : p ∪ {x} ≠ A \ q := by
     intro h
     have hx : x ∈ A \ q := h ▸ (by simp : x ∈ p ∪ {x})
-    exact hxA (𝒪.mp hx).1
+    exact hxA (Finset.mem_sdiff.mp hx).1
   have hExtQNeCompP : q ∪ {x} ≠ A \ p := by
     intro h
     have hx : x ∈ A \ p := h ▸ (by simp : x ∈ q ∪ {x})
-    exact hxA (𝒪.mp hx).1
+    exact hxA (Finset.mem_sdiff.mp hx).1
   have hExtQNeCompQ : q ∪ {x} ≠ A \ q := by
     intro h
     have hx : x ∈ A \ q := h ▸ (by simp : x ∈ q ∪ {x})
-    exact hxA (𝒪.mp hx).1
+    exact hxA (Finset.mem_sdiff.mp hx).1
   have hEqUnion :
       (p ∪ {x}) ∪ (A \ p) =
         (q ∪ {x}) ∪ (A \ q) := by
@@ -992,11 +995,11 @@ private theorem Ζgm
     (hA : A.card = 5)
     (hp : p ∈ A.powersetCard 2) :
     A \ p ∈ A.powersetCard 3 := by
-  obtain ⟨hpA, hp2⟩ := 𝒠.mp hp
-  apply 𝒠.mpr
+  obtain ⟨hpA, hp2⟩ := Finset.mem_powersetCard.mp hp
+  apply Finset.mem_powersetCard.mpr
   constructor
-  · exact 𝓖
-  · rw [𝓇 hpA, hA, hp2]
+  · exact Finset.sdiff_subset
+  · rw [Finset.card_sdiff_of_subset hpA, hA, hp2]
 theorem Ζuz
     (H : Family α) (A : Edge α) (x : α)
     (hU : Uniform 3 H) (hAdm : Admissible H)
@@ -1006,35 +1009,35 @@ theorem Ζuz
   let Good := T.filter fun p => A \ p ∈ H
   let Bad := T.filter fun p => A \ p ∉ H
   have hGood : Good.card ≤ 1 := by
-    apply 𝓛.mpr
+    apply Finset.card_le_one.mpr
     intro p hp q hq
     by_contra hpq
-    have hpT : p ∈ T := (𝒜.mp hp).1
-    have hqT : q ∈ T := (𝒜.mp hq).1
-    have hpH : A \ p ∈ H := (𝒜.mp hp).2
-    have hqH : A \ q ∈ H := (𝒜.mp hq).2
+    have hpT : p ∈ T := (Finset.mem_filter.mp hp).1
+    have hqT : q ∈ T := (Finset.mem_filter.mp hq).1
+    have hpH : A \ p ∈ H := (Finset.mem_filter.mp hp).2
+    have hqH : A \ q ∈ H := (Finset.mem_filter.mp hq).2
     exact Ζjy H A x hAdm hxA
       hpT hqT hpq hpH hqH
   have hBad : Bad.card ≤ 1 := by
-    apply 𝓛.mpr
+    apply Finset.card_le_one.mpr
     intro p hp q hq
-    have hpT : p ∈ T := (𝒜.mp hp).1
-    have hqT : q ∈ T := (𝒜.mp hq).1
-    have hpCand := (𝒜.mp hpT).1
-    have hqCand := (𝒜.mp hqT).1
+    have hpT : p ∈ T := (Finset.mem_filter.mp hp).1
+    have hqT : q ∈ T := (Finset.mem_filter.mp hq).1
+    have hpCand := (Finset.mem_filter.mp hpT).1
+    have hqCand := (Finset.mem_filter.mp hqT).1
     have hpMissing : A \ p ∈ Ζdo H A :=
-      𝒪.mpr
+      Finset.mem_sdiff.mpr
         ⟨Ζgm A p hA.1 hpCand,
-          (𝒜.mp hp).2⟩
+          (Finset.mem_filter.mp hp).2⟩
     have hqMissing : A \ q ∈ Ζdo H A :=
-      𝒪.mpr
+      Finset.mem_sdiff.mpr
         ⟨Ζgm A q hA.1 hqCand,
-          (𝒜.mp hq).2⟩
+          (Finset.mem_filter.mp hq).2⟩
     exact Ζnx A p q
-      (𝒠.mp hpCand).1
-      (𝒠.mp hqCand).1
+      (Finset.mem_powersetCard.mp hpCand).1
+      (Finset.mem_powersetCard.mp hqCand).1
       (Ζhw H A hU hA hpMissing hqMissing)
-  have hPart := 𝓣
+  have hPart := Finset.card_filter_add_card_filter_not
     (s := T) (p := fun p => A \ p ∈ H)
   change Good.card + Bad.card = T.card at hPart
   change T.card ≤ 2
@@ -1046,24 +1049,24 @@ theorem Ζnj
     (hMissing : A \ p ∉ H) :
     Ζaw H A p = A \ p := by
   obtain ⟨t, ht⟩ : p.Nonempty := by
-    apply 𝒦.mp
-    have hp2 := (𝒠.mp hp).2
+    apply Finset.card_pos.mp
+    have hp2 := (Finset.mem_powersetCard.mp hp).2
     omega
   have hCompCand := Ζgm A p hA.1 hp
-  apply 𝔋
+  apply Finset.ext
   intro y
   constructor
   · intro hy
-    exact (𝒜.mp hy).1
+    exact (Finset.mem_filter.mp hy).1
   · intro hy
-    apply 𝒜.mpr
+    apply Finset.mem_filter.mpr
     refine ⟨hy, ?_⟩
     have hCandidate := Ζcp A p hp hy
     have hneq : p ∪ {y} ≠ A \ p := by
       intro heq
       have htComp : t ∈ A \ p := heq ▸
-        (𝓆 {y} ht)
-      exact (𝒪.mp htComp).2 ht
+        (Finset.mem_union_left {y} ht)
+      exact (Finset.mem_sdiff.mp htComp).2 ht
     exact (Ζer H A hU hA hCandidate
       hCompCand hneq).resolve_right hMissing
 theorem Ζhb
@@ -1075,43 +1078,44 @@ theorem Ζhb
     (hMissing : A \ p ∉ H) :
     4 ≤ (Ζaw H A p ∪
       Ζaw H A q).card := by
-  obtain ⟨hpA, hp2⟩ := 𝒠.mp hp
-  obtain ⟨hqA, hq2⟩ := 𝒠.mp hq
+  obtain ⟨hpA, hp2⟩ := Finset.mem_powersetCard.mp hp
+  obtain ⟨hqA, hq2⟩ := Finset.mem_powersetCard.mp hq
   have hNotSub : ¬ p ⊆ q := by
     intro hsub
-    exact hpq (𝒯 hsub (by omega))
+    exact hpq (Finset.eq_of_subset_of_card_le hsub (by omega))
   have hDiff : (p \ q).Nonempty := by
-    apply 𝓪.mpr
+    apply Finset.nonempty_iff_ne_empty.mpr
     intro hEmpty
-    exact hNotSub (𝓐.mp hEmpty)
+    exact hNotSub (Finset.sdiff_eq_empty_iff_subset.mp hEmpty)
   obtain ⟨y, hyDiff⟩ := hDiff
-  obtain ⟨hyP, hyQ⟩ := 𝒪.mp hyDiff
+  obtain ⟨hyP, hyQ⟩ := Finset.mem_sdiff.mp hyDiff
   have hyA : y ∈ A := hpA hyP
-  have hyC : y ∈ A \ q := 𝒪.mpr ⟨hyA, hyQ⟩
+  have hyC : y ∈ A \ q := Finset.mem_sdiff.mpr ⟨hyA, hyQ⟩
   have hqCandidate := Ζcp A q hq hyC
   have hpCompCandidate := Ζgm A p hA.1 hp
   have hneq : q ∪ {y} ≠ A \ p := by
     intro heq
     have hyComp : y ∈ A \ p := heq ▸ (by simp : y ∈ q ∪ {y})
-    exact (𝒪.mp hyComp).2 hyP
+    exact (Finset.mem_sdiff.mp hyComp).2 hyP
   have hqy : q ∪ {y} ∈ H :=
     (Ζer H A hU hA hqCandidate
       hpCompCandidate hneq).resolve_right hMissing
   have hyNq : y ∈ Ζaw H A q :=
-    𝒜.mpr ⟨hyC, hqy⟩
+    Finset.mem_filter.mpr ⟨hyC, hqy⟩
   have hNp := Ζnj H A p
     hU hA hp hMissing
   have hyNotNp : y ∉ A \ p :=
-    fun h => (𝒪.mp h).2 hyP
+    fun h => (Finset.mem_sdiff.mp h).2 hyP
   have hsub : insert y (A \ p) ⊆
       Ζaw H A p ∪
         Ζaw H A q := by
     intro v hv
-    rcases 𝒞.mp hv with rfl | hv
-    · exact 𝓏 _ hyNq
-    · exact 𝓆 _ (hNp.symm ▸ hv)
-  have hcard := 𝒥 hsub
-  rw [𝒸 hyNotNp, 𝓇 hpA, hA.1, hp2] at hcard
+    rcases Finset.mem_insert.mp hv with rfl | hv
+    · exact Finset.mem_union_right _ hyNq
+    · exact Finset.mem_union_left _ (hNp.symm ▸ hv)
+  have hcard := Finset.card_le_card hsub
+  rw [Finset.card_insert_of_notMem hyNotNp,
+    Finset.card_sdiff_of_subset hpA, hA.1, hp2] at hcard
   omega
 theorem Ζss
     (H : Family α) (A : Edge α) (x : α)
@@ -1126,27 +1130,27 @@ theorem Ζss
     change T.card ≤ 2 at hTle
     omega
   rcases hCases with hZero | hOne | hTwo
-  · have hEmpty : T = ∅ := 𝓋.mp hZero
+  · have hEmpty : T = ∅ := Finset.card_eq_zero.mp hZero
     simp [T, hEmpty]
-  · obtain ⟨p, hp⟩ := 𝒹.mp hOne
+  · obtain ⟨p, hp⟩ := Finset.card_eq_one.mp hOne
     have hpTrace : p ∈ Ζcz H A x := by
       change p ∈ T
       simp [hp]
-    have hpCand := (𝒜.mp hpTrace).1
+    have hpCand := (Finset.mem_filter.mp hpTrace).1
     have hN := Ζib H A p hU hA hpCand
     change 2 * T.card ≤
       (T.biUnion (Ζaw H A)).card
     simp [hp]
     exact hN
-  · obtain ⟨p, q, hpq, hT⟩ := 𝒶.mp hTwo
+  · obtain ⟨p, q, hpq, hT⟩ := Finset.card_eq_two.mp hTwo
     have hpTrace : p ∈ Ζcz H A x := by
       change p ∈ T
       simp [hT]
     have hqTrace : q ∈ Ζcz H A x := by
       change q ∈ T
       simp [hT]
-    have hpCand := (𝒜.mp hpTrace).1
-    have hqCand := (𝒜.mp hqTrace).1
+    have hpCand := (Finset.mem_filter.mp hpTrace).1
+    have hqCand := (Finset.mem_filter.mp hqTrace).1
     have hUnion : 4 ≤
         (Ζaw H A p ∪
           Ζaw H A q).card := by
@@ -1155,7 +1159,7 @@ theorem Ζss
           intro hqPresent
           exact Ζjy H A x hAdm hxA
             hpTrace hqTrace hpq hpPresent hqPresent
-        simpa only [𝓹] using
+        simpa only [Finset.union_comm] using
           Ζhb H A q p
             hU hA hqCand hpCand hpq.symm hqMissing
       · exact Ζhb H A p q
@@ -1163,13 +1167,14 @@ theorem Ζss
     change 2 * T.card ≤
       (T.biUnion (Ζaw H A)).card
     rw [hTwo, hT]
-    simpa only [𝔗, 𝔃, 𝓸] using hUnion
+    simpa only [Finset.biUnion_insert, Finset.singleton_biUnion,
+      Finset.union_empty] using hUnion
 def Ζbu (H : Family α) (A : Edge α) : Family α :=
   H.filter fun E => (E ∩ A).card ≤ 1
 theorem Ζco (H : Family α) (A : Edge α) :
     Ζbu H A ⊆ H := by
   intro E hE
-  exact (𝒜.mp hE).1
+  exact (Finset.mem_filter.mp hE).1
 theorem Ζtt
     (H : Family α) (A : Edge α) (hAdm : Admissible H) :
     Admissible (Ζbu H A) :=
@@ -1183,15 +1188,15 @@ theorem Ζvq
     (H K : Family α) (V : Edge α) (hHK : H ⊆ K) :
     Ζbp H V ⊆ Ζbp K V := by
   intro p hp
-  obtain ⟨hpV, E, hEH, hpE⟩ := 𝒜.mp hp
-  exact 𝒜.mpr ⟨hpV, ⟨E, hHK hEH, hpE⟩⟩
+  obtain ⟨hpV, E, hEH, hpE⟩ := Finset.mem_filter.mp hp
+  exact Finset.mem_filter.mpr ⟨hpV, ⟨E, hHK hEH, hpE⟩⟩
 theorem Ζvr
     (H K : Family α) (V : Edge α) (hHK : H ⊆ K) :
     Ζac H V ⊆ Ζac K V := by
   intro q hq
   obtain ⟨hqV, p, hpV, x, hx, y, hy, hxy, hDisj, hpx, hpy⟩ :=
-    𝒜.mp hq
-  exact 𝒜.mpr
+    Finset.mem_filter.mp hq
+  exact Finset.mem_filter.mpr
     ⟨hqV, ⟨p, hpV, x, hx, y, hy, hxy, hDisj,
       hHK hpx, hHK hpy⟩⟩
 def Ζda
@@ -1212,7 +1217,7 @@ theorem Ζgi
     Ζda H A x ⊆ A := by
   intro y hy
   obtain ⟨p, _, hyp⟩ := (Ζgc H A x y).mp hy
-  exact (𝒪.mp (𝒜.mp hyp).1).1
+  exact (Finset.mem_sdiff.mp (Finset.mem_filter.mp hyp).1).1
 theorem Ζrt
     (H : Family α) (V A : Edge α)
     (hAV : A ⊆ V)
@@ -1220,40 +1225,40 @@ theorem Ζrt
     (hx : x ∈ V \ A)
     (hy : y ∈ Ζda H A x) :
     ({x, y} : Edge α) ∈ Ζac H V := by
-  obtain ⟨hxV, hxA⟩ := 𝒪.mp hx
+  obtain ⟨hxV, hxA⟩ := Finset.mem_sdiff.mp hx
   obtain ⟨p, hpTrace, hyN⟩ :=
     (Ζgc H A x y).mp hy
-  obtain ⟨hpCand, hpx⟩ := 𝒜.mp hpTrace
-  obtain ⟨hpA, hp2⟩ := 𝒠.mp hpCand
-  obtain ⟨hyC, hpy⟩ := 𝒜.mp hyN
-  obtain ⟨hyA, hyp⟩ := 𝒪.mp hyC
+  obtain ⟨hpCand, hpx⟩ := Finset.mem_filter.mp hpTrace
+  obtain ⟨hpA, hp2⟩ := Finset.mem_powersetCard.mp hpCand
+  obtain ⟨hyC, hpy⟩ := Finset.mem_filter.mp hyN
+  obtain ⟨hyA, hyp⟩ := Finset.mem_sdiff.mp hyC
   have hxy : x ≠ y := fun h => hxA (h ▸ hyA)
   have hCell : ({x, y} : Edge α) ∈ V.powersetCard 2 := by
-    apply 𝒠.mpr
+    apply Finset.mem_powersetCard.mpr
     constructor
     · intro v hv
-      rcases 𝒞.mp hv with rfl | hv
+      rcases Finset.mem_insert.mp hv with rfl | hv
       · exact hxV
-      · exact hAV (𝒝.mp hv ▸ hyA)
-    · exact 𝒧 hxy
+      · exact hAV (Finset.mem_singleton.mp hv ▸ hyA)
+    · exact Finset.card_pair hxy
   have hpV : p ∈ V.powersetCard 2 :=
-    𝒠.mpr
+    Finset.mem_powersetCard.mpr
       ⟨hpA.trans hAV, hp2⟩
   have hDisj : Disjoint p ({x, y} : Edge α) := by
-    apply 𝒤.mpr
+    apply Finset.disjoint_left.mpr
     intro v hvp hvCell
-    rcases 𝒞.mp hvCell with hvx | hvy
+    rcases Finset.mem_insert.mp hvCell with hvx | hvy
     · exact hxA (hpA (hvx ▸ hvp))
-    · exact hyp (𝒝.mp hvy ▸ hvp)
-  exact 𝒜.mpr
+    · exact hyp (Finset.mem_singleton.mp hvy ▸ hvp)
+  exact Finset.mem_filter.mpr
     ⟨hCell, ⟨p, hpV, x, by simp, y, by simp, hxy,
       hDisj, hpx, hpy⟩⟩
 theorem Ζmo
     (H : Family α) (V A : Edge α) (hAV : A ⊆ V) :
     Ζec H V A ⊆ Ζac H V := by
   intro q hq
-  obtain ⟨x, hx, hqX⟩ := 𝓚.mp hq
-  obtain ⟨y, hy, rfl⟩ := 𝒱.mp hqX
+  obtain ⟨x, hx, hqX⟩ := Finset.mem_biUnion.mp hq
+  obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hqX
   exact Ζrt H V A hAV hx hy
 private theorem Ζst
     (H : Family α) (V A p : Edge α)
@@ -1263,19 +1268,19 @@ private theorem Ζst
     (hp : p ∈ Ζcz H A x)
     (hy : y ∈ Ζaw H A p) :
     p ∈ Ζe H V x y := by
-  obtain ⟨_, hxA⟩ := 𝒪.mp hx
-  obtain ⟨hpCand, hpx⟩ := 𝒜.mp hp
-  obtain ⟨hpA, hp2⟩ := 𝒠.mp hpCand
-  obtain ⟨hyC, hpy⟩ := 𝒜.mp hy
-  have hyNotP := (𝒪.mp hyC).2
+  obtain ⟨_, hxA⟩ := Finset.mem_sdiff.mp hx
+  obtain ⟨hpCand, hpx⟩ := Finset.mem_filter.mp hp
+  obtain ⟨hpA, hp2⟩ := Finset.mem_powersetCard.mp hpCand
+  obtain ⟨hyC, hpy⟩ := Finset.mem_filter.mp hy
+  have hyNotP := (Finset.mem_sdiff.mp hyC).2
   have hDisj : Disjoint p ({x, y} : Edge α) := by
-    apply 𝒤.mpr
+    apply Finset.disjoint_left.mpr
     intro v hvp hvPair
-    rcases 𝒞.mp hvPair with hvx | hvy
+    rcases Finset.mem_insert.mp hvPair with hvx | hvy
     · exact hxA (hpA (hvx ▸ hvp))
-    · exact hyNotP (𝒝.mp hvy ▸ hvp)
-  exact 𝒜.mpr
-    ⟨𝒠.mpr
+    · exact hyNotP (Finset.mem_singleton.mp hvy ▸ hvp)
+  exact Finset.mem_filter.mpr
+    ⟨Finset.mem_powersetCard.mpr
       ⟨hpA.trans hAV, hp2⟩, hDisj, hpx, hpy⟩
 theorem Ζmp
     (H : Family α) (V A : Edge α)
@@ -1284,15 +1289,15 @@ theorem Ζmp
     (hx : x ∈ V \ A)
     (hy : y ∈ Ζda H A x) :
     ({x, y} : Edge α) ∉ Ζac (Ζbu H A) V := by
-  obtain ⟨_, hxA⟩ := 𝒪.mp hx
+  obtain ⟨_, hxA⟩ := Finset.mem_sdiff.mp hx
   obtain ⟨p, hpTrace, hyN⟩ :=
     (Ζgc H A x y).mp hy
-  obtain ⟨hpCand, _⟩ := 𝒜.mp hpTrace
-  have hpA := (𝒠.mp hpCand).1
+  obtain ⟨hpCand, _⟩ := Finset.mem_filter.mp hpTrace
+  have hpA := (Finset.mem_powersetCard.mp hpCand).1
   have hyA : y ∈ A :=
-    (𝒪.mp (𝒜.mp hyN).1).1
+    (Finset.mem_sdiff.mp (Finset.mem_filter.mp hyN).1).1
   have hyNotP : y ∉ p :=
-    (𝒪.mp (𝒜.mp hyN).1).2
+    (Finset.mem_sdiff.mp (Finset.mem_filter.mp hyN).1).2
   have hxy : x ≠ y := fun h => hxA (h ▸ hyA)
   have hpOrig := Ζst H V A p
     hAV hx hpTrace hyN
@@ -1303,9 +1308,9 @@ theorem Ζmp
   have hrClean' := (Ζr
     (Ζbu H A) V hxy r).mp hrClean
   obtain ⟨hrV, hrDisj, hrxClean, hryClean⟩ :=
-    𝒜.mp hrClean'
+    Finset.mem_filter.mp hrClean'
   have hrOrig : r ∈ Ζe H V x y :=
-    𝒜.mpr
+    Finset.mem_filter.mpr
       ⟨hrV, hrDisj,
         Ζco H A hrxClean,
         Ζco H A hryClean⟩
@@ -1313,42 +1318,43 @@ theorem Ζmp
     Ζdu hAdm hxy hpOrig hrOrig
   have hInter : (p ∩ r).Nonempty := by
     by_contra h
-    exact hMeet (𝓦.mpr
-      (𝒴.mp h))
+    exact hMeet (Finset.disjoint_iff_inter_eq_empty.mpr
+      (Finset.not_nonempty_iff_eq_empty.mp h))
   obtain ⟨t, ht⟩ := hInter
-  obtain ⟨htP, htR⟩ := 𝒿.mp ht
+  obtain ⟨htP, htR⟩ := Finset.mem_inter.mp ht
   have htA : t ∈ A := hpA htP
   have hty : t ≠ y := fun h => hyNotP (h ▸ htP)
   have hSub : ({t, y} : Edge α) ⊆ (r ∪ {y}) ∩ A := by
     intro v hv
-    rcases 𝒞.mp hv with rfl | hv
-    · exact 𝒿.mpr
-        ⟨𝓆 _ htR, htA⟩
-    · have hvy : v = y := 𝒝.mp hv
+    rcases Finset.mem_insert.mp hv with rfl | hv
+    · exact Finset.mem_inter.mpr
+        ⟨Finset.mem_union_left _ htR, htA⟩
+    · have hvy : v = y := Finset.mem_singleton.mp hv
       subst v
-      exact 𝒿.mpr
-        ⟨𝓏 _ (by simp), hyA⟩
+      exact Finset.mem_inter.mpr
+        ⟨Finset.mem_union_right _ (by simp), hyA⟩
   have hTwo : 2 ≤ ((r ∪ {y}) ∩ A).card := by
-    have h := 𝒥 hSub
-    rw [𝒧 hty] at h
+    have h := Finset.card_le_card hSub
+    rw [Finset.card_pair hty] at h
     exact h
-  have hOne := (𝒜.mp hryClean).2
+  have hOne := (Finset.mem_filter.mp hryClean).2
   exact (by omega : False)
 private theorem Ζoo
     (p q : Edge α) (x : α)
     (hxp : x ∉ p) (hxq : x ∉ q)
     (h : p ∪ {x} = q ∪ {x}) : p = q := by
   have he := congrArg (fun S : Edge α => S.erase x) h
-  simpa [𝓎, 𝓗 hxp, 𝓗 hxq] using he
+  simpa [Finset.union_singleton, Finset.erase_insert hxp,
+    Finset.erase_insert hxq] using he
 private theorem Ζtk
     (p q : Edge α) {x y : α}
     (hxq : x ∉ q) (hxy : x ≠ y) :
     p ∪ {x} ≠ q ∪ {y} := by
   intro h
   have hx : x ∈ q ∪ {y} := h ▸ (by simp : x ∈ p ∪ {x})
-  rcases 𝒢.mp hx with hxq' | hxy'
+  rcases Finset.mem_union.mp hx with hxq' | hxy'
   · exact hxq hxq'
-  · exact hxy (𝒝.mp hxy')
+  · exact hxy (Finset.mem_singleton.mp hxy')
 theorem Ζjf
     (H : Family α) (V A : Edge α)
     (hU : Uniform 3 H) (hA : Ζar H A)
@@ -1359,47 +1365,47 @@ theorem Ζjf
       p ⊆ A \ ({x, y} : Edge α) ∧
       p ∈ Ζe H V x y := by
   let B := A \ ({x, y} : Edge α)
-  have hqA := (𝒠.mp hq).1
+  have hqA := (Finset.mem_powersetCard.mp hq).1
   have hBcard : B.card = 3 := by
-    rw [𝓇 hqA, hA.1,
-      (𝒠.mp hq).2]
+    rw [Finset.card_sdiff_of_subset hqA, hA.1,
+      (Finset.mem_powersetCard.mp hq).2]
   have hPairs : (B.powersetCard 2).card = 3 := by
-    rw [𝒰, hBcard]
+    rw [Finset.card_powersetCard, hBcard]
     decide
   have hTwo : 1 < (B.powersetCard 2).card := by omega
-  obtain ⟨p, hp, r, hr, hpr⟩ := 𝓙.mp hTwo
-  have hpB := (𝒠.mp hp).1
-  have hrB := (𝒠.mp hr).1
+  obtain ⟨p, hp, r, hr, hpr⟩ := Finset.one_lt_card.mp hTwo
+  have hpB := (Finset.mem_powersetCard.mp hp).1
+  have hrB := (Finset.mem_powersetCard.mp hr).1
   have hpA : p ∈ A.powersetCard 2 :=
-    𝒠.mpr
-      ⟨hpB.trans 𝓖,
-        (𝒠.mp hp).2⟩
+    Finset.mem_powersetCard.mpr
+      ⟨hpB.trans Finset.sdiff_subset,
+        (Finset.mem_powersetCard.mp hp).2⟩
   have hrA : r ∈ A.powersetCard 2 :=
-    𝒠.mpr
-      ⟨hrB.trans 𝓖,
-        (𝒠.mp hr).2⟩
+    Finset.mem_powersetCard.mpr
+      ⟨hrB.trans Finset.sdiff_subset,
+        (Finset.mem_powersetCard.mp hr).2⟩
   have hxA : x ∈ A := hqA (by simp)
   have hyA : y ∈ A := hqA (by simp)
   have hxp : x ∉ p := by
     intro hx
-    exact (𝒪.mp (hpB hx)).2 (by simp)
+    exact (Finset.mem_sdiff.mp (hpB hx)).2 (by simp)
   have hyp : y ∉ p := by
     intro hy
-    exact (𝒪.mp (hpB hy)).2 (by simp)
+    exact (Finset.mem_sdiff.mp (hpB hy)).2 (by simp)
   have hxr : x ∉ r := by
     intro hx
-    exact (𝒪.mp (hrB hx)).2 (by simp)
+    exact (Finset.mem_sdiff.mp (hrB hx)).2 (by simp)
   have hyr : y ∉ r := by
     intro hy
-    exact (𝒪.mp (hrB hy)).2 (by simp)
+    exact (Finset.mem_sdiff.mp (hrB hy)).2 (by simp)
   have hpxC := Ζcp A p hpA
-    (𝒪.mpr ⟨hxA, hxp⟩)
+    (Finset.mem_sdiff.mpr ⟨hxA, hxp⟩)
   have hpyC := Ζcp A p hpA
-    (𝒪.mpr ⟨hyA, hyp⟩)
+    (Finset.mem_sdiff.mpr ⟨hyA, hyp⟩)
   have hrxC := Ζcp A r hrA
-    (𝒪.mpr ⟨hxA, hxr⟩)
+    (Finset.mem_sdiff.mpr ⟨hxA, hxr⟩)
   have hryC := Ζcp A r hrA
-    (𝒪.mpr ⟨hyA, hyr⟩)
+    (Finset.mem_sdiff.mpr ⟨hyA, hyr⟩)
   have hrxNeP : r ∪ {x} ≠ p ∪ {x} :=
     fun h => hpr (Ζoo r p x hxr hxp h).symm
   have hryNeP : r ∪ {y} ≠ p ∪ {y} :=
@@ -1409,42 +1415,42 @@ theorem Ζjf
   have hryNePX : r ∪ {y} ≠ p ∪ {x} :=
     Ζtk r p hyp hxy.symm
   have hDisjP : Disjoint p ({x, y} : Edge α) := by
-    apply 𝒤.mpr
+    apply Finset.disjoint_left.mpr
     intro a ha haxy
-    simp only [𝒞, 𝒝] at haxy
+    simp only [Finset.mem_insert, Finset.mem_singleton] at haxy
     rcases haxy with h | h
     · exact hxp (h ▸ ha)
     · exact hyp (h ▸ ha)
   have hDisjR : Disjoint r ({x, y} : Edge α) := by
-    apply 𝒤.mpr
+    apply Finset.disjoint_left.mpr
     intro a ha haxy
-    simp only [𝒞, 𝒝] at haxy
+    simp only [Finset.mem_insert, Finset.mem_singleton] at haxy
     rcases haxy with h | h
     · exact hxr (h ▸ ha)
     · exact hyr (h ▸ ha)
   have hpV : p ∈ V.powersetCard 2 :=
-    𝒠.mpr
-      ⟨(𝒠.mp hpA).1.trans hAV,
-        (𝒠.mp hpA).2⟩
+    Finset.mem_powersetCard.mpr
+      ⟨(Finset.mem_powersetCard.mp hpA).1.trans hAV,
+        (Finset.mem_powersetCard.mp hpA).2⟩
   have hrV : r ∈ V.powersetCard 2 :=
-    𝒠.mpr
-      ⟨(𝒠.mp hrA).1.trans hAV,
-        (𝒠.mp hrA).2⟩
+    Finset.mem_powersetCard.mpr
+      ⟨(Finset.mem_powersetCard.mp hrA).1.trans hAV,
+        (Finset.mem_powersetCard.mp hrA).2⟩
   by_cases hPX : p ∪ {x} ∈ H
   · by_cases hPY : p ∪ {y} ∈ H
-    · exact ⟨p, hpB, 𝒜.mpr
+    · exact ⟨p, hpB, Finset.mem_filter.mpr
         ⟨hpV, hDisjP, hPX, hPY⟩⟩
     · have hRX : r ∪ {x} ∈ H :=
         (Ζer H A hU hA hrxC hpyC hrxNePY).resolve_right hPY
       have hRY : r ∪ {y} ∈ H :=
         (Ζer H A hU hA hryC hpyC hryNeP).resolve_right hPY
-      exact ⟨r, hrB, 𝒜.mpr
+      exact ⟨r, hrB, Finset.mem_filter.mpr
         ⟨hrV, hDisjR, hRX, hRY⟩⟩
   · have hRX : r ∪ {x} ∈ H :=
       (Ζer H A hU hA hrxC hpxC hrxNeP).resolve_right hPX
     have hRY : r ∪ {y} ∈ H :=
       (Ζer H A hU hA hryC hpxC hryNePX).resolve_right hPX
-    exact ⟨r, hrB, 𝒜.mpr
+    exact ⟨r, hrB, Finset.mem_filter.mpr
       ⟨hrV, hDisjR, hRX, hRY⟩⟩
 theorem Ζls
     (H : Family α) (V A p : Edge α)
@@ -1460,9 +1466,9 @@ theorem Ζls
   have hrClean' := (Ζr
     (Ζbu H A) V hxy r).mp hrClean
   obtain ⟨hrV, hrDisj, hrxClean, hryClean⟩ :=
-    𝒜.mp hrClean'
+    Finset.mem_filter.mp hrClean'
   have hrOrig : r ∈ Ζe H V x y :=
-    𝒜.mpr
+    Finset.mem_filter.mpr
       ⟨hrV, hrDisj,
         Ζco H A hrxClean,
         Ζco H A hryClean⟩
@@ -1470,26 +1476,26 @@ theorem Ζls
     Ζdu hAdm hxy hpOrig hrOrig
   have hInter : (p ∩ r).Nonempty := by
     by_contra h
-    exact hMeet (𝓦.mpr
-      (𝒴.mp h))
+    exact hMeet (Finset.disjoint_iff_inter_eq_empty.mpr
+      (Finset.not_nonempty_iff_eq_empty.mp h))
   obtain ⟨t, ht⟩ := hInter
-  obtain ⟨htP, htR⟩ := 𝒿.mp ht
+  obtain ⟨htP, htR⟩ := Finset.mem_inter.mp ht
   have htA : t ∈ A := hpA htP
   have hty : t ≠ y := fun h => hyNotP (h ▸ htP)
   have hSub : ({t, y} : Edge α) ⊆ (r ∪ {y}) ∩ A := by
     intro v hv
-    rcases 𝒞.mp hv with rfl | hv
-    · exact 𝒿.mpr
-        ⟨𝓆 _ htR, htA⟩
-    · have hvy : v = y := 𝒝.mp hv
+    rcases Finset.mem_insert.mp hv with rfl | hv
+    · exact Finset.mem_inter.mpr
+        ⟨Finset.mem_union_left _ htR, htA⟩
+    · have hvy : v = y := Finset.mem_singleton.mp hv
       subst v
-      exact 𝒿.mpr
-        ⟨𝓏 _ (by simp), hyA⟩
+      exact Finset.mem_inter.mpr
+        ⟨Finset.mem_union_right _ (by simp), hyA⟩
   have hTwo : 2 ≤ ((r ∪ {y}) ∩ A).card := by
-    have h := 𝒥 hSub
-    rw [𝒧 hty] at h
+    have h := Finset.card_le_card hSub
+    rw [Finset.card_pair hty] at h
     exact h
-  have hOne := (𝒜.mp hryClean).2
+  have hOne := (Finset.mem_filter.mp hryClean).2
   omega
 theorem Ζlt
     (H : Family α) (V A : Edge α)
@@ -1500,12 +1506,12 @@ theorem Ζlt
     ({x, y} : Edge α) ∉ Ζac (Ζbu H A) V := by
   obtain ⟨p, hpB, hpLink⟩ :=
     Ζjf H V A hU hA hAV hxy hq
-  have hqA := (𝒠.mp hq).1
+  have hqA := (Finset.mem_powersetCard.mp hq).1
   have hyA : y ∈ A := hqA (by simp)
-  have hpA : p ⊆ A := hpB.trans 𝓖
+  have hpA : p ⊆ A := hpB.trans Finset.sdiff_subset
   have hyNotP : y ∉ p := by
     intro hy
-    exact (𝒪.mp (hpB hy)).2 (by simp)
+    exact (Finset.mem_sdiff.mp (hpB hy)).2 (by simp)
   exact Ζls H V A p
     hAdm hxy hyA hpA hyNotP hpLink
 theorem Ζqm
@@ -1518,9 +1524,9 @@ theorem Ζqm
   obtain ⟨p, _, hpLink⟩ :=
     Ζjf H V A hU hA hAV hxy hq
   exact (Ζas H V ({x, y} : Edge α)).mpr
-    ⟨𝒠.mpr
-      ⟨(𝒠.mp hq).1.trans hAV,
-        (𝒠.mp hq).2⟩,
+    ⟨Finset.mem_powersetCard.mpr
+      ⟨(Finset.mem_powersetCard.mp hq).1.trans hAV,
+        (Finset.mem_powersetCard.mp hq).2⟩,
       ⟨p, (Ζr H V hxy p).mpr hpLink⟩⟩
 theorem Ζlu
     (H : Family α) (V A : Edge α)
@@ -1529,7 +1535,7 @@ theorem Ζlu
     A.powersetCard 2 ⊆ Ζac H V := by
   intro q hq
   obtain ⟨x, y, hxy, rfl⟩ :=
-    𝒶.mp (𝒠.mp hq).2
+    Finset.card_eq_two.mp (Finset.mem_powersetCard.mp hq).2
   exact Ζqm H V A hU hA hAV hxy hq
 theorem Ζjj
     (H : Family α) (V A : Edge α)
@@ -1538,7 +1544,7 @@ theorem Ζjj
     {q : Edge α} (hq : q ∈ A.powersetCard 2) :
     q ∉ Ζac (Ζbu H A) V := by
   obtain ⟨x, y, hxy, rfl⟩ :=
-    𝒶.mp (𝒠.mp hq).2
+    Finset.card_eq_two.mp (Finset.mem_powersetCard.mp hq).2
   exact Ζlt H V A
     hU hAdm hA hAV hxy hq
 theorem Ζlv
@@ -1549,27 +1555,27 @@ theorem Ζlv
   intro q hq
   have hN := Ζib H A q hU hA hq
   obtain ⟨z, hz⟩ : (Ζaw H A q).Nonempty := by
-    apply 𝒦.mp
+    apply Finset.card_pos.mp
     omega
-  have hzH : q ∪ {z} ∈ H := (𝒜.mp hz).2
-  exact 𝒜.mpr
-    ⟨𝒠.mpr
-      ⟨(𝒠.mp hq).1.trans hAV,
-        (𝒠.mp hq).2⟩,
-      ⟨q ∪ {z}, hzH, 𝓀⟩⟩
+  have hzH : q ∪ {z} ∈ H := (Finset.mem_filter.mp hz).2
+  exact Finset.mem_filter.mpr
+    ⟨Finset.mem_powersetCard.mpr
+      ⟨(Finset.mem_powersetCard.mp hq).1.trans hAV,
+        (Finset.mem_powersetCard.mp hq).2⟩,
+      ⟨q ∪ {z}, hzH, Finset.subset_union_left⟩⟩
 theorem Ζjk
     (H : Family α) (V A : Edge α)
     {q : Edge α} (hq : q ∈ A.powersetCard 2) :
     q ∉ Ζbp (Ζbu H A) V := by
   intro hqClean
-  obtain ⟨_, E, hEClean, hqE⟩ := 𝒜.mp hqClean
-  have hqA := (𝒠.mp hq).1
-  have hqSub : q ⊆ E ∩ A := 𝔀 hqE hqA
+  obtain ⟨_, E, hEClean, hqE⟩ := Finset.mem_filter.mp hqClean
+  have hqA := (Finset.mem_powersetCard.mp hq).1
+  have hqSub : q ⊆ E ∩ A := Finset.subset_inter hqE hqA
   have hTwo : 2 ≤ (E ∩ A).card := by
-    have h := 𝒥 hqSub
-    rw [(𝒠.mp hq).2] at h
+    have h := Finset.card_le_card hqSub
+    rw [(Finset.mem_powersetCard.mp hq).2] at h
     exact h
-  have hOne := (𝒜.mp hEClean).2
+  have hOne := (Finset.mem_filter.mp hEClean).2
   omega
 private theorem Ζvk
     (A : Edge α) {x : α} (hxA : x ∉ A) :
@@ -1578,40 +1584,40 @@ private theorem Ζvk
   change ({x, y} : Edge α) = ({x, z} : Edge α) at h
   have hyx : y ≠ x := fun e => hxA (e ▸ hy)
   have hymem : y ∈ ({x, z} : Edge α) := h ▸ (by simp)
-  rcases 𝒞.mp hymem with e | e
+  rcases Finset.mem_insert.mp hymem with e | e
   · exact False.elim (hyx e)
-  · exact 𝒝.mp e
+  · exact Finset.mem_singleton.mp e
 private theorem Ζtf
     (A : Edge α) {x x' : α}
     (hx : x ∉ A) (hxx' : x ≠ x')
     (Y Z : Edge α) (hZA : Z ⊆ A) :
     Disjoint (Y.image fun y => ({x, y} : Edge α))
       (Z.image fun z => ({x', z} : Edge α)) := by
-  apply 𝒤.mpr
+  apply Finset.disjoint_left.mpr
   intro q hqY hqZ
-  obtain ⟨y, hy, rfl⟩ := 𝒱.mp hqY
-  obtain ⟨z, hz, heq⟩ := 𝒱.mp hqZ
+  obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hqY
+  obtain ⟨z, hz, heq⟩ := Finset.mem_image.mp hqZ
   have hxmem : x ∈ ({x', z} : Edge α) := heq ▸ (by simp)
-  rcases 𝒞.mp hxmem with e | e
+  rcases Finset.mem_insert.mp hxmem with e | e
   · exact hxx' e
-  · have hxz : x = z := 𝒝.mp e
+  · have hxz : x = z := Finset.mem_singleton.mp e
     exact hx (hxz.symm ▸ hZA hz)
 theorem Ζpa
     (H : Family α) (V A : Edge α) :
     (Ζec H V A).card =
       ∑ x ∈ V \ A, (Ζda H A x).card := by
   unfold Ζec
-  rw [𝔖]
-  · apply 𝒨 rfl
+  rw [Finset.card_biUnion]
+  · apply Finset.sum_congr rfl
     intro x hx
-    apply 𝔓
+    apply Finset.card_image_of_injOn
     intro y hy z hz heq
-    exact Ζvk A (𝒪.mp hx).2
+    exact Ζvk A (Finset.mem_sdiff.mp hx).2
       (Ζgi H A x hy)
       (Ζgi H A x hz) heq
   · intro x hx x' hx' hxx'
     exact Ζtf A
-      (𝒪.mp hx).2 hxx'
+      (Finset.mem_sdiff.mp hx).2 hxx'
       (Ζda H A x)
       (Ζda H A x')
       (Ζgi H A x')
@@ -1622,27 +1628,27 @@ theorem Ζky
     2 * (∑ x ∈ V \ A, (Ζcz H A x).card) ≤
       (Ζec H V A).card := by
   rw [Ζpa]
-  rw [𝓄]
-  apply 𝒲
+  rw [Finset.mul_sum]
+  apply Finset.sum_le_sum
   intro x hx
   exact Ζss H A x hU hAdm hA
-    (𝒪.mp hx).2
+    (Finset.mem_sdiff.mp hx).2
 theorem Ζlj
     (H : Family α) (V A : Edge α) :
     Disjoint (Ζec H V A) (A.powersetCard 2) := by
-  apply 𝒤.mpr
+  apply Finset.disjoint_left.mpr
   intro q hq hqA
-  obtain ⟨x, hx, hqX⟩ := 𝓚.mp hq
-  obtain ⟨y, _, rfl⟩ := 𝒱.mp hqX
-  exact (𝒪.mp hx).2
-    ((𝒠.mp hqA).1 (by simp))
+  obtain ⟨x, hx, hqX⟩ := Finset.mem_biUnion.mp hq
+  obtain ⟨y, _, rfl⟩ := Finset.mem_image.mp hqX
+  exact (Finset.mem_sdiff.mp hx).2
+    ((Finset.mem_powersetCard.mp hqA).1 (by simp))
 private theorem Ζrp
     {β : Type*} [DecidableEq β]
     (S T B : Finset β) (hT : T ⊆ S) (hB : B ⊆ S)
     (hDisj : Disjoint B T) :
     B.card + T.card ≤ S.card := by
-  rw [← 𝒵 hDisj]
-  exact 𝒥 (𝓔 hB hT)
+  rw [← Finset.card_union_of_disjoint hDisj]
+  exact Finset.card_le_card (Finset.union_subset hB hT)
 theorem Ζoe
     (H : Family α) (V A : Edge α)
     (hU : Uniform 3 H) (hA : Ζar H A)
@@ -1650,13 +1656,13 @@ theorem Ζoe
     10 + (Ζbp (Ζbu H A) V).card ≤
       (Ζbp H V).card := by
   have hCount : (A.powersetCard 2).card = 10 := by
-    rw [𝒰, hA.1]
+    rw [Finset.card_powersetCard, hA.1]
     decide
   rw [← hCount]
   apply Ζrp
   · exact Ζvq _ _ V (Ζco H A)
   · exact Ζlv H V A hU hA hAV
-  · apply 𝒤.mpr
+  · apply Finset.disjoint_left.mpr
     intro q hq
     exact Ζjk H V A hq
 theorem Ζof
@@ -1667,27 +1673,27 @@ theorem Ζof
         (Ζac (Ζbu H A) V).card ≤
       (Ζac H V).card := by
   have hCount : (A.powersetCard 2).card = 10 := by
-    rw [𝒰, hA.1]
+    rw [Finset.card_powersetCard, hA.1]
     decide
   have hDisj :=
     Ζlj H V A
   have hUnionCard :
       (A.powersetCard 2 ∪ Ζec H V A).card =
         10 + (Ζec H V A).card := by
-    rw [𝒵 hDisj.symm, hCount]
+    rw [Finset.card_union_of_disjoint hDisj.symm, hCount]
   rw [← hUnionCard]
   apply Ζrp
   · exact Ζvr _ _ V (Ζco H A)
-  · exact 𝓔
+  · exact Finset.union_subset
       (Ζlu H V A hU hA hAV)
       (Ζmo H V A hAV)
-  · apply 𝒤.mpr
+  · apply Finset.disjoint_left.mpr
     intro q hq
-    rcases 𝒢.mp hq with hqA | hqCert
+    rcases Finset.mem_union.mp hq with hqA | hqCert
     · exact Ζjj
         H V A hU hAdm hA hAV hqA
-    · obtain ⟨x, hx, hqX⟩ := 𝓚.mp hqCert
-      obtain ⟨y, hy, rfl⟩ := 𝒱.mp hqX
+    · obtain ⟨x, hx, hqX⟩ := Finset.mem_biUnion.mp hqCert
+      obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hqX
       exact Ζmp
         H V A hAdm hAV hx hy
 def Ζij
@@ -1701,43 +1707,43 @@ theorem Ζuh
     H \ Ζbu H A ⊆
       Ζfq H A ∪ Ζij H V A := by
   intro E hRemoved
-  obtain ⟨hEH, hNotClean⟩ := 𝒪.mp hRemoved
+  obtain ⟨hEH, hNotClean⟩ := Finset.mem_sdiff.mp hRemoved
   have hAtLeast : 2 ≤ (E ∩ A).card := by
     by_contra h
     have hOne : (E ∩ A).card ≤ 1 := by omega
-    exact hNotClean (𝒜.mpr ⟨hEH, hOne⟩)
+    exact hNotClean (Finset.mem_filter.mpr ⟨hEH, hOne⟩)
   by_cases hEA : E ⊆ A
-  · exact 𝓆 _
-      (𝒜.mpr ⟨hEH, hEA⟩)
+  · exact Finset.mem_union_left _
+      (Finset.mem_filter.mpr ⟨hEH, hEA⟩)
   · have hOutNonempty : (E \ A).Nonempty := by
       by_contra h
-      exact hEA (𝓐.mp
-        (𝒴.mp h))
-    have hCardSplit := 𝓨 E A
+      exact hEA (Finset.sdiff_eq_empty_iff_subset.mp
+        (Finset.not_nonempty_iff_eq_empty.mp h))
+    have hCardSplit := Finset.card_sdiff_add_card_inter E A
     have hCardE := hU hEH
     have hOutCard : (E \ A).card = 1 := by
-      have hPos := 𝒦.mpr hOutNonempty
+      have hPos := Finset.card_pos.mpr hOutNonempty
       omega
-    obtain ⟨x, hOutEq⟩ := 𝒹.mp hOutCard
+    obtain ⟨x, hOutEq⟩ := Finset.card_eq_one.mp hOutCard
     have hxOut : x ∈ E \ A := hOutEq.symm ▸ (by simp)
     have hxV : x ∈ V \ A :=
-      𝒪.mpr
-        ⟨hGround E hEH (𝒪.mp hxOut).1,
-          (𝒪.mp hxOut).2⟩
+      Finset.mem_sdiff.mpr
+        ⟨hGround E hEH (Finset.mem_sdiff.mp hxOut).1,
+          (Finset.mem_sdiff.mp hxOut).2⟩
     have hCoreCard : (E ∩ A).card = 2 := by omega
     have hCore : E ∩ A ∈ A.powersetCard 2 :=
-      𝒠.mpr
-        ⟨𝔈, hCoreCard⟩
+      Finset.mem_powersetCard.mpr
+        ⟨Finset.inter_subset_right, hCoreCard⟩
     have hEdgeEq : E = (E ∩ A) ∪ {x} := by
       calc
         E = (E \ A) ∪ (E ∩ A) :=
-          (𝔄 E A).symm
+          (Finset.sdiff_union_inter E A).symm
         _ = (E ∩ A) ∪ {x} := by rw [hOutEq]; ac_rfl
     have hTrace : E ∩ A ∈ Ζcz H A x :=
-      𝒜.mpr ⟨hCore, hEdgeEq ▸ hEH⟩
-    exact 𝓏 _
-      (𝓚.mpr
-        ⟨x, hxV, 𝒱.mpr
+      Finset.mem_filter.mpr ⟨hCore, hEdgeEq ▸ hEH⟩
+    exact Finset.mem_union_right _
+      (Finset.mem_biUnion.mpr
+        ⟨x, hxV, Finset.mem_image.mpr
           ⟨E ∩ A, hTrace, hEdgeEq.symm⟩⟩)
 theorem Ζui
     (H : Family α) (A : Edge α)
@@ -1745,10 +1751,10 @@ theorem Ζui
     (Ζfq H A).card ≤ 10 := by
   have hSub : Ζfq H A ⊆ A.powersetCard 3 := by
     intro E hE
-    obtain ⟨hEH, hEA⟩ := 𝒜.mp hE
-    exact 𝒠.mpr ⟨hEA, hU hEH⟩
-  have hCard := 𝒥 hSub
-  rwa [𝒰, hA] at hCard
+    obtain ⟨hEH, hEA⟩ := Finset.mem_filter.mp hE
+    exact Finset.mem_powersetCard.mpr ⟨hEA, hU hEH⟩
+  have hCard := Finset.card_le_card hSub
+  rwa [Finset.card_powersetCard, hA] at hCard
 theorem Ζno
     (H : Family α) (V A : Edge α) :
     (Ζij H V A).card ≤
@@ -1758,11 +1764,12 @@ theorem Ζno
     ((V \ A).biUnion fun x =>
         (Ζcz H A x).image fun p => p ∪ {x}).card
       ≤ ∑ x ∈ V \ A,
-          ((Ζcz H A x).image fun p => p ∪ {x}).card := 𝔕
+          ((Ζcz H A x).image fun p => p ∪ {x}).card :=
+        Finset.card_biUnion_le
     _ ≤ ∑ x ∈ V \ A, (Ζcz H A x).card := by
-      apply 𝒲
+      apply Finset.sum_le_sum
       intro x hx
-      exact 𝓃
+      exact Finset.card_image_le
 theorem Ζtl
     (H : Family α) (V A : Edge α)
     (hU : Uniform 3 H)
@@ -1775,9 +1782,10 @@ theorem Ζtl
   have hExternal := Ζno H V A
   calc
     (H \ Ζbu H A).card
-      ≤ (Ζfq H A ∪ Ζij H V A).card := 𝒥 hCover
+      ≤ (Ζfq H A ∪ Ζij H V A).card :=
+        Finset.card_le_card hCover
     _ ≤ (Ζfq H A).card +
-        (Ζij H V A).card := 𝓢 _ _
+        (Ζij H V A).card := Finset.card_union_le _ _
     _ ≤ 10 + ∑ x ∈ V \ A, (Ζcz H A x).card := by omega
 theorem Ζnk
     (H : Family α) (V A : Edge α)
@@ -1787,7 +1795,7 @@ theorem Ζnk
     H.card ≤ (Ζbu H A).card +
       10 + ∑ x ∈ V \ A, (Ζcz H A x).card := by
   have hRemoved := Ζtl H V A hU hGround hA
-  have hPartition := 𝔎
+  have hPartition := Finset.card_sdiff_add_card_eq_card
     (Ζco H A)
   omega
 theorem Ζlk
@@ -1817,16 +1825,16 @@ theorem Ζvb
   have hPos : 0 < (Ζfq H A).card := by
     have hDense := hA.2
     omega
-  obtain ⟨E, hE⟩ := 𝒦.mp hPos
-  obtain ⟨hEH, hEA⟩ := 𝒜.mp hE
+  obtain ⟨E, hE⟩ := Finset.card_pos.mp hPos
+  obtain ⟨hEH, hEA⟩ := Finset.mem_filter.mp hE
   have hNotClean : E ∉ Ζbu H A := by
     intro hEClean
-    have hOne := (𝒜.mp hEClean).2
-    have hInter : E ∩ A = E := 𝔉.mpr hEA
+    have hOne := (Finset.mem_filter.mp hEClean).2
+    have hInter : E ∩ A = E := Finset.inter_eq_left.mpr hEA
     rw [hInter, hU hEH] at hOne
     omega
-  apply 𝔏
-  apply (𝔁
+  apply Finset.card_lt_card
+  apply (Finset.ssubset_iff_of_subset
     (Ζco H A)).mpr
   exact ⟨E, hEH, hNotClean⟩
 private theorem Ζur
@@ -1841,7 +1849,7 @@ private theorem Ζur
             (Ζac H₀ V).card ≤
           2 * H₀.card + (Ζbp H V).card +
             (Ζac H V).card := by
-  induction n using 𝓯 with
+  induction n using Nat.strong_induction_on with
   | h n ih =>
     intro H hCard hU hAdm hGround
     by_cases hExists : ∃ A : Edge α, A ⊆ V ∧ Ζar H A
@@ -1869,7 +1877,7 @@ private theorem Ζur
           (Ζac H V).card at hBal₀
       refine ⟨H₀, hH₀sub.trans hH₁sub, hFree, ?_⟩
       omega
-    · refine ⟨H, 𝓵 H, ?_, ?_⟩
+    · refine ⟨H, Finset.Subset.refl H, ?_, ?_⟩
       · intro A hAV hNear
         exact hExists ⟨A, hAV, hNear⟩
       · omega
@@ -2025,12 +2033,12 @@ private theorem Ζel
     (hab : a ≠ b) : p = {a, b} := by
   have hsub : ({a, b} : Edge α) ⊆ p := by
     intro x hx
-    rcases 𝒞.mp hx with hxa | hxb
+    rcases Finset.mem_insert.mp hx with hxa | hxb
     · exact hxa ▸ ha
-    · exact (𝒝.mp hxb) ▸ hb
+    · exact (Finset.mem_singleton.mp hxb) ▸ hb
   have hcard : p.card ≤ ({a, b} : Edge α).card := by
-    rw [hp, 𝒧 hab]
-  exact (𝒯 hsub hcard).symm
+    rw [hp, Finset.card_pair hab]
+  exact (Finset.eq_of_subset_of_card_le hsub hcard).symm
 private theorem Ζhk
     {W : Edge α} {a b : α}
     (hmeet : ¬ Disjoint W ({a, b} : Edge α)) :
@@ -2040,11 +2048,11 @@ private theorem Ζhk
   · right
     by_contra hb
     apply hmeet
-    apply 𝒤.mpr
+    apply Finset.disjoint_left.mpr
     intro x hxW hxpair
-    rcases 𝒞.mp hxpair with hxa | hxb
+    rcases Finset.mem_insert.mp hxpair with hxa | hxb
     · exact ha (hxa ▸ hxW)
-    · exact hb ((𝒝.mp hxb) ▸ hxW)
+    · exact hb ((Finset.mem_singleton.mp hxb) ▸ hxW)
 theorem Ζre
     (G : Family α)
     (hG : G.Nonempty)
@@ -2055,7 +2063,7 @@ theorem Ζre
       G ⊆ ({({a, b} : Edge α), ({b, c} : Edge α),
         ({a, c} : Edge α)} : Family α) := by
   obtain ⟨E, hE⟩ := hG
-  obtain ⟨a, b, hab, hEpair⟩ := 𝒶.mp (hpair E hE)
+  obtain ⟨a, b, hab, hEpair⟩ := Finset.card_eq_two.mp (hpair E hE)
   have habG : ({a, b} : Edge α) ∈ G := hEpair ▸ hE
   have hFexists : ∃ F ∈ G, a ∉ F := by
     by_contra h
@@ -2071,12 +2079,12 @@ theorem Ζre
     · exact hbF'
   have hFcard : F.card = 2 := hpair F hFG
   have hFrest : (F.erase b).Nonempty := by
-    apply 𝒦.mp
-    have hcardErase := 𝒩 hbF
+    apply Finset.card_pos.mp
+    have hcardErase := Finset.card_erase_add_one hbF
     omega
   obtain ⟨c, hcErase⟩ := hFrest
-  have hcb : c ≠ b := (𝒡.mp hcErase).1
-  have hcF : c ∈ F := (𝒡.mp hcErase).2
+  have hcb : c ≠ b := (Finset.mem_erase.mp hcErase).1
+  have hcF : c ∈ F := (Finset.mem_erase.mp hcErase).2
   have hca : c ≠ a := by
     intro hca
     exact haF (hca ▸ hcF)
@@ -2139,9 +2147,9 @@ theorem Ζic
     · right
       obtain ⟨a, b, c, _, _, _, hsub⟩ :=
         Ζre G hG hpair hmeet hcenter
-      exact (𝒥 hsub).trans (𝔐)
+      exact (Finset.card_le_card hsub).trans (Finset.card_le_three)
   · right
-    have hEmpty : G = ∅ := 𝒴.mp hG
+    have hEmpty : G = ∅ := Finset.not_nonempty_iff_eq_empty.mp hG
     simp [hEmpty]
 theorem Ζog
     (G : Family α)
@@ -2156,8 +2164,8 @@ theorem Ζog
     intro p hp
     have heq : p = {a, b} :=
       Ζel (hpair p hp) (ha p hp) (hb p hp) hab
-    exact 𝒝.mpr heq
-  have hbound := 𝒥 hsub
+    exact Finset.mem_singleton.mpr heq
+  have hbound := Finset.card_le_card hsub
   have hsingle : ({({a, b} : Edge α)} : Family α).card = 1 := by simp
   omega
 theorem Ζrf
@@ -2168,7 +2176,7 @@ theorem Ζrf
       (Ζc H V q).card ≤ 3 := by
   apply Ζic (Ζc H V q)
   · intro p hp
-    exact (𝒠.mp (𝒜.mp hp).1).2
+    exact (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hp).1).2
   · intro p hp t ht
     exact Ζdw hH hq hp ht
 theorem Ζgu
@@ -2183,7 +2191,7 @@ theorem Ζgu
     intro y hy
     have hpair : ∀ p ∈ Ζc H V q, p.card = 2 := by
       intro p hp
-      exact (𝒠.mp (𝒜.mp hp).1).2
+      exact (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hp).1).2
     have htwo : 1 < (Ζc H V q).card := by omega
     exact (Ζog
       (Ζc H V q) hpair htwo hx hy).symm
@@ -2206,16 +2214,16 @@ theorem Ζhn
     Ζcu H V q z ⊆ p := by
   intro t ht
   have hzt : ({z, t} : Edge α) ∈ Ζc H V q :=
-    (𝒜.mp ht).2
+    (Finset.mem_filter.mp ht).2
   have hmeet : ¬ Disjoint p ({z, t} : Edge α) :=
     Ζdw hH hq hp hzt
   by_contra htp
   apply hmeet
-  apply 𝒤.mpr
+  apply Finset.disjoint_left.mpr
   intro x hx hxzt
-  rcases 𝒞.mp hxzt with hzx | hxt
+  rcases Finset.mem_insert.mp hxzt with hzx | hxt
   · exact hzp (hzx ▸ hx)
-  · exact htp ((𝒝.mp hxt) ▸ hx)
+  · exact htp ((Finset.mem_singleton.mp hxt) ▸ hx)
 theorem Ζsu
     {H : Family α} {V q p : Edge α} {z : α}
     (hH : Admissible H)
@@ -2225,8 +2233,8 @@ theorem Ζsu
     (Ζcu H V q z).card ≤ 2 := by
   have hsub := Ζhn hH hq hp hzp
   have hp2 : p.card = 2 :=
-    (𝒠.mp (𝒜.mp hp).1).2
-  exact (𝒥 hsub).trans_eq hp2
+    (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hp).1).2
+  exact (Finset.card_le_card hsub).trans_eq hp2
 theorem Ζbk
     (H : Family α) (V : Edge α)
     {z v x y u : α}
@@ -2235,15 +2243,15 @@ theorem Ζbk
     (hxyLink : ({x, y} : Edge α) ∈ Ζe H V z v)
     (hxuLink : ({x, u} : Edge α) ∈ Ζe H V z v) :
     ({v, x} : Edge α) ∈ Ζc H V ({y, u} : Edge α) := by
-  obtain ⟨hxyV, hxyOut, _, hxyv⟩ := 𝒜.mp hxyLink
-  obtain ⟨_, hxuOut, _, hxuv⟩ := 𝒜.mp hxuLink
-  have hxV : x ∈ V := (𝒠.mp hxyV).1 (by simp)
+  obtain ⟨hxyV, hxyOut, _, hxyv⟩ := Finset.mem_filter.mp hxyLink
+  obtain ⟨_, hxuOut, _, hxuv⟩ := Finset.mem_filter.mp hxuLink
+  have hxV : x ∈ V := (Finset.mem_powersetCard.mp hxyV).1 (by simp)
   have hvNotXY : v ∉ ({x, y} : Edge α) := by
     intro hv
-    exact (𝒤.mp hxyOut) hv (by simp)
+    exact (Finset.disjoint_left.mp hxyOut) hv (by simp)
   have hvNotXU : v ∉ ({x, u} : Edge α) := by
     intro hv
-    exact (𝒤.mp hxuOut) hv (by simp)
+    exact (Finset.disjoint_left.mp hxuOut) hv (by simp)
   have hvx : v ≠ x := by
     intro h
     exact hvNotXY (by simp [h])
@@ -2254,22 +2262,22 @@ theorem Ζbk
     intro h
     exact hvNotXU (by simp [h])
   have hpV : ({v, x} : Edge α) ∈ V.powersetCard 2 := by
-    apply 𝒠.mpr
+    apply Finset.mem_powersetCard.mpr
     constructor
     · intro w hw
       have hw' : w = v ∨ w = x := by
-        simpa only [𝒞, 𝒝] using hw
+        simpa only [Finset.mem_insert, Finset.mem_singleton] using hw
       rcases hw' with rfl | rfl
       · exact hvV
       · exact hxV
-    · exact 𝒧 hvx
+    · exact Finset.card_pair hvx
   have hpOut : Disjoint ({v, x} : Edge α) ({y, u} : Edge α) := by
-    apply 𝒤.mpr
+    apply Finset.disjoint_left.mpr
     intro w hw hcell
     have hw' : w = v ∨ w = x := by
-      simpa only [𝒞, 𝒝] using hw
+      simpa only [Finset.mem_insert, Finset.mem_singleton] using hw
     have hcell' : w = y ∨ w = u := by
-      simpa only [𝒞, 𝒝] using hcell
+      simpa only [Finset.mem_insert, Finset.mem_singleton] using hcell
     rcases hw' with hwv | hwx
     · rcases hcell' with hwy | hwu
       · exact hvy (hwv.symm.trans hwy)
@@ -2281,18 +2289,18 @@ theorem Ζbk
     have heq : ({v, x} : Edge α) ∪ {y} =
         ({x, y} : Edge α) ∪ {v} := by
       ext w
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact heq.symm ▸ hxyv
   have hpu : ({v, x} : Edge α) ∪ {u} ∈ H := by
     have heq : ({v, x} : Edge α) ∪ {u} =
         ({x, u} : Edge α) ∪ {v} := by
       ext w
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact heq.symm ▸ hxuv
   have hpOrient : ({v, x} : Edge α) ∈ Ζe H V y u :=
-    𝒜.mpr ⟨hpV, hpOut, hpy, hpu⟩
+    Finset.mem_filter.mpr ⟨hpV, hpOut, hpy, hpu⟩
   exact (Ζr H V hyu _).mpr hpOrient
 def Ζm
     (H : Family α) (V : Edge α) (z y u : α) : Edge α :=
@@ -2306,24 +2314,24 @@ theorem Ζfz
     Ζm H V z y u ⊆
       Ζcu H V ({y, u} : Edge α) z := by
   intro t ht
-  obtain ⟨htV, htz, hty, htu, htyz, htuz⟩ := 𝒜.mp ht
+  obtain ⟨htV, htz, hty, htu, htyz, htuz⟩ := Finset.mem_filter.mp ht
   have hztV : ({z, t} : Edge α) ∈ V.powersetCard 2 := by
-    apply 𝒠.mpr
+    apply Finset.mem_powersetCard.mpr
     constructor
     · intro w hw
       have hw' : w = z ∨ w = t := by
-        simpa only [𝒞, 𝒝] using hw
+        simpa only [Finset.mem_insert, Finset.mem_singleton] using hw
       rcases hw' with rfl | rfl
       · exact hzV
       · exact htV
-    · exact 𝒧 (Ne.symm htz)
+    · exact Finset.card_pair (Ne.symm htz)
   have hdis : Disjoint ({z, t} : Edge α) ({y, u} : Edge α) := by
-    apply 𝒤.mpr
+    apply Finset.disjoint_left.mpr
     intro w hw hcell
     have hw' : w = z ∨ w = t := by
-      simpa only [𝒞, 𝒝] using hw
+      simpa only [Finset.mem_insert, Finset.mem_singleton] using hw
     have hcell' : w = y ∨ w = u := by
-      simpa only [𝒞, 𝒝] using hcell
+      simpa only [Finset.mem_insert, Finset.mem_singleton] using hcell
     rcases hw' with hwz | hwt
     · rcases hcell' with hwy | hwu
       · exact hzy (hwz.symm.trans hwy)
@@ -2335,19 +2343,19 @@ theorem Ζfz
     have heq : ({z, t} : Edge α) ∪ {y} =
         ({y, t} : Edge α) ∪ {z} := by
       ext w
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact heq.symm ▸ htyz
   have hzuEdge : ({z, t} : Edge α) ∪ {u} ∈ H := by
     have heq : ({z, t} : Edge α) ∪ {u} =
         ({u, t} : Edge α) ∪ {z} := by
       ext w
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact heq.symm ▸ htuz
   have hOrient : ({z, t} : Edge α) ∈ Ζe H V y u :=
-    𝒜.mpr ⟨hztV, hdis, hzyEdge, hzuEdge⟩
-  exact 𝒜.mpr
+    Finset.mem_filter.mpr ⟨hztV, hdis, hzyEdge, hzuEdge⟩
+  exact Finset.mem_filter.mpr
     ⟨htV, (Ζr H V hyu _).mpr hOrient⟩
 theorem Ζjg
     {H : Family α} {V : Edge α} {z v x y u : α}
@@ -2360,14 +2368,14 @@ theorem Ζjg
     (Ζm H V z y u).card ≤ 2 := by
   have hrecip : ({v, x} : Edge α) ∈ Ζc H V ({y, u} : Edge α) :=
     Ζbk H V hvV hxy hxu hyu hxyLink hxuLink
-  obtain ⟨_, hxyOut, _, _⟩ := 𝒜.mp hxyLink
-  obtain ⟨_, hxuOut, _, _⟩ := 𝒜.mp hxuLink
+  obtain ⟨_, hxyOut, _, _⟩ := Finset.mem_filter.mp hxyLink
+  obtain ⟨_, hxuOut, _, _⟩ := Finset.mem_filter.mp hxuLink
   have hzNotXY : z ∉ ({x, y} : Edge α) := by
     intro hz
-    exact (𝒤.mp hxyOut) hz (by simp)
+    exact (Finset.disjoint_left.mp hxyOut) hz (by simp)
   have hzNotXU : z ∉ ({x, u} : Edge α) := by
     intro hz
-    exact (𝒤.mp hxuOut) hz (by simp)
+    exact (Finset.disjoint_left.mp hxuOut) hz (by simp)
   have hzx : z ≠ x := by
     intro h
     exact hzNotXY (by simp [h])
@@ -2381,23 +2389,23 @@ theorem Ζjg
     simp [hzv, hzx]
   have hcell : ({y, u} : Edge α) ∈ V.powersetCard 2 := by
     have hxyV : ({x, y} : Edge α) ∈ V.powersetCard 2 :=
-      (𝒜.mp hxyLink).1
+      (Finset.mem_filter.mp hxyLink).1
     have hxuV : ({x, u} : Edge α) ∈ V.powersetCard 2 :=
-      (𝒜.mp hxuLink).1
-    have hyV : y ∈ V := (𝒠.mp hxyV).1 (by simp)
-    have huV : u ∈ V := (𝒠.mp hxuV).1 (by simp)
-    apply 𝒠.mpr
+      (Finset.mem_filter.mp hxuLink).1
+    have hyV : y ∈ V := (Finset.mem_powersetCard.mp hxyV).1 (by simp)
+    have huV : u ∈ V := (Finset.mem_powersetCard.mp hxuV).1 (by simp)
+    apply Finset.mem_powersetCard.mpr
     constructor
     · intro w hw
       have hw' : w = y ∨ w = u := by
-        simpa only [𝒞, 𝒝] using hw
+        simpa only [Finset.mem_insert, Finset.mem_singleton] using hw
       rcases hw' with rfl | rfl
       · exact hyV
       · exact huV
-    · exact 𝒧 hyu
+    · exact Finset.card_pair hyu
   have hfiber : (Ζcu H V ({y, u} : Edge α) z).card ≤ 2 :=
     Ζsu hH hcell hrecip hzNotVX
-  exact (𝒥
+  exact (Finset.card_le_card
     (Ζfz H V hzV hzy hzu hyu)).trans hfiber
 end LinkFiberBound
 end JSP523.Rank3
@@ -2418,44 +2426,44 @@ theorem Ζvc
     (H : Family α) (V : Edge α) (z x : α) :
     z ∉ Ζk H V z x := by
   intro hz
-  exact (𝒜.mp hz).2.1 (by simp)
+  exact (Finset.mem_filter.mp hz).2.1 (by simp)
 theorem Ζpu
     (H : Family α) (V : Edge α) (z x : α) :
     x ∉ Ζk H V z x := by
   intro hx
-  exact (𝒜.mp hx).2.1 (by simp)
+  exact (Finset.mem_filter.mp hx).2.1 (by simp)
 theorem Ζpv
     (H : Family α) (V : Edge α) {z x y : α}
     (hxV : x ∈ V) (hzx : z ≠ x)
     (hy : y ∈ Ζk H V z x) :
     x ∈ Ζk H V z y := by
-  obtain ⟨_, hyOut, htrip⟩ := 𝒜.mp hy
+  obtain ⟨_, hyOut, htrip⟩ := Finset.mem_filter.mp hy
   have hyz : y ≠ z := by
     intro h
     exact hyOut (by simp [h])
   have hyx : y ≠ x := by
     intro h
     exact hyOut (by simp [h])
-  apply 𝒜.mpr
+  apply Finset.mem_filter.mpr
   refine ⟨hxV, ?_, ?_⟩
   · simp [Ne.symm hzx, Ne.symm hyx]
   · have heq : ({z, y} : Edge α) ∪ {x} =
         ({z, x} : Edge α) ∪ {y} := by
       ext t
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact heq.symm ▸ htrip
 private theorem Ζkx (a b c : α) :
     ({a, b} : Edge α) ∪ {c} = ({b, c} : Edge α) ∪ {a} := by
   ext w
-  simp only [𝒢, 𝒞, 𝒝]
+  simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
   tauto
 theorem Ζbc
     (H : Family α) (V : Edge α) (z x u : α) :
     Ζm H V z x u ⊆ Ζk H V z x := by
   intro t ht
-  obtain ⟨htV, htz, htx, _, hxtz, _⟩ := 𝒜.mp ht
-  apply 𝒜.mpr
+  obtain ⟨htV, htz, htx, _, hxtz, _⟩ := Finset.mem_filter.mp ht
+  apply Finset.mem_filter.mpr
   refine ⟨htV, ?_, ?_⟩
   · simp [htz, htx]
   · rw [Ζkx z x t]
@@ -2464,8 +2472,8 @@ theorem Ζju
     (H : Family α) (V : Edge α) (z x u : α) :
     Ζm H V z x u ⊆ Ζk H V z u := by
   intro t ht
-  obtain ⟨htV, htz, _, htu, _, hutz⟩ := 𝒜.mp ht
-  apply 𝒜.mpr
+  obtain ⟨htV, htz, _, htu, _, hutz⟩ := Finset.mem_filter.mp ht
+  apply Finset.mem_filter.mpr
   refine ⟨htV, ?_, ?_⟩
   · simp [htz, htu]
   · rw [Ζkx z u t]
@@ -2477,13 +2485,13 @@ theorem Ζge
   ext t
   constructor
   · intro ht
-    exact 𝒿.mpr
+    exact Finset.mem_inter.mpr
       ⟨Ζbc H V z x u ht,
         Ζju H V z x u ht⟩
   · intro ht
-    obtain ⟨htx, htu⟩ := 𝒿.mp ht
-    obtain ⟨htV, htNotZX, hxtz⟩ := 𝒜.mp htx
-    obtain ⟨_, htNotZU, hutz⟩ := 𝒜.mp htu
+    obtain ⟨htx, htu⟩ := Finset.mem_inter.mp ht
+    obtain ⟨htV, htNotZX, hxtz⟩ := Finset.mem_filter.mp htx
+    obtain ⟨_, htNotZU, hutz⟩ := Finset.mem_filter.mp htu
     have htz : t ≠ z := by
       intro h
       exact htNotZX (by simp [h])
@@ -2493,7 +2501,7 @@ theorem Ζge
     have htu' : t ≠ u := by
       intro h
       exact htNotZU (by simp [h])
-    apply 𝒜.mpr
+    apply Finset.mem_filter.mpr
     refine ⟨htV, htz, htx', htu', ?_, ?_⟩
     · rw [← Ζkx z x t]
       exact hxtz
@@ -2526,24 +2534,24 @@ theorem Ζtg
     0 ≤ Ζeq H V z x y := by
   unfold Ζeq
   apply add_nonneg
-  · apply 𝓧
+  · apply Finset.sum_nonneg
     intro u hu
     apply sub_nonneg.mpr
-    exact Ζdi (𝒥
+    exact Ζdi (Finset.card_le_card
       (Ζbc H V z x u))
-  · apply 𝓧
+  · apply Finset.sum_nonneg
     intro v hv
     apply sub_nonneg.mpr
-    exact Ζdi (𝒥
+    exact Ζdi (Finset.card_le_card
       (Ζbc H V z y v))
 theorem Ζeh
     (H : Family α) (V : Edge α) {z x y : α}
     (hxy : ({x, y} : Edge α) ∈ Ζaf H V z)
     (hxyNe : x ≠ y) :
     y ∈ Ζk H V z x ∧ x ∈ Ζk H V z y := by
-  obtain ⟨hxyV, hzOut, hxyz⟩ := 𝒜.mp hxy
-  have hxV : x ∈ V := (𝒠.mp hxyV).1 (by simp)
-  have hyV : y ∈ V := (𝒠.mp hxyV).1 (by simp)
+  obtain ⟨hxyV, hzOut, hxyz⟩ := Finset.mem_filter.mp hxy
+  have hxV : x ∈ V := (Finset.mem_powersetCard.mp hxyV).1 (by simp)
+  have hyV : y ∈ V := (Finset.mem_powersetCard.mp hxyV).1 (by simp)
   have hzx : z ≠ x := by
     intro h
     exact hzOut (by simp [h])
@@ -2551,18 +2559,18 @@ theorem Ζeh
     intro h
     exact hzOut (by simp [h])
   constructor
-  · apply 𝒜.mpr
+  · apply Finset.mem_filter.mpr
     refine ⟨hyV, ?_, ?_⟩
     · simp [Ne.symm hzy, Ne.symm hxyNe]
     · rw [Ζkx z x y]
       exact hxyz
-  · apply 𝒜.mpr
+  · apply Finset.mem_filter.mpr
     refine ⟨hxV, ?_, ?_⟩
     · simp [Ne.symm hzx, hxyNe]
     · have heq : ({z, y} : Edge α) ∪ {x} =
           ({x, y} : Edge α) ∪ {z} := by
         ext w
-        simp only [𝒢, 𝒞, 𝒝]
+        simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
         tauto
       exact heq.symm ▸ hxyz
 theorem Ζik
@@ -2572,22 +2580,22 @@ theorem Ζik
       ({x, y} : Edge α) ∈ Ζaf H V z := by
   constructor
   · intro hy
-    obtain ⟨hyV, hyOut, htrip⟩ := 𝒜.mp hy
+    obtain ⟨hyV, hyOut, htrip⟩ := Finset.mem_filter.mp hy
     have hyz : y ≠ z := by
       intro h
       exact hyOut (by simp [h])
     have hyx : y ≠ x := by
       intro h
       exact hyOut (by simp [h])
-    apply 𝒜.mpr
+    apply Finset.mem_filter.mpr
     constructor
-    · apply 𝒠.mpr
+    · apply Finset.mem_powersetCard.mpr
       constructor
       · intro t ht
-        rcases 𝒞.mp ht with htx | hty
+        rcases Finset.mem_insert.mp ht with htx | hty
         · exact htx ▸ hxV
-        · exact (𝒝.mp hty) ▸ hyV
-      · exact 𝒧 (Ne.symm hyx)
+        · exact (Finset.mem_singleton.mp hty) ▸ hyV
+      · exact Finset.card_pair (Ne.symm hyx)
     · constructor
       · simp [hzx, Ne.symm hyz]
       · rw [← Ζkx z x y]
@@ -2596,7 +2604,7 @@ theorem Ζik
     have hxyNe : x ≠ y := by
       intro h
       have hp2 : ({x, y} : Edge α).card = 2 :=
-        (𝒠.mp (𝒜.mp hxy).1).2
+        (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hxy).1).2
       simp [h] at hp2
     exact (Ζeh H V hxy hxyNe).1
 theorem Ζdr
@@ -2613,13 +2621,15 @@ theorem Ζdr
   let dx := Nx.card
   let dy := Ny.card
   have hxCard : ((Ny.erase x).card : ℚ) = (dy : ℚ) - 1 := by
-    have hNat : (Ny.erase x).card + 1 = Ny.card := 𝒩 hxNy
+    have hNat : (Ny.erase x).card + 1 = Ny.card :=
+      Finset.card_erase_add_one hxNy
     have hQ : ((Ny.erase x).card : ℚ) + 1 = (Ny.card : ℚ) := by
       exact_mod_cast hNat
     dsimp [dy]
     linarith
   have hyCard : ((Nx.erase y).card : ℚ) = (dx : ℚ) - 1 := by
-    have hNat : (Nx.erase y).card + 1 = Nx.card := 𝒩 hyNx
+    have hNat : (Nx.erase y).card + 1 = Nx.card :=
+      Finset.card_erase_add_one hyNx
     have hQ : ((Nx.erase y).card : ℚ) + 1 = (Nx.card : ℚ) := by
       exact_mod_cast hNat
     dsimp [dx]
@@ -2627,18 +2637,19 @@ theorem Ζdr
   have hSumX :
       (∑ u ∈ Ny.erase x, Ζg dx) =
         ((dy : ℚ) - 1) * Ζg dx := by
-    rw [𝒳, nsmul_eq_mul]
+    rw [Finset.sum_const, nsmul_eq_mul]
     rw [← hxCard]
   have hSumY :
       (∑ v ∈ Nx.erase y, Ζg dy) =
         ((dx : ℚ) - 1) * Ζg dy := by
-    rw [𝒳, nsmul_eq_mul]
+    rw [Finset.sum_const, nsmul_eq_mul]
     rw [← hyCard]
   have hBudgetX := Ζme dx
   have hBudgetY := Ζme dy
   have hsum : Ζo H V z x y +
       Ζeq H V z x y = Ζfx dx dy := by
-    simp only [Ζo, Ζeq, 𝒺]
+    simp only [Ζo, Ζeq,
+      Finset.sum_sub_distrib]
     change
       ((∑ u ∈ Ny.erase x,
           Ζg (Ζm H V z x u).card) +
@@ -2722,22 +2733,22 @@ private theorem Ζqp
     ((S.filter (fun t => degree t ≤ 3)).card : ℚ) * m ≤
       ∑ t ∈ S, (Ζg d - Ζg (degree t)) := by
   let W := S.filter (fun t => degree t ≤ 3)
-  have hWsub : W ⊆ S := 𝓒 _ _
+  have hWsub : W ⊆ S := Finset.filter_subset _ _
   have hweak : (∑ t ∈ W, m) ≤
       ∑ t ∈ W, (Ζg d - Ζg (degree t)) := by
-    apply 𝒲
+    apply Finset.sum_le_sum
     intro t ht
-    have hsmall : degree t ≤ 3 := (𝒜.mp ht).2
+    have hsmall : degree t ≤ 3 := (Finset.mem_filter.mp ht).2
     rw [Ζdk hsmall]
     linarith
   have hrest :
       (∑ t ∈ W, (Ζg d - Ζg (degree t))) ≤
         ∑ t ∈ S, (Ζg d - Ζg (degree t)) := by
-    apply 𝓥 hWsub
+    apply Finset.sum_le_sum_of_subset_of_nonneg hWsub
     intro t htS htW
     exact sub_nonneg.mpr (Ζdi (hdegree t htS))
   have hconst : ((W.card : ℚ) * m) = ∑ t ∈ W, m := by
-    simp [𝒳, nsmul_eq_mul]
+    simp [Finset.sum_const, nsmul_eq_mul]
   exact hconst.trans_le (hweak.trans hrest)
 theorem Ζiu
     (H : Family α) (V : Edge α) (z x y : α) :
@@ -2757,7 +2768,7 @@ theorem Ζiu
       (fun u => (Ζm H V z x u).card)
       (by
         intro u hu
-        exact 𝒥
+        exact Finset.card_le_card
           (Ζbc H V z x u))
       m (min_le_left _ _)
   have hright : ((Ζav H V z x y).card : ℚ) * m ≤
@@ -2768,7 +2779,7 @@ theorem Ζiu
       (fun v => (Ζm H V z y v).card)
       (by
         intro v hv
-        exact 𝒥
+        exact Finset.card_le_card
           (Ζbc H V z y v))
       m (min_le_right _ _)
   change _ ≤ _ + _
@@ -2837,11 +2848,11 @@ theorem Ζat
     (H : Family α) (V : Edge α) {z v x y : α}
     (hxy : ({x, y} : Edge α) ∈ Ζe H V z v) :
     ({x, y} : Edge α) ∈ Ζaf H V z := by
-  obtain ⟨hxyV, hdis, hxz, _⟩ := 𝒜.mp hxy
+  obtain ⟨hxyV, hdis, hxz, _⟩ := Finset.mem_filter.mp hxy
   have hzNot : z ∉ ({x, y} : Edge α) := by
     intro hz
-    exact (𝒤.mp hdis) hz (by simp)
-  exact 𝒜.mpr ⟨hxyV, hzNot, hxz⟩
+    exact (Finset.disjoint_left.mp hdis) hz (by simp)
+  exact Finset.mem_filter.mpr ⟨hxyV, hzNot, hxz⟩
 theorem Ζdj
     {H : Family α} {V : Edge α} {z v x y u : α}
     (hH : Admissible H)
@@ -2856,9 +2867,9 @@ theorem Ζdj
     (Ζeh H V hxuRoot hxu).1
   have hmu := Ζjg
     hH hzV hvV hzv hxy hxu hyu hxyLink hxuLink
-  apply 𝒜.mpr
+  apply Finset.mem_filter.mpr
   constructor
-  · exact 𝒡.mpr ⟨Ne.symm hyu, huNeighbor⟩
+  · exact Finset.mem_erase.mpr ⟨Ne.symm hyu, huNeighbor⟩
   · omega
 end RootedSignedWeights
 end JSP523.Rank3
@@ -2873,12 +2884,12 @@ private theorem Ζhc
     (hab : a ≠ b) : p = {a, b} := by
   have hsub : ({a, b} : Edge α) ⊆ p := by
     intro t ht
-    rcases 𝒞.mp ht with hta | htb
+    rcases Finset.mem_insert.mp ht with hta | htb
     · exact hta ▸ ha
-    · exact (𝒝.mp htb) ▸ hb
+    · exact (Finset.mem_singleton.mp htb) ▸ hb
   have hcard : p.card ≤ ({a, b} : Edge α).card := by
-    rw [hp, 𝒧 hab]
-  exact (𝒯 hsub hcard).symm
+    rw [hp, Finset.card_pair hab]
+  exact (Finset.eq_of_subset_of_card_le hsub hcard).symm
 private theorem Ζus
     {p : Edge α} {x y : α}
     (hp : p.card = 2) (hxy : x ≠ y)
@@ -2891,22 +2902,22 @@ private theorem Ζus
     have hx : x ∉ p := fun hpx => h (Or.inl hpx)
     have hy : y ∉ p := fun hpy => h (Or.inr hpy)
     apply hmeets
-    apply 𝒤.mpr
+    apply Finset.disjoint_left.mpr
     intro t ht hpSource
-    rcases 𝒞.mp hpSource with htx | hty
+    rcases Finset.mem_insert.mp hpSource with htx | hty
     · exact hx (htx ▸ ht)
-    · exact hy ((𝒝.mp hty) ▸ ht)
+    · exact hy ((Finset.mem_singleton.mp hty) ▸ ht)
   rcases hxyMem with hx | hy
   · have hyNot : y ∉ p := by
       intro hyMem
       exact hne (Ζhc hp hx hyMem hxy)
     have hmore : (p.erase x).Nonempty := by
-      apply 𝒦.mp
-      have hErase := 𝒩 hx
+      apply Finset.card_pos.mp
+      have hErase := Finset.card_erase_add_one hx
       omega
     obtain ⟨u, huErase⟩ := hmore
-    have hux : u ≠ x := (𝒡.mp huErase).1
-    have hu : u ∈ p := (𝒡.mp huErase).2
+    have hux : u ≠ x := (Finset.mem_erase.mp huErase).1
+    have hu : u ∈ p := (Finset.mem_erase.mp huErase).2
     have hyu : y ≠ u := by
       intro h
       exact hyNot (h ▸ hu)
@@ -2916,12 +2927,12 @@ private theorem Ζus
       intro hxMem
       exact hne (Ζhc hp hxMem hy hxy)
     have hmore : (p.erase y).Nonempty := by
-      apply 𝒦.mp
-      have hErase := 𝒩 hy
+      apply Finset.card_pos.mp
+      have hErase := Finset.card_erase_add_one hy
       omega
     obtain ⟨u, huErase⟩ := hmore
-    have huy : u ≠ y := (𝒡.mp huErase).1
-    have hu : u ∈ p := (𝒡.mp huErase).2
+    have huy : u ≠ y := (Finset.mem_erase.mp huErase).1
+    have hu : u ∈ p := (Finset.mem_erase.mp huErase).2
     have hxu : x ≠ u := by
       intro h
       exact hxNot (h ▸ hu)
@@ -2940,11 +2951,11 @@ theorem Ζds
         (fun u => ({y, u} : Edge α))) := by
   intro p hp
   have hpLink : p ∈ Ζe H V z v :=
-    (𝒡.mp hp).2
+    (Finset.mem_erase.mp hp).2
   have hpNe : p ≠ ({x, y} : Edge α) :=
-    (𝒡.mp hp).1
+    (Finset.mem_erase.mp hp).1
   have hp2 : p.card = 2 :=
-    (𝒠.mp (𝒜.mp hpLink).1).2
+    (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hpLink).1).2
   have hmeet := Ζdu hH hzv hpLink hsource
   rcases Ζus hp2 hxy hpNe hmeet with
     ⟨u, hxu, hyu, hpair⟩ | ⟨u, hyu, hxu, hpair⟩
@@ -2953,12 +2964,12 @@ theorem Ζds
       exact hpLink
     have huWeak := Ζdj
       hH hzV hvV hzv hxy hxu hyu hsource hxuLink
-    apply 𝒢.mpr
+    apply Finset.mem_union.mpr
     left
     rw [hpair]
-    exact 𝓭 _ huWeak
+    exact Finset.mem_image_of_mem _ huWeak
   · have hyxSource : ({y, x} : Edge α) ∈ Ζe H V z v := by
-      simpa only [𝒣] using hsource
+      simpa only [Finset.pair_comm] using hsource
     have hyuLink : ({y, u} : Edge α) ∈ Ζe H V z v := by
       rw [← hpair]
       exact hpLink
@@ -2966,10 +2977,10 @@ theorem Ζds
       Ζdj
         hH hzV hvV hzv (Ne.symm hxy) hyu hxu hyxSource hyuLink
     have huWeakLeft : u ∈ Ζbs H V z x y := huWeak
-    apply 𝒢.mpr
+    apply Finset.mem_union.mpr
     right
     rw [hpair]
-    exact 𝓭 _ huWeakLeft
+    exact Finset.mem_image_of_mem _ huWeakLeft
 theorem Ζkz
     {H : Family α} {V : Edge α} {z v x y : α}
     (hH : Admissible H)
@@ -2981,17 +2992,17 @@ theorem Ζkz
       (Ζav H V z x y).card := by
   have hcover := Ζds
     hH hzV hvV hzv hxy hsource
-  have hErase := 𝒩 hsource
-  have hcard := 𝒥 hcover
-  have hUnion := 𝓢
+  have hErase := Finset.card_erase_add_one hsource
+  have hcard := Finset.card_le_card hcover
+  have hUnion := Finset.card_union_le
     ((Ζav H V z x y).image
       (fun u => ({x, u} : Edge α)))
     ((Ζbs H V z x y).image
       (fun u => ({y, u} : Edge α)))
-  have hright := 𝓃
+  have hright := Finset.card_image_le
     (s := Ζav H V z x y)
     (f := fun u => ({x, u} : Edge α))
-  have hleft := 𝓃
+  have hleft := Finset.card_image_le
     (s := Ζbs H V z x y)
     (f := fun u => ({y, u} : Edge α))
   omega
@@ -3017,20 +3028,20 @@ theorem Ζfd
     Ζo H V z x y < 1 := by
   have hcover := Ζds
     hH hzV hvV hzv hxy hsource
-  have hErase := 𝒩 hsource
+  have hErase := Finset.card_erase_add_one hsource
   have hnonempty :
       ((Ζe H V z v).erase ({x, y} : Edge α)).Nonempty :=
-    𝒦.mp (by omega)
+    Finset.card_pos.mp (by omega)
   obtain ⟨p, hp⟩ := hnonempty
   have hcovered := hcover hp
   have hcount : 1 ≤ (Ζbs H V z x y).card +
       (Ζav H V z x y).card := by
-    rcases 𝒢.mp hcovered with hright | hleft
-    · obtain ⟨u, hu, _⟩ := 𝒱.mp hright
-      have hpos := 𝒦.mpr ⟨u, hu⟩
+    rcases Finset.mem_union.mp hcovered with hright | hleft
+    · obtain ⟨u, hu, _⟩ := Finset.mem_image.mp hright
+      have hpos := Finset.card_pos.mpr ⟨u, hu⟩
       omega
-    · obtain ⟨u, hu, _⟩ := 𝒱.mp hleft
-      have hpos := 𝒦.mpr ⟨u, hu⟩
+    · obtain ⟨u, hu, _⟩ := Finset.mem_image.mp hleft
+      have hpos := Finset.card_pos.mpr ⟨u, hu⟩
       omega
   exact Ζki H V
     (Ζat H V hsource) hxy hcount
@@ -3039,15 +3050,15 @@ theorem Ζhd
     (hsource : ({x, y} : Edge α) ∈ Ζaf H V z)
     (hv : v ∈ Ζb H V ({x, y} : Edge α)) :
     ({x, y} : Edge α) ∈ Ζe H V z v := by
-  obtain ⟨hxyV, hzOut, hxz⟩ := 𝒜.mp hsource
-  obtain ⟨_, hvOut, hxv⟩ := 𝒜.mp hv
+  obtain ⟨hxyV, hzOut, hxz⟩ := Finset.mem_filter.mp hsource
+  obtain ⟨_, hvOut, hxv⟩ := Finset.mem_filter.mp hv
   have hdis : Disjoint ({x, y} : Edge α) ({z, v} : Edge α) := by
-    apply 𝒤.mpr
+    apply Finset.disjoint_left.mpr
     intro t ht htv
-    rcases 𝒞.mp htv with htz | htv'
+    rcases Finset.mem_insert.mp htv with htz | htv'
     · exact hzOut (htz ▸ ht)
-    · exact hvOut ((𝒝.mp htv') ▸ ht)
-  exact 𝒜.mpr ⟨hxyV, hdis, hxz, hxv⟩
+    · exact hvOut ((Finset.mem_singleton.mp htv') ▸ ht)
+  exact Finset.mem_filter.mpr ⟨hxyV, hdis, hxz, hxv⟩
 theorem Ζmg
     {H : Family α} {V : Edge α} {z v x y : α}
     (hH : Admissible H)
@@ -3058,7 +3069,7 @@ theorem Ζmg
     (hzv : z ≠ v)
     (hpositive : 0 < Ζo H V z x y) :
     (Ζc H V ({z, v} : Edge α)).card ≤ 2 := by
-  have hvV : v ∈ V := (𝒜.mp hv).1
+  have hvV : v ∈ V := (Finset.mem_filter.mp hv).1
   have hsourceLink := Ζhd H V hsource hv
   have hcardEq :
       (Ζc H V ({z, v} : Edge α)).card =
@@ -3083,7 +3094,7 @@ def Ζpb (H : Family α) (V : Edge α) : Family α :=
 theorem Ζpy (H : Family α) (V : Edge α) :
     Ζpb H V ⊆ Ζac H V := by
   intro q hq
-  exact (𝒜.mp hq).1
+  exact (Finset.mem_filter.mp hq).1
 theorem Ζop (H : Family α) (V : Edge α) :
     Ζpb H V ⊆ V.powersetCard 2 := by
   intro q hq
@@ -3098,17 +3109,17 @@ theorem Ζpz
   have hqP : q ∈ V.powersetCard 2 :=
     Ζop H V hq
   have hlarge : 3 < (Ζc H V q).card :=
-    (𝒜.mp hq).2
+    (Finset.mem_filter.mp hq).2
   obtain ⟨x, hx, hunique⟩ :=
     Ζgu hH hqP hlarge
   have hpos : 0 < (Ζc H V q).card := by omega
-  obtain ⟨p, hp⟩ := 𝒦.mp hpos
-  obtain ⟨hpP, hcert⟩ := 𝒜.mp hp
-  have hxV : x ∈ V := (𝒠.mp hpP).1 (hx p hp)
+  obtain ⟨p, hp⟩ := Finset.card_pos.mp hpos
+  obtain ⟨hpP, hcert⟩ := Finset.mem_filter.mp hp
+  have hxV : x ∈ V := (Finset.mem_powersetCard.mp hpP).1 (hx p hp)
   obtain ⟨_, _, _, _, _, hdis, _, _⟩ := hcert
   have hxq : x ∉ q := by
     intro hxq
-    exact (𝒤.mp hdis) (hx p hp) hxq
+    exact (Finset.disjoint_left.mp hdis) (hx p hp) hxq
   exact ⟨x, hxV, hxq, hx, hunique⟩
 end LargeLinkCenters
 end JSP523.Rank3
@@ -3123,109 +3134,109 @@ theorem Ζaq
     (hzV : z ∈ V) (hzx : z ≠ x) (hzu : z ≠ u) (hxu : x ≠ u) :
     Ζm H V z x u =
       Ζcu H V ({x, u} : Edge α) z := by
-  apply 𝓠
+  apply Finset.Subset.antisymm
   · exact Ζfz H V
       hzV hzx hzu hxu
   · intro t ht
-    obtain ⟨htV, hztLink⟩ := 𝒜.mp ht
+    obtain ⟨htV, hztLink⟩ := Finset.mem_filter.mp ht
     have hztOrient : ({z, t} : Edge α) ∈ Ζe H V x u :=
       (Ζr H V hxu _).mp hztLink
     obtain ⟨_, hdis, hzxEdge, hzuEdge⟩ :=
-      𝒜.mp hztOrient
+      Finset.mem_filter.mp hztOrient
     have htz : t ≠ z := by
       intro h
       have hcard : ({z, t} : Edge α).card = 2 :=
-        (𝒠.mp
-          (𝒜.mp hztOrient).1).2
+        (Finset.mem_powersetCard.mp
+          (Finset.mem_filter.mp hztOrient).1).2
       simp [h] at hcard
     have htx : t ≠ x := by
       intro h
       subst t
       have hxL : x ∈ ({z, x} : Edge α) := by simp
       have hxR : x ∈ ({x, u} : Edge α) := by simp
-      exact (𝒤.mp hdis) hxL hxR
+      exact (Finset.disjoint_left.mp hdis) hxL hxR
     have htu : t ≠ u := by
       intro h
       subst t
       have huL : u ∈ ({z, u} : Edge α) := by simp
       have huR : u ∈ ({x, u} : Edge α) := by simp
-      exact (𝒤.mp hdis) huL huR
+      exact (Finset.disjoint_left.mp hdis) huL huR
     have hxTriple : ({x, t} : Edge α) ∪ {z} ∈ H := by
       have heq : ({x, t} : Edge α) ∪ {z} =
           ({z, t} : Edge α) ∪ {x} := by
         ext w
-        simp only [𝒢, 𝒞, 𝒝]
+        simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
         tauto
       exact heq.symm ▸ hzxEdge
     have huTriple : ({u, t} : Edge α) ∪ {z} ∈ H := by
       have heq : ({u, t} : Edge α) ∪ {z} =
           ({z, t} : Edge α) ∪ {u} := by
         ext w
-        simp only [𝒢, 𝒞, 𝒝]
+        simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
         tauto
       exact heq.symm ▸ hzuEdge
-    exact 𝒜.mpr ⟨htV, htz, htx, htu, hxTriple, huTriple⟩
+    exact Finset.mem_filter.mpr ⟨htV, htz, htx, htu, hxTriple, huTriple⟩
 private theorem Ζgo
     (H : Family α) (V q : Edge α) (z : α)
     {t : α} (ht : t ∈ Ζcu H V q z) : t ≠ z := by
   intro h
   have hzt : ({z, t} : Edge α) ∈ Ζc H V q :=
-    (𝒜.mp ht).2
+    (Finset.mem_filter.mp ht).2
   have hcard : ({z, t} : Edge α).card = 2 :=
-    (𝒠.mp (𝒜.mp hzt).1).2
+    (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hzt).1).2
   simp [h] at hcard
 theorem Ζpc
     (H : Family α) (V q : Edge α) (z : α)
     (hcenter : ∀ p ∈ Ζc H V q, z ∈ p) :
     (Ζcu H V q z).card = (Ζc H V q).card := by
-  apply 𝓲 (fun t _ => ({z, t} : Edge α))
+  apply Finset.card_bij (fun t _ => ({z, t} : Edge α))
   · intro t ht
-    exact (𝒜.mp ht).2
+    exact (Finset.mem_filter.mp ht).2
   · intro t ht u hu heq
     have htz := Ζgo H V q z ht
     have huz := Ζgo H V q z hu
     have htMem : t ∈ ({z, t} : Edge α) := by simp
     have htOther : t ∈ ({z, u} : Edge α) := heq ▸ htMem
-    rcases 𝒞.mp htOther with htz' | htu
+    rcases Finset.mem_insert.mp htOther with htz' | htu
     · exact False.elim (htz htz')
-    · exact 𝒝.mp htu
+    · exact Finset.mem_singleton.mp htu
   · intro p hp
     have hp2 : p.card = 2 :=
-      (𝒠.mp (𝒜.mp hp).1).2
+      (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hp).1).2
     have hz : z ∈ p := hcenter p hp
     have hmore : (p.erase z).Nonempty := by
-      apply 𝒦.mp
-      have hErase := 𝒩 hz
+      apply Finset.card_pos.mp
+      have hErase := Finset.card_erase_add_one hz
       omega
     obtain ⟨t, htErase⟩ := hmore
-    have htz : t ≠ z := (𝒡.mp htErase).1
-    have ht : t ∈ p := (𝒡.mp htErase).2
+    have htz : t ≠ z := (Finset.mem_erase.mp htErase).1
+    have ht : t ∈ p := (Finset.mem_erase.mp htErase).2
     have heq : ({z, t} : Edge α) = p := by
-      apply 𝒯
+      apply Finset.eq_of_subset_of_card_le
       · intro w hw
-        rcases 𝒞.mp hw with hwz | hwt
+        rcases Finset.mem_insert.mp hw with hwz | hwt
         · exact hwz ▸ hz
-        · exact (𝒝.mp hwt) ▸ ht
-      · rw [𝒧 (Ne.symm htz), hp2]
+        · exact (Finset.mem_singleton.mp hwt) ▸ ht
+      · rw [Finset.card_pair (Ne.symm htz), hp2]
     have htV : t ∈ V :=
-      (𝒠.mp (𝒜.mp hp).1).1 ht
-    refine ⟨t, 𝒜.mpr ⟨htV, ?_⟩, heq⟩
+      (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hp).1).1 ht
+    refine ⟨t, Finset.mem_filter.mpr ⟨htV, ?_⟩, heq⟩
     exact heq.symm ▸ hp
 theorem Ζcv
     (H : Family α) (V q : Edge α) (z : α) :
     (Ζcu H V q z).card ≤ (Ζc H V q).card := by
-  apply 𝔑
+  apply Finset.card_le_card_of_injOn
     (fun t => ({z, t} : Edge α))
   · intro t ht
-    exact (𝒜.mp ht).2
+    exact (Finset.mem_filter.mp ht).2
   · intro t ht u hu heq
     have htz := Ζgo H V q z ht
     have htMem : t ∈ ({z, t} : Edge α) := by simp
     change ({z, t} : Edge α) = ({z, u} : Edge α) at heq
     have htOther : t ∈ ({z, u} : Edge α) := heq ▸ htMem
-    rcases 𝒞.mp htOther with htz' | htu
+    rcases Finset.mem_insert.mp htOther with htz' | htu
     · exact False.elim (htz htz')
-    · exact 𝒝.mp htu
+    · exact Finset.mem_singleton.mp htu
 theorem Ζhy
     (H : Family α) (V : Edge α)
     {z x u : α}
@@ -3253,13 +3264,13 @@ theorem Ζjv
   have hsub : Ζcu H V ({x, u} : Edge α) z ⊆ ({c} : Edge α) := by
     intro t ht
     have hzt : ({z, t} : Edge α) ∈ Ζc H V ({x, u} : Edge α) :=
-      (𝒜.mp ht).2
+      (Finset.mem_filter.mp ht).2
     have hc : c ∈ ({z, t} : Edge α) := hcenter _ hzt
-    rcases 𝒞.mp hc with hcz | hct
+    rcases Finset.mem_insert.mp hc with hcz | hct
     · exact False.elim (hzc hcz.symm)
-    · exact 𝒝.mpr (𝒝.mp hct).symm
+    · exact Finset.mem_singleton.mpr (Finset.mem_singleton.mp hct).symm
   rw [Ζaq H V hzV hzx hzu hxu]
-  exact (𝒥 hsub).trans (by simp)
+  exact (Finset.card_le_card hsub).trans (by simp)
 theorem Ζoh
     {H : Family α} {V : Edge α} {x u : α}
     (hH : Admissible H)
@@ -3269,19 +3280,19 @@ theorem Ζoh
       Ζbb (Ζc H V ({x, u} : Edge α)).card := by
   let q : Edge α := {x, u}
   have hqV : q ∈ V.powersetCard 2 := by
-    apply 𝒠.mpr
+    apply Finset.mem_powersetCard.mpr
     constructor
     · intro t ht
-      rcases 𝒞.mp ht with htx | htu
+      rcases Finset.mem_insert.mp ht with htx | htu
       · exact htx ▸ hxV
-      · exact (𝒝.mp htu) ▸ huV
-    · exact 𝒧 hxu
+      · exact (Finset.mem_singleton.mp htu) ▸ huV
+    · exact Finset.card_pair hxu
   by_cases hlarge : 3 < (Ζc H V q).card
   · have hqUsed : q ∈ Ζac H V :=
       (Ζas H V q).mpr
-        ⟨hqV, 𝒦.mp (by omega)⟩
+        ⟨hqV, Finset.card_pos.mp (by omega)⟩
     have hqLarge : q ∈ Ζpb H V :=
-      𝒜.mpr ⟨hqUsed, hlarge⟩
+      Finset.mem_filter.mpr ⟨hqUsed, hlarge⟩
     obtain ⟨c, hcV, hcNot, hcenter, _⟩ :=
       Ζpz hH hqLarge
     have hcx : c ≠ x := by
@@ -3291,14 +3302,14 @@ theorem Ζoh
       intro h
       exact hcNot (by simp [q, h])
     have hcFiltered : c ∈ V.filter (fun z => z ≠ x ∧ z ≠ u) :=
-      𝒜.mpr ⟨hcV, hcx, hcu⟩
+      Finset.mem_filter.mpr ⟨hcV, hcx, hcu⟩
     have hsingle :
         (∑ z ∈ V.filter (fun z => z ≠ x ∧ z ≠ u),
           Ζbb (Ζm H V z x u).card) =
         Ζbb (Ζm H V c x u).card := by
-      apply 𝓘 c hcFiltered
+      apply Finset.sum_eq_single_of_mem c hcFiltered
       intro z hz hzc
-      obtain ⟨hzV, hzx, hzu⟩ := 𝒜.mp hz
+      obtain ⟨hzV, hzx, hzu⟩ := Finset.mem_filter.mp hz
       have hsmall := Ζjv
         H V hzV hzx hzu hxu hzc hcenter
       simp [Ζbb, show ¬ 3 < (Ζm H V z x u).card by omega]
@@ -3307,9 +3318,9 @@ theorem Ζoh
   · have hzero : Ζbb (Ζc H V q).card = 0 := by
       simp [Ζbb, hlarge]
     rw [hzero]
-    apply 𝒼
+    apply Finset.sum_eq_zero
     intro z hz
-    obtain ⟨hzV, hzx, hzu⟩ := 𝒜.mp hz
+    obtain ⟨hzV, hzx, hzu⟩ := Finset.mem_filter.mp hz
     have hbound := Ζkq
       H V hzV hzx hzu hxu
     dsimp [q] at hlarge
@@ -3335,8 +3346,8 @@ theorem Ζv
     (hzV : z ∈ V)
     (hsource : ({x, y} : Edge α) ∈ Ζaf H V z) :
     z ∈ Ζb H V ({x, y} : Edge α) := by
-  obtain ⟨_, hzOut, hxz⟩ := 𝒜.mp hsource
-  exact 𝒜.mpr ⟨hzV, hzOut, hxz⟩
+  obtain ⟨_, hzOut, hxz⟩ := Finset.mem_filter.mp hsource
+  exact Finset.mem_filter.mpr ⟨hzV, hzOut, hxz⟩
 theorem Ζth
     (H : Family α) (V : Edge α) {z x y : α}
     (hzV : z ∈ V)
@@ -3348,7 +3359,7 @@ theorem Ζth
       Ζq H V z x y := by
   let N := Ζb H V ({x, y} : Edge α)
   have hzN : z ∈ N := Ζv H V hzV hsource
-  have hCardNat := 𝒩 hzN
+  have hCardNat := Finset.card_erase_add_one hzN
   have hCardQ : ((N.erase z).card : ℚ) = (N.card : ℚ) - 1 := by
     have hCast : ((N.erase z).card : ℚ) + 1 = (N.card : ℚ) := by
       exact_mod_cast hCardNat
@@ -3358,7 +3369,7 @@ theorem Ζth
     linarith
   change (∑ _v ∈ N.erase z,
     Ζq H V z x y / ((N.card : ℚ) - 1)) = _
-  rw [𝒳, nsmul_eq_mul, hCardQ]
+  rw [Finset.sum_const, nsmul_eq_mul, hCardQ]
   field_simp
 theorem Ζoq
     {H : Family α} {V : Edge α} {z v x y : α}
@@ -3370,8 +3381,8 @@ theorem Ζoq
     (hpositive : 0 < Ζq H V z x y) :
     (Ζc H V ({z, v} : Edge α)).card ≤ 2 := by
   have hvComp : v ∈ Ζb H V ({x, y} : Edge α) :=
-    (𝒡.mp hv).2
-  have hzv : z ≠ v := Ne.symm (𝒡.mp hv).1
+    (Finset.mem_erase.mp hv).2
+  have hzv : z ≠ v := Ne.symm (Finset.mem_erase.mp hv).1
   have hwPos : 0 < Ζo H V z x y := by
     simpa [Ζq] using hpositive
   exact Ζmg
@@ -3386,18 +3397,18 @@ theorem Ζrg
     (hdouble : (Ζc H V ({z, v} : Edge α)).card = 2) :
     Ζao H V z x y < 1 := by
   let N := Ζb H V ({x, y} : Edge α)
-  have hvN : v ∈ N := (𝒡.mp hv).2
-  have hzv : z ≠ v := Ne.symm (𝒡.mp hv).1
-  have hvV : v ∈ V := (𝒜.mp hvN).1
+  have hvN : v ∈ N := (Finset.mem_erase.mp hv).2
+  have hzv : z ≠ v := Ne.symm (Finset.mem_erase.mp hv).1
+  have hvV : v ∈ V := (Finset.mem_filter.mp hvN).1
   have hzN : z ∈ N := Ζv H V hzV hsource
   have hpair : ({z, v} : Edge α) ⊆ N := by
     intro t ht
-    rcases 𝒞.mp ht with htz | htv
+    rcases Finset.mem_insert.mp ht with htz | htv
     · exact htz ▸ hzN
-    · exact (𝒝.mp htv) ▸ hvN
+    · exact (Finset.mem_singleton.mp htv) ▸ hvN
   have hdegree : 2 ≤ N.card := by
-    have hbound := 𝒥 hpair
-    rw [𝒧 hzv] at hbound
+    have hbound := Finset.card_le_card hpair
+    rw [Finset.card_pair hzv] at hbound
     exact hbound
   have hden : (1 : ℚ) ≤ (N.card : ℚ) - 1 := by
     have hcast : (2 : ℚ) ≤ N.card := by exact_mod_cast hdegree
@@ -3446,11 +3457,11 @@ private theorem Ζpw
       (∑ x ∈ U, ∑ y ∈ N x, f x y) =
         ∑ x ∈ U, ∑ y ∈ U,
           if y ∈ N x then f x y else 0 := by
-    apply 𝒨 rfl
+    apply Finset.sum_congr rfl
     intro x hx
     have hFilter : U.filter (fun y => y ∈ N x) = N x := by
       ext y
-      simp only [𝒜]
+      simp only [Finset.mem_filter]
       constructor
       · intro h
         exact h.2
@@ -3460,12 +3471,12 @@ private theorem Ζpw
       (∑ y ∈ N x, f x y) =
           ∑ y ∈ U.filter (fun y => y ∈ N x), f x y := by rw [hFilter]
       _ = ∑ y ∈ U, if y ∈ N x then f x y else 0 := by
-        simp only [𝓂]
+        simp only [Finset.sum_filter]
   rw [hExpand g, hExpand (fun x y => g y x)]
-  rw [𝓍]
-  apply 𝒨 rfl
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
   intro x hx
-  apply 𝒨 rfl
+  apply Finset.sum_congr rfl
   intro y hy
   simp only [(hSym x hx y hy)]
 private theorem Ζvs
@@ -3477,7 +3488,7 @@ private theorem Ζvs
         Ζg (N x ∩ N u).card) =
       ∑ x ∈ U, ∑ u ∈ U.erase x,
         Ζbb (N x ∩ N u).card := by
-  apply 𝒨 rfl
+  apply Finset.sum_congr rfl
   intro x hx
   have hInner (y : α) (hy : y ∈ N x) :
       (∑ u ∈ (N y).erase x,
@@ -3488,7 +3499,7 @@ private theorem Ζvs
     have hFilter : (U.erase x).filter (fun u => u ∈ N y) =
         (N y).erase x := by
       ext u
-      simp only [𝒜, 𝒡]
+      simp only [Finset.mem_filter, Finset.mem_erase]
       constructor
       · rintro ⟨⟨hux, _⟩, huN⟩
         exact ⟨hux, huN⟩
@@ -3501,29 +3512,30 @@ private theorem Ζvs
             Ζg (N x ∩ N u).card := by rw [hFilter]
       _ = ∑ u ∈ U.erase x,
             if u ∈ N y then Ζg (N x ∩ N u).card else 0 := by
-          simp only [𝓂]
+          simp only [Finset.sum_filter]
   calc
     (∑ y ∈ N x,
       ∑ u ∈ (N y).erase x,
         Ζg (N x ∩ N u).card) =
         ∑ y ∈ N x, ∑ u ∈ U.erase x,
           if u ∈ N y then Ζg (N x ∩ N u).card else 0 := by
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro y hy
       exact hInner y hy
     _ = ∑ u ∈ U.erase x, ∑ y ∈ N x,
-          if u ∈ N y then Ζg (N x ∩ N u).card else 0 := 𝓍
+          if u ∈ N y then Ζg (N x ∩ N u).card else 0 :=
+      Finset.sum_comm
     _ = ∑ u ∈ U.erase x,
           Ζbb (N x ∩ N u).card := by
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro u hu
-      have huU : u ∈ U := (𝒡.mp hu).2
+      have huU : u ∈ U := (Finset.mem_erase.mp hu).2
       have hSymInner :
           (∑ y ∈ N x,
             if u ∈ N y then Ζg (N x ∩ N u).card else 0) =
           ∑ y ∈ N x,
             if y ∈ N u then Ζg (N x ∩ N u).card else 0 := by
-        apply 𝒨 rfl
+        apply Finset.sum_congr rfl
         intro y hy
         have hyU : y ∈ U := hN x hx hy
         simp only [(hSym y hyU u huU)]
@@ -3537,9 +3549,9 @@ private theorem Ζvs
             ∑ y ∈ N x ∩ N u,
               Ζg (N x ∩ N u).card := by
           rw [← hFilter]
-          simp only [𝓂]
+          simp only [Finset.sum_filter]
         _ = Ζbb (N x ∩ N u).card := by
-          rw [𝒳, nsmul_eq_mul]
+          rw [Finset.sum_const, nsmul_eq_mul]
           exact Ζmu _
 def Ζcw
     (H : Family α) (V : Edge α) (z : α) : ℚ :=
@@ -3557,7 +3569,7 @@ theorem Ζtu
   let N : α → Edge α := fun x => Ζk H V z x
   have hN : ∀ x ∈ U, N x ⊆ U := by
     intro x hx y hy
-    apply 𝒡.mpr
+    apply Finset.mem_erase.mpr
     constructor
     · intro hyz
       subst y
@@ -3567,11 +3579,11 @@ theorem Ζtu
     intro x hx y hy
     constructor
     · exact Ζpv H V
-        (𝒡.mp hx).2
-        (Ne.symm (𝒡.mp hx).1)
+        (Finset.mem_erase.mp hx).2
+        (Ne.symm (Finset.mem_erase.mp hx).1)
     · exact Ζpv H V
-        (𝒡.mp hy).2
-        (Ne.symm (𝒡.mp hy).1)
+        (Finset.mem_erase.mp hy).2
+        (Ne.symm (Finset.mem_erase.mp hy).1)
   let A : ℚ := ∑ x ∈ U, ∑ y ∈ N x,
     ∑ u ∈ (N y).erase x,
       Ζg (Ζm H V z x u).card
@@ -3591,9 +3603,9 @@ theorem Ζtu
       (fun x y => Ζal (N y).card)
   have hC : C = ∑ x ∈ U, Ζcm (N x).card := by
     dsimp [C]
-    apply 𝒨 rfl
+    apply Finset.sum_congr rfl
     intro x hx
-    rw [𝒳, nsmul_eq_mul]
+    rw [Finset.sum_const, nsmul_eq_mul]
     exact Ζgs _
   have hA : A = ∑ x ∈ U, ∑ u ∈ U.erase x,
       Ζbb (Ζm H V z x u).card := by
@@ -3607,11 +3619,11 @@ theorem Ζtu
             ∑ u ∈ (Ζk H V z y).erase x,
               Ζg
                 (Ζk H V z x ∩ Ζk H V z u).card := by
-          apply 𝒨 rfl
+          apply Finset.sum_congr rfl
           intro x hx
-          apply 𝒨 rfl
+          apply Finset.sum_congr rfl
           intro y hy
-          apply 𝒨 rfl
+          apply Finset.sum_congr rfl
           intro u hu
           rw [Ζge]
       _ = ∑ x ∈ U, ∑ u ∈ U.erase x,
@@ -3620,13 +3632,14 @@ theorem Ζtu
           hWedge
       _ = ∑ x ∈ U, ∑ u ∈ U.erase x,
             Ζbb (Ζm H V z x u).card := by
-          apply 𝒨 rfl
+          apply Finset.sum_congr rfl
           intro x hx
-          apply 𝒨 rfl
+          apply Finset.sum_congr rfl
           intro u hu
           rw [Ζge]
   have hExpand : Ζcw H V z = A + B - C - D := by
-    simp only [Ζcw, Ζo, 𝒷, 𝒺]
+    simp only [Ζcw, Ζo,
+      Finset.sum_add_distrib, Finset.sum_sub_distrib]
     dsimp [A, B, C, D, U, N]
   rw [hExpand, hB, hD, hC, hA]
   ring
@@ -3642,36 +3655,36 @@ private theorem Ζut
         f z x u) =
         ∑ x ∈ V, ∑ z ∈ V.erase x, ∑ u ∈ (V.erase z).erase x,
           f z x u := by
-      apply 𝒾
+      apply Finset.sum_comm'
       intro z x
       constructor
       · rintro ⟨hz, hx⟩
-        have h := 𝒡.mp hx
-        exact ⟨𝒡.mpr ⟨Ne.symm h.1, hz⟩, h.2⟩
+        have h := Finset.mem_erase.mp hx
+        exact ⟨Finset.mem_erase.mpr ⟨Ne.symm h.1, hz⟩, h.2⟩
       · rintro ⟨hz, hx⟩
-        have h := 𝒡.mp hz
-        exact ⟨h.2, 𝒡.mpr ⟨Ne.symm h.1, hx⟩⟩
+        have h := Finset.mem_erase.mp hz
+        exact ⟨h.2, Finset.mem_erase.mpr ⟨Ne.symm h.1, hx⟩⟩
     _ = ∑ x ∈ V, ∑ u ∈ V.erase x,
           ∑ z ∈ V.filter (fun z => z ≠ x ∧ z ≠ u),
             f z x u := by
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro x hx
-      apply 𝒾
+      apply Finset.sum_comm'
       intro z u
       constructor
       · rintro ⟨hz, hu⟩
-        obtain ⟨hzNeX, hzV⟩ := 𝒡.mp hz
-        obtain ⟨huNeX, huEraseZ⟩ := 𝒡.mp hu
-        obtain ⟨huNeZ, huV⟩ := 𝒡.mp huEraseZ
-        exact ⟨𝒜.mpr
+        obtain ⟨hzNeX, hzV⟩ := Finset.mem_erase.mp hz
+        obtain ⟨huNeX, huEraseZ⟩ := Finset.mem_erase.mp hu
+        obtain ⟨huNeZ, huV⟩ := Finset.mem_erase.mp huEraseZ
+        exact ⟨Finset.mem_filter.mpr
           ⟨hzV, hzNeX, Ne.symm huNeZ⟩,
-          𝒡.mpr ⟨huNeX, huV⟩⟩
+          Finset.mem_erase.mpr ⟨huNeX, huV⟩⟩
       · rintro ⟨hz, hu⟩
-        obtain ⟨hzV, hzNeX, hzNeU⟩ := 𝒜.mp hz
-        obtain ⟨huNeX, huV⟩ := 𝒡.mp hu
-        exact ⟨𝒡.mpr ⟨hzNeX, hzV⟩,
-          𝒡.mpr
-            ⟨huNeX, 𝒡.mpr ⟨Ne.symm hzNeU, huV⟩⟩⟩
+        obtain ⟨hzV, hzNeX, hzNeU⟩ := Finset.mem_filter.mp hz
+        obtain ⟨huNeX, huV⟩ := Finset.mem_erase.mp hu
+        exact ⟨Finset.mem_erase.mpr ⟨hzNeX, hzV⟩,
+          Finset.mem_erase.mpr
+            ⟨huNeX, Finset.mem_erase.mpr ⟨Ne.symm hzNeU, huV⟩⟩⟩
 theorem Ζem
     (V : Edge α) (F : Edge α → ℚ) :
     (∑ x ∈ V, ∑ u ∈ V.erase x, F ({x, u} : Edge α)) =
@@ -3680,69 +3693,69 @@ theorem Ζem
   have hInner (x : α) (hx : x ∈ V) :
       (∑ u ∈ V.erase x, F ({x, u} : Edge α)) =
         ∑ p ∈ P.filter (fun p => x ∈ p), F p := by
-    apply 𝓳 (fun u _ => ({x, u} : Edge α))
+    apply Finset.sum_bij (fun u _ => ({x, u} : Edge α))
     · intro u hu
-      obtain ⟨hux, huV⟩ := 𝒡.mp hu
-      apply 𝒜.mpr
+      obtain ⟨hux, huV⟩ := Finset.mem_erase.mp hu
+      apply Finset.mem_filter.mpr
       constructor
-      · apply 𝒠.mpr
+      · apply Finset.mem_powersetCard.mpr
         constructor
         · intro t ht
-          rcases 𝒞.mp ht with htx | htu
+          rcases Finset.mem_insert.mp ht with htx | htu
           · exact htx ▸ hx
-          · exact (𝒝.mp htu) ▸ huV
-        · exact 𝒧 (Ne.symm hux)
+          · exact (Finset.mem_singleton.mp htu) ▸ huV
+        · exact Finset.card_pair (Ne.symm hux)
       · simp
     · intro u hu v hv heq
-      have hux : u ≠ x := (𝒡.mp hu).1
+      have hux : u ≠ x := (Finset.mem_erase.mp hu).1
       have huMem : u ∈ ({x, u} : Edge α) := by simp
       have huOther : u ∈ ({x, v} : Edge α) := heq ▸ huMem
-      rcases 𝒞.mp huOther with hux' | huv
+      rcases Finset.mem_insert.mp huOther with hux' | huv
       · exact False.elim (hux hux')
-      · exact 𝒝.mp huv
+      · exact Finset.mem_singleton.mp huv
     · intro p hp
-      obtain ⟨hpP, hxP⟩ := 𝒜.mp hp
-      have hp2 : p.card = 2 := (𝒠.mp hpP).2
+      obtain ⟨hpP, hxP⟩ := Finset.mem_filter.mp hp
+      have hp2 : p.card = 2 := (Finset.mem_powersetCard.mp hpP).2
       have hmore : (p.erase x).Nonempty := by
-        apply 𝒦.mp
-        have hErase := 𝒩 hxP
+        apply Finset.card_pos.mp
+        have hErase := Finset.card_erase_add_one hxP
         omega
       obtain ⟨u, huErase⟩ := hmore
-      have hux : u ≠ x := (𝒡.mp huErase).1
-      have huP : u ∈ p := (𝒡.mp huErase).2
-      have huV : u ∈ V := (𝒠.mp hpP).1 huP
+      have hux : u ≠ x := (Finset.mem_erase.mp huErase).1
+      have huP : u ∈ p := (Finset.mem_erase.mp huErase).2
+      have huV : u ∈ V := (Finset.mem_powersetCard.mp hpP).1 huP
       have heq : ({x, u} : Edge α) = p := by
-        apply 𝒯
+        apply Finset.eq_of_subset_of_card_le
         · intro t ht
-          rcases 𝒞.mp ht with htx | htu
+          rcases Finset.mem_insert.mp ht with htx | htu
           · exact htx ▸ hxP
-          · exact (𝒝.mp htu) ▸ huP
-        · rw [𝒧 (Ne.symm hux), hp2]
-      exact ⟨u, 𝒡.mpr ⟨hux, huV⟩, heq⟩
+          · exact (Finset.mem_singleton.mp htu) ▸ huP
+        · rw [Finset.card_pair (Ne.symm hux), hp2]
+      exact ⟨u, Finset.mem_erase.mpr ⟨hux, huV⟩, heq⟩
     · intro u hu
       rfl
   calc
     (∑ x ∈ V, ∑ u ∈ V.erase x, F ({x, u} : Edge α)) =
         ∑ x ∈ V, ∑ p ∈ P.filter (fun p => x ∈ p), F p := by
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro x hx
       exact hInner x hx
     _ = ∑ p ∈ P, ∑ x ∈ p, F p := by
-      apply 𝒾
+      apply Finset.sum_comm'
       intro x p
       constructor
       · rintro ⟨hxV, hp⟩
-        exact ⟨(𝒜.mp hp).2,
-          (𝒜.mp hp).1⟩
+        exact ⟨(Finset.mem_filter.mp hp).2,
+          (Finset.mem_filter.mp hp).1⟩
       · rintro ⟨hxP, hpP⟩
-        have hxV : x ∈ V := (𝒠.mp hpP).1 hxP
-        exact ⟨hxV, 𝒜.mpr ⟨hpP, hxP⟩⟩
+        have hxV : x ∈ V := (Finset.mem_powersetCard.mp hpP).1 hxP
+        exact ⟨hxV, Finset.mem_filter.mpr ⟨hpP, hxP⟩⟩
     _ = 2 * (∑ p ∈ P, F p) := by
-      rw [𝓄]
-      apply 𝒨 rfl
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
       intro p hp
-      rw [𝒳, nsmul_eq_mul]
-      have hp2 : p.card = 2 := (𝒠.mp hp).2
+      rw [Finset.sum_const, nsmul_eq_mul]
+      have hp2 : p.card = 2 := (Finset.mem_powersetCard.mp hp).2
       rw [hp2]
       norm_num
 theorem Ζsv
@@ -3761,7 +3774,7 @@ theorem Ζsv
             Ζbb (Ζm H V z x u).card) -
            2 * (∑ x ∈ V.erase z,
              Ζcm (Ζk H V z x).card)) := by
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro z hz
       exact Ζtu H V z
     _ = 2 * (∑ z ∈ V, ∑ x ∈ V.erase z,
@@ -3769,7 +3782,7 @@ theorem Ζsv
               Ζbb (Ζm H V z x u).card) -
           2 * (∑ z ∈ V, ∑ x ∈ V.erase z,
             Ζcm (Ζk H V z x).card) := by
-      simp only [𝒺, ← 𝓄]
+      simp only [Finset.sum_sub_distrib, ← Finset.mul_sum]
     _ = 2 * (∑ x ∈ V, ∑ u ∈ V.erase x,
             ∑ z ∈ V.filter (fun z => z ≠ x ∧ z ≠ u),
               Ζbb (Ζm H V z x u).card) -
@@ -3781,12 +3794,12 @@ theorem Ζsv
             Ζcm (Ζk H V z x).card) := by
       congr 1
       congr 1
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro x hx
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro u hu
-      have huV : u ∈ V := (𝒡.mp hu).2
-      have hxu : x ≠ u := Ne.symm (𝒡.mp hu).1
+      have huV : u ∈ V := (Finset.mem_erase.mp hu).2
+      have hxu : x ≠ u := Ne.symm (Finset.mem_erase.mp hu).1
       exact Ζoh hH hx huV hxu
 private theorem Ζll
     (H : Family α) (V : Edge α) :
@@ -3795,10 +3808,10 @@ private theorem Ζll
       Ζgb H V := by
   unfold Ζgb
   symm
-  apply 𝒻 (Ζbr H V)
+  apply Finset.sum_subset (Ζbr H V)
   intro q hq hnot
   have hEmpty : Ζc H V q = ∅ := by
-    apply 𝒴.mp
+    apply Finset.not_nonempty_iff_eq_empty.mp
     intro hn
     exact hnot ((Ζas H V q).mpr
       ⟨hq, hn⟩)
@@ -3810,15 +3823,15 @@ theorem Ζid
       Ζdx H V := by
   unfold Ζdx
   symm
-  apply 𝒻 (Ζhj H V)
+  apply Finset.sum_subset (Ζhj H V)
   intro p hp hnot
   have hEmpty : Ζb H V p = ∅ := by
-    apply 𝒴.mp
+    apply Finset.not_nonempty_iff_eq_empty.mp
     rintro ⟨x, hx⟩
-    obtain ⟨_, _, hxEdge⟩ := 𝒜.mp hx
+    obtain ⟨_, _, hxEdge⟩ := Finset.mem_filter.mp hx
     have hUsed : p ∈ Ζbp H V := by
-      apply 𝒜.mpr
-      exact ⟨hp, ⟨p ∪ {x}, hxEdge, 𝓀⟩⟩
+      apply Finset.mem_filter.mpr
+      exact ⟨hp, ⟨p ∪ {x}, hxEdge, Finset.subset_union_left⟩⟩
     exact hnot hUsed
   simp [hEmpty, Ζcm]
 theorem Ζkj
@@ -3855,19 +3868,19 @@ theorem Ζlw
         Ζal (Ζb H V p).card) =
       ∑ p ∈ P, ∑ E ∈ Ζeg H p,
         Ζal (Ζb H V p).card := by
-    apply 𝒾
+    apply Finset.sum_comm'
     intro E p
     constructor
     · rintro ⟨hE, hpE⟩
-      obtain ⟨hpSub, hpCard⟩ := 𝒠.mp hpE
+      obtain ⟨hpSub, hpCard⟩ := Finset.mem_powersetCard.mp hpE
       have hpP : p ∈ P :=
-        𝒠.mpr
+        Finset.mem_powersetCard.mpr
           ⟨hpSub.trans (hground E hE), hpCard⟩
-      exact ⟨𝒜.mpr ⟨hE, hpSub⟩, hpP⟩
+      exact ⟨Finset.mem_filter.mpr ⟨hE, hpSub⟩, hpP⟩
     · rintro ⟨hContain, hpP⟩
-      obtain ⟨hE, hpSub⟩ := 𝒜.mp hContain
-      have hpCard : p.card = 2 := (𝒠.mp hpP).2
-      exact ⟨hE, 𝒠.mpr ⟨hpSub, hpCard⟩⟩
+      obtain ⟨hE, hpSub⟩ := Finset.mem_filter.mp hContain
+      have hpCard : p.card = 2 := (Finset.mem_powersetCard.mp hpP).2
+      exact ⟨hE, Finset.mem_powersetCard.mpr ⟨hpSub, hpCard⟩⟩
   calc
     (∑ E ∈ H, ∑ p ∈ E.powersetCard 2,
       Ζal (Ζb H V p).card) =
@@ -3875,9 +3888,9 @@ theorem Ζlw
           Ζal (Ζb H V p).card := hSwap
     _ = ∑ p ∈ P,
           Ζcm (Ζb H V p).card := by
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro p hp
-      rw [𝒳, nsmul_eq_mul]
+      rw [Finset.sum_const, nsmul_eq_mul]
       have hcard := Ζgh
         H V p hUniform hground hp
       rw [← hcard]
@@ -3894,29 +3907,29 @@ theorem Ζti
       ∑ y ∈ (E.erase z).erase x, f y) =
       ∑ y ∈ Ζk H V z x, f y := by
   let p : Edge α := {z, x}
-  have hp2 : p.card = 2 := 𝒧 hzx
+  have hp2 : p.card = 2 := Finset.card_pair hzx
   calc
     (∑ E ∈ Ζeg H p,
       ∑ y ∈ (E.erase z).erase x, f y) =
         ∑ y ∈ Ζk H V z x,
           ∑ E ∈ ({p ∪ {y}} : Family α), f y := by
-      apply 𝒾
+      apply Finset.sum_comm'
       intro E y
       constructor
       · rintro ⟨hContain, hyErase⟩
-        obtain ⟨hEH, hpE⟩ := 𝒜.mp hContain
-        obtain ⟨hyNeX, hyEraseZ⟩ := 𝒡.mp hyErase
-        obtain ⟨hyNeZ, hyE⟩ := 𝒡.mp hyEraseZ
+        obtain ⟨hEH, hpE⟩ := Finset.mem_filter.mp hContain
+        obtain ⟨hyNeX, hyEraseZ⟩ := Finset.mem_erase.mp hyErase
+        obtain ⟨hyNeZ, hyE⟩ := Finset.mem_erase.mp hyEraseZ
         have hyNotP : y ∉ p := by simp [p, hyNeZ, hyNeX]
         have hEq : p ∪ {y} = E :=
           Ζjw hp2 (hUniform hEH) hpE hyE hyNotP
         have hyNeighbor : y ∈ Ζk H V z x :=
-          𝒜.mpr
+          Finset.mem_filter.mpr
             ⟨hground E hEH hyE, hyNotP, hEq.symm ▸ hEH⟩
-        exact ⟨𝒝.mpr hEq.symm, hyNeighbor⟩
+        exact ⟨Finset.mem_singleton.mpr hEq.symm, hyNeighbor⟩
       · rintro ⟨hSingle, hyNeighbor⟩
-        have hEq : E = p ∪ {y} := 𝒝.mp hSingle
-        obtain ⟨_, hyNotP, hExt⟩ := 𝒜.mp hyNeighbor
+        have hEq : E = p ∪ {y} := Finset.mem_singleton.mp hSingle
+        obtain ⟨_, hyNotP, hExt⟩ := Finset.mem_filter.mp hyNeighbor
         have hyNeZ : y ≠ z := by
           intro h
           exact hyNotP (by simp [h])
@@ -3924,15 +3937,15 @@ theorem Ζti
           intro h
           exact hyNotP (by simp [h])
         have hContain : E ∈ Ζeg H p := by
-          apply 𝒜.mpr
+          apply Finset.mem_filter.mpr
           constructor
           · exact hEq.symm ▸ hExt
           · intro t ht
             rw [hEq]
-            exact 𝒢.mpr (Or.inl ht)
+            exact Finset.mem_union.mpr (Or.inl ht)
         have hyErase : y ∈ (E.erase z).erase x := by
-          apply 𝒡.mpr
-          refine ⟨hyNeX, 𝒡.mpr ⟨hyNeZ, ?_⟩⟩
+          apply Finset.mem_erase.mpr
+          refine ⟨hyNeX, Finset.mem_erase.mpr ⟨hyNeZ, ?_⟩⟩
           rw [hEq]
           simp
         exact ⟨hContain, hyErase⟩
@@ -3952,14 +3965,14 @@ theorem Ζqq
         ∑ z ∈ V, ∑ E ∈ H.filter (fun E => z ∈ E),
           ∑ x ∈ E.erase z,
             ∑ y ∈ (E.erase z).erase x, f z x y := by
-    apply 𝒾
+    apply Finset.sum_comm'
     intro E z
     constructor
     · rintro ⟨hE, hzE⟩
-      exact ⟨𝒜.mpr ⟨hE, hzE⟩,
+      exact ⟨Finset.mem_filter.mpr ⟨hE, hzE⟩,
         hground E hE hzE⟩
     · rintro ⟨hzFilter, _⟩
-      exact 𝒜.mp hzFilter
+      exact Finset.mem_filter.mp hzFilter
   have hPairSwap (z : α) :
       (∑ E ∈ H.filter (fun E => z ∈ E),
         ∑ x ∈ E.erase z,
@@ -3967,25 +3980,25 @@ theorem Ζqq
         ∑ x ∈ V.erase z,
           ∑ E ∈ Ζeg H ({z, x} : Edge α),
             ∑ y ∈ (E.erase z).erase x, f z x y := by
-    apply 𝒾
+    apply Finset.sum_comm'
     intro E x
     constructor
     · rintro ⟨hEFilter, hxErase⟩
-      obtain ⟨hE, hzE⟩ := 𝒜.mp hEFilter
-      obtain ⟨hxNeZ, hxE⟩ := 𝒡.mp hxErase
+      obtain ⟨hE, hzE⟩ := Finset.mem_filter.mp hEFilter
+      obtain ⟨hxNeZ, hxE⟩ := Finset.mem_erase.mp hxErase
       have hpair : ({z, x} : Edge α) ⊆ E := by
         intro t ht
-        rcases 𝒞.mp ht with htz | htx
+        rcases Finset.mem_insert.mp ht with htz | htx
         · exact htz ▸ hzE
-        · exact (𝒝.mp htx) ▸ hxE
-      exact ⟨𝒜.mpr ⟨hE, hpair⟩,
-        𝒡.mpr ⟨hxNeZ, hground E hE hxE⟩⟩
+        · exact (Finset.mem_singleton.mp htx) ▸ hxE
+      exact ⟨Finset.mem_filter.mpr ⟨hE, hpair⟩,
+        Finset.mem_erase.mpr ⟨hxNeZ, hground E hE hxE⟩⟩
     · rintro ⟨hContain, hxErase⟩
-      obtain ⟨hE, hpair⟩ := 𝒜.mp hContain
+      obtain ⟨hE, hpair⟩ := Finset.mem_filter.mp hContain
       have hzE : z ∈ E := hpair (by simp)
       have hxE : x ∈ E := hpair (by simp)
-      exact ⟨𝒜.mpr ⟨hE, hzE⟩,
-        𝒡.mpr ⟨(𝒡.mp hxErase).1, hxE⟩⟩
+      exact ⟨Finset.mem_filter.mpr ⟨hE, hzE⟩,
+        Finset.mem_erase.mpr ⟨(Finset.mem_erase.mp hxErase).1, hxE⟩⟩
   calc
     (∑ E ∈ H, ∑ z ∈ E, ∑ x ∈ E.erase z,
       ∑ y ∈ (E.erase z).erase x, f z x y) =
@@ -3995,17 +4008,17 @@ theorem Ζqq
     _ = ∑ z ∈ V, ∑ x ∈ V.erase z,
           ∑ E ∈ Ζeg H ({z, x} : Edge α),
             ∑ y ∈ (E.erase z).erase x, f z x y := by
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro z hz
       exact hPairSwap z
     _ = ∑ z ∈ V, ∑ x ∈ V.erase z,
           ∑ y ∈ Ζk H V z x, f z x y := by
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro z hz
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro x hx
       exact Ζti H V hUniform hground
-        (Ne.symm (𝒡.mp hx).1) (fun y => f z x y)
+        (Ne.symm (Finset.mem_erase.mp hx).1) (fun y => f z x y)
 def Ζbx
     (H : Family α) (V : Edge α) (z x y : α) : ℚ :=
   max (-Ζo H V z x y) 0
@@ -4051,8 +4064,8 @@ theorem Ζkr
   have hHalf :
       (∑ E ∈ H, Ζdv H V E / 2) =
         (∑ E ∈ H, Ζdv H V E) / 2 := by
-    simp only [div_eq_mul_inv, 𝓼]
-  simp only [Ζax, 𝒺]
+    simp only [div_eq_mul_inv, Finset.sum_mul]
+  simp only [Ζax, Finset.sum_sub_distrib]
   rw [hHalf, hNegative, hBudget]
 private theorem Ζru (w : ℚ) :
     w = max w 0 - max (-w) 0 := by
@@ -4074,17 +4087,18 @@ theorem Ζmv
           ∑ y ∈ Ζk H V z x,
             (Ζq H V z x y -
               Ζbx H V z x y) := by
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro z hz
       unfold Ζcw
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro x hx
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro y hy
       exact Ζru _
     _ = Ζbv H V -
           Ζex H V := by
-      simp only [Ζbv, Ζex, 𝒺]
+      simp only [Ζbv, Ζex,
+        Finset.sum_sub_distrib]
 theorem Ζmh
     {H : Family α} (V : Edge α)
     (hH : Admissible H)
@@ -4109,7 +4123,7 @@ theorem Ζdy (n : ℕ) : 0 ≤ Ζl n :=
   Ζek (n + 1)
 theorem Ζdl {m n : ℕ} (hmn : m ≤ n) :
     Ζl m ≤ Ζl n :=
-  Ζdi (𝓓 hmn 1)
+  Ζdi (Nat.add_le_add_right hmn 1)
 theorem Ζey {m n : ℕ} (hmn : m ≤ n) :
     Ζa m ≤ Ζa n := by
   by_cases hm : m = 0
@@ -4119,11 +4133,11 @@ theorem Ζey {m n : ℕ} (hmn : m ≤ n) :
     rw [hZero]
     by_cases hn : n = 0
     · subst n; norm_num [Ζa, Ζl, Ζg]
-    · have hnPos : 1 ≤ n := 𝒬 hn
+    · have hnPos : 1 ≤ n := Nat.pos_of_ne_zero hn
       have hnCast : (1 : ℚ) ≤ n := by exact_mod_cast hnPos
       unfold Ζa
       exact mul_nonneg (by linarith) (Ζdy n)
-  · have hmPos : 1 ≤ m := 𝒬 hm
+  · have hmPos : 1 ≤ m := Nat.pos_of_ne_zero hm
     have hmCast : (1 : ℚ) ≤ m := by exact_mod_cast hmPos
     have hCast : (m : ℚ) ≤ n := by exact_mod_cast hmn
     have hPhi : Ζl m ≤ Ζl n := Ζdl hmn
@@ -4161,7 +4175,7 @@ theorem Ζmi
   rw [Ζfa (by omega : 2 ≤ n + 1),
     Ζfa hn]
   have hn1Pos : (0 : ℚ) < (n : ℚ) + 1 := by
-    have : (0 : ℚ) ≤ n := by exact_mod_cast (𝓅 n)
+    have : (0 : ℚ) ≤ n := by exact_mod_cast (Nat.zero_le n)
     linarith
   have hn2Pos : (0 : ℚ) < (n : ℚ) + 2 := by linarith
   push_cast
@@ -4205,14 +4219,14 @@ theorem Ζla
     Ζde hu,
     Ζfa hx, Ζfa hu]
   have hxPos : (0 : ℚ) < (x : ℚ) + 1 := by
-    have : (0 : ℚ) ≤ x := by exact_mod_cast (𝓅 x)
+    have : (0 : ℚ) ≤ x := by exact_mod_cast (Nat.zero_le x)
     linarith
   have huPos : (0 : ℚ) < (u : ℚ) + 1 := by
-    have : (0 : ℚ) ≤ u := by exact_mod_cast (𝓅 u)
+    have : (0 : ℚ) ≤ u := by exact_mod_cast (Nat.zero_le u)
     linarith
   have hxuPos : (0 : ℚ) < ((x + u : ℕ) : ℚ) + 1 := by
     have : (0 : ℚ) ≤ (x + u : ℕ) := by
-      exact_mod_cast (𝓅 (x + u))
+      exact_mod_cast (Nat.zero_le (x + u))
     linarith
   push_cast
   field_simp
@@ -4231,7 +4245,7 @@ theorem Ζmj
     norm_num [Ζl, Ζg]
   rw [hOneBudget, hOnePhi]
   have hu1Pos : (0 : ℚ) < (u : ℚ) + 1 := by
-    have : (0 : ℚ) ≤ u := by exact_mod_cast (𝓅 u)
+    have : (0 : ℚ) ≤ u := by exact_mod_cast (Nat.zero_le u)
     linarith
   have hu2Pos : (0 : ℚ) < (u : ℚ) + 2 := by linarith
   push_cast
@@ -4247,7 +4261,7 @@ theorem Ζhe
     · subst u
       norm_num [Ζa, Ζl, Ζg]
     · have hExact := Ζmj hu2
-      have huq : (0 : ℚ) ≤ u := by exact_mod_cast (𝓅 u)
+      have huq : (0 : ℚ) ≤ u := by exact_mod_cast (Nat.zero_le u)
       have hden : 0 < ((u : ℚ) + 1) * ((u : ℚ) + 2) := by
         apply mul_pos <;> linarith
       have hNonneg : 0 ≤ (3 * (u : ℚ)) /
@@ -4257,7 +4271,7 @@ theorem Ζhe
   · rcases (by omega : u = 1 ∨ 2 ≤ u) with hu1 | hu2
     · subst u
       have hExact := Ζmj hx2
-      have hxq : (0 : ℚ) ≤ x := by exact_mod_cast (𝓅 x)
+      have hxq : (0 : ℚ) ≤ x := by exact_mod_cast (Nat.zero_le x)
       have hden : 0 < ((x : ℚ) + 1) * ((x : ℚ) + 2) := by
         apply mul_pos <;> linarith
       have hNonneg : 0 ≤ (3 * (x : ℚ)) /
@@ -4271,7 +4285,7 @@ theorem Ζhe
       have hPhiU := Ζdy u
       have hDen : (0 : ℚ) < ((x + u : ℕ) : ℚ) + 1 := by
         have : (0 : ℚ) ≤ (x + u : ℕ) := by
-          exact_mod_cast (𝓅 (x + u))
+          exact_mod_cast (Nat.zero_le (x + u))
         linarith
       have hFrac : 0 ≤ 6 / (((x + u : ℕ) : ℚ) + 1) :=
         div_nonneg (by norm_num) hDen.le
@@ -4283,7 +4297,7 @@ theorem Ζlb
   rw [Ζde (by omega : 2 ≤ a + 1),
     Ζde ha]
   have ha1Pos : (0 : ℚ) < (a : ℚ) + 1 := by
-    have : (0 : ℚ) ≤ a := by exact_mod_cast (𝓅 a)
+    have : (0 : ℚ) ≤ a := by exact_mod_cast (Nat.zero_le a)
     linarith
   have ha2Pos : (0 : ℚ) < (a : ℚ) + 2 := by linarith
   push_cast
@@ -4356,7 +4370,7 @@ theorem Ζed (n : ℕ) :
   by_cases hn : n = 0
   · subst n
     norm_num [Ζl, Ζa, Ζg]
-  · exact Ζnp (𝒬 hn)
+  · exact Ζnp (Nat.pos_of_ne_zero hn)
 theorem Ζml (y : ℕ) :
     Ζbt 1 y = Ζl y := by
   norm_num [Ζbt, Ζl, Ζg]
@@ -4390,7 +4404,7 @@ theorem Ζlc
   have hMerge := Ζla hx hu
   have hDen : (0 : ℚ) < (((x + u : ℕ) : ℚ) + 1) := by
     have hNat : (0 : ℚ) ≤ (x + u : ℕ) := by
-      exact_mod_cast (𝓅 (x + u))
+      exact_mod_cast (Nat.zero_le (x + u))
     linarith
   have hFrac : 0 ≤ 6 / (((x + u : ℕ) : ℚ) + 1) :=
     div_nonneg (by norm_num) hDen.le
@@ -4401,7 +4415,7 @@ theorem Ζcx (n : ℕ) :
   by_cases hn : n = 0
   · subst n
     norm_num [Ζa, Ζl, Ζg]
-  · have hnPos : 0 < n := 𝒬 hn
+  · have hnPos : 0 < n := Nat.pos_of_ne_zero hn
     have hcast : (0 : ℚ) ≤ (n : ℚ) - 1 := by
       have : (1 : ℚ) ≤ n := by exact_mod_cast hnPos
       linarith
@@ -4626,7 +4640,7 @@ theorem Ζgd {α β : Type*}
     [DecidableEq α] [DecidableEq β]
     (G : Finset (α × β)) (y : β) (x : α) :
     (y, x) ∈ Ζbn G ↔ (x, y) ∈ G := by
-  simp [Ζbn, 𝒱]
+  simp [Ζbn, Finset.mem_image]
 theorem Ζcl {α β : Type*}
     [DecidableEq α] [DecidableEq β]
     (G : Finset (α × β)) (A : Finset α) (y : β) :
@@ -4661,25 +4675,25 @@ theorem Ζai
   have hLeft (x : α) (hx : x ∈ A) :
       Ζi G B x = 0 := by
     unfold Ζi
-    apply 𝓋.mpr
-    apply 𝓬.mpr
+    apply Finset.card_eq_zero.mpr
+    apply Finset.filter_eq_empty_iff.mpr
     intro y hyB hxy
     exact hNo x hx y hyB hxy
   have hRight (y : β) (hy : y ∈ B) :
       Ζf G A y = 0 := by
     unfold Ζf
-    apply 𝓋.mpr
-    apply 𝓬.mpr
+    apply Finset.card_eq_zero.mpr
+    apply Finset.filter_eq_empty_iff.mpr
     intro x hxA hxy
     exact hNo x hxA y hy hxy
   unfold Ζd
   have hL : (∑ x ∈ A, Ζl (Ζi G B x)) = 0 := by
-    apply 𝒼
+    apply Finset.sum_eq_zero
     intro x hx
     rw [hLeft x hx]
     exact Ζbe (by omega)
   have hR : (∑ y ∈ B, Ζl (Ζf G A y)) = 0 := by
-    apply 𝒼
+    apply Finset.sum_eq_zero
     intro y hy
     rw [hRight y hy]
     exact Ζbe (by omega)
@@ -4689,17 +4703,19 @@ theorem Ζnl
     (G : Finset (α × β)) (A : Finset α) (B : Finset β) :
     0 ≤ Ζd G A B := by
   unfold Ζd
-  apply add_nonneg <;> apply 𝓧
+  apply add_nonneg <;> apply Finset.sum_nonneg
   · intro x hx
     exact Ζdy _
   · intro y hy
     exact Ζdy _
 theorem Ζks
     (G : Finset (α × β)) (B : Finset β) (x : α) :
-    Ζi G B x ≤ B.card := 𝓑 _ _
+    Ζi G B x ≤ B.card :=
+  Finset.card_filter_le _ _
 theorem Ζor
     (G : Finset (α × β)) (A : Finset α) (y : β) :
-    Ζf G A y ≤ A.card := 𝓑 _ _
+    Ζf G A y ≤ A.card :=
+  Finset.card_filter_le _ _
 theorem Ζbz
     (G : Finset (α × β)) (A : Finset α) (B : Finset β)
     (A' : Finset α) (B' : Finset β)
@@ -4711,49 +4727,51 @@ theorem Ζbz
   have hLeftDeg (x : α) (hx : x ∈ A) :
       Ζi G B x ≤ B'.card := by
     unfold Ζi
-    apply 𝒥
+    apply Finset.card_le_card
     intro y hy
-    exact (hEdges x hx y (𝒜.mp hy).1
-      (𝒜.mp hy).2).2
+    exact (hEdges x hx y (Finset.mem_filter.mp hy).1
+      (Finset.mem_filter.mp hy).2).2
   have hRightDeg (y : β) (hy : y ∈ B) :
       Ζf G A y ≤ A'.card := by
     unfold Ζf
-    apply 𝒥
+    apply Finset.card_le_card
     intro x hx
-    exact (hEdges x (𝒜.mp hx).1 y hy
-      (𝒜.mp hx).2).1
+    exact (hEdges x (Finset.mem_filter.mp hx).1 y hy
+      (Finset.mem_filter.mp hx).2).1
   have hLeftZero (x : α) (hx : x ∈ A) (hxNot : x ∉ A') :
       Ζl (Ζi G B x) = 0 := by
     have hDeg : Ζi G B x = 0 := by
       by_contra hNe
-      have hPos : 0 < (B.filter fun y => (x, y) ∈ G).card := 𝒬 hNe
-      obtain ⟨y, hy⟩ := 𝒦.mp hPos
-      exact hxNot ((hEdges x hx y (𝒜.mp hy).1
-        (𝒜.mp hy).2).1)
+      have hPos : 0 < (B.filter fun y => (x, y) ∈ G).card :=
+        Nat.pos_of_ne_zero hNe
+      obtain ⟨y, hy⟩ := Finset.card_pos.mp hPos
+      exact hxNot ((hEdges x hx y (Finset.mem_filter.mp hy).1
+        (Finset.mem_filter.mp hy).2).1)
     rw [hDeg]
     exact Ζbe (by omega)
   have hRightZero (y : β) (hy : y ∈ B) (hyNot : y ∉ B') :
       Ζl (Ζf G A y) = 0 := by
     have hDeg : Ζf G A y = 0 := by
       by_contra hNe
-      have hPos : 0 < (A.filter fun x => (x, y) ∈ G).card := 𝒬 hNe
-      obtain ⟨x, hx⟩ := 𝒦.mp hPos
-      exact hyNot ((hEdges x (𝒜.mp hx).1 y hy
-        (𝒜.mp hx).2).2)
+      have hPos : 0 < (A.filter fun x => (x, y) ∈ G).card :=
+        Nat.pos_of_ne_zero hNe
+      obtain ⟨x, hx⟩ := Finset.card_pos.mp hPos
+      exact hyNot ((hEdges x (Finset.mem_filter.mp hx).1 y hy
+        (Finset.mem_filter.mp hx).2).2)
     rw [hDeg]
     exact Ζbe (by omega)
   have hLeftSplit :
       (∑ x ∈ A, Ζl (Ζi G B x)) =
       ∑ x ∈ A', Ζl (Ζi G B x) := by
     symm
-    apply 𝒻 hA'
+    apply Finset.sum_subset hA'
     intro x hxA hxNot
     exact hLeftZero x hxA hxNot
   have hRightSplit :
       (∑ y ∈ B, Ζl (Ζf G A y)) =
       ∑ y ∈ B', Ζl (Ζf G A y) := by
     symm
-    apply 𝒻 hB'
+    apply Finset.sum_subset hB'
     intro y hyB hyNot
     exact hRightZero y hyB hyNot
   have hLeftBound :
@@ -4762,22 +4780,22 @@ theorem Ζbz
     calc
       (∑ x ∈ A', Ζl (Ζi G B x)) ≤
           ∑ _x ∈ A', Ζl B'.card := by
-            apply 𝒲
+            apply Finset.sum_le_sum
             intro x hx
             exact Ζdl (hLeftDeg x (hA' hx))
       _ = (A'.card : ℚ) * Ζl B'.card := by
-            simp [𝒳, nsmul_eq_mul]
+            simp [Finset.sum_const, nsmul_eq_mul]
   have hRightBound :
       (∑ y ∈ B', Ζl (Ζf G A y)) ≤
       (B'.card : ℚ) * Ζl A'.card := by
     calc
       (∑ y ∈ B', Ζl (Ζf G A y)) ≤
           ∑ _y ∈ B', Ζl A'.card := by
-            apply 𝒲
+            apply Finset.sum_le_sum
             intro y hy
             exact Ζdl (hRightDeg y (hB' hy))
       _ = (B'.card : ℚ) * Ζl A'.card := by
-            simp [𝒳, nsmul_eq_mul]
+            simp [Finset.sum_const, nsmul_eq_mul]
   unfold Ζd Ζbt
   rw [hLeftSplit, hRightSplit]
   linarith
@@ -4793,36 +4811,36 @@ theorem Ζmt
   let g : β → ℚ := fun z => Ζl (Ζf G A z)
   have hfx : f x = 0 := Ζbe hdx
   have hfy : f y = 0 := Ζbe hdy
-  have hyErase : y ∈ A.erase x := 𝒡.mpr ⟨hxy.symm, hy⟩
+  have hyErase : y ∈ A.erase x := Finset.mem_erase.mpr ⟨hxy.symm, hy⟩
   have hLeftSplit : (∑ z ∈ A, f z) =
       ∑ z ∈ (A.erase x).erase y, f z := by
     calc
       (∑ z ∈ A, f z) = (∑ z ∈ A.erase x, f z) + f x :=
-        (𝓁 A f hx).symm
+        (Finset.sum_erase_add A f hx).symm
       _ = ((∑ z ∈ (A.erase x).erase y, f z) + f y) + f x := by
-        rw [← 𝓁 (A.erase x) f hyErase]
+        rw [← Finset.sum_erase_add (A.erase x) f hyErase]
       _ = ∑ z ∈ (A.erase x).erase y, f z := by rw [hfx, hfy]; ring
   have hLeftBound : (∑ z ∈ (A.erase x).erase y, f z) ≤
       (((A.erase x).erase y).card : ℚ) * Ζl B.card := by
     calc
       (∑ z ∈ (A.erase x).erase y, f z) ≤
           ∑ _z ∈ (A.erase x).erase y, Ζl B.card := by
-            apply 𝒲
+            apply Finset.sum_le_sum
             intro z hz
             exact Ζdl (Ζks G B z)
       _ = (((A.erase x).erase y).card : ℚ) * Ζl B.card := by
-        simp [𝒳, nsmul_eq_mul]
+        simp [Finset.sum_const, nsmul_eq_mul]
   have hRightBound : (∑ z ∈ B, g z) ≤
       (B.card : ℚ) * Ζl A.card := by
     calc
       (∑ z ∈ B, g z) ≤ ∑ _z ∈ B, Ζl A.card := by
-        apply 𝒲
+        apply Finset.sum_le_sum
         intro z hz
         exact Ζdl (Ζor G A z)
       _ = (B.card : ℚ) * Ζl A.card := by
-        simp [𝒳, nsmul_eq_mul]
-  have hCardX := 𝒩 hx
-  have hCardY := 𝒩 hyErase
+        simp [Finset.sum_const, nsmul_eq_mul]
+  have hCardX := Finset.card_erase_add_one hx
+  have hCardY := Finset.card_erase_add_one hyErase
   have hCardQ : (((A.erase x).erase y).card : ℚ) =
       (A.card : ℚ) - 2 := by
     have hNat : ((A.erase x).erase y).card + 2 = A.card := by omega
@@ -4850,35 +4868,35 @@ theorem Ζgp
   have hLeftSplit : (∑ z ∈ A, f z) = ∑ z ∈ A.erase x, f z := by
     calc
       (∑ z ∈ A, f z) = (∑ z ∈ A.erase x, f z) + f x :=
-        (𝓁 A f hx).symm
+        (Finset.sum_erase_add A f hx).symm
       _ = ∑ z ∈ A.erase x, f z := by rw [hfx]; ring
   have hRightSplit : (∑ z ∈ B, g z) = ∑ z ∈ B.erase y, g z := by
     calc
       (∑ z ∈ B, g z) = (∑ z ∈ B.erase y, g z) + g y :=
-        (𝓁 B g hy).symm
+        (Finset.sum_erase_add B g hy).symm
       _ = ∑ z ∈ B.erase y, g z := by rw [hgy]; ring
   have hLeftBound : (∑ z ∈ A.erase x, f z) ≤
       ((A.erase x).card : ℚ) * Ζl B.card := by
     calc
       (∑ z ∈ A.erase x, f z) ≤
           ∑ _z ∈ A.erase x, Ζl B.card := by
-            apply 𝒲
+            apply Finset.sum_le_sum
             intro z hz
             exact Ζdl (Ζks G B z)
       _ = ((A.erase x).card : ℚ) * Ζl B.card := by
-        simp [𝒳, nsmul_eq_mul]
+        simp [Finset.sum_const, nsmul_eq_mul]
   have hRightBound : (∑ z ∈ B.erase y, g z) ≤
       ((B.erase y).card : ℚ) * Ζl A.card := by
     calc
       (∑ z ∈ B.erase y, g z) ≤
           ∑ _z ∈ B.erase y, Ζl A.card := by
-            apply 𝒲
+            apply Finset.sum_le_sum
             intro z hz
             exact Ζdl (Ζor G A z)
       _ = ((B.erase y).card : ℚ) * Ζl A.card := by
-        simp [𝒳, nsmul_eq_mul]
-  have hCardX := 𝒩 hx
-  have hCardY := 𝒩 hy
+        simp [Finset.sum_const, nsmul_eq_mul]
+  have hCardX := Finset.card_erase_add_one hx
+  have hCardY := Finset.card_erase_add_one hy
   have hCardAQ : ((A.erase x).card : ℚ) = (A.card : ℚ) - 1 := by
     have hRat : ((A.erase x).card : ℚ) + 1 = (A.card : ℚ) := by
       exact_mod_cast hCardX
@@ -4902,7 +4920,7 @@ theorem Ζfs
   classical
   constructor
   · intro h
-    obtain ⟨e, he, heq⟩ := 𝒱.mp h
+    obtain ⟨e, he, heq⟩ := Finset.mem_image.mp h
     rcases e with ⟨u, v⟩
     cases Prod.mk.inj heq with
     | intro hv hu =>
@@ -4910,7 +4928,7 @@ theorem Ζfs
       change v = y at hv
       simpa only [hu, hv] using he
   · intro h
-    exact 𝒱.mpr ⟨(x, y), h, rfl⟩
+    exact Finset.mem_image.mpr ⟨(x, y), h, rfl⟩
 theorem Ζdt
     (G : Finset (α × β)) (A : Finset α)
     (y : β) :
@@ -5008,24 +5026,24 @@ theorem Ζdz
     Ζd G A B = 0 := by
   have hRightZero : ∀ y ∈ B, Ζf G A y = 0 := by
     intro y hy
-    apply 𝓋.mpr
-    apply 𝔍.mpr
+    apply Finset.card_eq_zero.mpr
+    apply Finset.eq_empty_iff_forall_notMem.mpr
     intro x hx
-    have hxA : x ∈ A := (𝒜.mp hx).1
-    have hxy : (x, y) ∈ G := (𝒜.mp hx).2
+    have hxA : x ∈ A := (Finset.mem_filter.mp hx).1
+    have hxy : (x, y) ∈ G := (Finset.mem_filter.mp hx).2
     have hLeftPos : 0 < Ζi G B x := by
-      apply 𝒦.mpr
-      exact ⟨y, 𝒜.mpr ⟨hy, hxy⟩⟩
+      apply Finset.card_pos.mpr
+      exact ⟨y, Finset.mem_filter.mpr ⟨hy, hxy⟩⟩
     have hLeftZero := hZero x hxA
     omega
   unfold Ζd
   have hLeftSum : (∑ x ∈ A, Ζl (Ζi G B x)) = 0 := by
-    apply 𝒼
+    apply Finset.sum_eq_zero
     intro x hx
     rw [hZero x hx]
     exact Ζbe (by omega)
   have hRightSum : (∑ y ∈ B, Ζl (Ζf G A y)) = 0 := by
-    apply 𝒼
+    apply Finset.sum_eq_zero
     intro y hy
     rw [hRightZero y hy]
     exact Ζbe (by omega)
@@ -5040,27 +5058,27 @@ theorem Ζjs
     intro y hy
     have hsub : A.filter (fun x => (x, y) ∈ G) ⊆ ({c} : Finset α) := by
       intro x hx
-      have hxA : x ∈ A := (𝒜.mp hx).1
-      have hxy : (x, y) ∈ G := (𝒜.mp hx).2
+      have hxA : x ∈ A := (Finset.mem_filter.mp hx).1
+      have hxy : (x, y) ∈ G := (Finset.mem_filter.mp hx).2
       by_contra hxNotC
       have hxc : x ≠ c := by
         intro h
         exact hxNotC (by simp [h])
       have hLeftPos : 0 < Ζi G B x := by
-        apply 𝒦.mpr
-        exact ⟨y, 𝒜.mpr ⟨hy, hxy⟩⟩
+        apply Finset.card_pos.mpr
+        exact ⟨y, Finset.mem_filter.mpr ⟨hy, hxy⟩⟩
       have hLeftZero := hStar x hxA hxc
       omega
-    exact (𝒥 hsub).trans (by simp)
+    exact (Finset.card_le_card hsub).trans (by simp)
   have hLeftSum : (∑ x ∈ A, Ζl (Ζi G B x)) =
       Ζl (Ζi G B c) := by
-    apply 𝓘 c hc
+    apply Finset.sum_eq_single_of_mem c hc
     intro x hx hxc
     rw [hStar x hx hxc]
     exact Ζbe (by omega)
   have hRightSum :
       (∑ y ∈ B, Ζl (Ζf G A y)) = 0 := by
-    apply 𝒼
+    apply Finset.sum_eq_zero
     intro y hy
     exact Ζbe (hRightOne y hy)
   have hCenterBound : Ζl (Ζi G B c) ≤
@@ -5105,7 +5123,7 @@ theorem Ζfo
     Ζi G.ab B a ≤ 1 := by
   by_cases hAB : Ζi G.ab B a = 0
   · omega
-  · have hABPos : 0 < Ζi G.ab B a := 𝒬 hAB
+  · have hABPos : 0 < Ζi G.ab B a := Nat.pos_of_ne_zero hAB
     exact (hMixed.1 a ha hABPos hAC).1.le
 theorem Ζho
     {G : Ζs α} {A B C : Finset α}
@@ -5115,7 +5133,7 @@ theorem Ζho
     Ζf G.ab A b ≤ 1 := by
   by_cases hAB : Ζf G.ab A b = 0
   · omega
-  · have hABPos : 0 < Ζf G.ab A b := 𝒬 hAB
+  · have hABPos : 0 < Ζf G.ab A b := Nat.pos_of_ne_zero hAB
     exact (hMixed.2.1 b hb hABPos hBC).1.le
 theorem Ζgq
     (G : Ζs α)
@@ -5134,7 +5152,8 @@ theorem Ζgq
         Ζi G.ac C a' = 0 := by
       intro a' ha'A hNe
       by_contra hNotZero
-      have ha'AC : 0 < Ζi G.ac C a' := 𝒬 hNotZero
+      have ha'AC : 0 < Ζi G.ac C a' :=
+        Nat.pos_of_ne_zero hNotZero
       have ha'Low : Ζi G.ab B a' ≤ 1 :=
         Ζfo hMixed ha'A ha'AC
       have hEq : (Sum.inl a' : Sum α α) = Sum.inl a :=
@@ -5144,7 +5163,8 @@ theorem Ζgq
     have hBZero : ∀ b ∈ B, Ζi G.bc C b = 0 := by
       intro b hbB
       by_contra hNotZero
-      have hbBC : 0 < Ζi G.bc C b := 𝒬 hNotZero
+      have hbBC : 0 < Ζi G.bc C b :=
+        Nat.pos_of_ne_zero hNotZero
       have hbLow : Ζf G.ab A b ≤ 1 :=
         Ζho hMixed hbB hbBC
       have hEq : (Sum.inr b : Sum α α) = Sum.inl a :=
@@ -5160,7 +5180,7 @@ theorem Ζgq
   · have hAZero : ∀ a ∈ A, Ζi G.ac C a = 0 := by
       intro a haA
       by_contra hNotZero
-      exact hA ⟨a, haA, 𝒬 hNotZero⟩
+      exact hA ⟨a, haA, Nat.pos_of_ne_zero hNotZero⟩
     have hACZero := Ζdz
       G.ac A C hAZero
     rw [hACZero]
@@ -5172,7 +5192,8 @@ theorem Ζgq
           Ζi G.bc C b' = 0 := by
         intro b' hb'B hNe
         by_contra hNotZero
-        have hb'BC : 0 < Ζi G.bc C b' := 𝒬 hNotZero
+        have hb'BC : 0 < Ζi G.bc C b' :=
+          Nat.pos_of_ne_zero hNotZero
         have hb'Low : Ζf G.ab A b' ≤ 1 :=
           Ζho hMixed hb'B hb'BC
         have hEq : (Sum.inr b' : Sum α α) = Sum.inr b :=
@@ -5185,7 +5206,7 @@ theorem Ζgq
     · have hBZero : ∀ b ∈ B, Ζi G.bc C b = 0 := by
         intro b hbB
         by_contra hNotZero
-        exact hB ⟨b, hbB, 𝒬 hNotZero⟩
+        exact hB ⟨b, hbB, Nat.pos_of_ne_zero hNotZero⟩
       have hBCZero := Ζdz
         G.bc B C hBZero
       rw [hBCZero]
@@ -5260,17 +5281,17 @@ theorem Ζnq
         (Ζd G.ac A C)
         (Ζd G.bc B C) := by
   have hAabSub : Aab ⊆ A := by
-    exact 𝓀.trans hA
+    exact Finset.subset_union_left.trans hA
   have hAacSub : Aac ⊆ A := by
-    exact 𝓈.trans hA
+    exact Finset.subset_union_right.trans hA
   have hABBound := Ζbz
     G.ab A B Aab Bab hAabSub hB hAB
   have hACBound := Ζbz
     G.ac A C Aac Cac hAacSub hC hAC
-  have hCardA := 𝒥 hA
-  rw [𝒵 hADisj] at hCardA
-  have hCardB := 𝒥 hB
-  have hCardC := 𝒥 hC
+  have hCardA := Finset.card_le_card hA
+  rw [Finset.card_union_of_disjoint hADisj] at hCardA
+  have hCardB := Finset.card_le_card hB
+  have hCardC := Finset.card_le_card hC
   have hPay := Ζjl
     haAB haAC hCardA hCardB hCardC hABBound hACBound
   rw [Ζai
@@ -5298,29 +5319,29 @@ theorem Ζmx
         (Ζd G.ac A C)
         (Ζd G.bc B C) := by
   have hAabSub : Aab ⊆ A := by
-    exact 𝓀.trans hA
+    exact Finset.subset_union_left.trans hA
   have hAacSub : Aac ⊆ A := by
-    exact 𝓈.trans hA
+    exact Finset.subset_union_right.trans hA
   have hBabSub : Bab ⊆ B := by
-    exact 𝓀.trans hB
+    exact Finset.subset_union_left.trans hB
   have hBbcSub : Bbc ⊆ B := by
-    exact 𝓈.trans hB
+    exact Finset.subset_union_right.trans hB
   have hCacSub : Cac ⊆ C := by
-    exact 𝓀.trans hC
+    exact Finset.subset_union_left.trans hC
   have hCbcSub : Cbc ⊆ C := by
-    exact 𝓈.trans hC
+    exact Finset.subset_union_right.trans hC
   have hABBound := Ζbz
     G.ab A B Aab Bab hAabSub hBabSub hAB
   have hACBound := Ζbz
     G.ac A C Aac Cac hAacSub hCacSub hAC
   have hBCBound := Ζbz
     G.bc B C Bbc Cbc hBbcSub hCbcSub hBC
-  have hCardA := 𝒥 hA
-  rw [𝒵 hADisj] at hCardA
-  have hCardB := 𝒥 hB
-  rw [𝒵 hBDisj] at hCardB
-  have hCardC := 𝒥 hC
-  rw [𝒵 hCDisj] at hCardC
+  have hCardA := Finset.card_le_card hA
+  rw [Finset.card_union_of_disjoint hADisj] at hCardA
+  have hCardB := Finset.card_le_card hB
+  rw [Finset.card_union_of_disjoint hBDisj] at hCardB
+  have hCardC := Finset.card_le_card hC
+  rw [Finset.card_union_of_disjoint hCDisj] at hCardC
   have hPay := Ζjc
     haAB haAC hbAB hbBC hcAC hcBC
     hCardA hCardB hCardC hABBound hACBound hBCBound
@@ -5350,94 +5371,94 @@ theorem Ζpe
   let Cbc := C.filter fun c => 0 < Ζf G.bc B c
   have hA : Aab ∪ Aac ⊆ A := by
     intro a ha
-    rcases 𝒢.mp ha with hAB | hAC
-    · exact (𝒜.mp hAB).1
-    · exact (𝒜.mp hAC).1
+    rcases Finset.mem_union.mp ha with hAB | hAC
+    · exact (Finset.mem_filter.mp hAB).1
+    · exact (Finset.mem_filter.mp hAC).1
   have hB : Bab ∪ Bbc ⊆ B := by
     intro b hb
-    rcases 𝒢.mp hb with hAB | hBC
-    · exact (𝒜.mp hAB).1
-    · exact (𝒜.mp hBC).1
+    rcases Finset.mem_union.mp hb with hAB | hBC
+    · exact (Finset.mem_filter.mp hAB).1
+    · exact (Finset.mem_filter.mp hBC).1
   have hC : Cac ∪ Cbc ⊆ C := by
     intro c hc
-    rcases 𝒢.mp hc with hAC | hBC
-    · exact (𝒜.mp hAC).1
-    · exact (𝒜.mp hBC).1
+    rcases Finset.mem_union.mp hc with hAC | hBC
+    · exact (Finset.mem_filter.mp hAC).1
+    · exact (Finset.mem_filter.mp hBC).1
   have hADisj : Disjoint Aab Aac := by
-    apply 𝒤.mpr
+    apply Finset.disjoint_left.mpr
     intro a haAB haAC
-    have ha := (𝒜.mp haAB).1
-    have hAB := (𝒜.mp haAB).2
-    have hAC := (𝒜.mp haAC).2
+    have ha := (Finset.mem_filter.mp haAB).1
+    have hAB := (Finset.mem_filter.mp haAB).2
+    have hAC := (Finset.mem_filter.mp haAC).2
     rcases hPureA a ha with hZero | hZero <;> omega
   have hBDisj : Disjoint Bab Bbc := by
-    apply 𝒤.mpr
+    apply Finset.disjoint_left.mpr
     intro b hbAB hbBC
-    have hb := (𝒜.mp hbAB).1
-    have hAB := (𝒜.mp hbAB).2
-    have hBC := (𝒜.mp hbBC).2
+    have hb := (Finset.mem_filter.mp hbAB).1
+    have hAB := (Finset.mem_filter.mp hbAB).2
+    have hBC := (Finset.mem_filter.mp hbBC).2
     rcases hPureB b hb with hZero | hZero <;> omega
   have hCDisj : Disjoint Cac Cbc := by
-    apply 𝒤.mpr
+    apply Finset.disjoint_left.mpr
     intro c hcAC hcBC
-    have hc := (𝒜.mp hcAC).1
-    have hAC := (𝒜.mp hcAC).2
-    have hBC := (𝒜.mp hcBC).2
+    have hc := (Finset.mem_filter.mp hcAC).1
+    have hAC := (Finset.mem_filter.mp hcAC).2
+    have hBC := (Finset.mem_filter.mp hcBC).2
     rcases hPureC c hc with hZero | hZero <;> omega
   have hAB : ∀ a ∈ A, ∀ b ∈ B,
       (a, b) ∈ G.ab → a ∈ Aab ∧ b ∈ Bab := by
     intro a ha b hb hab
     have hda : 0 < Ζi G.ab B a := by
       unfold Ζi
-      exact 𝒦.mpr
-        ⟨b, 𝒜.mpr ⟨hb, hab⟩⟩
+      exact Finset.card_pos.mpr
+        ⟨b, Finset.mem_filter.mpr ⟨hb, hab⟩⟩
     have hdb : 0 < Ζf G.ab A b := by
       unfold Ζf
-      exact 𝒦.mpr
-        ⟨a, 𝒜.mpr ⟨ha, hab⟩⟩
-    exact ⟨𝒜.mpr ⟨ha, hda⟩,
-      𝒜.mpr ⟨hb, hdb⟩⟩
+      exact Finset.card_pos.mpr
+        ⟨a, Finset.mem_filter.mpr ⟨ha, hab⟩⟩
+    exact ⟨Finset.mem_filter.mpr ⟨ha, hda⟩,
+      Finset.mem_filter.mpr ⟨hb, hdb⟩⟩
   have hAC : ∀ a ∈ A, ∀ c ∈ C,
       (a, c) ∈ G.ac → a ∈ Aac ∧ c ∈ Cac := by
     intro a ha c hc hac
     have hda : 0 < Ζi G.ac C a := by
       unfold Ζi
-      exact 𝒦.mpr
-        ⟨c, 𝒜.mpr ⟨hc, hac⟩⟩
+      exact Finset.card_pos.mpr
+        ⟨c, Finset.mem_filter.mpr ⟨hc, hac⟩⟩
     have hdc : 0 < Ζf G.ac A c := by
       unfold Ζf
-      exact 𝒦.mpr
-        ⟨a, 𝒜.mpr ⟨ha, hac⟩⟩
-    exact ⟨𝒜.mpr ⟨ha, hda⟩,
-      𝒜.mpr ⟨hc, hdc⟩⟩
+      exact Finset.card_pos.mpr
+        ⟨a, Finset.mem_filter.mpr ⟨ha, hac⟩⟩
+    exact ⟨Finset.mem_filter.mpr ⟨ha, hda⟩,
+      Finset.mem_filter.mpr ⟨hc, hdc⟩⟩
   have hBC : ∀ b ∈ B, ∀ c ∈ C,
       (b, c) ∈ G.bc → b ∈ Bbc ∧ c ∈ Cbc := by
     intro b hb c hc hbc
     have hdb : 0 < Ζi G.bc C b := by
       unfold Ζi
-      exact 𝒦.mpr
-        ⟨c, 𝒜.mpr ⟨hc, hbc⟩⟩
+      exact Finset.card_pos.mpr
+        ⟨c, Finset.mem_filter.mpr ⟨hc, hbc⟩⟩
     have hdc : 0 < Ζf G.bc B c := by
       unfold Ζf
-      exact 𝒦.mpr
-        ⟨b, 𝒜.mpr ⟨hb, hbc⟩⟩
-    exact ⟨𝒜.mpr ⟨hb, hdb⟩,
-      𝒜.mpr ⟨hc, hdc⟩⟩
+      exact Finset.card_pos.mpr
+        ⟨b, Finset.mem_filter.mpr ⟨hb, hbc⟩⟩
+    exact ⟨Finset.mem_filter.mpr ⟨hb, hdb⟩,
+      Finset.mem_filter.mpr ⟨hc, hdc⟩⟩
   obtain ⟨a, ha, b, hb, hab⟩ := hABedge
   obtain ⟨a', ha', c, hc, hac⟩ := hACedge
   obtain ⟨b', hb', c', hc', hbc⟩ := hBCedge
   have haAB : 0 < Aab.card :=
-    𝒦.mpr ⟨a, (hAB a ha b hb hab).1⟩
+    Finset.card_pos.mpr ⟨a, (hAB a ha b hb hab).1⟩
   have hbAB : 0 < Bab.card :=
-    𝒦.mpr ⟨b, (hAB a ha b hb hab).2⟩
+    Finset.card_pos.mpr ⟨b, (hAB a ha b hb hab).2⟩
   have haAC : 0 < Aac.card :=
-    𝒦.mpr ⟨a', (hAC a' ha' c hc hac).1⟩
+    Finset.card_pos.mpr ⟨a', (hAC a' ha' c hc hac).1⟩
   have hcAC : 0 < Cac.card :=
-    𝒦.mpr ⟨c, (hAC a' ha' c hc hac).2⟩
+    Finset.card_pos.mpr ⟨c, (hAC a' ha' c hc hac).2⟩
   have hbBC : 0 < Bbc.card :=
-    𝒦.mpr ⟨b', (hBC b' hb' c' hc' hbc).1⟩
+    Finset.card_pos.mpr ⟨b', (hBC b' hb' c' hc' hbc).1⟩
   have hcBC : 0 < Cbc.card :=
-    𝒦.mpr ⟨c', (hBC b' hb' c' hc' hbc).2⟩
+    Finset.card_pos.mpr ⟨c', (hBC b' hb' c' hc' hbc).2⟩
   exact Ζmx G
     A B C Aab Aac Bab Bbc Cac Cbc
     hA hADisj hB hBDisj hC hCDisj
@@ -5459,38 +5480,38 @@ theorem Ζgj
   let Aac := A.filter fun a => 0 < Ζi G.ac C a
   have hA : Aab ∪ Aac ⊆ A := by
     intro a ha
-    rcases 𝒢.mp ha with hAB | hAC
-    · exact (𝒜.mp hAB).1
-    · exact (𝒜.mp hAC).1
+    rcases Finset.mem_union.mp ha with hAB | hAC
+    · exact (Finset.mem_filter.mp hAB).1
+    · exact (Finset.mem_filter.mp hAC).1
   have hADisj : Disjoint Aab Aac := by
-    apply 𝒤.mpr
+    apply Finset.disjoint_left.mpr
     intro a haAB haAC
-    have ha := (𝒜.mp haAB).1
-    have hAB := (𝒜.mp haAB).2
-    have hAC := (𝒜.mp haAC).2
+    have ha := (Finset.mem_filter.mp haAB).1
+    have hAB := (Finset.mem_filter.mp haAB).2
+    have hAC := (Finset.mem_filter.mp haAC).2
     rcases hPureA a ha with hZero | hZero <;> omega
   have hAB : ∀ a ∈ A, ∀ b ∈ B,
       (a, b) ∈ G.ab → a ∈ Aab ∧ b ∈ B := by
     intro a ha b hb hab
     have hda : 0 < Ζi G.ab B a := by
       unfold Ζi
-      exact 𝒦.mpr
-        ⟨b, 𝒜.mpr ⟨hb, hab⟩⟩
-    exact ⟨𝒜.mpr ⟨ha, hda⟩, hb⟩
+      exact Finset.card_pos.mpr
+        ⟨b, Finset.mem_filter.mpr ⟨hb, hab⟩⟩
+    exact ⟨Finset.mem_filter.mpr ⟨ha, hda⟩, hb⟩
   have hAC : ∀ a ∈ A, ∀ c ∈ C,
       (a, c) ∈ G.ac → a ∈ Aac ∧ c ∈ C := by
     intro a ha c hc hac
     have hda : 0 < Ζi G.ac C a := by
       unfold Ζi
-      exact 𝒦.mpr
-        ⟨c, 𝒜.mpr ⟨hc, hac⟩⟩
-    exact ⟨𝒜.mpr ⟨ha, hda⟩, hc⟩
+      exact Finset.card_pos.mpr
+        ⟨c, Finset.mem_filter.mpr ⟨hc, hac⟩⟩
+    exact ⟨Finset.mem_filter.mpr ⟨ha, hda⟩, hc⟩
   obtain ⟨a, ha, b, hb, hab⟩ := hABedge
   obtain ⟨a', ha', c, hc, hac⟩ := hACedge
   have haAB : 0 < Aab.card :=
-    𝒦.mpr ⟨a, (hAB a ha b hb hab).1⟩
+    Finset.card_pos.mpr ⟨a, (hAB a ha b hb hab).1⟩
   have haAC : 0 < Aac.card :=
-    𝒦.mpr ⟨a', (hAC a' ha' c hc hac).1⟩
+    Finset.card_pos.mpr ⟨a', (hAC a' ha' c hc hac).1⟩
   exact Ζnq G
     A B C Aab Aac B C hA hADisj subset_rfl subset_rfl
     hAB hAC hBC haAB haAC
@@ -5864,10 +5885,10 @@ theorem Ζnm
     (hSub : A' ⊆ A) (y : β) :
     Ζf G A' y ≤ Ζf G A y := by
   unfold Ζf
-  apply 𝒥
+  apply Finset.card_le_card
   intro x hx
-  obtain ⟨hxA, hxy⟩ := 𝒜.mp hx
-  exact 𝒜.mpr ⟨hSub hxA, hxy⟩
+  obtain ⟨hxA, hxy⟩ := Finset.mem_filter.mp hx
+  exact Finset.mem_filter.mpr ⟨hSub hxA, hxy⟩
 theorem Ζdm
     (G : Ζs α)
     {A' A : Finset α} (B C : Finset α)
@@ -5904,41 +5925,41 @@ theorem Ζch
   have hLeft :
       (∑ x ∈ A, Ζl (Ζi G B x)) =
         ∑ x ∈ A.erase v, Ζl (Ζi G B x) := by
-    have hSum := 𝓁 A
+    have hSum := Finset.sum_erase_add A
       (fun x => Ζl (Ζi G B x)) hv
     rw [hLeftPhi, add_zero] at hSum
     exact hSum.symm
   have hNoOther (z : β) (hz : z ∈ B.erase y) :
       (v, z) ∉ G := by
     intro hEdgeZ
-    have hzB : z ∈ B := (𝒡.mp hz).2
+    have hzB : z ∈ B := (Finset.mem_erase.mp hz).2
     have hzFilter : z ∈ B.filter (fun t => (v, t) ∈ G) :=
-      𝒜.mpr ⟨hzB, hEdgeZ⟩
+      Finset.mem_filter.mpr ⟨hzB, hEdgeZ⟩
     rw [hNbr] at hzFilter
-    exact (𝒡.mp hz).1 (𝒝.mp hzFilter)
+    exact (Finset.mem_erase.mp hz).1 (Finset.mem_singleton.mp hzFilter)
   have hRightOther (z : β) (hz : z ∈ B.erase y) :
       Ζf G A z =
         Ζf G (A.erase v) z := by
     unfold Ζf
-    rw [𝓱]
+    rw [Finset.filter_erase]
     have hvNot : v ∉ A.filter (fun x => (x, z) ∈ G) := by
       simp [hNoOther z hz]
-    simp [𝔌 hvNot]
+    simp [Finset.erase_eq_of_notMem hvNot]
   have hRight :
       (∑ z ∈ B, Ζl (Ζf G A z)) =
         (∑ z ∈ B, Ζl
           (Ζf G (A.erase v) z)) +
           (Ζl (Ζf G A y) -
             Ζl (Ζf G (A.erase v) y)) := by
-    have hSumA := 𝓁 B
+    have hSumA := Finset.sum_erase_add B
       (fun z => Ζl (Ζf G A z)) hy
-    have hSumErase := 𝓁 B
+    have hSumErase := Finset.sum_erase_add B
       (fun z => Ζl (Ζf G (A.erase v) z)) hy
     have hOther :
         (∑ z ∈ B.erase y, Ζl (Ζf G A z)) =
           ∑ z ∈ B.erase y,
             Ζl (Ζf G (A.erase v) z) := by
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro z hz
       rw [hRightOther z hz]
     rw [← hSumA, ← hSumErase]
@@ -5958,12 +5979,12 @@ theorem Ζbw
     have hyFilter : y ∈ B.filter (fun z => (v, z) ∈ G) := by
       rw [hNbr]
       simp
-    exact (𝒜.mp hyFilter).2
+    exact (Finset.mem_filter.mp hyFilter).2
   have hvFilter : v ∈ A.filter (fun x => (x, y) ∈ G) :=
-    𝒜.mpr ⟨hv, hEdge⟩
+    Finset.mem_filter.mpr ⟨hv, hEdge⟩
   unfold Ζf
-  rw [𝓱]
-  exact (𝒩 hvFilter).symm
+  rw [Finset.filter_erase]
+  exact (Finset.card_erase_add_one hvFilter).symm
 theorem Ζld
     (GAB : Finset (α × β)) (GAC : Finset (α × β))
     (A : Finset α) (B C : Finset β)
@@ -5980,12 +6001,14 @@ theorem Ζld
   let a := (A.erase v).card
   let d₁ := Ζf GAB (A.erase v) y
   let d₂ := Ζf GAC (A.erase v) z
-  have hd₁ : d₁ ≤ a := 𝓑 (A.erase v) (fun x => (x, y) ∈ GAB)
-  have hd₂ : d₂ ≤ a := 𝓑 (A.erase v) (fun x => (x, z) ∈ GAC)
+  have hd₁ : d₁ ≤ a :=
+    Finset.card_filter_le (A.erase v) (fun x => (x, y) ∈ GAB)
+  have hd₂ : d₂ ≤ a :=
+    Finset.card_filter_le (A.erase v) (fun x => (x, z) ∈ GAC)
   have hNum := Ζmk
     a d₁ d₂ hd₁ hd₂
   have hCard : A.card = a + 1 := by
-    have h := 𝒩 hv
+    have h := Finset.card_erase_add_one hv
     omega
   have hAB := Ζch
     GAB A B v y hv hy hNbrAB
@@ -6009,11 +6032,11 @@ theorem Ζfw
   by_contra hNot
   have hTwo : 1 < Ζf G₂ (A.erase v) z := by omega
   obtain ⟨x₁, hx₁, x₂, hx₂, hNe⟩ :=
-    𝓙.mp hTwo
-  have hx₁A : x₁ ∈ A.erase v := (𝒜.mp hx₁).1
-  have hx₂A : x₂ ∈ A.erase v := (𝒜.mp hx₂).1
-  have hx₁G : (x₁, z) ∈ G₂ := (𝒜.mp hx₁).2
-  have hx₂G : (x₂, z) ∈ G₂ := (𝒜.mp hx₂).2
+    Finset.one_lt_card.mp hTwo
+  have hx₁A : x₁ ∈ A.erase v := (Finset.mem_filter.mp hx₁).1
+  have hx₂A : x₂ ∈ A.erase v := (Finset.mem_filter.mp hx₂).1
+  have hx₁G : (x₁, z) ∈ G₂ := (Finset.mem_filter.mp hx₁).2
+  have hx₂G : (x₂, z) ∈ G₂ := (Finset.mem_filter.mp hx₂).2
   have hEq : (Sum.inl x₁ : Sum α β) = Sum.inl x₂ :=
     Ζdq G₁ (A.erase v) B
       hPositive hx₁A hx₂A
@@ -6033,11 +6056,11 @@ theorem Ζqa
   have hLow : ∀ x ∈ A.erase v, (x, z) ∈ G.ac →
       Ζi G.ab B x ≤ 1 := by
     intro x hx hzEdge
-    have hxA : x ∈ A := (𝒡.mp hx).2
+    have hxA : x ∈ A := (Finset.mem_erase.mp hx).2
     have hACpos : 0 < Ζi G.ac C x := by
       unfold Ζi
-      exact 𝒦.mpr
-        ⟨z, 𝒜.mpr ⟨hz, hzEdge⟩⟩
+      exact Finset.card_pos.mpr
+        ⟨z, Finset.mem_filter.mpr ⟨hz, hzEdge⟩⟩
     exact Ζfo hMixed hxA hACpos
   have hDegLe := Ζfw
     G.ab G.ac A B v z hPositiveOld hLow
@@ -6062,14 +6085,15 @@ theorem Ζqb
   have hLow : ∀ x ∈ A.erase v, (x, y) ∈ G.ab →
       Ζi G.ac C x ≤ 1 := by
     intro x hx hyEdge
-    have hxA : x ∈ A := (𝒡.mp hx).2
+    have hxA : x ∈ A := (Finset.mem_erase.mp hx).2
     have hABpos : 0 < Ζi G.ab B x := by
       unfold Ζi
-      exact 𝒦.mpr
-        ⟨y, 𝒜.mpr ⟨hy, hyEdge⟩⟩
+      exact Finset.card_pos.mpr
+        ⟨y, Finset.mem_filter.mpr ⟨hy, hyEdge⟩⟩
     by_cases hACzero : Ζi G.ac C x = 0
     · omega
-    · have hACpos : 0 < Ζi G.ac C x := 𝒬 hACzero
+    · have hACpos : 0 < Ζi G.ac C x :=
+        Nat.pos_of_ne_zero hACzero
       exact (hMixed.1 x hxA hABpos hACpos).2.le
   have hDegLe := Ζfw
     G.ac G.ab A C v y hPositiveOld hLow
@@ -6111,7 +6135,7 @@ theorem Ζsy
   let pAC₀ := Ζd G.ac (A.erase v) C
   have hMixedOld : Ζz G (A.erase v) B C :=
     Ζdm G B C
-      (𝓊 v A) hMixed
+      (Finset.erase_subset v A) hMixed
   have hInc : pAB + pAC ≤ pAB₀ + pAC₀ + (hA - hA₀) :=
     Ζld
       G.ab G.ac A B C v y z hv hy hz hNbrAB hNbrAC
@@ -6184,18 +6208,18 @@ theorem Ζft
         (Ζd G.ac A C)
         (Ζd G.bc B C) := by
   obtain ⟨hABOne, hACOne⟩ := hMixed.1 v hv hAB hAC
-  obtain ⟨y, hNbrAB⟩ := 𝒹.mp hABOne
-  obtain ⟨z, hNbrAC⟩ := 𝒹.mp hACOne
+  obtain ⟨y, hNbrAB⟩ := Finset.card_eq_one.mp hABOne
+  obtain ⟨z, hNbrAC⟩ := Finset.card_eq_one.mp hACOne
   have hy : y ∈ B := by
     have hyFilter : y ∈ B.filter (fun t => (v, t) ∈ G.ab) := by
       rw [hNbrAB]
       simp
-    exact (𝒜.mp hyFilter).1
+    exact (Finset.mem_filter.mp hyFilter).1
   have hz : z ∈ C := by
     have hzFilter : z ∈ C.filter (fun t => (v, t) ∈ G.ac) := by
       rw [hNbrAC]
       simp
-    exact (𝒜.mp hzFilter).1
+    exact (Finset.mem_filter.mp hzFilter).1
   exact Ζsy G A B C v y z
     hv hy hz hMixed hNbrAB hNbrAC hOld
 end JSP523.Rank3
@@ -6212,14 +6236,14 @@ private theorem Ζsg
       0 < Ζi G.ac C a := by
   simp only [not_forall, not_or] at hNot
   obtain ⟨a, ha, hAB, hAC⟩ := hNot
-  exact ⟨a, ha, 𝒬 hAB, 𝒬 hAC⟩
+  exact ⟨a, ha, Nat.pos_of_ne_zero hAB, Nat.pos_of_ne_zero hAC⟩
 private theorem Ζsh :
     ∀ n : ℕ, ∀ (G : Ζs α) (A B C : Finset α),
       A.card + B.card + C.card ≤ n →
       Ζz G A B C →
       Ζbm G A B C := by
   intro n
-  induction n using 𝓯 with
+  induction n using Nat.strong_induction_on with
   | h n ih =>
     intro G A B C hSize hMixed
     by_cases hPureA : ∀ a ∈ A,
@@ -6245,17 +6269,17 @@ private theorem Ζsh :
           have hFirstAB : 0 < Ζi G'.ab B c := by
             change 0 < Ζi (Ζbn G.bc) B c
             rw [Ζcl]
-            exact 𝒬 hBC
+            exact Nat.pos_of_ne_zero hBC
           have hFirstAC : 0 < Ζi G'.ac A c := by
             change 0 < Ζi (Ζbn G.ac) A c
             rw [Ζcl]
-            exact 𝒬 hAC
+            exact Nat.pos_of_ne_zero hAC
           have hMixedOld : Ζz G'
               (C.erase c) B A :=
             Ζdm G' B A
-              (𝓊 c C) hMixed'
+              (Finset.erase_subset c C) hMixed'
           have hLess : (C.erase c).card + B.card + A.card < n := by
-            have hCard := 𝒩 hc
+            have hCard := Finset.card_erase_add_one hc
             omega
           have hOld : Ζbm G' (C.erase c) B A :=
             ih _ hLess G' (C.erase c) B A le_rfl hMixedOld
@@ -6270,17 +6294,18 @@ private theorem Ζsh :
         let G' := Ζhz G
         have hMixed' : Ζz G' B C A :=
           Ζfi G A B C hMixed
-        have hFirstAB : 0 < Ζi G'.ab C b := 𝒬 hBC
+        have hFirstAB : 0 < Ζi G'.ab C b :=
+          Nat.pos_of_ne_zero hBC
         have hFirstAC : 0 < Ζi G'.ac A b := by
           change 0 < Ζi (Ζbn G.ab) A b
           rw [Ζcl]
-          exact 𝒬 hAB
+          exact Nat.pos_of_ne_zero hAB
         have hMixedOld : Ζz G'
             (B.erase b) C A :=
           Ζdm G' C A
-            (𝓊 b B) hMixed'
+            (Finset.erase_subset b B) hMixed'
         have hLess : (B.erase b).card + C.card + A.card < n := by
-          have hCard := 𝒩 hb
+          have hCard := Finset.card_erase_add_one hb
           omega
         have hOld : Ζbm G' (B.erase b) C A :=
           ih _ hLess G' (B.erase b) C A le_rfl hMixedOld
@@ -6292,9 +6317,9 @@ private theorem Ζsh :
         Ζsg G A B C hPureA
       have hMixedOld : Ζz G (A.erase a) B C :=
         Ζdm G B C
-          (𝓊 a A) hMixed
+          (Finset.erase_subset a A) hMixed
       have hLess : (A.erase a).card + B.card + C.card < n := by
-        have hCard := 𝒩 ha
+        have hCard := Finset.card_erase_add_one ha
         omega
       have hOld : Ζbm G (A.erase a) B C :=
         ih _ hLess G (A.erase a) B C le_rfl hMixedOld
@@ -6350,12 +6375,12 @@ theorem Ζap
   have hEdgeEq : ({b, c} : Edge α) ∪ {x} =
       ({b, c, x} : Edge α) := by
     ext w
-    simp only [𝒢, 𝒞, 𝒝]
+    simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
     tauto
-  simp only [Ζcd, 𝒡,
-    Ζb, 𝒜]
+  simp only [Ζcd, Finset.mem_erase,
+    Ζb, Finset.mem_filter]
   rw [hEdgeEq]
-  simp only [𝒞, 𝒝]
+  simp only [Finset.mem_insert, Finset.mem_singleton]
   tauto
 theorem Ζbd
     (H : Family α) (V : Edge α) (a b c : α) :
@@ -6365,12 +6390,12 @@ theorem Ζbd
   have hEdgeEq : ({a, c} : Edge α) ∪ {y} =
       ({a, c, y} : Edge α) := by
     ext w
-    simp only [𝒢, 𝒞, 𝒝]
+    simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
     tauto
-  simp only [Ζbi, 𝒡,
-    Ζb, 𝒜]
+  simp only [Ζbi, Finset.mem_erase,
+    Ζb, Finset.mem_filter]
   rw [hEdgeEq]
-  simp only [𝒞, 𝒝]
+  simp only [Finset.mem_insert, Finset.mem_singleton]
   tauto
 theorem Ζcg
     (H : Family α) (V : Edge α) (a b c : α) :
@@ -6380,12 +6405,12 @@ theorem Ζcg
   have hEdgeEq : ({a, b} : Edge α) ∪ {z} =
       ({a, b, z} : Edge α) := by
     ext w
-    simp only [𝒢, 𝒞, 𝒝]
+    simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
     tauto
-  simp only [Ζdf, 𝒡,
-    Ζb, 𝒜]
+  simp only [Ζdf, Finset.mem_erase,
+    Ζb, Finset.mem_filter]
   rw [hEdgeEq]
-  simp only [𝒞, 𝒝]
+  simp only [Finset.mem_insert, Finset.mem_singleton]
   tauto
 def Ζj
     (H : Family α) (V : Edge α) (a b c : α) :
@@ -6405,39 +6430,39 @@ theorem Ζcc
       x ∈ Ζn H V a b c ∧
       y ∈ Ζu H V a b c ∧
       ({c, x, y} : Edge α) ∈ H := by
-  simp only [Ζj, 𝒜]
+  simp only [Ζj, Finset.mem_filter]
   constructor
   · rintro ⟨hxy, hEdge⟩
-    exact ⟨(𝒽.mp hxy).1,
-      (𝒽.mp hxy).2, hEdge⟩
+    exact ⟨(Finset.mem_product.mp hxy).1,
+      (Finset.mem_product.mp hxy).2, hEdge⟩
   · rintro ⟨hx, hy, hEdge⟩
-    exact ⟨𝒽.mpr ⟨hx, hy⟩, hEdge⟩
+    exact ⟨Finset.mem_product.mpr ⟨hx, hy⟩, hEdge⟩
 theorem Ζcy
     {H : Family α} {V : Edge α} {a b c x z : α} :
     (x, z) ∈ (Ζj H V a b c).ac ↔
       x ∈ Ζn H V a b c ∧
       z ∈ Ζae H V a b c ∧
       ({b, x, z} : Edge α) ∈ H := by
-  simp only [Ζj, 𝒜]
+  simp only [Ζj, Finset.mem_filter]
   constructor
   · rintro ⟨hxz, hEdge⟩
-    exact ⟨(𝒽.mp hxz).1,
-      (𝒽.mp hxz).2, hEdge⟩
+    exact ⟨(Finset.mem_product.mp hxz).1,
+      (Finset.mem_product.mp hxz).2, hEdge⟩
   · rintro ⟨hx, hz, hEdge⟩
-    exact ⟨𝒽.mpr ⟨hx, hz⟩, hEdge⟩
+    exact ⟨Finset.mem_product.mpr ⟨hx, hz⟩, hEdge⟩
 theorem Ζhq
     {H : Family α} {V : Edge α} {a b c y z : α} :
     (y, z) ∈ (Ζj H V a b c).bc ↔
       y ∈ Ζu H V a b c ∧
       z ∈ Ζae H V a b c ∧
       ({a, y, z} : Edge α) ∈ H := by
-  simp only [Ζj, 𝒜]
+  simp only [Ζj, Finset.mem_filter]
   constructor
   · rintro ⟨hyz, hEdge⟩
-    exact ⟨(𝒽.mp hyz).1,
-      (𝒽.mp hyz).2, hEdge⟩
+    exact ⟨(Finset.mem_product.mp hyz).1,
+      (Finset.mem_product.mp hyz).2, hEdge⟩
   · rintro ⟨hy, hz, hEdge⟩
-    exact ⟨𝒽.mpr ⟨hy, hz⟩, hEdge⟩
+    exact ⟨Finset.mem_product.mpr ⟨hy, hz⟩, hEdge⟩
 theorem Ζia
     {H : Family α} {u v s t y z : α}
     (hH : Admissible H)
@@ -6454,9 +6479,9 @@ theorem Ζia
     y = z := by
   by_contra hyz
   have hpq : Disjoint ({s, y} : Edge α) ({t, z} : Edge α) := by
-    apply 𝒤.mpr
+    apply Finset.disjoint_left.mpr
     intro w hwP hwQ
-    simp only [𝒞, 𝒝] at hwP hwQ
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hwP hwQ
     rcases hwP with rfl | rfl <;> rcases hwQ with rfl | rfl
     · exact hst rfl
     · exact hzs rfl
@@ -6464,16 +6489,16 @@ theorem Ζia
     · exact hyz rfl
   have huP : u ∉ ({s, y} : Edge α) := by
     intro h
-    exact huOut (by simp only [𝒞, 𝒝] at *; tauto)
+    exact huOut (by simp only [Finset.mem_insert, Finset.mem_singleton] at *; tauto)
   have hvP : v ∉ ({s, y} : Edge α) := by
     intro h
-    exact hvOut (by simp only [𝒞, 𝒝] at *; tauto)
+    exact hvOut (by simp only [Finset.mem_insert, Finset.mem_singleton] at *; tauto)
   have huQ : u ∉ ({t, z} : Edge α) := by
     intro h
-    exact huOut (by simp only [𝒞, 𝒝] at *; tauto)
+    exact huOut (by simp only [Finset.mem_insert, Finset.mem_singleton] at *; tauto)
   have hvQ : v ∉ ({t, z} : Edge α) := by
     intro h
-    exact hvOut (by simp only [𝒞, 𝒝] at *; tauto)
+    exact hvOut (by simp only [Finset.mem_insert, Finset.mem_singleton] at *; tauto)
   exact Ζkn hH huv hpq
     (by simp) (by simp) huP hvP huQ hvQ
     hsyu hsyv htzu htzv
@@ -6487,7 +6512,7 @@ private theorem Ζce
   subst y
   have hCard := hUniform hEdge
   have hEq : ({s, x, x} : Edge α) = ({s, x} : Edge α) := by simp
-  rw [hEq, 𝒧 hsx] at hCard
+  rw [hEq, Finset.card_pair hsx] at hCard
   omega
 theorem Ζjt
     {H : Family α} {V : Edge α} {a b c x y z : α}
@@ -6513,28 +6538,28 @@ theorem Ζjt
     have hEq : ({c, y} : Edge α) ∪ {a} =
         ({a, c, y} : Edge α) := by
       ext w
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact hEq.symm ▸ hACY
   have hCY_X : ({c, y} : Edge α) ∪ {x} ∈ H := by
     have hEq : ({c, y} : Edge α) ∪ {x} =
         ({c, x, y} : Edge α) := by
       ext w
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact hEq.symm ▸ hCXY
   have hBZ_A : ({b, z} : Edge α) ∪ {a} ∈ H := by
     have hEq : ({b, z} : Edge α) ∪ {a} =
         ({a, b, z} : Edge α) := by
       ext w
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact hEq.symm ▸ hABZ
   have hBZ_X : ({b, z} : Edge α) ∪ {x} ∈ H := by
     have hEq : ({b, z} : Edge α) ∪ {x} =
         ({b, x, z} : Edge α) := by
       ext w
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact hEq.symm ▸ hBXZ
   exact Ζia hH (Ne.symm hxa)
@@ -6559,28 +6584,28 @@ theorem Ζtw
   let C := Ζae H V a b c
   change 0 < (B.filter fun y => (x, y) ∈ G.ab).card at hABpos
   change 0 < (C.filter fun z => (x, z) ∈ G.ac).card at hACpos
-  obtain ⟨y, hy⟩ := 𝒦.mp hABpos
-  obtain ⟨z, hz⟩ := 𝒦.mp hACpos
-  have hAB : (x, y) ∈ G.ab := (𝒜.mp hy).2
-  have hAC : (x, z) ∈ G.ac := (𝒜.mp hz).2
+  obtain ⟨y, hy⟩ := Finset.card_pos.mp hABpos
+  obtain ⟨z, hz⟩ := Finset.card_pos.mp hACpos
+  have hAB : (x, y) ∈ G.ab := (Finset.mem_filter.mp hy).2
+  have hAC : (x, z) ∈ G.ac := (Finset.mem_filter.mp hz).2
   have hABsub : B.filter (fun y' => (x, y') ∈ G.ab) ⊆
       ({z} : Edge α) := by
     intro y' hy'
-    have hAB' : (x, y') ∈ G.ab := (𝒜.mp hy').2
+    have hAB' : (x, y') ∈ G.ab := (Finset.mem_filter.mp hy').2
     have hy'z := Ζjt
       hH hUniform hab hac hbc hAB' hAC
-    exact 𝒝.mpr hy'z
+    exact Finset.mem_singleton.mpr hy'z
   have hACsub : C.filter (fun z' => (x, z') ∈ G.ac) ⊆
       ({y} : Edge α) := by
     intro z' hz'
-    have hAC' : (x, z') ∈ G.ac := (𝒜.mp hz').2
+    have hAC' : (x, z') ∈ G.ac := (Finset.mem_filter.mp hz').2
     have hyz' := Ζjt
       hH hUniform hab hac hbc hAB hAC'
-    exact 𝒝.mpr hyz'.symm
+    exact Finset.mem_singleton.mpr hyz'.symm
   have hABle : (B.filter fun y' => (x, y') ∈ G.ab).card ≤ 1 :=
-    (𝒥 hABsub).trans (by simp)
+    (Finset.card_le_card hABsub).trans (by simp)
   have hACle : (C.filter fun z' => (x, z') ∈ G.ac).card ≤ 1 :=
-    (𝒥 hACsub).trans (by simp)
+    (Finset.card_le_card hACsub).trans (by simp)
   change (B.filter fun y' => (x, y') ∈ G.ab).card = 1 ∧
     (C.filter fun z' => (x, z') ∈ G.ac).card = 1
   constructor <;> omega
@@ -6608,28 +6633,28 @@ theorem Ζqt
     have hEq : ({a, z} : Edge α) ∪ {b} =
         ({a, b, z} : Edge α) := by
       ext w
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact hEq.symm ▸ hABZ
   have hAZ_Y : ({a, z} : Edge α) ∪ {y} ∈ H := by
     have hEq : ({a, z} : Edge α) ∪ {y} =
         ({a, y, z} : Edge α) := by
       ext w
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact hEq.symm ▸ hAYZ
   have hCX_B : ({c, x} : Edge α) ∪ {b} ∈ H := by
     have hEq : ({c, x} : Edge α) ∪ {b} =
         ({b, c, x} : Edge α) := by
       ext w
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact hEq.symm ▸ hBCX
   have hCX_Y : ({c, x} : Edge α) ∪ {y} ∈ H := by
     have hEq : ({c, x} : Edge α) ∪ {y} =
         ({c, x, y} : Edge α) := by
       ext w
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact hEq.symm ▸ hCXY
   exact Ζia hH (Ne.symm hyb)
@@ -6659,28 +6684,28 @@ theorem Ζqu
     have hEq : ({b, x} : Edge α) ∪ {c} =
         ({b, c, x} : Edge α) := by
       ext w
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact hEq.symm ▸ hBCX
   have hBX_Z : ({b, x} : Edge α) ∪ {z} ∈ H := by
     have hEq : ({b, x} : Edge α) ∪ {z} =
         ({b, x, z} : Edge α) := by
       ext w
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact hEq.symm ▸ hBXZ
   have hAY_C : ({a, y} : Edge α) ∪ {c} ∈ H := by
     have hEq : ({a, y} : Edge α) ∪ {c} =
         ({a, c, y} : Edge α) := by
       ext w
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact hEq.symm ▸ hACY
   have hAY_Z : ({a, y} : Edge α) ∪ {z} ∈ H := by
     have hEq : ({a, y} : Edge α) ∪ {z} =
         ({a, y, z} : Edge α) := by
       ext w
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact hEq.symm ▸ hAYZ
   exact Ζia hH (Ne.symm hzc)
@@ -6695,24 +6720,24 @@ private theorem Ζiw
       Ζi G₂ C x = 1 := by
   change 0 < (B.filter fun y => (x, y) ∈ G₁).card at h₁
   change 0 < (C.filter fun z => (x, z) ∈ G₂).card at h₂
-  obtain ⟨y, hy⟩ := 𝒦.mp h₁
-  obtain ⟨z, hz⟩ := 𝒦.mp h₂
-  have hEdge₁ : (x, y) ∈ G₁ := (𝒜.mp hy).2
-  have hEdge₂ : (x, z) ∈ G₂ := (𝒜.mp hz).2
+  obtain ⟨y, hy⟩ := Finset.card_pos.mp h₁
+  obtain ⟨z, hz⟩ := Finset.card_pos.mp h₂
+  have hEdge₁ : (x, y) ∈ G₁ := (Finset.mem_filter.mp hy).2
+  have hEdge₂ : (x, z) ∈ G₂ := (Finset.mem_filter.mp hz).2
   have hSub₁ : B.filter (fun y' => (x, y') ∈ G₁) ⊆
       ({z} : Edge α) := by
     intro y' hy'
-    exact 𝒝.mpr
-      (hCross y' z (𝒜.mp hy').2 hEdge₂)
+    exact Finset.mem_singleton.mpr
+      (hCross y' z (Finset.mem_filter.mp hy').2 hEdge₂)
   have hSub₂ : C.filter (fun z' => (x, z') ∈ G₂) ⊆
       ({y} : Edge α) := by
     intro z' hz'
-    exact 𝒝.mpr
-      (hCross y z' hEdge₁ (𝒜.mp hz').2).symm
+    exact Finset.mem_singleton.mpr
+      (hCross y z' hEdge₁ (Finset.mem_filter.mp hz').2).symm
   have hLe₁ : (B.filter fun y' => (x, y') ∈ G₁).card ≤ 1 :=
-    (𝒥 hSub₁).trans (by simp)
+    (Finset.card_le_card hSub₁).trans (by simp)
   have hLe₂ : (C.filter fun z' => (x, z') ∈ G₂).card ≤ 1 :=
-    (𝒥 hSub₂).trans (by simp)
+    (Finset.card_le_card hSub₂).trans (by simp)
   change (B.filter fun y' => (x, y') ∈ G₁).card = 1 ∧
     (C.filter fun z' => (x, z') ∈ G₂).card = 1
   constructor <;> omega
@@ -6830,18 +6855,18 @@ theorem Ζrv
   obtain ⟨_, _, hxb, hxc, hBCX⟩ := Ζcd.mp hxA
   have hbV : b ∈ V := hground _ hE (by simp)
   have hbRoot : b ∈ Ζm H V c a x := by
-    apply 𝒜.mpr
+    apply Finset.mem_filter.mpr
     refine ⟨hbV, hbc, Ne.symm hab, Ne.symm hxb, ?_, ?_⟩
     · have hEq : ({a, b} : Edge α) ∪ {c} =
           ({a, b, c} : Edge α) := by
         ext w
-        simp only [𝒢, 𝒞, 𝒝]
+        simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
         tauto
       exact hEq.symm ▸ hE
     · have hEq : ({x, b} : Edge α) ∪ {c} =
           ({b, c, x} : Edge α) := by
         ext w
-        simp only [𝒢, 𝒞, 𝒝]
+        simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
         tauto
       exact hEq.symm ▸ hBCX
   ext t
@@ -6849,50 +6874,54 @@ theorem Ζrv
   · intro htRoot
     by_cases htb : t = b
     · subst t
-      exact 𝓮 b _
+      exact Finset.mem_insert_self b _
     · obtain ⟨htV, htc, hta, htx, hACT, hXCT⟩ :=
-        𝒜.mp htRoot
+        Finset.mem_filter.mp htRoot
       have hACY : ({a, c, t} : Edge α) ∈ H := by
         have hEq : ({a, t} : Edge α) ∪ {c} =
             ({a, c, t} : Edge α) := by
           ext w
-          simp only [𝒢, 𝒞, 𝒝]
+          simp only [Finset.mem_union, Finset.mem_insert,
+            Finset.mem_singleton]
           tauto
         exact hEq ▸ hACT
       have hCXT : ({c, x, t} : Edge α) ∈ H := by
         have hEq : ({x, t} : Edge α) ∪ {c} =
             ({c, x, t} : Edge α) := by
           ext w
-          simp only [𝒢, 𝒞, 𝒝]
+          simp only [Finset.mem_union, Finset.mem_insert,
+            Finset.mem_singleton]
           tauto
         exact hEq ▸ hXCT
       have htB : t ∈ Ζu H V a b c :=
         Ζbi.mpr ⟨htV, hta, htb, htc, hACY⟩
       have hAB : (x, t) ∈ (Ζj H V a b c).ab :=
         Ζcc.mpr ⟨hxA, htB, hCXT⟩
-      exact 𝒞.mpr
-        (Or.inr (𝒜.mpr ⟨htB, hAB⟩))
+      exact Finset.mem_insert.mpr
+        (Or.inr (Finset.mem_filter.mpr ⟨htB, hAB⟩))
   · intro ht
-    rcases 𝒞.mp ht with htb | htTail
+    rcases Finset.mem_insert.mp ht with htb | htTail
     · exact htb ▸ hbRoot
-    · obtain ⟨htB, hAB⟩ := 𝒜.mp htTail
+    · obtain ⟨htB, hAB⟩ := Finset.mem_filter.mp htTail
       obtain ⟨htV, hta, _, htc, hACT⟩ := Ζbi.mp htB
       have hCXT : ({c, x, t} : Edge α) ∈ H :=
         (Ζcc.mp hAB).2.2
       have hxt : x ≠ t :=
         Ζce hUniform hCXT hxc.symm
-      apply 𝒜.mpr
+      apply Finset.mem_filter.mpr
       refine ⟨htV, htc, hta, hxt.symm, ?_, ?_⟩
       · have hEq : ({a, t} : Edge α) ∪ {c} =
             ({a, c, t} : Edge α) := by
           ext w
-          simp only [𝒢, 𝒞, 𝒝]
+          simp only [Finset.mem_union, Finset.mem_insert,
+            Finset.mem_singleton]
           tauto
         exact hEq.symm ▸ hACT
       · have hEq : ({x, t} : Edge α) ∪ {c} =
             ({c, x, t} : Edge α) := by
           ext w
-          simp only [𝒢, 𝒞, 𝒝]
+          simp only [Finset.mem_union, Finset.mem_insert,
+            Finset.mem_singleton]
           tauto
         exact hEq.symm ▸ hCXT
 theorem Ζri
@@ -6908,18 +6937,18 @@ theorem Ζri
   obtain ⟨_, hya, _, hyc, hACY⟩ := Ζbi.mp hyB
   have haV : a ∈ V := hground _ hE (by simp)
   have haRoot : a ∈ Ζm H V c b y := by
-    apply 𝒜.mpr
+    apply Finset.mem_filter.mpr
     refine ⟨haV, hac, hab, Ne.symm hya, ?_, ?_⟩
     · have hEq : ({b, a} : Edge α) ∪ {c} =
           ({a, b, c} : Edge α) := by
         ext w
-        simp only [𝒢, 𝒞, 𝒝]
+        simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
         tauto
       exact hEq.symm ▸ hE
     · have hEq : ({y, a} : Edge α) ∪ {c} =
           ({a, c, y} : Edge α) := by
         ext w
-        simp only [𝒢, 𝒞, 𝒝]
+        simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
         tauto
       exact hEq.symm ▸ hACY
   ext t
@@ -6927,50 +6956,54 @@ theorem Ζri
   · intro htRoot
     by_cases hta : t = a
     · subst t
-      exact 𝓮 a _
+      exact Finset.mem_insert_self a _
     · obtain ⟨htV, htc, htb, hty, hBCT, hYCT⟩ :=
-        𝒜.mp htRoot
+        Finset.mem_filter.mp htRoot
       have hBCX : ({b, c, t} : Edge α) ∈ H := by
         have hEq : ({b, t} : Edge α) ∪ {c} =
             ({b, c, t} : Edge α) := by
           ext w
-          simp only [𝒢, 𝒞, 𝒝]
+          simp only [Finset.mem_union, Finset.mem_insert,
+            Finset.mem_singleton]
           tauto
         exact hEq ▸ hBCT
       have hCXT : ({c, t, y} : Edge α) ∈ H := by
         have hEq : ({y, t} : Edge α) ∪ {c} =
             ({c, t, y} : Edge α) := by
           ext w
-          simp only [𝒢, 𝒞, 𝒝]
+          simp only [Finset.mem_union, Finset.mem_insert,
+            Finset.mem_singleton]
           tauto
         exact hEq ▸ hYCT
       have htA : t ∈ Ζn H V a b c :=
         Ζcd.mpr ⟨htV, hta, htb, htc, hBCX⟩
       have hAB : (t, y) ∈ (Ζj H V a b c).ab :=
         Ζcc.mpr ⟨htA, hyB, hCXT⟩
-      exact 𝒞.mpr
-        (Or.inr (𝒜.mpr ⟨htA, hAB⟩))
+      exact Finset.mem_insert.mpr
+        (Or.inr (Finset.mem_filter.mpr ⟨htA, hAB⟩))
   · intro ht
-    rcases 𝒞.mp ht with hta | htTail
+    rcases Finset.mem_insert.mp ht with hta | htTail
     · exact hta ▸ haRoot
-    · obtain ⟨htA, hAB⟩ := 𝒜.mp htTail
+    · obtain ⟨htA, hAB⟩ := Finset.mem_filter.mp htTail
       obtain ⟨htV, _, htb, htc, hBCT⟩ := Ζcd.mp htA
       have hCTY : ({c, t, y} : Edge α) ∈ H :=
         (Ζcc.mp hAB).2.2
       have hty : t ≠ y :=
         Ζce hUniform hCTY (Ne.symm htc)
-      apply 𝒜.mpr
+      apply Finset.mem_filter.mpr
       refine ⟨htV, htc, htb, hty, ?_, ?_⟩
       · have hEq : ({b, t} : Edge α) ∪ {c} =
             ({b, c, t} : Edge α) := by
           ext w
-          simp only [𝒢, 𝒞, 𝒝]
+          simp only [Finset.mem_union, Finset.mem_insert,
+            Finset.mem_singleton]
           tauto
         exact hEq.symm ▸ hBCT
       · have hEq : ({y, t} : Edge α) ∪ {c} =
             ({c, t, y} : Edge α) := by
           ext w
-          simp only [𝒢, 𝒞, 𝒝]
+          simp only [Finset.mem_union, Finset.mem_insert,
+            Finset.mem_singleton]
           tauto
         exact hEq.symm ▸ hCTY
 theorem Ζnn
@@ -6989,10 +7022,10 @@ theorem Ζnn
       (Ζu H V a b c).filter
         (fun y => (x, y) ∈ (Ζj H V a b c).ab) := by
     intro hb
-    have hbPart := (𝒜.mp hb).1
+    have hbPart := (Finset.mem_filter.mp hb).1
     obtain ⟨_, _, hbb, _, _⟩ := Ζbi.mp hbPart
     exact hbb rfl
-  rw [𝒸 hbNot]
+  rw [Finset.card_insert_of_notMem hbNot]
   rfl
 theorem Ζmy
     {H : Family α} {V : Edge α} {a b c y : α}
@@ -7010,10 +7043,10 @@ theorem Ζmy
       (Ζn H V a b c).filter
         (fun x => (x, y) ∈ (Ζj H V a b c).ab) := by
     intro ha
-    have haPart := (𝒜.mp ha).1
+    have haPart := (Finset.mem_filter.mp ha).1
     obtain ⟨_, haa, _, _, _⟩ := Ζcd.mp haPart
     exact haa rfl
-  rw [𝒸 haNot]
+  rw [Finset.card_insert_of_notMem haNot]
   rfl
 theorem Ζix
     (H : Family α) (V : Edge α) (a b c : α) :
@@ -7022,7 +7055,7 @@ theorem Ζix
   change (Ζb H V ({c, b} : Edge α)).erase a = _
   have hPair : ({c, b} : Edge α) = ({b, c} : Edge α) := by
     ext w
-    simp only [𝒞, 𝒝]
+    simp only [Finset.mem_insert, Finset.mem_singleton]
     tauto
   rw [hPair]
   exact (Ζap H V a b c).symm
@@ -7033,7 +7066,7 @@ theorem Ζim
   change (Ζb H V ({c, a} : Edge α)).erase b = _
   have hPair : ({c, a} : Edge α) = ({a, c} : Edge α) := by
     ext w
-    simp only [𝒞, 𝒝]
+    simp only [Finset.mem_insert, Finset.mem_singleton]
     tauto
   rw [hPair]
   exact (Ζbd H V a b c).symm
@@ -7046,16 +7079,16 @@ theorem Ζqc
       (Ζn H V a b c).card + 1 := by
   have haV : a ∈ V := hground _ hE (by simp)
   have haRoot : a ∈ Ζk H V c b := by
-    apply 𝒜.mpr
+    apply Finset.mem_filter.mpr
     refine ⟨haV, ?_, ?_⟩
     · simp [hac, hab]
     · have hEq : ({c, b} : Edge α) ∪ {a} =
           ({a, b, c} : Edge α) := by
         ext w
-        simp only [𝒢, 𝒞, 𝒝]
+        simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
         tauto
       exact hEq.symm ▸ hE
-  have hCard := 𝒩 haRoot
+  have hCard := Finset.card_erase_add_one haRoot
   rw [Ζix] at hCard
   exact hCard.symm
 theorem Ζpi
@@ -7067,16 +7100,16 @@ theorem Ζpi
       (Ζu H V a b c).card + 1 := by
   have hbV : b ∈ V := hground _ hE (by simp)
   have hbRoot : b ∈ Ζk H V c a := by
-    apply 𝒜.mpr
+    apply Finset.mem_filter.mpr
     refine ⟨hbV, ?_, ?_⟩
     · simp [hab.symm, hbc]
     · have hEq : ({c, a} : Edge α) ∪ {b} =
           ({a, b, c} : Edge α) := by
         ext w
-        simp only [𝒢, 𝒞, 𝒝]
+        simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
         tauto
       exact hEq.symm ▸ hE
-  have hCard := 𝒩 hbRoot
+  have hCard := Finset.card_erase_add_one hbRoot
   rw [Ζim] at hCard
   exact hCard.symm
 theorem Ζeb
@@ -7098,7 +7131,7 @@ theorem Ζeb
       (∑ x ∈ A,
         Ζg (Ζm H V c a x).card) =
       ∑ x ∈ A, Ζl (Ζi G.ab B x) := by
-    apply 𝒨 rfl
+    apply Finset.sum_congr rfl
     intro x hx
     exact Ζnn
       hUniform hground hab hbc hE hx
@@ -7106,7 +7139,7 @@ theorem Ζeb
       (∑ y ∈ B,
         Ζg (Ζm H V c b y).card) =
       ∑ y ∈ B, Ζl (Ζf G.ab A y) := by
-    apply 𝒨 rfl
+    apply Finset.sum_congr rfl
     intro y hy
     exact Ζmy
       hUniform hground hab hac hE hy
@@ -7130,7 +7163,7 @@ private theorem Ζrq
     Ζap]
   have hPair : ({c, b} : Edge α) = ({b, c} : Edge α) := by
     ext x
-    simp only [𝒞, 𝒝]
+    simp only [Finset.mem_insert, Finset.mem_singleton]
     tauto
   rw [hPair]
 private theorem Ζqv
@@ -7154,7 +7187,7 @@ private theorem Ζqw
     Ζbd]
   have hPair : ({c, a} : Edge α) = ({a, c} : Edge α) := by
     ext x
-    simp only [𝒞, 𝒝]
+    simp only [Finset.mem_insert, Finset.mem_singleton]
     tauto
   rw [hPair]
 private theorem Ζqx
@@ -7164,7 +7197,7 @@ private theorem Ζqx
     Ζcg]
   have hPair : ({b, a} : Edge α) = ({a, b} : Edge α) := by
     ext x
-    simp only [𝒞, 𝒝]
+    simp only [Finset.mem_insert, Finset.mem_singleton]
     tauto
   rw [hPair]
 private theorem Ζum
@@ -7191,7 +7224,7 @@ theorem Ζhr
   have hPerm : ({a, c, b} : Edge α) ∈ H := by
     have hEq : ({a, c, b} : Edge α) = ({a, b, c} : Edge α) := by
       ext x
-      simp only [𝒞, 𝒝]
+      simp only [Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact hEq.symm ▸ hE
   have hAB := Ζeb
@@ -7215,7 +7248,7 @@ theorem Ζhs
   have hPerm : ({b, c, a} : Edge α) ∈ H := by
     have hEq : ({b, c, a} : Edge α) = ({a, b, c} : Edge α) := by
       ext x
-      simp only [𝒞, 𝒝]
+      simp only [Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact hEq.symm ▸ hE
   have hAB := Ζeb
@@ -7399,11 +7432,11 @@ private theorem Ζfu
     dsimp [Ζf] at hTwo
     omega
   obtain ⟨x₁, hx₁, x₂, hx₂, hNe⟩ :=
-    𝓙.mp hOne
-  have hx₁A : x₁ ∈ A := (𝒜.mp hx₁).1
-  have hx₂A : x₂ ∈ A := (𝒜.mp hx₂).1
-  have hx₁G : (x₁, z) ∈ G₂ := (𝒜.mp hx₁).2
-  have hx₂G : (x₂, z) ∈ G₂ := (𝒜.mp hx₂).2
+    Finset.one_lt_card.mp hOne
+  have hx₁A : x₁ ∈ A := (Finset.mem_filter.mp hx₁).1
+  have hx₂A : x₂ ∈ A := (Finset.mem_filter.mp hx₂).1
+  have hx₁G : (x₁, z) ∈ G₂ := (Finset.mem_filter.mp hx₁).2
+  have hx₂G : (x₂, z) ∈ G₂ := (Finset.mem_filter.mp hx₂).2
   have hEq : (Sum.inl x₁ : Sum α β) = Sum.inl x₂ :=
     Ζdq G₁ A B hPositive
       hx₁A hx₂A (hLow x₁ hx₁A hx₁G)
@@ -7425,8 +7458,8 @@ theorem Ζhf
     intro x hxA hxAC
     have hPos : 0 < Ζi G.ac C x := by
       unfold Ζi
-      exact 𝒦.mpr
-        ⟨z, 𝒜.mpr ⟨hz, hxAC⟩⟩
+      exact Finset.card_pos.mpr
+        ⟨z, Finset.mem_filter.mpr ⟨hz, hxAC⟩⟩
     exact Ζfo hMixed hxA hPos
   have hAC : Ζd G.ac A C ≤
       Ζa A.card + Ζa C.card := by
@@ -7435,23 +7468,23 @@ theorem Ζhf
     intro x hxA hxAB
     have hABPos : 0 < Ζi G.ab B x := by
       unfold Ζi
-      exact 𝒦.mpr
-        ⟨y, 𝒜.mpr ⟨hy, hxAB⟩⟩
+      exact Finset.card_pos.mpr
+        ⟨y, Finset.mem_filter.mpr ⟨hy, hxAB⟩⟩
     by_cases hACZero : Ζi G.ac C x = 0
     · omega
     · exact (hMixed.1 x hxA hABPos
-        (𝒬 hACZero)).2.le
+        (Nat.pos_of_ne_zero hACZero)).2.le
   have hYZero : Ζi G.bc C y = 0 := by
     by_contra hNonzero
     have hOne := (hMixed.2.1 y hy (by omega :
       0 < Ζf G.ab A y)
-      (𝒬 hNonzero)).1
+      (Nat.pos_of_ne_zero hNonzero)).1
     omega
   have hZZero : Ζf G.bc B z = 0 := by
     by_contra hNonzero
     have hOne := (hMixed.2.2 z hz (by omega :
       0 < Ζf G.ac A z)
-      (𝒬 hNonzero)).1
+      (Nat.pos_of_ne_zero hNonzero)).1
     omega
   have hBC := Ζgp
     G.bc B C hy hz (by omega : Ζi G.bc C y ≤ 1)
@@ -7472,7 +7505,7 @@ theorem Ζmz
     Ζl (r + 1) ≤ Ζci G A B C := by
   have hMixedOld : Ζz G (A.erase x) B C :=
     Ζdm G B C
-      (𝓊 x A) hMixed
+      (Finset.erase_subset x A) hMixed
   have hABDegree := Ζbw
     G.ab A B x y hx hAB
   have hACDegree := Ζbw
@@ -7496,7 +7529,7 @@ theorem Ζmz
     G.ac A C x z hx hz hAC
   rw [hACDegree, hsDegree] at hACInc
   have hCard : A.card = (A.erase x).card + 1 := by
-    have h := 𝒩 hx
+    have h := Finset.card_erase_add_one hx
     omega
   have hGain := Ζun
     (A.erase x).card r s hr hrs hSize
@@ -7534,10 +7567,11 @@ theorem Ζfv
   have hSub :
       ((A.erase x).filter (fun t => (t, y) ∈ G.ab)) ∪
         ((A.erase x).filter (fun t => (t, z) ∈ G.ac)) ⊆
-        A.erase x := 𝓔 (𝓒 _ _)
-      (𝓒 _ _)
-  have hCard := 𝒥 hSub
-  rw [𝒵 hDisj] at hCard
+        A.erase x :=
+    Finset.union_subset (Finset.filter_subset _ _)
+      (Finset.filter_subset _ _)
+  have hCard := Finset.card_le_card hSub
+  rw [Finset.card_union_of_disjoint hDisj] at hCard
   have hSize : r + s ≤ (A.erase x).card := by
     change Ζf G.ab (A.erase x) y +
       Ζf G.ac (A.erase x) z ≤ (A.erase x).card at hCard
@@ -7605,14 +7639,14 @@ private theorem Ζuw
       ({{a, b}, {a, c}, {b, c}} : Family α) ⊆
         ({a, b, c} : Edge α).powersetCard 2 := by
     intro p hp
-    simp only [𝒞, 𝒝] at hp
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hp
     rcases hp with rfl | rfl | rfl
-    · exact 𝒠.mpr
-        ⟨by simp, 𝒧 hab⟩
-    · exact 𝒠.mpr
-        ⟨by simp, 𝒧 hac⟩
-    · exact 𝒠.mpr
-        ⟨by simp, 𝒧 hbc⟩
+    · exact Finset.mem_powersetCard.mpr
+        ⟨by simp, Finset.card_pair hab⟩
+    · exact Finset.mem_powersetCard.mpr
+        ⟨by simp, Finset.card_pair hac⟩
+    · exact Finset.mem_powersetCard.mpr
+        ⟨by simp, Finset.card_pair hbc⟩
   have hTriple : ({a, b, c} : Edge α).card = 3 := by
     simp [hab, hac, hbc]
   obtain ⟨hABAC, hABBC, hACBC⟩ :=
@@ -7621,8 +7655,8 @@ private theorem Ζuw
       ({{a, b}, {a, c}, {b, c}} : Family α).card = 3 := by
     simp [hABAC, hABBC, hACBC]
   symm
-  apply 𝒯 hSub
-  rw [hRight, 𝒰, hTriple]
+  apply Finset.eq_of_subset_of_card_le hSub
+  rw [hRight, Finset.card_powersetCard, hTriple]
   norm_num
 private theorem Ζto
     (H : Family α) (V : Edge α) (z x y : α) :
@@ -7639,7 +7673,7 @@ private theorem Ζjz
         Ζbx H V c a b := by
   have hEraseBC : (({a, b, c} : Edge α).erase b).erase c = {a} := by
     ext x
-    simp only [𝒡, 𝒞, 𝒝]
+    simp only [Finset.mem_erase, Finset.mem_insert, Finset.mem_singleton]
     constructor
     · rintro ⟨hxc, hxb, hxa | hxb' | hxc'⟩
       · exact hxa
@@ -7648,14 +7682,15 @@ private theorem Ζjz
     · intro hxa
       subst x
       exact ⟨hac, hab, Or.inl rfl⟩
-  simp [Ζdv, hab, hac, hbc, 𝓽, hEraseBC, Ζto]
+  simp [Ζdv, hab, hac, hbc,
+    Finset.sum_insert, hEraseBC, Ζto]
   ring_nf
 private theorem Ζfb
     (H : Family α) (V p : Edge α) (x : α)
     (hx : x ∈ Ζb H V p) :
     Ζal (Ζb H V p).card =
       Ζa ((Ζb H V p).erase x).card := by
-  have hCard := 𝒩 hx
+  have hCard := Finset.card_erase_add_one hx
   rw [show (Ζb H V p).card =
     ((Ζb H V p).erase x).card + 1 by omega]
   exact (Ζew _).symm
@@ -7669,12 +7704,13 @@ private theorem Ζrw
       Ζa (Ζn H V a b c).card := by
   have haV : a ∈ V := hground _ hE (by simp)
   have haComp : a ∈ Ζb H V ({b, c} : Edge α) := by
-    apply 𝒜.mpr
+    apply Finset.mem_filter.mpr
     refine ⟨haV, ?_, ?_⟩
     · simp [hab, hac]
     · have hEq : ({b, c} : Edge α) ∪ {a} = {a, b, c} := by
         ext x
-        simp only [𝒢, 𝒞, 𝒝]
+        simp only [Finset.mem_union, Finset.mem_insert,
+          Finset.mem_singleton]
         tauto
       rw [hEq]
       exact hE
@@ -7693,12 +7729,13 @@ private theorem Ζrx
       Ζa (Ζu H V a b c).card := by
   have hbV : b ∈ V := hground _ hE (by simp)
   have hbComp : b ∈ Ζb H V ({a, c} : Edge α) := by
-    apply 𝒜.mpr
+    apply Finset.mem_filter.mpr
     refine ⟨hbV, ?_, ?_⟩
     · simp [hab.symm, hbc]
     · have hEq : ({a, c} : Edge α) ∪ {b} = {a, b, c} := by
         ext x
-        simp only [𝒢, 𝒞, 𝒝]
+        simp only [Finset.mem_union, Finset.mem_insert,
+          Finset.mem_singleton]
         tauto
       rw [hEq]
       exact hE
@@ -7717,12 +7754,13 @@ private theorem Ζry
       Ζa (Ζae H V a b c).card := by
   have hcV : c ∈ V := hground _ hE (by simp)
   have hcComp : c ∈ Ζb H V ({a, b} : Edge α) := by
-    apply 𝒜.mpr
+    apply Finset.mem_filter.mpr
     refine ⟨hcV, ?_, ?_⟩
     · simp [hac.symm, hbc.symm]
     · have hEq : ({a, b} : Edge α) ∪ {c} = {a, b, c} := by
         ext x
-        simp only [𝒢, 𝒞, 𝒝]
+        simp only [Finset.mem_union, Finset.mem_insert,
+          Finset.mem_singleton]
         tauto
       rw [hEq]
       exact hE
@@ -7848,7 +7886,7 @@ theorem Ζua
     {E : Edge α} (hE : E ∈ H) :
     0 ≤ Ζax H V E := by
   obtain ⟨a, b, c, hab, hac, hbc, hEq⟩ :=
-    𝔔.mp (hUniform hE)
+    Finset.card_eq_three.mp (hUniform hE)
   rw [hEq]
   exact Ζkk
     hH hUniform hground hab hac hbc (hEq ▸ hE)
@@ -7888,7 +7926,7 @@ def Ζh (H : Family α) (V : Edge α) (z x y v : α) : ℚ :=
 set_option maxHeartbeats 300000 in
 noncomputable def Ζcf (p : Edge α) (hp : p.card = 2) : α × α :=
   Classical.choose (show ∃ e : α × α, e.1 ≠ e.2 ∧ p = ({e.1, e.2} : Edge α) from by
-    obtain ⟨x, y, hxy, rfl⟩ := 𝒶.mp hp
+    obtain ⟨x, y, hxy, rfl⟩ := Finset.card_eq_two.mp hp
     exact ⟨(x, y), hxy, rfl⟩)
 set_option maxHeartbeats 300000 in
 theorem Ζbq (p : Edge α) (hp : p.card = 2) :
@@ -7896,7 +7934,7 @@ theorem Ζbq (p : Edge α) (hp : p.card = 2) :
       p = ({(Ζcf p hp).1, (Ζcf p hp).2} : Edge α) :=
   Classical.choose_spec (show ∃ e : α × α, e.1 ≠ e.2 ∧
     p = ({e.1, e.2} : Edge α) from by
-      obtain ⟨x, y, hxy, rfl⟩ := 𝒶.mp hp
+      obtain ⟨x, y, hxy, rfl⟩ := Finset.card_eq_two.mp hp
       exact ⟨(x, y), hxy, rfl⟩)
 set_option maxHeartbeats 300000 in
 noncomputable def Ζw
@@ -7933,9 +7971,9 @@ theorem Ζuo
     Ζez H V = Ζhp H V := by
   classical
   unfold Ζez Ζhp
-  apply 𝒨 rfl
+  apply Finset.sum_congr rfl
   intro z hz
-  exact 𝓍
+  exact Finset.sum_comm
 set_option maxHeartbeats 300000 in
 theorem Ζlr
     (H : Family α) (V : Edge α) {z x y : α}
@@ -7965,7 +8003,7 @@ theorem Ζsi
     (hdegree : 2 ≤ (Ζb H V ({x, y} : Edge α)).card) :
     Ζh H V z x y v ≤ Ζq H V z x y := by
   have hvN : v ∈ Ζb H V ({x, y} : Edge α) :=
-    (𝒡.mp hv).2
+    (Finset.mem_erase.mp hv).2
   have hcharge := Ζao H V z x y
   have hden : 1 ≤
       (Ζb H V ({x, y} : Edge α)).card - 1 := by omega
@@ -8019,8 +8057,8 @@ theorem Ζnb
     (hv : v ∈ (Ζb H V ({x, y} : Edge α)).erase z)
     (hlow : (Ζb H V ({z, x} : Edge α)).card < 4) :
     Ζh H V z x y v = 0 := by
-  have hxy : x ≠ y := 𝒭.mp
-    ((𝒠.mp (𝒜.mp hsource).1).2)
+  have hxy : x ≠ y := Finset.card_pair_eq_two_iff.mp
+    ((Finset.mem_powersetCard.mp (Finset.mem_filter.mp hsource).1).2)
   have hnonpos : Ζo H V z x y ≤ 0 := by
     by_contra h
     have hpos : 0 < Ζo H V z x y := lt_of_not_ge h
@@ -8042,18 +8080,18 @@ theorem Ζdg
     Ζh H V z x y v <
       1 / (((Ζb H V ({x, y} : Edge α)).card : ℚ) - 1) := by
   let N := Ζb H V ({x, y} : Edge α)
-  have hvN : v ∈ N := (𝒡.mp hv).2
-  have hzv : z ≠ v := Ne.symm (𝒡.mp hv).1
-  have hvV : v ∈ V := (𝒜.mp hvN).1
+  have hvN : v ∈ N := (Finset.mem_erase.mp hv).2
+  have hzv : z ≠ v := Ne.symm (Finset.mem_erase.mp hv).1
+  have hvV : v ∈ V := (Finset.mem_filter.mp hvN).1
   have hzN : z ∈ N := Ζv H V hzV hsource
   have hpair : ({z, v} : Edge α) ⊆ N := by
     intro t ht
-    rcases 𝒞.mp ht with htz | htv
+    rcases Finset.mem_insert.mp ht with htz | htv
     · exact htz ▸ hzN
-    · exact (𝒝.mp htv) ▸ hvN
+    · exact (Finset.mem_singleton.mp htv) ▸ hvN
   have hdegree : 2 ≤ N.card := by
-    have hc := 𝒥 hpair
-    rw [𝒧 hzv] at hc
+    have hc := Finset.card_le_card hpair
+    rw [Finset.card_pair hzv] at hc
     exact hc
   have hsourceLink := Ζhd H V hsource hvN
   have heq : Ζc H V ({z, v} : Edge α) =
@@ -8092,17 +8130,17 @@ theorem Ζaz
         if 4 ≤ (Ζb H V ({x, y} : Edge α)).card then
           (1 : ℚ) / 3 else 1 else 0) := by
   let N := Ζb H V ({x, y} : Edge α)
-  have hvN : v ∈ N := (𝒡.mp hv).2
-  have hzv : z ≠ v := Ne.symm (𝒡.mp hv).1
+  have hvN : v ∈ N := (Finset.mem_erase.mp hv).2
+  have hzv : z ≠ v := Ne.symm (Finset.mem_erase.mp hv).1
   have hzN : z ∈ N := Ζv H V hzV hsource
   have hpair : ({z, v} : Edge α) ⊆ N := by
     intro a ha
-    rcases 𝒞.mp ha with haz | hav
+    rcases Finset.mem_insert.mp ha with haz | hav
     · exact haz ▸ hzN
-    · exact (𝒝.mp hav) ▸ hvN
+    · exact (Finset.mem_singleton.mp hav) ▸ hvN
   have hdegree : 2 ≤ N.card := by
-    have hc := 𝒥 hpair
-    rw [𝒧 hzv] at hc
+    have hc := Finset.card_le_card hpair
+    rw [Finset.card_pair hzv] at hc
     exact hc
   have hchargeInv := Ζdg
     hH hzV hsource hxy hv hdouble
@@ -8144,7 +8182,7 @@ theorem Ζqy
         Ζh H V z x y v) =
       ∑ v ∈ (Ζb H V ({x, y} : Edge α)).erase z,
         Ζao H V z x y := by
-    apply 𝒨 rfl
+    apply Finset.sum_congr rfl
     intro v hv
     simp [Ζh, hv]
   rw [heq]
@@ -8156,18 +8194,18 @@ theorem Ζam
     (hp : p ∈ Ζc H V ({z, v} : Edge α)) :
     p ∈ Ζaf H V z ∧ p ∈ Ζaf H V v := by
   obtain ⟨hpV, a, ha, b, hb, hab, hpq, hpa, hpb⟩ :=
-    𝒜.mp hp
+    Finset.mem_filter.mp hp
   have ha' : a = z ∨ a = v := by
     simpa using ha
   have hb' : b = z ∨ b = v := by
     simpa using hb
   have hza : z ∉ p := by
     intro hzp
-    have hmeet := (𝒤.mp hpq) hzp (by simp)
+    have hmeet := (Finset.disjoint_left.mp hpq) hzp (by simp)
     exact hmeet
   have hva : v ∉ p := by
     intro hvp
-    have hmeet := (𝒤.mp hpq) hvp (by simp)
+    have hmeet := (Finset.disjoint_left.mp hpq) hvp (by simp)
     exact hmeet
   have hpz : p ∪ {z} ∈ H := by
     rcases ha' with haZ | haV
@@ -8181,8 +8219,8 @@ theorem Ζam
       · exact False.elim (hab (haZ.trans hbZ.symm))
       · simpa [hbV] using hpb
     · simpa [haV] using hpa
-  exact ⟨𝒜.mpr ⟨hpV, hza, hpz⟩,
-    𝒜.mpr ⟨hpV, hva, hpv⟩⟩
+  exact ⟨Finset.mem_filter.mpr ⟨hpV, hza, hpz⟩,
+    Finset.mem_filter.mpr ⟨hpV, hva, hpv⟩⟩
 set_option maxHeartbeats 300000 in
 theorem Ζqz
     (H : Family α) (V : Edge α) {z v x y : α}
@@ -8196,17 +8234,17 @@ theorem Ζqz
   have hzComp : z ∈ Ζb H V ({x, y} : Edge α) :=
     Ζv H V hzV hsourceZ
   have hvErase : v ∈ (Ζb H V ({x, y} : Edge α)).erase z :=
-    𝒡.mpr ⟨Ne.symm hzv, hvComp⟩
+    Finset.mem_erase.mpr ⟨Ne.symm hzv, hvComp⟩
   have hzErase : z ∈ (Ζb H V ({x, y} : Edge α)).erase v :=
-    𝒡.mpr ⟨hzv, hzComp⟩
+    Finset.mem_erase.mpr ⟨hzv, hzComp⟩
   have hdeg : 2 ≤ (Ζb H V ({x, y} : Edge α)).card := by
     have hp : ({z, v} : Edge α) ⊆ Ζb H V ({x, y} : Edge α) := by
       intro a ha
-      rcases 𝒞.mp ha with h | h
+      rcases Finset.mem_insert.mp ha with h | h
       · exact h ▸ hzComp
-      · exact (𝒝.mp h) ▸ hvComp
-    have hc := 𝒥 hp
-    rw [𝒧 hzv] at hc
+      · exact (Finset.mem_singleton.mp h) ▸ hvComp
+    have hc := Finset.card_le_card hp
+    rw [Finset.card_pair hzv] at hc
     exact hc
   have hfirst := Ζsj H V hsourceZ hxy hvErase hdeg
   have hsecond := Ζsj H V hsourceV hxy hzErase hdeg
@@ -8220,32 +8258,33 @@ theorem Ζff
     p ∈ Ζc H V ({z, v} : Edge α) := by
   constructor
   · rintro ⟨hsource, hv⟩
-    have hpV := (𝒜.mp hsource).1
+    have hpV := (Finset.mem_filter.mp hsource).1
     have hzComp : z ∈ Ζb H V p := by
-      obtain ⟨_, hznot, hpz⟩ := 𝒜.mp hsource
-      exact 𝒜.mpr ⟨hzV, hznot, hpz⟩
-    have hvComp := 𝒡.mp hv |>.2
+      obtain ⟨_, hznot, hpz⟩ := Finset.mem_filter.mp hsource
+      exact Finset.mem_filter.mpr ⟨hzV, hznot, hpz⟩
+    have hvComp := Finset.mem_erase.mp hv |>.2
     have hqV : ({z, v} : Edge α) ∈ V.powersetCard 2 := by
-      apply 𝒠.mpr
+      apply Finset.mem_powersetCard.mpr
       exact ⟨by
         intro a ha
-        rcases 𝒞.mp ha with haz | hav
+        rcases Finset.mem_insert.mp ha with haz | hav
         · exact haz ▸ hzV
-        · exact (𝒝.mp hav) ▸ hvV, 𝒧 hzv⟩
+        · exact (Finset.mem_singleton.mp hav) ▸ hvV,
+        Finset.card_pair hzv⟩
     have hpCells : ({z, v} : Edge α) ∈ Ζis H V p := by
-      apply 𝒠.mpr
-      refine ⟨?_, 𝒧 hzv⟩
+      apply Finset.mem_powersetCard.mpr
+      refine ⟨?_, Finset.card_pair hzv⟩
       intro a ha
-      rcases 𝒞.mp ha with haz | hav
+      rcases Finset.mem_insert.mp ha with haz | hav
       · exact haz ▸ hzComp
-      · exact (𝒝.mp hav) ▸ hvComp
+      · exact (Finset.mem_singleton.mp hav) ▸ hvComp
     exact (Ζha H V _ _ hqV hpV).2 hpCells
   · intro hp
     have hsrc := Ζam hzv hp
     have hvComp : v ∈ Ζb H V p := by
-      obtain ⟨_, hvnot, hpv⟩ := 𝒜.mp hsrc.2
-      exact 𝒜.mpr ⟨hvV, hvnot, hpv⟩
-    exact ⟨hsrc.1, 𝒡.mpr ⟨Ne.symm hzv, hvComp⟩⟩
+      obtain ⟨_, hvnot, hpv⟩ := Finset.mem_filter.mp hsrc.2
+      exact Finset.mem_filter.mpr ⟨hvV, hvnot, hpv⟩
+    exact ⟨hsrc.1, Finset.mem_erase.mpr ⟨Ne.symm hzv, hvComp⟩⟩
 set_option maxHeartbeats 300000 in
 noncomputable def Ζoa
     (H : Family α) (V : Edge α) (z v : α) : ℚ := by
@@ -8264,18 +8303,18 @@ theorem Ζmm
     v ∈ (Ζb H V p).erase z
   have hfilter : S.filter P = Ζc H V ({z, v} : Edge α) := by
     ext p
-    simp only [𝒜, S, P]
+    simp only [Finset.mem_filter, S, P]
     exact Ζff H V hzV hvV hzv
   unfold Ζoa
   change (∑ p ∈ S, Ζea H V z v p) = _
   calc
     (∑ p ∈ S, Ζea H V z v p) =
         ∑ p ∈ S, if P p then Ζw H V z v p else 0 := by
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro p hp
       simp [Ζea, S, P, hp]
     _ = ∑ p ∈ S.filter P, Ζw H V z v p := by
-      rw [← 𝓂]
+      rw [← Finset.sum_filter]
     _ = ∑ p ∈ Ζc H V ({z, v} : Edge α),
         Ζw H V z v p := by rw [hfilter]
 set_option maxHeartbeats 300000 in
@@ -8291,12 +8330,12 @@ theorem Ζpj
     Ζhp H V = Ζbo H V := by
   classical
   unfold Ζhp Ζbo
-  apply 𝒨 rfl
+  apply Finset.sum_congr rfl
   intro z hz
-  apply 𝒨 rfl
+  apply Finset.sum_congr rfl
   intro v hv
-  have hvV : v ∈ V := (𝒡.mp hv).2
-  have hzv : z ≠ v := Ne.symm (𝒡.mp hv).1
+  have hvV : v ∈ V := (Finset.mem_erase.mp hv).2
+  have hzv : z ≠ v := Ne.symm (Finset.mem_erase.mp hv).1
   exact Ζmm H V hz hvV hzv
 set_option maxHeartbeats 300000 in
 theorem Ζpk
@@ -8311,7 +8350,7 @@ theorem Ζtq
       Ζh H V z y x v := by
   have hcomp : Ζb H V ({x, y} : Edge α) =
       Ζb H V ({y, x} : Edge α) := by
-    simp only [𝒣]
+    simp only [Finset.pair_comm]
   simp only [Ζh, hcomp, Ζao,
     Ζq, Ζfk]
 set_option maxHeartbeats 300000 in
@@ -8328,21 +8367,21 @@ theorem Ζaa
     have hm : e.1 ∈ ({x, y} : Edge α) := by
       rw [← heq]
       simp
-    simpa only [𝒞, 𝒝] using hm
+    simpa only [Finset.mem_insert, Finset.mem_singleton] using hm
   have hcases : (e.1 = x ∧ e.2 = y) ∨ (e.1 = y ∧ e.2 = x) := by
     rcases he1 with h1 | h1
     · have hm : e.2 ∈ ({x, y} : Edge α) := by
         rw [← heq]
         simp
       rcases (show e.2 = x ∨ e.2 = y by
-        simpa only [𝒞, 𝒝] using hm) with h2 | h2
+        simpa only [Finset.mem_insert, Finset.mem_singleton] using hm) with h2 | h2
       · exact False.elim (he.1 (h1.trans h2.symm))
       · exact Or.inl ⟨h1, h2⟩
     · have hm : e.2 ∈ ({x, y} : Edge α) := by
         rw [← heq]
         simp
       rcases (show e.2 = x ∨ e.2 = y by
-        simpa only [𝒞, 𝒝] using hm) with h2 | h2
+        simpa only [Finset.mem_insert, Finset.mem_singleton] using hm) with h2 | h2
       · exact Or.inr ⟨h1, h2⟩
       · exact False.elim (he.1 (h1.trans h2.symm))
   rcases hcases with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -8363,7 +8402,7 @@ theorem Ζra
       (Ζc H V ({z, v} : Edge α)).card ≤ 3 := by
   apply Ζic
   · intro p hp
-    exact (𝒠.mp (𝒜.mp hp).1).2
+    exact (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hp).1).2
   · intro p hp q hq
     exact Ζfn hH hzv hp hq
 set_option maxHeartbeats 300000 in
@@ -8372,8 +8411,8 @@ theorem Ζle
     (hzV : z ∈ V) (hvV : v ∈ V) (hzv : z ≠ v)
     (hp : p ∈ Ζc H V ({z, v} : Edge α)) :
     Ζw H V z v p + Ζw H V v z p < 4 := by
-  have hp2 : p.card = 2 := (𝒠.mp
-    (𝒜.mp hp).1).2
+  have hp2 : p.card = 2 := (Finset.mem_powersetCard.mp
+    (Finset.mem_filter.mp hp).1).2
   let e := Ζcf p hp2
   have he := Ζbq p hp2
   have hsrc := Ζam hzv hp
@@ -8400,12 +8439,14 @@ theorem Ζee
   have hsub : ({p₁, p₂} : Finset (Edge α)) ⊆
       Ζc H V ({z, v} : Edge α) := by
     intro p hp
-    rcases 𝒞.mp hp with h | h
+    rcases Finset.mem_insert.mp hp with h | h
     · simpa [h] using hp₁
-    · exact (𝒝.mp h) ▸ hp₂
-  have hpairCard : ({p₁, p₂} : Finset (Edge α)).card = 2 := 𝒧 hne
+    · exact (Finset.mem_singleton.mp h) ▸ hp₂
+  have hpairCard : ({p₁, p₂} : Finset (Edge α)).card = 2 :=
+    Finset.card_pair hne
   have hset' : ({p₁, p₂} : Finset (Edge α)) =
-      Ζc H V ({z, v} : Edge α) := 𝒯 hsub (by rw [hcard, hpairCard])
+      Ζc H V ({z, v} : Edge α) :=
+    Finset.eq_of_subset_of_card_le hsub (by rw [hcard, hpairCard])
   have hset : Ζc H V ({z, v} : Edge α) = {p₁, p₂} := hset'.symm
   unfold Ζak
   rw [hset]
@@ -8418,12 +8459,12 @@ theorem Ζpl
     Ζak H V z v < 4 := by
   classical
   unfold Ζak
-  obtain ⟨p₀, hp₀⟩ := 𝒹.mp hcard
+  obtain ⟨p₀, hp₀⟩ := Finset.card_eq_one.mp hcard
   have hp₀mem : p₀ ∈ Ζc H V ({z, v} : Edge α) := by
     rw [hp₀]
-    exact 𝔆 _
+    exact Finset.mem_singleton_self _
   rw [hp₀]
-  simp only [𝓻]
+  simp only [Finset.sum_singleton]
   exact Ζle hzV hvV hzv hp₀mem
 set_option maxHeartbeats 300000 in
 theorem Ζdn
@@ -8440,7 +8481,7 @@ theorem Ζdn
        ({y, u} : Edge α) ∈ Ζc H V ({z, v} : Edge α) ∧
        ({v, y} : Edge α) ∈ Ζc H V ({x, u} : Edge α) ∧
        ({z, y} : Edge α) ∈ Ζc H V ({x, u} : Edge α))) := by
-  have htwo := 𝒶.mp hcard
+  have htwo := Finset.card_eq_two.mp hcard
   obtain ⟨p, t, hpt, hcells⟩ := htwo
   have hp : p ∈ Ζc H V ({z, v} : Edge α) := by
     rw [hcells]
@@ -8451,37 +8492,37 @@ theorem Ζdn
   have hpOrient := (Ζr H V hzv p).mp hp
   have htOrient := (Ζr H V hzv t).mp ht
   have hpSwap : p ∈ Ζc H V ({v, z} : Edge α) := by
-    simpa only [𝒣] using hp
+    simpa only [Finset.pair_comm] using hp
   have htSwap : t ∈ Ζc H V ({v, z} : Edge α) := by
-    simpa only [𝒣] using ht
+    simpa only [Finset.pair_comm] using ht
   have hpRev := (Ζr H V (Ne.symm hzv) p).mp hpSwap
   have htRev := (Ζr H V (Ne.symm hzv) t).mp htSwap
   have hp2 : p.card = 2 :=
-    (𝒠.mp (𝒜.mp hpOrient).1).2
-  obtain ⟨x, y, hxy, hpEq⟩ := 𝒶.mp hp2
+    (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hpOrient).1).2
+  obtain ⟨x, y, hxy, hpEq⟩ := Finset.card_eq_two.mp hp2
   subst p
   have hyV : y ∈ V := by
-    have hsubset := (𝒠.mp
-      (𝒜.mp hpOrient).1).1
+    have hsubset := (Finset.mem_powersetCard.mp
+      (Finset.mem_filter.mp hpOrient).1).1
     exact hsubset (by simp)
   have htErase : t ∈ (Ζe H V z v).erase ({x, y} : Edge α) :=
-    𝒡.mpr ⟨by
+    Finset.mem_erase.mpr ⟨by
       intro heq
       exact hpt heq.symm, htOrient⟩
   have hcovered := Ζds
     hH hzV hvV hzv hxy hpOrient htErase
-  rcases 𝒢.mp hcovered with hright | hleft
-  · obtain ⟨u, huWeak, htu⟩ := 𝒱.mp hright
+  rcases Finset.mem_union.mp hcovered with hright | hleft
+  · obtain ⟨u, huWeak, htu⟩ := Finset.mem_image.mp hright
     change u ∈ ((Ζk H V z x).erase y).filter _ at huWeak
-    have huMem := (𝒜.mp huWeak).1
-    have huy : u ≠ y := (𝒡.mp huMem).1
+    have huMem := (Finset.mem_filter.mp huWeak).1
+    have huy : u ≠ y := (Finset.mem_erase.mp huMem).1
     have hxu : x ≠ u := by
       intro h
       subst u
-      exact Ζpu H V z x (𝒡.mp huMem).2
+      exact Ζpu H V z x (Finset.mem_erase.mp huMem).2
     have h_yu : y ≠ u := Ne.symm huy
     have huV : u ∈ V := Ζhx H V z x
-      (𝒡.mp huMem).2
+      (Finset.mem_erase.mp huMem).2
     have hxuLink : ({x, u} : Edge α) ∈ Ζe H V z v := by
       rw [htu]
       exact htOrient
@@ -8497,26 +8538,26 @@ theorem Ζdn
       exact ht
     exact ⟨x, y, u, hxy, hxu, h_yu, hyV, huV,
       Or.inl ⟨hp, hxuCore, hrecip, hrecipRev⟩⟩
-  · obtain ⟨u, huWeak, htu⟩ := 𝒱.mp hleft
+  · obtain ⟨u, huWeak, htu⟩ := Finset.mem_image.mp hleft
     change u ∈ ((Ζk H V z y).erase x).filter _ at huWeak
-    have huMem := (𝒜.mp huWeak).1
-    have hux : u ≠ x := (𝒡.mp huMem).1
+    have huMem := (Finset.mem_filter.mp huWeak).1
+    have hux : u ≠ x := (Finset.mem_erase.mp huMem).1
     have hyu : y ≠ u := by
       intro h
       subst u
-      exact Ζpu H V z y (𝒡.mp huMem).2
+      exact Ζpu H V z y (Finset.mem_erase.mp huMem).2
     have hxu : x ≠ u := Ne.symm hux
     have huV : u ∈ V := Ζhx H V z y
-      (𝒡.mp huMem).2
+      (Finset.mem_erase.mp huMem).2
     have hyxSource : ({y, x} : Edge α) ∈ Ζe H V z v := by
-      simpa only [𝒣] using hpOrient
+      simpa only [Finset.pair_comm] using hpOrient
     have hyuLink : ({y, u} : Edge α) ∈ Ζe H V z v := by
       rw [htu]
       exact htOrient
     have hrecip := Ζbk H V hvV
       (Ne.symm hxy) hyu hxu hyxSource hyuLink
     have hyxSourceRev : ({y, x} : Edge α) ∈ Ζe H V v z := by
-      simpa only [𝒣] using hpRev
+      simpa only [Finset.pair_comm] using hpRev
     have hyuLinkRev : ({y, u} : Edge α) ∈ Ζe H V v z := by
       rw [htu]
       exact htRev
@@ -8596,41 +8637,41 @@ theorem Ζga
   have hne₁ : ({x, y} : Edge α) ≠ {x, u} := by
     intro heq
     have hyMem : y ∈ ({x, u} : Edge α) := by rw [← heq]; simp
-    rcases 𝒞.mp hyMem with h | h
+    rcases Finset.mem_insert.mp hyMem with h | h
     · exact hxy h.symm
-    · exact hyu (𝒝.mp h)
+    · exact hyu (Finset.mem_singleton.mp h)
   have hne₂ : ({x, v} : Edge α) ≠ {x, z} := by
     intro heq
     have hvMem : v ∈ ({x, z} : Edge α) := by rw [← heq]; simp
-    rcases 𝒞.mp hvMem with h | h
+    rcases Finset.mem_insert.mp hvMem with h | h
     · exact hxv h.symm
-    · exact hzv (𝒝.mp h).symm
+    · exact hzv (Finset.mem_singleton.mp h).symm
   have hcell₁ := Ζee H V h₁ h₂ hne₁ hc₁
   have hcell₂ := Ζee H V h₃ h₄ hne₂ hc₂
-  have hcard₁ : ({x, y} : Edge α).card = 2 := 𝒧 hxy
-  have hcard₂ : ({x, u} : Edge α).card = 2 := 𝒧 hxu
-  have hcard₃ : ({x, v} : Edge α).card = 2 := 𝒧 hxv
-  have hcard₄ : ({x, z} : Edge α).card = 2 := 𝒧 hxz
+  have hcard₁ : ({x, y} : Edge α).card = 2 := Finset.card_pair hxy
+  have hcard₂ : ({x, u} : Edge α).card = 2 := Finset.card_pair hxu
+  have hcard₃ : ({x, v} : Edge α).card = 2 := Finset.card_pair hxv
+  have hcard₄ : ({x, z} : Edge α).card = 2 := Finset.card_pair hxz
   have hv₁ : v ∈ (Ζb H V ({x, y} : Edge α)).erase z :=
-    𝒡.mpr ⟨Ne.symm hzv,
+    Finset.mem_erase.mpr ⟨Ne.symm hzv,
       Ζv H V hvV hs₁.2⟩
   have hz₁ : z ∈ (Ζb H V ({x, y} : Edge α)).erase v :=
-    𝒡.mpr ⟨hzv, Ζv H V hzV hs₁.1⟩
+    Finset.mem_erase.mpr ⟨hzv, Ζv H V hzV hs₁.1⟩
   have hv₂ : v ∈ (Ζb H V ({x, u} : Edge α)).erase z :=
-    𝒡.mpr ⟨Ne.symm hzv,
+    Finset.mem_erase.mpr ⟨Ne.symm hzv,
       Ζv H V hvV hs₂.2⟩
   have hz₂ : z ∈ (Ζb H V ({x, u} : Edge α)).erase v :=
-    𝒡.mpr ⟨hzv, Ζv H V hzV hs₂.1⟩
+    Finset.mem_erase.mpr ⟨hzv, Ζv H V hzV hs₂.1⟩
   have hu₃ : u ∈ (Ζb H V ({x, v} : Edge α)).erase y :=
-    𝒡.mpr ⟨Ne.symm hyu,
+    Finset.mem_erase.mpr ⟨Ne.symm hyu,
       Ζv H V huV hs₃.2⟩
   have hy₃ : y ∈ (Ζb H V ({x, v} : Edge α)).erase u :=
-    𝒡.mpr ⟨hyu, Ζv H V hyV hs₃.1⟩
+    Finset.mem_erase.mpr ⟨hyu, Ζv H V hyV hs₃.1⟩
   have hu₄ : u ∈ (Ζb H V ({x, z} : Edge α)).erase y :=
-    𝒡.mpr ⟨Ne.symm hyu,
+    Finset.mem_erase.mpr ⟨Ne.symm hyu,
       Ζv H V huV hs₄.2⟩
   have hy₄ : y ∈ (Ζb H V ({x, z} : Edge α)).erase u :=
-    𝒡.mpr ⟨hyu, Ζv H V hyV hs₄.1⟩
+    Finset.mem_erase.mpr ⟨hyu, Ζv H V hyV hs₄.1⟩
   let d₁ := (Ζb H V ({x, z} : Edge α)).card
   let d₂ := (Ζb H V ({x, v} : Edge α)).card
   let d₃ := (Ζb H V ({x, y} : Edge α)).card
@@ -8640,41 +8681,41 @@ theorem Ζga
   have c₁₄ := Ζaz
     hH hzV hs₂.1 hxu hv₂ hc₁
   have c₂₃ := Ζaz
-    hH hvV hs₁.2 hxy hz₁ (by simpa [𝒣] using hc₁)
+    hH hvV hs₁.2 hxy hz₁ (by simpa [Finset.pair_comm] using hc₁)
   have c₂₄ := Ζaz
-    hH hvV hs₂.2 hxu hz₂ (by simpa [𝒣] using hc₁)
+    hH hvV hs₂.2 hxu hz₂ (by simpa [Finset.pair_comm] using hc₁)
   have c₃₂ := Ζaz
     hH hyV hs₃.1 hxv hu₃ hc₂
   have c₃₁ := Ζaz
     hH hyV hs₄.1 hxz hu₄ hc₂
   have c₄₂ := Ζaz
-    hH huV hs₃.2 hxv hy₃ (by simpa [𝒣] using hc₂)
+    hH huV hs₃.2 hxv hy₃ (by simpa [Finset.pair_comm] using hc₂)
   have c₄₁ := Ζaz
-    hH huV hs₄.2 hxz hy₄ (by simpa [𝒣] using hc₂)
+    hH huV hs₄.2 hxz hy₄ (by simpa [Finset.pair_comm] using hc₂)
   have c₁₃' : Ζh H V z x y v ≤
       if 4 ≤ d₁ then (if 4 ≤ d₃ then (1 : ℚ) / 3 else 1) else 0 := by
-    simpa [d₁, d₃, 𝒣] using c₁₃
+    simpa [d₁, d₃, Finset.pair_comm] using c₁₃
   have c₁₄' : Ζh H V z x u v ≤
       if 4 ≤ d₁ then (if 4 ≤ d₄ then (1 : ℚ) / 3 else 1) else 0 := by
-    simpa [d₁, d₄, 𝒣] using c₁₄
+    simpa [d₁, d₄, Finset.pair_comm] using c₁₄
   have c₂₃' : Ζh H V v x y z ≤
       if 4 ≤ d₂ then (if 4 ≤ d₃ then (1 : ℚ) / 3 else 1) else 0 := by
-    simpa [d₂, d₃, 𝒣] using c₂₃
+    simpa [d₂, d₃, Finset.pair_comm] using c₂₃
   have c₂₄' : Ζh H V v x u z ≤
       if 4 ≤ d₂ then (if 4 ≤ d₄ then (1 : ℚ) / 3 else 1) else 0 := by
-    simpa [d₂, d₄, 𝒣] using c₂₄
+    simpa [d₂, d₄, Finset.pair_comm] using c₂₄
   have c₃₂' : Ζh H V y x v u ≤
       if 4 ≤ d₃ then (if 4 ≤ d₂ then (1 : ℚ) / 3 else 1) else 0 := by
-    simpa [d₃, d₂, 𝒣] using c₃₂
+    simpa [d₃, d₂, Finset.pair_comm] using c₃₂
   have c₃₁' : Ζh H V y x z u ≤
       if 4 ≤ d₃ then (if 4 ≤ d₁ then (1 : ℚ) / 3 else 1) else 0 := by
-    simpa [d₃, d₁, 𝒣] using c₃₁
+    simpa [d₃, d₁, Finset.pair_comm] using c₃₁
   have c₄₂' : Ζh H V u x v y ≤
       if 4 ≤ d₄ then (if 4 ≤ d₂ then (1 : ℚ) / 3 else 1) else 0 := by
-    simpa [d₄, d₂, 𝒣] using c₄₂
+    simpa [d₄, d₂, Finset.pair_comm] using c₄₂
   have c₄₁' : Ζh H V u x z y ≤
       if 4 ≤ d₄ then (if 4 ≤ d₁ then (1 : ℚ) / 3 else 1) else 0 := by
-    simpa [d₄, d₁, 𝒣] using c₄₁
+    simpa [d₄, d₁, Finset.pair_comm] using c₄₁
   have hscalar := Ζnc
     d₁ d₂ d₃ d₄ _ _ _ _ _ _ _ _ c₁₃' c₁₄' c₂₃' c₂₄' c₃₁' c₃₂' c₄₁' c₄₂'
   have hrep₁ := Ζaa H V
@@ -8701,8 +8742,8 @@ theorem Ζta (H : Family α) (V : Edge α) (z v : α) :
     Ζak H V z v = Ζak H V v z := by
   classical
   unfold Ζak
-  simp only [𝒣]
-  rw [𝒨 rfl]
+  simp only [Finset.pair_comm]
+  rw [Finset.sum_congr rfl]
   intro p hp
   ring
 set_option maxHeartbeats 300000 in
@@ -8733,11 +8774,11 @@ theorem Ζht {β : Type*} [DecidableEq β]
     2 ≤ s.card := by
   have hsub : ({a, b} : Finset β) ⊆ s := by
     intro t ht
-    rcases 𝒞.mp ht with h | h
+    rcases Finset.mem_insert.mp ht with h | h
     · simpa [h] using ha
-    · exact (𝒝.mp h) ▸ hb
-  have hle := 𝒥 hsub
-  rw [𝒧 hab] at hle
+    · exact (Finset.mem_singleton.mp h) ▸ hb
+  have hle := Finset.card_le_card hsub
+  rw [Finset.card_pair hab] at hle
   exact hle
 end ReceiverCapacity
 end JSP523.Rank3
@@ -8772,21 +8813,21 @@ theorem Ζfj
     have hm : e.1 ∈ ({x, y} : Edge α) := by
       rw [← heq]
       simp
-    simpa only [𝒞, 𝒝] using hm
+    simpa only [Finset.mem_insert, Finset.mem_singleton] using hm
   have hcases : (e.1 = x ∧ e.2 = y) ∨ (e.1 = y ∧ e.2 = x) := by
     rcases he1 with h1 | h1
     · have hm : e.2 ∈ ({x, y} : Edge α) := by
         rw [← heq]
         simp
       rcases (show e.2 = x ∨ e.2 = y by
-        simpa only [𝒞, 𝒝] using hm) with h2 | h2
+        simpa only [Finset.mem_insert, Finset.mem_singleton] using hm) with h2 | h2
       · exact False.elim (he.1 (h1.trans h2.symm))
       · exact Or.inl ⟨h1, h2⟩
     · have hm : e.2 ∈ ({x, y} : Edge α) := by
         rw [← heq]
         simp
       rcases (show e.2 = x ∨ e.2 = y by
-        simpa only [𝒞, 𝒝] using hm) with h2 | h2
+        simpa only [Finset.mem_insert, Finset.mem_singleton] using hm) with h2 | h2
       · exact Or.inr ⟨h1, h2⟩
       · exact False.elim (he.1 (h1.trans h2.symm))
   rcases hcases with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -8797,12 +8838,12 @@ private theorem Ζtb
     (H : Family α) (V : Edge α) (z : α) :
     Ζaf H V z ⊆ (V.erase z).powersetCard 2 := by
   intro p hp
-  obtain ⟨hpV, hzNot, _⟩ := 𝒜.mp hp
-  obtain ⟨hpSub, hpCard⟩ := 𝒠.mp hpV
-  apply 𝒠.mpr
+  obtain ⟨hpV, hzNot, _⟩ := Finset.mem_filter.mp hp
+  obtain ⟨hpSub, hpCard⟩ := Finset.mem_powersetCard.mp hpV
+  apply Finset.mem_powersetCard.mpr
   constructor
   · intro t ht
-    exact 𝒡.mpr
+    exact Finset.mem_erase.mpr
       ⟨fun htz => hzNot (htz ▸ ht), hpSub ht⟩
   · exact hpCard
 private theorem Ζou
@@ -8812,25 +8853,25 @@ private theorem Ζou
       ((V.erase z).erase x).filter
         (fun y => ({x, y} : Edge α) ∈ Ζaf H V z) := by
   ext y
-  have hxV := (𝒡.mp hx).2
-  have hzx : z ≠ x := Ne.symm (𝒡.mp hx).1
+  have hxV := (Finset.mem_erase.mp hx).2
+  have hzx : z ≠ x := Ne.symm (Finset.mem_erase.mp hx).1
   constructor
   · intro hy
     have hLink := (Ζik H V hxV hzx).mp hy
-    obtain ⟨hyV, hyNot, _⟩ := 𝒜.mp hy
+    obtain ⟨hyV, hyNot, _⟩ := Finset.mem_filter.mp hy
     have hyz : y ≠ z := by
       intro h
       exact hyNot (by simp [h])
     have hyx : y ≠ x := by
       intro h
       exact hyNot (by simp [h])
-    exact 𝒜.mpr
-      ⟨𝒡.mpr
-        ⟨hyx, 𝒡.mpr ⟨hyz, hyV⟩⟩,
+    exact Finset.mem_filter.mpr
+      ⟨Finset.mem_erase.mpr
+        ⟨hyx, Finset.mem_erase.mpr ⟨hyz, hyV⟩⟩,
         hLink⟩
   · intro hy
     exact (Ζik H V hxV hzx).mpr
-      (𝒜.mp hy).2
+      (Finset.mem_filter.mp hy).2
 theorem Ζqf
     (H : Family α) (V : Edge α) :
     Ζbv H V / 2 =
@@ -8853,18 +8894,18 @@ theorem Ζqf
           ∑ x ∈ V.erase z,
             ∑ y ∈ (V.erase z).erase x,
               F ({x, y} : Edge α) := by
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro x hx
       rw [Ζou H V hx]
-      rw [𝓂]
-      apply 𝒨 rfl
+      rw [Finset.sum_filter]
+      apply Finset.sum_congr rfl
       intro y hy
       by_cases hxyLink :
           ({x, y} : Edge α) ∈ Ζaf H V z
-      · have hxy : x ≠ y := Ne.symm (𝒡.mp hy).1
+      · have hxy : x ≠ y := Ne.symm (Finset.mem_erase.mp hy).1
         simp only [F, hxyLink, ↓reduceIte]
         rw [Ζfj H V
-          ({x, y} : Edge α) z x y (𝒧 hxy) rfl]
+          ({x, y} : Edge α) z x y (Finset.card_pair hxy) rfl]
       · simp [F, hxyLink]
     have hRight :
         (∑ p ∈ (V.erase z).powersetCard 2, F p) =
@@ -8874,12 +8915,12 @@ theorem Ζqf
         (∑ p ∈ (V.erase z).powersetCard 2, F p) =
             ∑ p ∈ Ζaf H V z, F p := by
           symm
-          apply 𝒻 hSub
+          apply Finset.sum_subset hSub
           intro p hp hnot
           simp [F, hnot]
         _ = ∑ p ∈ Ζaf H V z,
               Ζbf H V z p := by
-          apply 𝒨 rfl
+          apply Finset.sum_congr rfl
           intro p hp
           simp [F, hp]
     rw [← hLeft, hRight] at hOrdered
@@ -8889,8 +8930,8 @@ theorem Ζqf
         2 * (∑ z ∈ V, ∑ p ∈ Ζaf H V z,
           Ζbf H V z p) := by
     unfold Ζbv
-    rw [𝓄]
-    apply 𝒨 rfl
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
     intro z hz
     exact hRoot z hz
   rw [hSum]
@@ -8904,23 +8945,23 @@ theorem Ζnd
   classical
   have hSub : (Ζb H V p).erase z ⊆ V.erase z := by
     intro v hv
-    obtain ⟨hvz, hvN⟩ := 𝒡.mp hv
-    exact 𝒡.mpr
+    obtain ⟨hvz, hvN⟩ := Finset.mem_erase.mp hv
+    exact Finset.mem_erase.mpr
       ⟨hvz, Ζgg H V p hvN⟩
   calc
     (∑ v ∈ V.erase z, Ζea H V z v p) =
         ∑ v ∈ V.erase z,
           if v ∈ (Ζb H V p).erase z then
             Ζw H V z v p else 0 := by
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro v hv
       simp [Ζea, hp]
     _ = ∑ v ∈ (Ζb H V p).erase z,
           Ζw H V z v p := by
-      rw [← 𝓂]
+      rw [← Finset.sum_filter]
       congr 1
       ext v
-      simp only [𝒜]
+      simp only [Finset.mem_filter]
       constructor
       · intro hv
         exact hv.2
@@ -8935,7 +8976,7 @@ theorem Ζub
       ∑ v ∈ V.erase z, Ζea H V z v p := by
   classical
   have hp2 : p.card = 2 :=
-    (𝒠.mp (𝒜.mp hp).1).2
+    (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hp).1).2
   let e := Ζcf p hp2
   have he := Ζbq p hp2
   have hsource : ({e.1, e.2} : Edge α) ∈ Ζaf H V z := by
@@ -8945,14 +8986,14 @@ theorem Ζub
     rw [he.2]
     exact Ζv H V hzV hsource
   have hPos : 0 < (Ζb H V p).card :=
-    𝒦.mpr ⟨z, hzN⟩
+    Finset.card_pos.mpr ⟨z, hzN⟩
   have hSent := Ζnd H V p hp
   by_cases hOne : (Ζb H V p).card = 1
   · have hEraseCard : ((Ζb H V p).erase z).card = 0 := by
-      have hCard := 𝒩 hzN
+      have hCard := Finset.card_erase_add_one hzN
       omega
     have hEraseEmpty : (Ζb H V p).erase z = ∅ :=
-      𝓋.mp hEraseCard
+      Finset.card_eq_zero.mp hEraseCard
     rw [hSent, hEraseEmpty]
     simp [hOne]
   · have hAtLeastTwo : 2 ≤ (Ζb H V p).card := by omega
@@ -8973,7 +9014,7 @@ theorem Ζub
           Ζb H V ({e.1, e.2} : Edge α) := by
         rw [he.2]
       rw [hN]
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro v hv
       exact Ζaa
         H V p z v e.1 e.2 hp2 he.2
@@ -8999,14 +9040,15 @@ theorem Ζnt
           ((if (Ζb H V p).card = 1 then
               Ζbf H V z p else 0) +
             ∑ v ∈ V.erase z, Ζea H V z v p) := by
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro z hz
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro p hp
       exact Ζub H V p hz hp
     _ = Ζdh H V +
           Ζez H V := by
-      simp [Ζdh, Ζez, 𝒷]
+      simp [Ζdh, Ζez,
+        Finset.sum_add_distrib]
 theorem Ζpn
     (H : Family α) (V : Edge α) :
     Ζbv H V / 2 =
@@ -9020,7 +9062,7 @@ theorem Ζne
     (hp : p ∈ Ζaf H V z) :
     Ζbf H V z p < 2 := by
   have hp2 : p.card = 2 :=
-    (𝒠.mp (𝒜.mp hp).1).2
+    (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hp).1).2
   let e := Ζcf p hp2
   have he := Ζbq p hp2
   have hsource : ({e.1, e.2} : Edge α) ∈ Ζaf H V z := by
@@ -9042,21 +9084,21 @@ theorem Ζkt
             if (Ζb H V p).card = 1 then
               Ζbf H V z p else 0 := by
     unfold Ζdh
-    apply 𝒾
+    apply Finset.sum_comm'
     intro z p
-    simp only [Ζaf, Ζb, 𝒜]
+    simp only [Ζaf, Ζb, Finset.mem_filter]
     tauto
   have hFilter :
       (V.powersetCard 2).filter
         (fun p => (Ζb H V p).card = 1) =
           Ζca H V := by
     ext p
-    simp only [𝒜, Ζca]
+    simp only [Finset.mem_filter, Ζca]
     constructor
     · rintro ⟨hpV, hd1⟩
       have hPos : 0 < (Ζb H V p).card := by omega
       have hNonempty : (Ζb H V p).Nonempty :=
-        𝒦.mp hPos
+        Finset.card_pos.mp hPos
       exact ⟨(Ζfg
         H V p hU hGround hpV).mpr hNonempty, hd1⟩
     · rintro ⟨hpUsed, hd1⟩
@@ -9068,26 +9110,26 @@ theorem Ζkt
             ∑ z ∈ Ζb H V p,
               Ζbf H V z p else 0 := by
         rw [hSwap]
-        apply 𝒨 rfl
+        apply Finset.sum_congr rfl
         intro p hp
         split_ifs <;> simp_all
     _ = ∑ p ∈ Ζca H V,
           ∑ z ∈ Ζb H V p,
             Ζbf H V z p := by
-        rw [← 𝓂, hFilter]
+        rw [← Finset.sum_filter, hFilter]
     _ ≤ ∑ p ∈ Ζca H V, (2 : ℚ) := by
-        apply 𝒲
+        apply Finset.sum_le_sum
         intro p hp
         have hpV : p ∈ V.powersetCard 2 :=
-          Ζhj H V (𝒜.mp hp).1
+          Ζhj H V (Finset.mem_filter.mp hp).1
         have hd1 : (Ζb H V p).card = 1 :=
-          (𝒜.mp hp).2
+          (Finset.mem_filter.mp hp).2
         obtain ⟨z, hN⟩ :=
-          𝒹.mp hd1
+          Finset.card_eq_one.mp hd1
         have hzN : z ∈ Ζb H V p := hN.symm ▸ (by simp)
         have hroot : p ∈ Ζaf H V z :=
-          𝒜.mpr
-            ⟨hpV, (𝒜.mp hzN).2⟩
+          Finset.mem_filter.mpr
+            ⟨hpV, (Finset.mem_filter.mp hzN).2⟩
         rw [hN]
         simp
         exact (Ζne H V p hroot).le
@@ -9119,7 +9161,7 @@ theorem Ζcj
       Ζak H V z v := by
   classical
   let q : Edge α := {z, v}
-  have hq2 : q.card = 2 := 𝒧 hzv
+  have hq2 : q.card = 2 := Finset.card_pair hzv
   let e := Ζcf q hq2
   have he := Ζbq q hq2
   have heq : ({e.1, e.2} : Edge α) = ({z, v} : Edge α) := by
@@ -9128,21 +9170,21 @@ theorem Ζcj
     have hm : e.1 ∈ ({z, v} : Edge α) := by
       rw [← heq]
       simp
-    simpa only [𝒞, 𝒝] using hm
+    simpa only [Finset.mem_insert, Finset.mem_singleton] using hm
   have hcases : (e.1 = z ∧ e.2 = v) ∨ (e.1 = v ∧ e.2 = z) := by
     rcases he1 with h1 | h1
     · have hm : e.2 ∈ ({z, v} : Edge α) := by
         rw [← heq]
         simp
       rcases (show e.2 = z ∨ e.2 = v by
-        simpa only [𝒞, 𝒝] using hm) with h2 | h2
+        simpa only [Finset.mem_insert, Finset.mem_singleton] using hm) with h2 | h2
       · exact False.elim (he.1 (h1.trans h2.symm))
       · exact Or.inl ⟨h1, h2⟩
     · have hm : e.2 ∈ ({z, v} : Edge α) := by
         rw [← heq]
         simp
       rcases (show e.2 = z ∨ e.2 = v by
-        simpa only [𝒞, 𝒝] using hm) with h2 | h2
+        simpa only [Finset.mem_insert, Finset.mem_singleton] using hm) with h2 | h2
       · exact Or.inr ⟨h1, h2⟩
       · exact False.elim (he.1 (h1.trans h2.symm))
   rcases hcases with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -9168,21 +9210,21 @@ theorem Ζqg
         Ζw H V v z p)
     rw [Ζcj H V hzv]
     unfold Ζak
-    rw [𝒷]
-    simp only [𝒣]
+    rw [Finset.sum_add_distrib]
+    simp only [Finset.pair_comm]
   have hOrdered := Ζem V G
   have hSwap :
       (∑ z ∈ V, ∑ v ∈ V.erase z, F v z) =
         ∑ z ∈ V, ∑ v ∈ V.erase z, F z v := by
-    apply 𝒾
+    apply Finset.sum_comm'
     intro z v
     constructor
     · rintro ⟨hzV, hv⟩
-      obtain ⟨hvz, hvV⟩ := 𝒡.mp hv
-      exact ⟨𝒡.mpr ⟨hvz.symm, hzV⟩, hvV⟩
+      obtain ⟨hvz, hvV⟩ := Finset.mem_erase.mp hv
+      exact ⟨Finset.mem_erase.mpr ⟨hvz.symm, hzV⟩, hvV⟩
     · rintro ⟨hz, hvV⟩
-      obtain ⟨hzv, hzV⟩ := 𝒡.mp hz
-      exact ⟨hzV, 𝒡.mpr ⟨hzv.symm, hvV⟩⟩
+      obtain ⟨hzv, hzV⟩ := Finset.mem_erase.mp hz
+      exact ⟨hzV, Finset.mem_erase.mpr ⟨hzv.symm, hvV⟩⟩
   have hExpand :
       (∑ z ∈ V, ∑ v ∈ V.erase z,
         G ({z, v} : Edge α)) =
@@ -9192,13 +9234,13 @@ theorem Ζqg
         G ({z, v} : Edge α)) =
           ∑ z ∈ V, ∑ v ∈ V.erase z,
             (F z v + F v z) := by
-        apply 𝒨 rfl
+        apply Finset.sum_congr rfl
         intro z hz
-        apply 𝒨 rfl
+        apply Finset.sum_congr rfl
         intro v hv
-        exact hPair z v (Ne.symm (𝒡.mp hv).1)
+        exact hPair z v (Ne.symm (Finset.mem_erase.mp hv).1)
       _ = 2 * (∑ z ∈ V, ∑ v ∈ V.erase z, F z v) := by
-        simp only [𝒷, ← hSwap]
+        simp only [Finset.sum_add_distrib, ← hSwap]
         ring
   have hAll :
       Ζbo H V =
@@ -9212,15 +9254,15 @@ theorem Ζqg
         ∑ q ∈ V.powersetCard 2, G q := hAll
     _ = ∑ q ∈ Ζac H V, G q := by
       symm
-      apply 𝒻 (Ζbr H V)
+      apply Finset.sum_subset (Ζbr H V)
       intro q hqV hqNot
       have hEmpty : Ζc H V q = ∅ := by
         by_contra h
         have hNonempty : (Ζc H V q).Nonempty :=
-          𝓪.mpr h
+          Finset.nonempty_iff_ne_empty.mpr h
         exact hqNot ((Ζas H V q).mpr
           ⟨hqV, hNonempty⟩)
-      have hq2 := (𝒠.mp hqV).2
+      have hq2 := (Finset.mem_powersetCard.mp hqV).2
       let e := Ζcf q hq2
       have he := Ζbq q hq2
       have hLinkEmpty :
@@ -9288,9 +9330,9 @@ theorem Ζov
     (hrecipLarge : 3 ≤ (Ζc H V ({y, u} : Edge α)).card) :
     Ζak H V z v ≤ 2 := by
   have h₁rev : ({x, y} : Edge α) ∈ Ζc H V ({v, z} : Edge α) := by
-    simpa only [𝒣] using h₁
+    simpa only [Finset.pair_comm] using h₁
   have h₂rev : ({x, u} : Edge α) ∈ Ζc H V ({v, z} : Edge α) := by
-    simpa only [𝒣] using h₂
+    simpa only [Finset.pair_comm] using h₂
   have h₁or := (Ζr H V hzv _).mp h₁
   have h₂or := (Ζr H V hzv _).mp h₂
   have h₁revOr := (Ζr H V (Ne.symm hzv) _).mp h₁rev
@@ -9298,24 +9340,24 @@ theorem Ζov
   have hpv := Ζbk H V hvV hxy hxu hyu h₁or h₂or
   have hpz := Ζbk H V hzV hxy hxu hyu h₁revOr h₂revOr
   have hpv' : ({x, v} : Edge α) ∈ Ζc H V ({y, u} : Edge α) := by
-    simpa only [𝒣] using hpv
+    simpa only [Finset.pair_comm] using hpv
   have hpz' : ({x, z} : Edge α) ∈ Ζc H V ({y, u} : Edge α) := by
-    simpa only [𝒣] using hpz
+    simpa only [Finset.pair_comm] using hpz
   have hpvNePz : ({x, v} : Edge α) ≠ ({x, z} : Edge α) := by
     intro he
     have hv : v ∈ ({x, z} : Edge α) := by rw [← he]; simp
-    rcases 𝒞.mp hv with hvx | hvz
-    · have hxv : x ≠ v := 𝒭.mp
-        (𝒠.mp (𝒜.mp hpv').1).2
+    rcases Finset.mem_insert.mp hv with hvx | hvz
+    · have hxv : x ≠ v := Finset.card_pair_eq_two_iff.mp
+        (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hpv').1).2
       exact hxv hvx.symm
-    · exact hzv (𝒝.mp hvz).symm
+    · exact hzv (Finset.mem_singleton.mp hvz).symm
   have hnotSub : ¬ Ζc H V ({y, u} : Edge α) ⊆
       ({({x, v} : Edge α), ({x, z} : Edge α)} : Family α) := by
     intro hsub
-    have hle := 𝒥 hsub
-    rw [𝒧 hpvNePz] at hle
+    have hle := Finset.card_le_card hsub
+    rw [Finset.card_pair hpvNePz] at hle
     omega
-  obtain ⟨p, hp, hpnot⟩ := 𝔅.mp hnotSub
+  obtain ⟨p, hp, hpnot⟩ := Finset.not_subset.mp hnotSub
   have hpneqv : p ≠ ({x, v} : Edge α) := by
     intro he
     apply hpnot
@@ -9328,10 +9370,10 @@ theorem Ζov
     simp
   have hpx : x ∈ p := hrecipStar p hp
   obtain ⟨a, b, hab, hpEq⟩ :=
-    𝒶.mp ((𝒠.mp (𝒜.mp hp).1).2)
+    Finset.card_eq_two.mp ((Finset.mem_powersetCard.mp (Finset.mem_filter.mp hp).1).2)
   have hxa : x = a ∨ x = b := by
     have hxmem : x ∈ ({a, b} : Edge α) := by simpa [hpEq] using hpx
-    simpa only [𝒞, 𝒝] using hxmem
+    simpa only [Finset.mem_insert, Finset.mem_singleton] using hxmem
   let t : α := if x = a then b else a
   have hxt : x ≠ t := by
     dsimp [t]
@@ -9348,16 +9390,16 @@ theorem Ζov
         rcases hxa with h' | h'
         · exact (h h').elim
         · exact h'
-      simp [𝒣, h, hb]
-  obtain ⟨_, _, _, _, _, hdis, _, _⟩ := (𝒜.mp hp).2
+      simp [Finset.pair_comm, h, hb]
+  obtain ⟨_, _, _, _, _, hdis, _, _⟩ := (Finset.mem_filter.mp hp).2
   have hty : t ≠ y := by
     intro h
     have htmem : t ∈ p := by rw [hpPair]; simp
-    exact (𝒤.mp hdis) htmem (by simp [h])
+    exact (Finset.disjoint_left.mp hdis) htmem (by simp [h])
   have htu : t ≠ u := by
     intro h
     have htmem : t ∈ p := by rw [hpPair]; simp
-    exact (𝒤.mp hdis) htmem (by simp [h])
+    exact (Finset.disjoint_left.mp hdis) htmem (by simp [h])
   have htv : t ≠ v := by
     intro h
     apply hpneqv
@@ -9371,52 +9413,52 @@ theorem Ζov
   have htSource : ({x, t} : Edge α) ∈ Ζaf H V y := by
     have hroot := Ζam hyu hp
     simpa only [hpPair] using hroot.1
-  have hrootT := 𝒜.mp htSource
+  have hrootT := Finset.mem_filter.mp htSource
   have htV : t ∈ V :=
-    (𝒠.mp hrootT.1).1 (by simp)
+    (Finset.mem_powersetCard.mp hrootT.1).1 (by simp)
   have hTriple : ({x, y} : Edge α) ∪ {t} ∈ H := by
     have heq : ({x, y} : Edge α) ∪ {t} = ({x, t} : Edge α) ∪ {y} := by
       ext w
-      simp [𝒢, 𝒞, or_comm, or_left_comm, or_assoc]
+      simp [Finset.mem_union, Finset.mem_insert, or_comm, or_left_comm, or_assoc]
     rw [heq]
     exact hrootT.2.2
   have htXY : t ∈ Ζb H V ({x, y} : Edge α) := by
-    apply 𝒜.mpr
+    apply Finset.mem_filter.mpr
     constructor
     · exact htV
     · constructor
-      · simp only [𝒞, 𝒝]
+      · simp only [Finset.mem_insert, Finset.mem_singleton]
         intro ht
         rcases (show t = x ∨ t = y by
-          simpa only [𝒞, 𝒝] using ht) with htx | hty'
+          simpa only [Finset.mem_insert, Finset.mem_singleton] using ht) with htx | hty'
         · exact hxt htx.symm
         · exact hty hty'
       · exact hTriple
   have hTripleU : ({x, u} : Edge α) ∪ {t} ∈ H := by
     have hrootU := Ζam hyu hp
-    have hm := 𝒜.mp hrootU.2
+    have hm := Finset.mem_filter.mp hrootU.2
     rw [hpPair] at hm
     have heq : ({x, u} : Edge α) ∪ {t} = ({x, t} : Edge α) ∪ {u} := by
       ext w
-      simp [𝒢, 𝒞, or_comm, or_left_comm, or_assoc]
+      simp [Finset.mem_union, Finset.mem_insert, or_comm, or_left_comm, or_assoc]
     rw [heq]
     exact hm.2.2
   have htXU : t ∈ Ζb H V ({x, u} : Edge α) := by
-    apply 𝒜.mpr
+    apply Finset.mem_filter.mpr
     constructor
     · exact htV
     · constructor
-      · simp only [𝒞, 𝒝]
+      · simp only [Finset.mem_insert, Finset.mem_singleton]
         intro ht
         rcases (show t = x ∨ t = u by
-          simpa only [𝒞, 𝒝] using ht) with htx | htu'
+          simpa only [Finset.mem_insert, Finset.mem_singleton] using ht) with htx | htu'
         · exact hxt htx.symm
         · exact htu htu'
       · exact hTripleU
   have hdegXY : 3 ≤ (Ζb H V ({x, y} : Edge α)).card := by
     have hsub : ({z, v, t} : Finset α) ⊆ Ζb H V ({x, y} : Edge α) := by
       intro a ha
-      simp only [𝒞, 𝒝] at ha
+      simp only [Finset.mem_insert, Finset.mem_singleton] at ha
       rcases ha with rfl | rfl | rfl
       · exact Ζv H V hzV hs₁.1
       · exact Ζv H V hvV hs₁.2
@@ -9424,11 +9466,11 @@ theorem Ζov
     have hcard3 : ({z, v, t} : Finset α).card = 3 := by
       simp [hzv, Ne.symm hzv, htz, Ne.symm htz, htv, Ne.symm htv]
     rw [← hcard3]
-    exact 𝒥 hsub
+    exact Finset.card_le_card hsub
   have hdegXU : 3 ≤ (Ζb H V ({x, u} : Edge α)).card := by
     have hsub : ({z, v, t} : Finset α) ⊆ Ζb H V ({x, u} : Edge α) := by
       intro a ha
-      simp only [𝒞, 𝒝] at ha
+      simp only [Finset.mem_insert, Finset.mem_singleton] at ha
       rcases ha with rfl | rfl | rfl
       · exact Ζv H V hzV hs₂.1
       · exact Ζv H V hvV hs₂.2
@@ -9436,23 +9478,23 @@ theorem Ζov
     have hcard3 : ({z, v, t} : Finset α).card = 3 := by
       simp [hzv, Ne.symm hzv, htz, Ne.symm htz, htv, Ne.symm htv]
     rw [← hcard3]
-    exact 𝒥 hsub
+    exact Finset.card_le_card hsub
   have hvXY : v ∈ (Ζb H V ({x, y} : Edge α)).erase z :=
-    𝒡.mpr ⟨Ne.symm hzv,
+    Finset.mem_erase.mpr ⟨Ne.symm hzv,
       Ζv H V hvV hs₁.2⟩
   have hzXY : z ∈ (Ζb H V ({x, y} : Edge α)).erase v :=
-    𝒡.mpr ⟨hzv, Ζv H V hzV hs₁.1⟩
+    Finset.mem_erase.mpr ⟨hzv, Ζv H V hzV hs₁.1⟩
   have hvXU : v ∈ (Ζb H V ({x, u} : Edge α)).erase z :=
-    𝒡.mpr ⟨Ne.symm hzv,
+    Finset.mem_erase.mpr ⟨Ne.symm hzv,
       Ζv H V hvV hs₂.2⟩
   have hzXU : z ∈ (Ζb H V ({x, u} : Edge α)).erase v :=
-    𝒡.mpr ⟨hzv, Ζv H V hzV hs₂.1⟩
+    Finset.mem_erase.mpr ⟨hzv, Ζv H V hzV hs₂.1⟩
   have hcharge₁ := Ζdg hH hzV hs₁.1 hxy hvXY hcard
   have hcharge₂ := Ζdg hH hvV hs₁.2 hxy hzXY
-    (by simpa only [𝒣] using hcard)
+    (by simpa only [Finset.pair_comm] using hcard)
   have hcharge₃ := Ζdg hH hzV hs₂.1 hxu hvXU hcard
   have hcharge₄ := Ζdg hH hvV hs₂.2 hxu hzXU
-    (by simpa only [𝒣] using hcard)
+    (by simpa only [Finset.pair_comm] using hcard)
   have hdenXY : 1 / (((Ζb H V ({x, y} : Edge α)).card : ℚ) - 1) ≤ 1 / 2 := by
     have hd : (3 : ℚ) ≤ (Ζb H V ({x, y} : Edge α)).card := by exact_mod_cast hdegXY
     have hdpos : (0 : ℚ) < ((Ζb H V ({x, y} : Edge α)).card : ℚ) - 1 := by linarith
@@ -9468,12 +9510,12 @@ theorem Ζov
   have hne : ({x, y} : Edge α) ≠ ({x, u} : Edge α) := by
     intro he
     have hyMem : y ∈ ({x, u} : Edge α) := by rw [← he]; simp
-    rcases 𝒞.mp hyMem with h | h
+    rcases Finset.mem_insert.mp hyMem with h | h
     · exact hxy h.symm
-    · exact hyu (𝒝.mp h)
+    · exact hyu (Finset.mem_singleton.mp h)
   have hcell := Ζee H V h₁ h₂ hne hcard
-  have hxyCard : ({x, y} : Edge α).card = 2 := 𝒧 hxy
-  have hxuCard : ({x, u} : Edge α).card = 2 := 𝒧 hxu
+  have hxyCard : ({x, y} : Edge α).card = 2 := Finset.card_pair hxy
+  have hxuCard : ({x, u} : Edge α).card = 2 := Finset.card_pair hxu
   have hrep₁ := Ζaa H V
     ({x, y} : Edge α) z v x y hxyCard rfl
   have hrep₂ := Ζaa H V
@@ -9497,9 +9539,9 @@ theorem Ζkl
     (hnocenter : ¬ ∃ a : α, ∀ p ∈ Ζc H V ({y, u} : Edge α), a ∈ p) :
     Ζad H V ({z, v} : Edge α) := by
   have h₁rev : ({x, y} : Edge α) ∈ Ζc H V ({v, z} : Edge α) := by
-    simpa only [𝒣] using h₁
+    simpa only [Finset.pair_comm] using h₁
   have h₂rev : ({x, u} : Edge α) ∈ Ζc H V ({v, z} : Edge α) := by
-    simpa only [𝒣] using h₂
+    simpa only [Finset.pair_comm] using h₂
   have h₁or := (Ζr H V hzv _).mp h₁
   have h₂or := (Ζr H V hzv _).mp h₂
   have h₁revOr := (Ζr H V (Ne.symm hzv) _).mp h₁rev
@@ -9507,15 +9549,15 @@ theorem Ζkl
   have hpv := Ζbk H V hvV hxy hxu hyu h₁or h₂or
   have hpz := Ζbk H V hzV hxy hxu hyu h₁revOr h₂revOr
   have hpv' : ({x, v} : Edge α) ∈ Ζc H V ({y, u} : Edge α) := by
-    simpa only [𝒣] using hpv
+    simpa only [Finset.pair_comm] using hpv
   have hpz' : ({x, z} : Edge α) ∈ Ζc H V ({y, u} : Edge α) := by
-    simpa only [𝒣] using hpz
+    simpa only [Finset.pair_comm] using hpz
   have hxv : x ≠ v := by
-    have hc := (𝒠.mp (𝒜.mp hpv').1).2
-    exact 𝒭.mp hc
+    have hc := (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hpv').1).2
+    exact Finset.card_pair_eq_two_iff.mp hc
   have hxz : x ≠ z := by
-    have hc := (𝒠.mp (𝒜.mp hpz').1).2
-    exact 𝒭.mp hc
+    have hc := (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hpz').1).2
+    exact Finset.card_pair_eq_two_iff.mp hc
   have hthird : ∃ p ∈ Ζc H V ({y, u} : Edge α), x ∉ p := by
     by_contra h
     apply hnocenter
@@ -9526,53 +9568,53 @@ theorem Ζkl
   obtain ⟨p, hp, hpx⟩ := hthird
   have hpy : y ≠ u := hyu
   have hpCard : p.card = 2 :=
-    (𝒠.mp (𝒜.mp hp).1).2
+    (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hp).1).2
   have hvp : v ∈ p := by
     by_contra hvp
     apply Ζfn hH hyu hp hpv'
-    apply 𝒤.mpr
+    apply Finset.disjoint_left.mpr
     intro a ha hpair
-    rcases 𝒞.mp hpair with hax | hav
+    rcases Finset.mem_insert.mp hpair with hax | hav
     · exact hpx (hax ▸ ha)
-    · exact hvp ((𝒝.mp hav) ▸ ha)
+    · exact hvp ((Finset.mem_singleton.mp hav) ▸ ha)
   have hzp : z ∈ p := by
     by_contra hzp
     apply Ζfn hH hyu hp hpz'
-    apply 𝒤.mpr
+    apply Finset.disjoint_left.mpr
     intro a ha hpair
-    rcases 𝒞.mp hpair with hax | haz
+    rcases Finset.mem_insert.mp hpair with hax | haz
     · exact hpx (hax ▸ ha)
-    · exact hzp ((𝒝.mp haz) ▸ ha)
+    · exact hzp ((Finset.mem_singleton.mp haz) ▸ ha)
   have hsub : ({z, v} : Edge α) ⊆ p := by
     intro a ha
-    rcases 𝒞.mp ha with haz | hav
+    rcases Finset.mem_insert.mp ha with haz | hav
     · exact haz ▸ hzp
-    · exact (𝒝.mp hav) ▸ hvp
+    · exact (Finset.mem_singleton.mp hav) ▸ hvp
   have hpEq : p = ({z, v} : Edge α) := by
     symm
-    apply 𝒯 hsub
-    rw [𝒧 hzv, hpCard]
+    apply Finset.eq_of_subset_of_card_le hsub
+    rw [Finset.card_pair hzv, hpCard]
   have hp3 : ({z, v} : Edge α) ∈ Ζc H V ({y, u} : Edge α) := by
     rw [← hpEq]
     exact hp
   have hpair₁ : ({x, z} : Edge α) ≠ ({x, v} : Edge α) := by
     intro he
     have hzm : z ∈ ({x, v} : Edge α) := by rw [← he]; simp
-    rcases 𝒞.mp hzm with hzx | hzv'
+    rcases Finset.mem_insert.mp hzm with hzx | hzv'
     · exact hxz hzx.symm
-    · exact hzv (𝒝.mp hzv')
+    · exact hzv (Finset.mem_singleton.mp hzv')
   have hpair₂ : ({z, v} : Edge α) ≠ ({x, z} : Edge α) := by
     intro he
     have hvm : v ∈ ({x, z} : Edge α) := by rw [← he]; simp
-    rcases 𝒞.mp hvm with hvx | hvz
+    rcases Finset.mem_insert.mp hvm with hvx | hvz
     · exact hxv hvx.symm
-    · exact hzv (𝒝.mp hvz).symm
+    · exact hzv (Finset.mem_singleton.mp hvz).symm
   have hpair₃ : ({z, v} : Edge α) ≠ ({x, v} : Edge α) := by
     intro he
     have hzm : z ∈ ({x, v} : Edge α) := by rw [← he]; simp
-    rcases 𝒞.mp hzm with hzx | hzv'
+    rcases Finset.mem_insert.mp hzm with hzx | hzv'
     · exact hxz hzx.symm
-    · exact hzv (𝒝.mp hzv')
+    · exact hzv (Finset.mem_singleton.mp hzv')
   have htriCard :
       ({({x, z} : Edge α), ({x, v} : Edge α), ({z, v} : Edge α)} : Family α).card = 3 := by
     have houter : ({x, z} : Edge α) ∉
@@ -9580,7 +9622,8 @@ theorem Ζkl
       simp [hpair₁, Ne.symm hpair₂]
     have hinner : ({x, v} : Edge α) ∉ ({({z, v} : Edge α)} : Family α) := by
       simp [Ne.symm hpair₃]
-    rw [𝒸 houter, 𝒸 hinner]
+    rw [Finset.card_insert_of_notMem houter,
+      Finset.card_insert_of_notMem hinner]
     simp
   have hCLCard : (Ζc H V ({y, u} : Edge α)).card = 3 := by
     have hclass := Ζra hH hyV huV hyu
@@ -9591,7 +9634,7 @@ theorem Ζkl
       ({({x, z} : Edge α), ({x, v} : Edge α), ({z, v} : Edge α)} : Family α) ⊆
         Ζc H V ({y, u} : Edge α) := by
     intro q hq
-    simp only [𝒞, 𝒝] at hq
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hq
     rcases hq with hq | hq | hq
     · simpa [hq] using hpz'
     · simpa [hq] using hpv'
@@ -9599,32 +9642,33 @@ theorem Ζkl
   have htriEq : Ζc H V ({y, u} : Edge α) =
       ({({x, z} : Edge α), ({x, v} : Edge α), ({z, v} : Edge α)} : Family α) := by
     symm
-    apply 𝒯 htriSub
+    apply Finset.eq_of_subset_of_card_le htriSub
     rw [htriCard, hCLCard]
   have hneCores : ({x, y} : Edge α) ≠ ({x, u} : Edge α) := by
     intro he
     have hyMem : y ∈ ({x, u} : Edge α) := by rw [← he]; simp
-    rcases 𝒞.mp hyMem with h | h
+    rcases Finset.mem_insert.mp hyMem with h | h
     · exact hxy h.symm
-    · exact hyu (𝒝.mp h)
+    · exact hyu (Finset.mem_singleton.mp h)
   have hsourceCard :
-      ({({x, y} : Edge α), ({x, u} : Edge α)} : Family α).card = 2 := 𝒧 hneCores
+      ({({x, y} : Edge α), ({x, u} : Edge α)} : Family α).card = 2 :=
+    Finset.card_pair hneCores
   have hsourceSub :
       ({({x, y} : Edge α), ({x, u} : Edge α)} : Family α) ⊆
         Ζc H V ({z, v} : Edge α) := by
     intro p hp
-    simp only [𝒞, 𝒝] at hp
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hp
     rcases hp with hp | hp
     · simpa [hp] using h₁
     · simpa [hp] using h₂
   have hsourceEq : Ζc H V ({z, v} : Edge α) =
       ({({x, y} : Edge α), ({x, u} : Edge α)} : Family α) := by
     symm
-    apply 𝒯 hsourceSub
+    apply Finset.eq_of_subset_of_card_le hsourceSub
     rw [hsourceCard, hcard]
   have hxV : x ∈ V := by
-    have hpV := (𝒜.mp h₁).1
-    exact (𝒠.mp hpV).1 (by simp)
+    have hpV := (Finset.mem_filter.mp h₁).1
+    exact (Finset.mem_powersetCard.mp hpV).1 (by simp)
   exact ⟨z, v, x, y, u, hzV, hvV, hxV, hyV, huV, rfl, hsourceEq, htriEq⟩
 end ReceiverCapacityExtended
 end JSP523.Rank3
@@ -9639,7 +9683,7 @@ theorem Ζnf
     (hPair : ∀ q ∈ S, f q + f (R q) ≤ 4) :
     ∑ q ∈ S, f q ≤ 2 * (S.card : ℚ) := by
   have hSwap : (∑ q ∈ S, f (R q)) = ∑ q ∈ S, f q := by
-    apply 𝓳 (fun q _ => R q)
+    apply Finset.sum_bij (fun q _ => R q)
     · intro q hq
       exact hMap q hq
     · intro q hq r hr heq
@@ -9653,11 +9697,11 @@ theorem Ζnf
       rfl
   have hSum : (∑ q ∈ S, (f q + f (R q))) ≤
       ∑ q ∈ S, (4 : ℚ) := by
-    apply 𝒲
+    apply Finset.sum_le_sum
     intro q hq
     exact hPair q hq
-  rw [𝒷, hSwap] at hSum
-  simp only [𝒳, nsmul_eq_mul] at hSum
+  rw [Finset.sum_add_distrib, hSwap] at hSum
+  simp only [Finset.sum_const, nsmul_eq_mul] at hSum
   nlinarith
 end JSP523.Rank3
 end
@@ -9673,14 +9717,14 @@ theorem Ζhm
     (hrecv : v ∈ (Ζb H V ({x, y} : Edge α)).erase z) :
     0 ≤ Ζh H V z x y v := by
   have hzcomp := Ζv H V hzV hsource
-  have hrecv' := (𝒡.mp hrecv).2
-  have hne := (𝒡.mp hrecv).1
+  have hrecv' := (Finset.mem_erase.mp hrecv).2
+  have hne := (Finset.mem_erase.mp hrecv).1
   have hsub : ({z, v} : Edge α) ⊆ Ζb H V ({x, y} : Edge α) := by
     intro a ha
-    rcases 𝒞.mp ha with haz | hav
+    rcases Finset.mem_insert.mp ha with haz | hav
     · exact haz ▸ hzcomp
-    · exact (𝒝.mp hav) ▸ hrecv'
-  have hdegree := 𝒥 hsub
+    · exact (Finset.mem_singleton.mp hav) ▸ hrecv'
+  have hdegree := Finset.card_le_card hsub
   have htwo : 2 ≤ ({z, v} : Edge α).card := by simp [Ne.symm hne]
   have hdegree' : 2 ≤ (Ζb H V ({x, y} : Edge α)).card := htwo.trans hdegree
   have hden : (0 : ℚ) < ((Ζb H V ({x, y} : Edge α)).card : ℚ) - 1 := by
@@ -9695,23 +9739,23 @@ theorem Ζsk
     p ∆ r = a ∆ b := by
   have hp : p = a ∨ p = b := by
     have hm : p ∈ ({a, b} : Family α) := by rw [← hset]; simp
-    simpa only [𝒞, 𝒝] using hm
+    simpa only [Finset.mem_insert, Finset.mem_singleton] using hm
   rcases hp with hpa | hpb
   · have hr : r = b := by
       have hm : r ∈ ({a, b} : Family α) := by rw [← hset]; simp
       rcases (show r = a ∨ r = b by
-        simpa only [𝒞, 𝒝] using hm) with h | h
+        simpa only [Finset.mem_insert, Finset.mem_singleton] using hm) with h | h
       · exact False.elim (hpr (hpa.trans h.symm))
       · exact h
     simp [hpa, hr]
   · have hr : r = a := by
       have hm : r ∈ ({a, b} : Family α) := by rw [← hset]; simp
       rcases (show r = a ∨ r = b by
-        simpa only [𝒞, 𝒝] using hm) with h | h
+        simpa only [Finset.mem_insert, Finset.mem_singleton] using hm) with h | h
       · exact h
       · exact False.elim (hpr (hpb.trans h.symm))
     ext w
-    simp [𝓉, hpb, hr, or_comm]
+    simp [Finset.mem_symmDiff, hpb, hr, or_comm]
 set_option maxHeartbeats 500000 in
 noncomputable def Ζab (H : Family α) (V : Edge α) (q : Edge α) : Edge α := by
   classical
@@ -9728,12 +9772,12 @@ theorem Ζaj
     Ζab H V q = p ∆ r := by
   classical
   have hset : ({p, r} : Family α) = Ζc H V q := by
-    apply 𝒯
+    apply Finset.eq_of_subset_of_card_le
     · intro t ht
-      rcases 𝒞.mp ht with h | h
+      rcases Finset.mem_insert.mp ht with h | h
       · simpa [h] using hp
-      · exact (𝒝.mp h) ▸ hr
-    · rw [𝒧 hpr, hc]
+      · exact (Finset.mem_singleton.mp h) ▸ hr
+    · rw [Finset.card_pair hpr, hc]
   let e := Ζcf (Ζc H V q) hc
   have he := Ζbq (Ζc H V q) hc
   have hpair : ({p, r} : Family α) = ({e.1, e.2} : Family α) := by
@@ -9747,14 +9791,14 @@ theorem Ζay {a b c : α}
   ext w
   by_cases hwa : w = a
   · subst w
-    simp [𝓉, hab, hac]
+    simp [Finset.mem_symmDiff, hab, hac]
   · by_cases hwb : w = b
     · subst w
-      simp [𝓉, hab.symm, hbc]
+      simp [Finset.mem_symmDiff, hab.symm, hbc]
     · by_cases hwc : w = c
       · subst w
-        simp [𝓉, hac.symm, hbc.symm]
-      · simp [𝓉, hwa, hwb, hwc]
+        simp [Finset.mem_symmDiff, hac.symm, hbc.symm]
+      · simp [Finset.mem_symmDiff, hwa, hwb, hwc]
 set_option maxHeartbeats 500000 in
 theorem Ζhg
     {H : Family α} {V q : Edge α}
@@ -9762,23 +9806,23 @@ theorem Ζhg
     (hrecip : Ζab H V q ∈ Ζau H V) :
     Ζab H V (Ζab H V q) = q := by
   classical
-  have hqUsed := (𝒜.mp hq).1
-  have hqCard := (𝒜.mp hq).2
+  have hqUsed := (Finset.mem_filter.mp hq).1
+  have hqCard := (Finset.mem_filter.mp hq).2
   have hq2 : q.card = 2 :=
-    (𝒠.mp (Ζbr H V hqUsed)).2
+    (Finset.mem_powersetCard.mp (Ζbr H V hqUsed)).2
   let e := Ζcf q hq2
   have he := Ζbq q hq2
   have hqCardRep :
       (Ζc H V ({e.1, e.2} : Edge α)).card = 2 := by
     rw [← he.2]
     exact hqCard
-  have hsub := (𝒠.mp (Ζbr H V hqUsed)).1
+  have hsub := (Finset.mem_powersetCard.mp (Ζbr H V hqUsed)).1
   have hsub' : ({e.1, e.2} : Edge α) ⊆ V := by rw [← he.2]; exact hsub
   have heV : e.1 ∈ V ∧ e.2 ∈ V :=
     ⟨hsub' (by simp), hsub' (by simp)⟩
   have hzv : e.1 ≠ e.2 := he.1
-  have hrecipCard := (𝒜.mp hrecip).2
-  have hrecipUsed := (𝒜.mp hrecip).1
+  have hrecipCard := (Finset.mem_filter.mp hrecip).2
+  have hrecipUsed := (Finset.mem_filter.mp hrecip).1
   obtain ⟨x, y, u, hxy, hxu, hyu, hyV, huV, hcases⟩ :=
     Ζdn hH heV.1 heV.2 hzv
       hqCardRep
@@ -9790,27 +9834,27 @@ theorem Ζhg
       have hne : ({x, y} : Edge α) ≠ ({x, u} : Edge α) := by
         intro hh
         have hyMem : y ∈ ({x, u} : Edge α) := by rw [← hh]; simp
-        rcases 𝒞.mp hyMem with hyx | hyu'
+        rcases Finset.mem_insert.mp hyMem with hyx | hyu'
         · exact hxy hyx.symm
-        · exact hyu (𝒝.mp hyu')
+        · exact hyu (Finset.mem_singleton.mp hyu')
       have hmap := Ζaj H V
         ({e.1, e.2} : Edge α) hqCardRep hp hr hne
       left
       rw [he.2, hmap]
-      simpa only [𝒣] using
+      simpa only [Finset.pair_comm] using
         (Ζay hyu (Ne.symm hxy) (Ne.symm hxu))
     ·
       have hne : ({x, y} : Edge α) ≠ ({y, u} : Edge α) := by
         intro hh
         have hxMem : x ∈ ({y, u} : Edge α) := by rw [← hh]; simp
-        rcases 𝒞.mp hxMem with hxy' | hxu'
+        rcases Finset.mem_insert.mp hxMem with hxy' | hxu'
         · exact hxy hxy'
-        · exact hxu (𝒝.mp hxu')
+        · exact hxu (Finset.mem_singleton.mp hxu')
       have hmap := Ζaj H V
         ({e.1, e.2} : Edge α) hqCardRep hp hr hne
       right
       rw [he.2, hmap]
-      simpa only [𝒣] using
+      simpa only [Finset.pair_comm] using
         (Ζay hxu hxy (Ne.symm hyu))
   rcases hcaseMap with hq' | hq'
   ·
@@ -9819,49 +9863,49 @@ theorem Ζhg
       exact hrecipCard
     rcases hcases with ⟨_, _, hp, hr⟩ | ⟨hpOther, hrOther, _, _⟩
     · have hpc : ({e.2, x} : Edge α) ∈ Ζc H V ({y, u} : Edge α) := by
-        simpa only [𝒣] using hp
+        simpa only [Finset.pair_comm] using hp
       have hrc : ({e.1, x} : Edge α) ∈ Ζc H V ({y, u} : Edge α) := by
-        simpa only [𝒣] using hr
+        simpa only [Finset.pair_comm] using hr
       have hne : ({e.2, x} : Edge α) ≠ ({e.1, x} : Edge α) := by
         intro hh
         have hvMem : e.2 ∈ ({e.1, x} : Edge α) := by rw [← hh]; simp
-        rcases 𝒞.mp hvMem with hvz | hvx
+        rcases Finset.mem_insert.mp hvMem with hvz | hvx
         · exact hzv hvz.symm
         · have hxv : x ≠ e.2 := by
-            have hc := (𝒠.mp
-              (𝒜.mp hpc).1).2
-            exact Ne.symm (𝒭.mp hc)
-          exact hxv (𝒝.mp hvx).symm
+            have hc := (Finset.mem_powersetCard.mp
+              (Finset.mem_filter.mp hpc).1).2
+            exact Ne.symm (Finset.card_pair_eq_two_iff.mp hc)
+          exact hxv (Finset.mem_singleton.mp hvx).symm
       have hback := Ζaj H V
         ({y, u} : Edge α) htargetCard hpc hrc hne
       rw [hq', hback]
-      have he2x : e.2 ≠ x := 𝒭.mp
-        ((𝒠.mp (𝒜.mp hpc).1).2)
-      have he1x : e.1 ≠ x := 𝒭.mp
-        ((𝒠.mp (𝒜.mp hrc).1).2)
+      have he2x : e.2 ≠ x := Finset.card_pair_eq_two_iff.mp
+        ((Finset.mem_powersetCard.mp (Finset.mem_filter.mp hpc).1).2)
+      have he1x : e.1 ≠ x := Finset.card_pair_eq_two_iff.mp
+        ((Finset.mem_powersetCard.mp (Finset.mem_filter.mp hrc).1).2)
       calc
         ({e.2, x} : Edge α) ∆ {e.1, x} = {e.2, e.1} :=
           Ζay (Ne.symm hzv) he2x he1x
-        _ = ({e.1, e.2} : Edge α) := 𝒣 e.2 e.1
+        _ = ({e.1, e.2} : Edge α) := Finset.pair_comm e.2 e.1
         _ = q := he.2.symm
     · have hother : Ζab H V q = ({x, u} : Edge α) := by
         have hne' : ({x, y} : Edge α) ≠ ({y, u} : Edge α) := by
           intro hh
           have hxMem : x ∈ ({y, u} : Edge α) := by rw [← hh]; simp
-          rcases 𝒞.mp hxMem with hxy' | hxu'
+          rcases Finset.mem_insert.mp hxMem with hxy' | hxu'
           · exact hxy hxy'
-          · exact hxu (𝒝.mp hxu')
+          · exact hxu (Finset.mem_singleton.mp hxu')
         have hm := Ζaj H V
           ({e.1, e.2} : Edge α) hqCardRep hpOther hrOther hne'
         rw [he.2, hm]
-        simpa only [𝒣] using
+        simpa only [Finset.pair_comm] using
           (Ζay hxu hxy (Ne.symm hyu))
       have : False := by
         have htarget : ({x, u} : Edge α) = ({y, u} : Edge α) := hother.symm.trans hq'
         have hxMem : x ∈ ({y, u} : Edge α) := by rw [← htarget]; simp
-        rcases 𝒞.mp hxMem with hxy' | hxu'
+        rcases Finset.mem_insert.mp hxMem with hxy' | hxu'
         · exact hxy hxy'
-        · exact hxu (𝒝.mp hxu')
+        · exact hxu (Finset.mem_singleton.mp hxu')
       exact this.elim
   ·
     have htargetCard : (Ζc H V ({x, u} : Edge α)).card = 2 := by
@@ -9872,46 +9916,46 @@ theorem Ζhg
         have hne' : ({x, y} : Edge α) ≠ ({x, u} : Edge α) := by
           intro hh
           have hyMem : y ∈ ({x, u} : Edge α) := by rw [← hh]; simp
-          rcases 𝒞.mp hyMem with hxy' | hyu'
+          rcases Finset.mem_insert.mp hyMem with hxy' | hyu'
           · exact hxy hxy'.symm
-          · exact hyu (𝒝.mp hyu')
+          · exact hyu (Finset.mem_singleton.mp hyu')
         have hm := Ζaj H V
           ({e.1, e.2} : Edge α) hqCardRep hpOther hrOther hne'
         rw [he.2, hm]
-        simpa only [𝒣] using
+        simpa only [Finset.pair_comm] using
           (Ζay hyu (Ne.symm hxy) (Ne.symm hxu))
       have : False := by
         have htarget : ({y, u} : Edge α) = ({x, u} : Edge α) := hother.symm.trans hq'
         have hyMem : y ∈ ({x, u} : Edge α) := by rw [← htarget]; simp
-        rcases 𝒞.mp hyMem with hxy' | hyu'
+        rcases Finset.mem_insert.mp hyMem with hxy' | hyu'
         · exact hxy hxy'.symm
-        · exact hyu (𝒝.mp hyu')
+        · exact hyu (Finset.mem_singleton.mp hyu')
       exact this.elim
     · have hpc : ({e.2, y} : Edge α) ∈ Ζc H V ({x, u} : Edge α) := by
-        simpa only [𝒣] using hp
+        simpa only [Finset.pair_comm] using hp
       have hrc : ({e.1, y} : Edge α) ∈ Ζc H V ({x, u} : Edge α) := by
-        simpa only [𝒣] using hr
+        simpa only [Finset.pair_comm] using hr
       have hne : ({e.2, y} : Edge α) ≠ ({e.1, y} : Edge α) := by
         intro hh
         have hvMem : e.2 ∈ ({e.1, y} : Edge α) := by rw [← hh]; simp
-        rcases 𝒞.mp hvMem with hvz | hvy
+        rcases Finset.mem_insert.mp hvMem with hvz | hvy
         · exact hzv hvz.symm
         · have hyv : y ≠ e.2 := by
-            have hc := (𝒠.mp
-              (𝒜.mp hpc).1).2
-            exact Ne.symm (𝒭.mp hc)
-          exact hyv (𝒝.mp hvy).symm
+            have hc := (Finset.mem_powersetCard.mp
+              (Finset.mem_filter.mp hpc).1).2
+            exact Ne.symm (Finset.card_pair_eq_two_iff.mp hc)
+          exact hyv (Finset.mem_singleton.mp hvy).symm
       have hback := Ζaj H V
         ({x, u} : Edge α) htargetCard hpc hrc hne
       rw [hq', hback]
-      have he2y : e.2 ≠ y := 𝒭.mp
-        ((𝒠.mp (𝒜.mp hpc).1).2)
-      have he1y : e.1 ≠ y := 𝒭.mp
-        ((𝒠.mp (𝒜.mp hrc).1).2)
+      have he2y : e.2 ≠ y := Finset.card_pair_eq_two_iff.mp
+        ((Finset.mem_powersetCard.mp (Finset.mem_filter.mp hpc).1).2)
+      have he1y : e.1 ≠ y := Finset.card_pair_eq_two_iff.mp
+        ((Finset.mem_powersetCard.mp (Finset.mem_filter.mp hrc).1).2)
       calc
         ({e.2, y} : Edge α) ∆ {e.1, y} = {e.2, e.1} :=
           Ζay (Ne.symm hzv) he2y he1y
-        _ = ({e.1, e.2} : Edge α) := 𝒣 e.2 e.1
+        _ = ({e.1, e.2} : Edge α) := Finset.pair_comm e.2 e.1
         _ = q := he.2.symm
 set_option maxHeartbeats 500000 in
 theorem Ζgx
@@ -9919,9 +9963,9 @@ theorem Ζgx
     (hq : q ∈ Ζau H V) :
     2 ≤ (Ζc H V (Ζab H V q)).card := by
   classical
-  have hqUsed := (𝒜.mp hq).1
-  have hqCard := (𝒜.mp hq).2
-  have hq2 : q.card = 2 := (𝒠.mp
+  have hqUsed := (Finset.mem_filter.mp hq).1
+  have hqCard := (Finset.mem_filter.mp hq).2
+  have hq2 : q.card = 2 := (Finset.mem_powersetCard.mp
     (Ζbr H V hqUsed)).2
   let e := Ζcf q hq2
   have he := Ζbq q hq2
@@ -9929,7 +9973,7 @@ theorem Ζgx
       (Ζc H V ({e.1, e.2} : Edge α)).card = 2 := by
     rw [← he.2]
     exact hqCard
-  have hsub := (𝒠.mp (Ζbr H V hqUsed)).1
+  have hsub := (Finset.mem_powersetCard.mp (Ζbr H V hqUsed)).1
   have hsub' : ({e.1, e.2} : Edge α) ⊆ V := by rw [← he.2]; exact hsub
   have heV : e.1 ∈ V ∧ e.2 ∈ V :=
     ⟨hsub' (by simp), hsub' (by simp)⟩
@@ -9939,27 +9983,27 @@ theorem Ζgx
   · have hne : ({x, y} : Edge α) ≠ ({x, u} : Edge α) := by
       intro hh
       have hyMem : y ∈ ({x, u} : Edge α) := by rw [← hh]; simp
-      rcases 𝒞.mp hyMem with hyx | hyu'
+      rcases Finset.mem_insert.mp hyMem with hyx | hyu'
       · exact hxy hyx.symm
-      · exact hyu (𝒝.mp hyu')
+      · exact hyu (Finset.mem_singleton.mp hyu')
     have hmap := Ζaj H V
       ({e.1, e.2} : Edge α) hqCardRep h₁ h₂ hne
     have htarget : Ζab H V q = ({y, u} : Edge α) := by
       rw [he.2, hmap]
-      simpa only [𝒣] using
+      simpa only [Finset.pair_comm] using
         (Ζay hyu (Ne.symm hxy) (Ne.symm hxu))
     have hp : ({e.2, x} : Edge α) ∈ Ζc H V ({y, u} : Edge α) := by
-      simpa only [𝒣] using h₃
+      simpa only [Finset.pair_comm] using h₃
     have hr : ({e.1, x} : Edge α) ∈ Ζc H V ({y, u} : Edge α) := by
-      simpa only [𝒣] using h₄
+      simpa only [Finset.pair_comm] using h₄
     have hne' : ({e.2, x} : Edge α) ≠ ({e.1, x} : Edge α) := by
       intro hh
       have he2mem : e.2 ∈ ({e.1, x} : Edge α) := by rw [← hh]; simp
-      rcases 𝒞.mp he2mem with heq | heq
+      rcases Finset.mem_insert.mp he2mem with heq | heq
       · exact he.1 heq.symm
-      · have hc := (𝒠.mp (𝒜.mp hp).1).2
-        have hxne : x ≠ e.2 := Ne.symm (𝒭.mp hc)
-        exact hxne (𝒝.mp heq).symm
+      · have hc := (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hp).1).2
+        have hxne : x ≠ e.2 := Ne.symm (Finset.card_pair_eq_two_iff.mp hc)
+        exact hxne (Finset.mem_singleton.mp heq).symm
     have hcard := Ζht
       (Ζc H V ({y, u} : Edge α)) hp hr hne'
     rw [htarget]
@@ -9967,27 +10011,27 @@ theorem Ζgx
   · have hne : ({x, y} : Edge α) ≠ ({y, u} : Edge α) := by
       intro hh
       have hxMem : x ∈ ({y, u} : Edge α) := by rw [← hh]; simp
-      rcases 𝒞.mp hxMem with hxy' | hxu'
+      rcases Finset.mem_insert.mp hxMem with hxy' | hxu'
       · exact hxy hxy'
-      · exact hxu (𝒝.mp hxu')
+      · exact hxu (Finset.mem_singleton.mp hxu')
     have hmap := Ζaj H V
       ({e.1, e.2} : Edge α) hqCardRep h₁ h₂ hne
     have htarget : Ζab H V q = ({x, u} : Edge α) := by
       rw [he.2, hmap]
-      simpa only [𝒣] using
+      simpa only [Finset.pair_comm] using
         (Ζay hxu hxy (Ne.symm hyu))
     have hp : ({e.2, y} : Edge α) ∈ Ζc H V ({x, u} : Edge α) := by
-      simpa only [𝒣] using h₃
+      simpa only [Finset.pair_comm] using h₃
     have hr : ({e.1, y} : Edge α) ∈ Ζc H V ({x, u} : Edge α) := by
-      simpa only [𝒣] using h₄
+      simpa only [Finset.pair_comm] using h₄
     have hne' : ({e.2, y} : Edge α) ≠ ({e.1, y} : Edge α) := by
       intro hh
       have he2mem : e.2 ∈ ({e.1, y} : Edge α) := by rw [← hh]; simp
-      rcases 𝒞.mp he2mem with heq | heq
+      rcases Finset.mem_insert.mp he2mem with heq | heq
       · exact he.1 heq.symm
-      · have hc := (𝒠.mp (𝒜.mp hp).1).2
-        have hyne : y ≠ e.2 := Ne.symm (𝒭.mp hc)
-        exact hyne (𝒝.mp heq).symm
+      · have hc := (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hp).1).2
+        have hyne : y ≠ e.2 := Ne.symm (Finset.card_pair_eq_two_iff.mp hc)
+        exact hyne (Finset.mem_singleton.mp heq).symm
     have hcard := Ζht
       (Ζc H V ({x, u} : Edge α)) hp hr hne'
     rw [htarget]
@@ -10004,10 +10048,10 @@ theorem Ζuc
     (hq : q ∈ Ζba H V) :
     Ζab H V q ∈ Ζba H V := by
   classical
-  have hdouble := (𝒜.mp hq).1
-  have htarget := (𝒜.mp hq).2
+  have hdouble := (Finset.mem_filter.mp hq).1
+  have htarget := (Finset.mem_filter.mp hq).2
   have hback := Ζhg hH hdouble htarget
-  apply 𝒜.mpr
+  apply Finset.mem_filter.mpr
   exact ⟨htarget, hback.symm ▸ hdouble⟩
 set_option maxHeartbeats 500000 in
 theorem Ζrb
@@ -10016,7 +10060,7 @@ theorem Ζrb
     Ζab H V (Ζab H V q) = q := by
   classical
   exact Ζhg
-    hH (𝒜.mp hq).1 (𝒜.mp hq).2
+    hH (Finset.mem_filter.mp hq).1 (Finset.mem_filter.mp hq).2
 set_option maxHeartbeats 500000 in
 theorem Ζow
     {H : Family α} {V q : Edge α} (hH : Admissible H)
@@ -10024,11 +10068,11 @@ theorem Ζow
     Ζp H V q +
       Ζp H V (Ζab H V q) ≤ 4 := by
   classical
-  have hdouble := (𝒜.mp hq).1
-  have hrecipDouble := (𝒜.mp hq).2
-  have hqUsed := (𝒜.mp hdouble).1
-  have hqCard := (𝒜.mp hdouble).2
-  have hq2 : q.card = 2 := (𝒠.mp
+  have hdouble := (Finset.mem_filter.mp hq).1
+  have hrecipDouble := (Finset.mem_filter.mp hq).2
+  have hqUsed := (Finset.mem_filter.mp hdouble).1
+  have hqCard := (Finset.mem_filter.mp hdouble).2
+  have hq2 : q.card = 2 := (Finset.mem_powersetCard.mp
     (Ζbr H V hqUsed)).2
   let e := Ζcf q hq2
   have he := Ζbq q hq2
@@ -10036,7 +10080,7 @@ theorem Ζow
       (Ζc H V ({e.1, e.2} : Edge α)).card = 2 := by
     rw [← he.2]
     exact hqCard
-  have hsub := (𝒠.mp (Ζbr H V hqUsed)).1
+  have hsub := (Finset.mem_powersetCard.mp (Ζbr H V hqUsed)).1
   have hsub' : ({e.1, e.2} : Edge α) ⊆ V := by rw [← he.2]; exact hsub
   have heV : e.1 ∈ V ∧ e.2 ∈ V :=
     ⟨hsub' (by simp), hsub' (by simp)⟩
@@ -10044,35 +10088,35 @@ theorem Ζow
       Ζak H V e.1 e.2 := by
     rw [he.2]
     exact Ζcj H V he.1
-  have hrecipCard := (𝒜.mp hrecipDouble).2
+  have hrecipCard := (Finset.mem_filter.mp hrecipDouble).2
   obtain ⟨x, y, u, hxy, hxu, hyu, hyV, huV, hcases⟩ :=
     Ζdn hH heV.1 heV.2 he.1 hqCardRep
   rcases hcases with ⟨h₁, h₂, h₃, h₄⟩ | ⟨h₁, h₂, h₃, h₄⟩
   · have hne : ({x, y} : Edge α) ≠ ({x, u} : Edge α) := by
       intro hh
       have hyMem : y ∈ ({x, u} : Edge α) := by rw [← hh]; simp
-      rcases 𝒞.mp hyMem with hyx | hyu'
+      rcases Finset.mem_insert.mp hyMem with hyx | hyu'
       · exact hxy hyx.symm
-      · exact hyu (𝒝.mp hyu')
+      · exact hyu (Finset.mem_singleton.mp hyu')
     have hmap := Ζaj H V
       ({e.1, e.2} : Edge α) hqCardRep h₁ h₂ hne
     have htarget : Ζab H V q = ({y, u} : Edge α) := by
       rw [he.2, hmap]
-      simpa only [𝒣] using
+      simpa only [Finset.pair_comm] using
         (Ζay hyu (Ne.symm hxy) (Ne.symm hxu))
     have htargetCard : (Ζc H V ({y, u} : Edge α)).card = 2 := by
       rw [← htarget]
       exact hrecipCard
     have h₃ : ({x, e.2} : Edge α) ∈ Ζc H V ({y, u} : Edge α) := by
-      simpa only [𝒣] using h₃
+      simpa only [Finset.pair_comm] using h₃
     have h₄ : ({x, e.1} : Edge α) ∈ Ζc H V ({y, u} : Edge α) := by
-      simpa only [𝒣] using h₄
-    have hxv : x ≠ e.2 := 𝒭.mp
-      ((𝒠.mp (𝒜.mp h₃).1).2)
-    have hxz : x ≠ e.1 := 𝒭.mp
-      ((𝒠.mp (𝒜.mp h₄).1).2)
+      simpa only [Finset.pair_comm] using h₄
+    have hxv : x ≠ e.2 := Finset.card_pair_eq_two_iff.mp
+      ((Finset.mem_powersetCard.mp (Finset.mem_filter.mp h₃).1).2)
+    have hxz : x ≠ e.1 := Finset.card_pair_eq_two_iff.mp
+      ((Finset.mem_powersetCard.mp (Finset.mem_filter.mp h₄).1).2)
     have hxV : x ∈ V := by
-      exact (𝒠.mp (𝒜.mp h₁).1).1 (by simp)
+      exact (Finset.mem_powersetCard.mp (Finset.mem_filter.mp h₁).1).1 (by simp)
     have hcap := Ζga hH
       hyV huV heV.1 heV.2 hxy hxu hxv hxz he.1 hyu h₁ h₂ h₃ h₄
       hqCardRep htargetCard
@@ -10085,31 +10129,31 @@ theorem Ζow
   · have hne : ({x, y} : Edge α) ≠ ({y, u} : Edge α) := by
       intro hh
       have hxMem : x ∈ ({y, u} : Edge α) := by rw [← hh]; simp
-      rcases 𝒞.mp hxMem with hxy' | hxu'
+      rcases Finset.mem_insert.mp hxMem with hxy' | hxu'
       · exact hxy hxy'
-      · exact hxu (𝒝.mp hxu')
+      · exact hxu (Finset.mem_singleton.mp hxu')
     have hmap := Ζaj H V
       ({e.1, e.2} : Edge α) hqCardRep h₁ h₂ hne
     have htarget : Ζab H V q = ({x, u} : Edge α) := by
       rw [he.2, hmap]
-      simpa only [𝒣] using
+      simpa only [Finset.pair_comm] using
         (Ζay hxu hxy (Ne.symm hyu))
     have htargetCard : (Ζc H V ({x, u} : Edge α)).card = 2 := by
       rw [← htarget]
       exact hrecipCard
     have h₃ : ({y, e.2} : Edge α) ∈ Ζc H V ({x, u} : Edge α) := by
-      simpa only [𝒣] using h₃
+      simpa only [Finset.pair_comm] using h₃
     have h₄ : ({y, e.1} : Edge α) ∈ Ζc H V ({x, u} : Edge α) := by
-      simpa only [𝒣] using h₄
-    have hyv : y ≠ e.2 := 𝒭.mp
-      ((𝒠.mp (𝒜.mp h₃).1).2)
-    have hyz : y ≠ e.1 := 𝒭.mp
-      ((𝒠.mp (𝒜.mp h₄).1).2)
+      simpa only [Finset.pair_comm] using h₄
+    have hyv : y ≠ e.2 := Finset.card_pair_eq_two_iff.mp
+      ((Finset.mem_powersetCard.mp (Finset.mem_filter.mp h₃).1).2)
+    have hyz : y ≠ e.1 := Finset.card_pair_eq_two_iff.mp
+      ((Finset.mem_powersetCard.mp (Finset.mem_filter.mp h₄).1).2)
     have hxV : x ∈ V := by
-      exact (𝒠.mp (𝒜.mp h₁).1).1 (by simp)
+      exact (Finset.mem_powersetCard.mp (Finset.mem_filter.mp h₁).1).1 (by simp)
     have hcap := Ζga hH
       hxV huV heV.1 heV.2 (Ne.symm hxy) hyu hyv hyz he.1 hxu
-      (by simpa only [𝒣] using h₁) h₂
+      (by simpa only [Finset.pair_comm] using h₁) h₂
       h₃ h₄ hqCardRep htargetCard
     have hchargeR : Ζp H V (Ζab H V q) =
         Ζak H V x u := by
@@ -10138,8 +10182,8 @@ theorem Ζgn
     (hp : p ∈ Ζc H V ({z, v} : Edge α))
     (hpositive : 0 < Ζw H V z v p) :
     (Ζc H V ({z, v} : Edge α)).card ≤ 2 := by
-  have hp2 : p.card = 2 := (𝒠.mp
-    (𝒜.mp hp).1).2
+  have hp2 : p.card = 2 := (Finset.mem_powersetCard.mp
+    (Finset.mem_filter.mp hp).1).2
   let e := Ζcf p hp2
   have he := Ζbq p hp2
   have hpZ : ({e.1, e.2} : Edge α) ∈ Ζaf H V z := by
@@ -10154,13 +10198,13 @@ theorem Ζgn
   have hweight : 0 < Ζq H V z e.1 e.2 := by
     have hden : (0 : ℚ) < ((Ζb H V ({e.1, e.2} : Edge α)).card : ℚ) - 1 := by
       have hzcomp := Ζv H V hzV hpZ
-      have hvcomp := (𝒡.mp hrecv').2
+      have hvcomp := (Finset.mem_erase.mp hrecv').2
       have hsub : ({z, v} : Edge α) ⊆ Ζb H V ({e.1, e.2} : Edge α) := by
         intro a ha
-        rcases 𝒞.mp ha with haz | hav
+        rcases Finset.mem_insert.mp ha with haz | hav
         · exact haz ▸ hzcomp
-        · exact (𝒝.mp hav) ▸ hvcomp
-      have hdegree := 𝒥 hsub
+        · exact (Finset.mem_singleton.mp hav) ▸ hvcomp
+      have hdegree := Finset.card_le_card hsub
       have htwo : 2 ≤ ({z, v} : Edge α).card := by simp [hzv]
       have hdegree' : 2 ≤ (Ζb H V ({e.1, e.2} : Edge α)).card := htwo.trans hdegree
       have hcast : (2 : ℚ) ≤ (Ζb H V ({e.1, e.2} : Edge α)).card := by
@@ -10180,19 +10224,19 @@ theorem Ζjd
     (hlarge : 3 ≤ (Ζc H V q).card) :
     Ζp H V q = 0 := by
   classical
-  have hq2 : q.card = 2 := (𝒠.mp
+  have hq2 : q.card = 2 := (Finset.mem_powersetCard.mp
     (Ζbr H V hq)).2
   let e := Ζcf q hq2
   have he := Ζbq q hq2
   have heV : e.1 ∈ V ∧ e.2 ∈ V := by
-    have hsub := (𝒠.mp (Ζbr H V hq)).1
+    have hsub := (Finset.mem_powersetCard.mp (Ζbr H V hq)).1
     have hsub' : ({e.1, e.2} : Edge α) ⊆ V := by
       rw [← he.2]
       exact hsub
     exact ⟨hsub' (by simp), hsub' (by simp)⟩
   have hcellZero : Ζak H V e.1 e.2 = 0 := by
     unfold Ζak
-    apply 𝒼
+    apply Finset.sum_eq_zero
     intro p hp
     have h₁ : Ζw H V e.1 e.2 p = 0 := by
       by_contra hne
@@ -10230,7 +10274,7 @@ theorem Ζjd
               rw [← hf.2]
               exact (Ζam he.1 hp).2
             have hp'cell : p ∈ Ζc H V ({e.2, e.1} : Edge α) := by
-              simpa only [𝒣] using hp
+              simpa only [Finset.pair_comm] using hp
             have hrecv := (Ζff H V heV.2 heV.1 (Ne.symm he.1)).2 hp'cell
             have hrecv' : e.1 ∈ (Ζb H V ({f.1, f.2} : Edge α)).erase e.2 := by
               rw [← hf.2]
@@ -10241,14 +10285,14 @@ theorem Ζjd
         have hpositive' : 0 < Ζw H V e.2 e.1 p := lt_of_le_of_ne hnon (Ne.symm hne)
         exact hpositive'
       have hp' : p ∈ Ζc H V ({e.2, e.1} : Edge α) := by
-        simpa only [𝒣] using hp
+        simpa only [Finset.pair_comm] using hp
       have hbound := Ζgn hH
         heV.2 heV.1 (Ne.symm he.1) hp' hpos
       have hlarge' : 3 ≤ (Ζc H V ({e.2, e.1} : Edge α)).card := by
         calc
           3 ≤ (Ζc H V q).card := hlarge
           _ = (Ζc H V ({e.2, e.1} : Edge α)).card := by
-            rw [he.2, 𝒣]
+            rw [he.2, Finset.pair_comm]
       omega
     simp [h₁, h₂]
   simpa [Ζp, hq2, e] using hcellZero
@@ -10259,13 +10303,13 @@ set_option maxHeartbeats 500000 in
 theorem Ζka
     {H : Family α} {V q : Edge α} (hq : q ∈ Ζcb H V) :
     Ζp H V q < 4 := by
-  have hused := (𝒜.mp hq).1
-  have hc := (𝒜.mp hq).2
-  have hq2 : q.card = 2 := (𝒠.mp
+  have hused := (Finset.mem_filter.mp hq).1
+  have hc := (Finset.mem_filter.mp hq).2
+  have hq2 : q.card = 2 := (Finset.mem_powersetCard.mp
     (Ζbr H V hused)).2
   let e := Ζcf q hq2
   have he := Ζbq q hq2
-  have hsub := (𝒠.mp (Ζbr H V hused)).1
+  have hsub := (Finset.mem_powersetCard.mp (Ζbr H V hused)).1
   have hsub' : ({e.1, e.2} : Edge α) ⊆ V := by rw [← he.2]; exact hsub
   have heV : e.1 ∈ V ∧ e.2 ∈ V :=
     ⟨hsub' (by simp), hsub' (by simp)⟩
@@ -10285,7 +10329,7 @@ theorem Ζtj
       4 * (Ζcb H V).card := by
   calc
     _ ≤ ∑ q ∈ Ζcb H V, (4 : ℚ) := by
-      apply 𝒲
+      apply Finset.sum_le_sum
       intro q hq
       exact (Ζka hq).le
     _ = 4 * (Ζcb H V).card := by
@@ -10295,10 +10339,10 @@ set_option maxHeartbeats 500000 in
 theorem Ζrc
     (H : Family α) (V : Edge α) (hH : Admissible H) :
     (∑ q ∈ Ζjo H V, Ζp H V q) = 0 := by
-  apply 𝒼
+  apply Finset.sum_eq_zero
   intro q hq
   exact Ζjd hH
-    (𝒜.mp hq).1 (𝒜.mp hq).2
+    (Finset.mem_filter.mp hq).1 (Finset.mem_filter.mp hq).2
 set_option maxHeartbeats 500000 in
 theorem Ζrk
     (H : Family α) (V : Edge α) :
@@ -10313,7 +10357,7 @@ theorem Ζrk
         (if (Ζc H V q).card = 2 then Ζp H V q else 0) +
         (if 3 ≤ (Ζc H V q).card then Ζp H V q else 0) := by
     intro q hq
-    have hpos : 0 < (Ζc H V q).card := 𝒦.mpr
+    have hpos : 0 < (Ζc H V q).card := Finset.card_pos.mpr
       ((Ζas H V q).mp hq).2
     by_cases h1 : (Ζc H V q).card = 1
     · simp [h1]
@@ -10326,11 +10370,11 @@ theorem Ζrk
         ((if (Ζc H V q).card = 1 then Ζp H V q else 0) +
          (if (Ζc H V q).card = 2 then Ζp H V q else 0) +
          (if 3 ≤ (Ζc H V q).card then Ζp H V q else 0)) := by
-      apply 𝒨 rfl
+      apply Finset.sum_congr rfl
       intro q hq
       exact hpoint q hq
     _ = _ := by
-      simp only [𝒷, ← 𝓂,
+      simp only [Finset.sum_add_distrib, ← Finset.sum_filter,
       Ζcb, Ζau, Ζjo]
 set_option maxHeartbeats 500000 in
 noncomputable def Ζck
@@ -10391,25 +10435,25 @@ theorem Ζgk
     have h₂or := (Ζr H V hzv _).mp h₂
     have h₁rev : ({x, y} : Edge α) ∈
         Ζc H V ({v, z} : Edge α) := by
-      simpa only [𝒣] using h₁
+      simpa only [Finset.pair_comm] using h₁
     have h₂rev : ({x, u} : Edge α) ∈
         Ζc H V ({v, z} : Edge α) := by
-      simpa only [𝒣] using h₂
+      simpa only [Finset.pair_comm] using h₂
     have h₁revOr := (Ζr H V (Ne.symm hzv) _).mp h₁rev
     have h₂revOr := (Ζr H V (Ne.symm hzv) _).mp h₂rev
     have hpv := Ζbk H V hvV hxy hxu hyu h₁or h₂or
     have hpz := Ζbk H V hzV hxy hxu hyu h₁revOr h₂revOr
     have hav : a ∈ ({x, v} : Edge α) := by
       apply ha
-      simpa only [𝒣] using hpv
+      simpa only [Finset.pair_comm] using hpv
     have haz : a ∈ ({x, z} : Edge α) := by
       apply ha
-      simpa only [𝒣] using hpz
+      simpa only [Finset.pair_comm] using hpz
     have hax : a = x := by
       have hv : a = x ∨ a = v := by
-        simpa only [𝒞, 𝒝] using hav
+        simpa only [Finset.mem_insert, Finset.mem_singleton] using hav
       have hz : a = x ∨ a = z := by
-        simpa only [𝒞, 𝒝] using haz
+        simpa only [Finset.mem_insert, Finset.mem_singleton] using haz
       rcases hv with h | h
       · exact h
       · rcases hz with h' | h'
@@ -10444,15 +10488,15 @@ theorem Ζln
   · have hne : ({x, y} : Edge α) ≠ ({x, u} : Edge α) := by
       intro he
       have hyMem : y ∈ ({x, u} : Edge α) := by rw [← he]; simp
-      rcases 𝒞.mp hyMem with hyx | hyu'
+      rcases Finset.mem_insert.mp hyMem with hyx | hyu'
       · exact hxy hyx.symm
-      · exact hyu (𝒝.mp hyu')
+      · exact hyu (Finset.mem_singleton.mp hyu')
     have hmap := Ζaj H V
       ({z, v} : Edge α) hcard hp hr hne
     have hmap' : Ζab H V ({z, v} : Edge α) =
         ({y, u} : Edge α) := by
       rw [hmap]
-      simpa only [𝒣] using
+      simpa only [Finset.pair_comm] using
         (Ζay hyu (Ne.symm hxy) (Ne.symm hxu))
     have hlarge' : 3 ≤ (Ζc H V ({y, u} : Edge α)).card := by
       rw [← hmap']
@@ -10462,23 +10506,23 @@ theorem Ζln
   · have hne : ({x, y} : Edge α) ≠ ({y, u} : Edge α) := by
       intro he
       have hxMem : x ∈ ({y, u} : Edge α) := by rw [← he]; simp
-      rcases 𝒞.mp hxMem with hxy' | hxu'
+      rcases Finset.mem_insert.mp hxMem with hxy' | hxu'
       · exact hxy hxy'
-      · exact hxu (𝒝.mp hxu')
+      · exact hxu (Finset.mem_singleton.mp hxu')
     have hmap := Ζaj H V
       ({z, v} : Edge α) hcard hp hr hne
     have hmap' : Ζab H V ({z, v} : Edge α) =
         ({x, u} : Edge α) := by
       rw [hmap]
-      simpa only [𝒣] using
+      simpa only [Finset.pair_comm] using
         (Ζay hxu hxy (Ne.symm hyu))
     have hlarge' : 3 ≤ (Ζc H V ({x, u} : Edge α)).card := by
       rw [← hmap']
       exact hlarge
     have hxV : x ∈ V :=
-      (𝒠.mp (𝒜.mp hp).1).1 (by simp)
+      (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hp).1).1 (by simp)
     have hp' : ({y, x} : Edge α) ∈ Ζc H V ({z, v} : Edge α) := by
-      simpa only [𝒣] using hp
+      simpa only [Finset.pair_comm] using hp
     exact Ζgk hH
       hzV hvV hxV huV hzv (Ne.symm hxy) hyu hxu hp' hr hcard
       hlarge' hordinary
@@ -10490,13 +10534,13 @@ theorem Ζlo
     (hordinary : ¬ Ζad H V q) :
     Ζp H V q ≤ 2 := by
   classical
-  have hqUsed := (𝒜.mp hq).1
-  have hqCard := (𝒜.mp hq).2
+  have hqUsed := (Finset.mem_filter.mp hq).1
+  have hqCard := (Finset.mem_filter.mp hq).2
   have hq2 : q.card = 2 :=
-    (𝒠.mp (Ζbr H V hqUsed)).2
+    (Finset.mem_powersetCard.mp (Ζbr H V hqUsed)).2
   let e := Ζcf q hq2
   have he := Ζbq q hq2
-  have hsub := (𝒠.mp (Ζbr H V hqUsed)).1
+  have hsub := (Finset.mem_powersetCard.mp (Ζbr H V hqUsed)).1
   have hsub' : ({e.1, e.2} : Edge α) ⊆ V := by
     rw [← he.2]
     exact hsub
@@ -10527,17 +10571,17 @@ theorem Ζlp
     (hq : q ∈ Ζau H V) :
     Ζab H V q ∈ Ζac H V := by
   classical
-  have hqUsed := (𝒜.mp hq).1
-  have hqCard := (𝒜.mp hq).2
+  have hqUsed := (Finset.mem_filter.mp hq).1
+  have hqCard := (Finset.mem_filter.mp hq).2
   have hq2 : q.card = 2 :=
-    (𝒠.mp (Ζbr H V hqUsed)).2
+    (Finset.mem_powersetCard.mp (Ζbr H V hqUsed)).2
   let e := Ζcf q hq2
   have he := Ζbq q hq2
   have hqCardRep :
       (Ζc H V ({e.1, e.2} : Edge α)).card = 2 := by
     rw [← he.2]
     exact hqCard
-  have hsub := (𝒠.mp (Ζbr H V hqUsed)).1
+  have hsub := (Finset.mem_powersetCard.mp (Ζbr H V hqUsed)).1
   have hsub' : ({e.1, e.2} : Edge α) ⊆ V := by rw [← he.2]; exact hsub
   have heV : e.1 ∈ V ∧ e.2 ∈ V :=
     ⟨hsub' (by simp), hsub' (by simp)⟩
@@ -10545,9 +10589,9 @@ theorem Ζlp
     Ζdn hH heV.1 heV.2 he.1 hqCardRep
   have hxV : x ∈ V := by
     rcases hcases with ⟨h₁, h₂, h₃, h₄⟩ | ⟨h₁, h₂, h₃, h₄⟩
-    · have hpV := (𝒠.mp (𝒜.mp h₁).1).1
+    · have hpV := (Finset.mem_powersetCard.mp (Finset.mem_filter.mp h₁).1).1
       exact hpV (by simp)
-    · have hpV := (𝒠.mp (𝒜.mp h₁).1).1
+    · have hpV := (Finset.mem_powersetCard.mp (Finset.mem_filter.mp h₁).1).1
       exact hpV (by simp)
   have htarget : Ζab H V q = ({y, u} : Edge α) ∨
       Ζab H V q = ({x, u} : Edge α) := by
@@ -10555,48 +10599,48 @@ theorem Ζlp
     · have hne : ({x, y} : Edge α) ≠ ({x, u} : Edge α) := by
         intro hh
         have hyMem : y ∈ ({x, u} : Edge α) := by rw [← hh]; simp
-        rcases 𝒞.mp hyMem with hyx | hyu'
+        rcases Finset.mem_insert.mp hyMem with hyx | hyu'
         · exact hxy hyx.symm
-        · exact hyu (𝒝.mp hyu')
+        · exact hyu (Finset.mem_singleton.mp hyu')
       have hmap := Ζaj H V
         ({e.1, e.2} : Edge α) hqCardRep h₁ h₂ hne
       left
       rw [he.2, hmap]
-      simpa only [𝒣] using
+      simpa only [Finset.pair_comm] using
         (Ζay hyu (Ne.symm hxy) (Ne.symm hxu))
     · have hne : ({x, y} : Edge α) ≠ ({y, u} : Edge α) := by
         intro hh
         have hxMem : x ∈ ({y, u} : Edge α) := by rw [← hh]; simp
-        rcases 𝒞.mp hxMem with hxy' | hxu'
+        rcases Finset.mem_insert.mp hxMem with hxy' | hxu'
         · exact hxy hxy'
-        · exact hxu (𝒝.mp hxu')
+        · exact hxu (Finset.mem_singleton.mp hxu')
       have hmap := Ζaj H V
         ({e.1, e.2} : Edge α) hqCardRep h₁ h₂ hne
       right
       rw [he.2, hmap]
-      simpa only [𝒣] using
+      simpa only [Finset.pair_comm] using
         (Ζay hxu hxy (Ne.symm hyu))
   have hcard := Ζgx hH hq
   have hcommon : (Ζc H V (Ζab H V q)).Nonempty := by
-    exact 𝒦.mp (lt_of_lt_of_le (by decide : 0 < 2) hcard)
+    exact Finset.card_pos.mp (lt_of_lt_of_le (by decide : 0 < 2) hcard)
   apply (Ζas H V _).mpr
   refine ⟨?_, hcommon⟩
   rcases htarget with htarget | htarget
   · rw [htarget]
-    apply 𝒠.mpr
+    apply Finset.mem_powersetCard.mpr
     constructor
     · intro a ha
-      rcases 𝒞.mp ha with hay | hau
+      rcases Finset.mem_insert.mp ha with hay | hau
       · exact hay ▸ hyV
-      · exact (𝒝.mp hau) ▸ huV
+      · exact (Finset.mem_singleton.mp hau) ▸ huV
     · simp [hyu]
   · rw [htarget]
-    apply 𝒠.mpr
+    apply Finset.mem_powersetCard.mpr
     constructor
     · intro a ha
-      rcases 𝒞.mp ha with hax | hau
+      rcases Finset.mem_insert.mp ha with hax | hau
       · exact hax ▸ hxV
-      · exact (𝒝.mp hau) ▸ huV
+      · exact (Finset.mem_singleton.mp hau) ▸ huV
     · simp [hxu]
 end ReciprocalUsedCell
 end JSP523.Rank3
@@ -10613,7 +10657,7 @@ theorem Ζgy
     (H : Family α) (V : Edge α) :
     Ζbh H V ⊆ Ζau H V := by
   intro q hq
-  exact (𝒜.mp hq).1
+  exact (Finset.mem_filter.mp hq).1
 theorem Ζmr
     (H : Family α) (V : Edge α) :
     (∑ q ∈ Ζau H V, Ζp H V q) =
@@ -10624,7 +10668,7 @@ theorem Ζmr
   classical
   simpa only [Ζba,
     Ζbh] using
-    (𝓾
+    (Finset.sum_filter_add_sum_filter_not
       (Ζau H V)
       (fun q => Ζab H V q ∈ Ζau H V)
       (Ζp H V)).symm
@@ -10642,13 +10686,13 @@ theorem Ζpp
     {H : Family α} {V : Edge α} (hH : Admissible H)
     {q : Edge α} (hq : q ∈ Ζbh H V) :
     3 ≤ (Ζc H V (Ζab H V q)).card := by
-  have hdouble := (𝒜.mp hq).1
-  have hnotDouble := (𝒜.mp hq).2
+  have hdouble := (Finset.mem_filter.mp hq).1
+  have hnotDouble := (Finset.mem_filter.mp hq).2
   have htwo := Ζgx hH hdouble
   have hused := Ζlp hH hdouble
   have hnotTwo : (Ζc H V (Ζab H V q)).card ≠ 2 := by
     intro hcard
-    exact hnotDouble (𝒜.mpr ⟨hused, hcard⟩)
+    exact hnotDouble (Finset.mem_filter.mpr ⟨hused, hcard⟩)
   omega
 theorem Ζlg
     (H : Family α) (V : Edge α) (hH : Admissible H)
@@ -10673,17 +10717,17 @@ theorem Ζlg
     calc
       (∑ q ∈ N, Ζp H V q) ≤
           ∑ q ∈ N, (2 + Ζck H V q) := by
-        apply 𝒲
+        apply Finset.sum_le_sum
         exact hPoint
       _ = 2 * (N.card : ℚ) + ∑ q ∈ N, Ζck H V q := by
-        simp [𝒷]
+        simp [Finset.sum_add_distrib]
         ring
   have hSub : N ⊆ Ζac H V := by
     exact (Ζgy H V).trans
-      (𝓒 _ _)
+      (Finset.filter_subset _ _)
   have hExcess : (∑ q ∈ N, Ζck H V q) ≤ Ζgr H V := by
     rw [Ζrl]
-    exact 𝓥 hSub
+    exact Finset.sum_le_sum_of_subset_of_nonneg hSub
       (fun q _ _ => Ζtc H V q)
   linarith
 theorem Ζkb
@@ -10729,7 +10773,7 @@ private theorem Ζud
   simp [Ζm, and_left_comm, and_comm]
 def Ζih (H : JSP523.Family α) : Prop :=
   ∀ S : Edge α, S.card = 5 →
-    let n := (𝓌 (fun E : Edge α => E ⊆ S) H).card
+    let n := (Finset.filter (fun E : Edge α => E ⊆ S) H).card
     n ≠ 9 ∧ n ≠ 10
 def Ζgl (a b c x u : α) : Family α :=
   {{a, b, c}, {a, b, u}, {a, c, x}, {a, x, u}, {b, c, x},
@@ -10756,7 +10800,7 @@ theorem Ζsl
       Ζvo.image (fun e => e.image f) := by
     ext e
     simp [Ζgl, Ζvo, f, Ζvu]
-  rw [hset, 𝔒 _ (𝔊 hf)]
+  rw [hset, Finset.card_image_of_injective _ (Finset.image_injective hf)]
   exact Ζvt
 structure Ζkc (H : JSP523.Family α) (V : Edge α)
     (a b c x u y v : α) : Prop where
@@ -10767,11 +10811,11 @@ structure Ζkc (H : JSP523.Family α) (V : Edge α)
 private theorem Ζes
     {H : Family α} {V : Edge α} {z v : α} {p : Edge α}
     (hp : p ∈ Ζe H V z v) : p ∪ {z} ∈ H :=
-  (𝒜.mp hp).2.2.1
+  (Finset.mem_filter.mp hp).2.2.1
 private theorem Ζcr
     {H : Family α} {V : Edge α} {z v : α} {p : Edge α}
     (hp : p ∈ Ζe H V z v) : p ∪ {v} ∈ H :=
-  (𝒜.mp hp).2.2.2
+  (Finset.mem_filter.mp hp).2.2.2
 theorem Ζux
     {H : Family α} {V : Edge α} {a b c x u v : α}
     (hH : Admissible H) (hax : a ≠ x)
@@ -10783,12 +10827,12 @@ theorem Ζux
   by_contra huv
   have hmeet := Ζdu hH hax hbuLink hcvLink
   apply hmeet
-  apply 𝒤.mpr
+  apply Finset.disjoint_left.mpr
   intro t htB htC
   have htB' : t = b ∨ t = u := by
-    simpa only [𝒞, 𝒝] using htB
+    simpa only [Finset.mem_insert, Finset.mem_singleton] using htB
   have htC' : t = c ∨ t = v := by
-    simpa only [𝒞, 𝒝] using htC
+    simpa only [Finset.mem_insert, Finset.mem_singleton] using htC
   rcases htB' with htb | htu <;> rcases htC' with htc | htv
   · exact hbc (htb.symm.trans htc)
   · exact hbv (htb.symm.trans htv)
@@ -10826,43 +10870,43 @@ theorem Ζrz
   have hcxv : ({c, x} : Edge α) ∪ {v} ∈ H :=
     Ζcr hcxBv
   have hbV : b ∈ V := by
-    exact (𝒠.mp
-      (𝒜.mp habCu).1).1 (by simp)
+    exact (Finset.mem_powersetCard.mp
+      (Finset.mem_filter.mp habCu).1).1 (by simp)
   have huV : u ∈ V := by
-    exact (𝒠.mp
-      (𝒜.mp hxuBa).1).1 (by simp)
+    exact (Finset.mem_powersetCard.mp
+      (Finset.mem_filter.mp hxuBa).1).1 (by simp)
   have hcV : c ∈ V := by
-    exact (𝒠.mp
-      (𝒜.mp hacBv).1).1 (by simp)
+    exact (Finset.mem_powersetCard.mp
+      (Finset.mem_filter.mp hacBv).1).1 (by simp)
   have hbuV : ({b, u} : Edge α) ∈ V.powersetCard 2 := by
-    apply 𝒠.mpr
+    apply Finset.mem_powersetCard.mpr
     constructor
     · intro t ht
-      rcases 𝒞.mp ht with htb | htu
+      rcases Finset.mem_insert.mp ht with htb | htu
       · exact htb ▸ hbV
-      · exact (𝒝.mp htu) ▸ huV
-    · exact 𝒧 hbu
+      · exact (Finset.mem_singleton.mp htu) ▸ huV
+    · exact Finset.card_pair hbu
   have hcvV : ({c, v} : Edge α) ∈ V.powersetCard 2 := by
-    apply 𝒠.mpr
+    apply Finset.mem_powersetCard.mpr
     constructor
     · intro t ht
-      rcases 𝒞.mp ht with htc | htv
+      rcases Finset.mem_insert.mp ht with htc | htv
       · exact htc ▸ hcV
-      · exact (𝒝.mp htv) ▸ hvV
-    · exact 𝒧 hcv
+      · exact (Finset.mem_singleton.mp htv) ▸ hvV
+    · exact Finset.card_pair hcv
   have hdisBu : Disjoint ({b, u} : Edge α) ({a, x} : Edge α) := by
-    apply 𝒤.mpr
+    apply Finset.disjoint_left.mpr
     intro t ht hp
-    simp only [𝒞, 𝒝] at ht hp
+    simp only [Finset.mem_insert, Finset.mem_singleton] at ht hp
     rcases ht with htb | htu <;> rcases hp with hta | htx
     · exact hab (hta.symm.trans htb)
     · exact hbx (htb.symm.trans htx)
     · exact hau (hta.symm.trans htu)
     · exact hxu (htx.symm.trans htu)
   have hdisCv : Disjoint ({c, v} : Edge α) ({a, x} : Edge α) := by
-    apply 𝒤.mpr
+    apply Finset.disjoint_left.mpr
     intro t ht hp
-    simp only [𝒞, 𝒝] at ht hp
+    simp only [Finset.mem_insert, Finset.mem_singleton] at ht hp
     rcases ht with htc | htv <;> rcases hp with hta | htx
     · exact hac (hta.symm.trans htc)
     · exact hcx (htc.symm.trans htx)
@@ -10870,25 +10914,25 @@ theorem Ζrz
     · exact hxv (htx.symm.trans htv)
   have hbuA : ({b, u} : Edge α) ∪ {a} = ({a, b} : Edge α) ∪ {u} := by
     ext t
-    simp only [𝒢, 𝒞, 𝒝]
+    simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
     tauto
   have hbuX : ({b, u} : Edge α) ∪ {x} = ({x, u} : Edge α) ∪ {b} := by
     ext t
-    simp only [𝒢, 𝒞, 𝒝]
+    simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
     tauto
   have hcvA : ({c, v} : Edge α) ∪ {a} = ({a, c} : Edge α) ∪ {v} := by
     ext t
-    simp only [𝒢, 𝒞, 𝒝]
+    simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
     tauto
   have hcvX : ({c, v} : Edge α) ∪ {x} = ({c, x} : Edge α) ∪ {v} := by
     ext t
-    simp only [𝒢, 𝒞, 𝒝]
+    simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
     tauto
   have hbuLink : ({b, u} : Edge α) ∈ Ζe H V a x :=
-    𝒜.mpr ⟨hbuV, hdisBu,
+    Finset.mem_filter.mpr ⟨hbuV, hdisBu,
       hbuA.symm ▸ habu, hbuX.symm ▸ hbxu⟩
   have hcvLink : ({c, v} : Edge α) ∈ Ζe H V a x :=
-    𝒜.mpr ⟨hcvV, hdisCv,
+    Finset.mem_filter.mpr ⟨hcvV, hdisCv,
       hcvA.symm ▸ hacv, hcvX.symm ▸ hcxv⟩
   exact Ζux hH hax hbc hcu hbv hbuLink hcvLink
 theorem Ζgz
@@ -10901,35 +10945,35 @@ theorem Ζgz
   have hbig : 1 < (Ζcu H V ({x, y} : Edge α) z).card := by
     rw [← hfiber]
     omega
-  obtain ⟨t₁, ht₁, t₂, ht₂, htNe⟩ := 𝓙.mp hbig
+  obtain ⟨t₁, ht₁, t₂, ht₂, htNe⟩ := Finset.one_lt_card.mp hbig
   have hpair₁ : ({z, t₁} : Edge α) ∈ Ζc H V ({x, y} : Edge α) :=
-    (𝒜.mp ht₁).2
+    (Finset.mem_filter.mp ht₁).2
   have hpair₂ : ({z, t₂} : Edge α) ∈ Ζc H V ({x, y} : Edge α) :=
-    (𝒜.mp ht₂).2
+    (Finset.mem_filter.mp ht₂).2
   have hznot₁ : t₁ ≠ z := by
     intro heq
     have hcard : ({z, t₁} : Edge α).card = 2 := by
-      exact (𝒠.mp
-        (𝒜.mp hpair₁).1).2
+      exact (Finset.mem_powersetCard.mp
+        (Finset.mem_filter.mp hpair₁).1).2
     simp [heq] at hcard
   have hznot₂ : t₂ ≠ z := by
     intro heq
     have hcard : ({z, t₂} : Edge α).card = 2 := by
-      exact (𝒠.mp
-        (𝒜.mp hpair₂).1).2
+      exact (Finset.mem_powersetCard.mp
+        (Finset.mem_filter.mp hpair₂).1).2
     simp [heq] at hcard
   have hc₁ := hcenter _ hpair₁
   have hc₂ := hcenter _ hpair₂
   by_contra hcz
   have hct₁ : center = t₁ := by
     have hmem : center = z ∨ center = t₁ := by
-      simpa only [𝒞, 𝒝] using hc₁
+      simpa only [Finset.mem_insert, Finset.mem_singleton] using hc₁
     rcases hmem with h | h
     · exact False.elim (hcz h)
     · exact h
   have hct₂ : center = t₂ := by
     have hmem : center = z ∨ center = t₂ := by
-      simpa only [𝒞, 𝒝] using hc₂
+      simpa only [Finset.mem_insert, Finset.mem_singleton] using hc₂
     rcases hmem with h | h
     · exact False.elim (hcz h)
     · exact h
@@ -10943,13 +10987,13 @@ theorem Ζrm
     (hB : 4 ≤ (Ζm H V b x y).card)
     (hC : 4 ≤ (Ζm H V c x y).card) : False := by
   have hq : ({x, y} : Edge α) ∈ V.powersetCard 2 := by
-    apply 𝒠.mpr
+    apply Finset.mem_powersetCard.mpr
     constructor
     · intro t ht
-      rcases 𝒞.mp ht with htx | hty
+      rcases Finset.mem_insert.mp ht with htx | hty
       · exact htx ▸ hxV
-      · exact (𝒝.mp hty) ▸ hyV
-    · exact 𝒧 hxy
+      · exact (Finset.mem_singleton.mp hty) ▸ hyV
+    · exact Finset.card_pair hxy
   have hBfiber := Ζaq H V hbV
     hbx hby hxy
   have hClarge : 3 < (Ζc H V ({x, y} : Edge α)).card := by
@@ -10977,19 +11021,19 @@ theorem Ζet
   have hcyNe : c ≠ y := by
     intro h
     have hcard : ({c, y} : Edge α).card = 2 :=
-      (𝒠.mp (𝒜.mp hcy).1).2
+      (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hcy).1).2
     simp [h] at hcard
   have hyNeighbor : y ∈ Ζk H V z c :=
     (Ζeh H V hcy hcyNe).1
   have hyWeak : y ∈ Ζbs H V z x c := by
-    apply 𝒜.mpr
+    apply Finset.mem_filter.mpr
     constructor
-    · exact 𝒡.mpr ⟨hyx, hyNeighbor⟩
+    · exact Finset.mem_erase.mpr ⟨hyx, hyNeighbor⟩
     · exact hsmall
   have hleft : 0 < (Ζbs H V z x c).card :=
-    𝒦.mpr ⟨y, hyWeak⟩
+    Finset.card_pos.mpr ⟨y, hyWeak⟩
   have hright : 0 < (Ζav H V z x c).card :=
-    𝒦.mpr ⟨u, huWeak⟩
+    Finset.card_pos.mpr ⟨u, huWeak⟩
   have hcount := Ζkh
     H V hsource hxc hpositive
   omega
@@ -11133,36 +11177,37 @@ theorem Ζqi
     have tripleSubset (r s t : α) (hr : r ∈ S) (hs : s ∈ S) (ht : t ∈ S) :
         ({r, s, t} : Edge α) ⊆ S := by
       intro w hw
-      simp only [𝒞, 𝒝] at hw
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hw
       rcases hw with hw | hw | hw
       · exact hw ▸ hr
       · exact hw ▸ hs
       · exact hw ▸ ht
-    have hTsub : T ⊆ (𝓌 (fun E : Edge α => E ⊆ S) H) := by
+    have hTsub : T ⊆ (Finset.filter (fun E : Edge α => E ⊆ S) H) := by
       intro E hE
-      simp only [T, 𝒞, 𝒝] at hE
+      simp only [T, Finset.mem_insert, Finset.mem_singleton] at hE
       rcases hE with hE | hE | hE | hE | hE | hE | hE | hE | hE
-      · subst E; exact 𝒜.mpr ⟨h₁, tripleSubset a b c (by simp [S]) (by simp [S]) (by simp [S])⟩
-      · subst E; exact 𝒜.mpr ⟨h₂, tripleSubset a b u (by simp [S]) (by simp [S]) (by simp [S])⟩
-      · subst E; exact 𝒜.mpr ⟨h₃, tripleSubset a c x (by simp [S]) (by simp [S]) (by simp [S])⟩
-      · subst E; exact 𝒜.mpr ⟨h₄, tripleSubset a x u (by simp [S]) (by simp [S]) (by simp [S])⟩
-      · subst E; exact 𝒜.mpr ⟨h₅, tripleSubset b c x (by simp [S]) (by simp [S]) (by simp [S])⟩
-      · subst E; exact 𝒜.mpr ⟨h₆, tripleSubset b x u (by simp [S]) (by simp [S]) (by simp [S])⟩
-      · subst E; exact 𝒜.mpr ⟨h₇, tripleSubset a c u (by simp [S]) (by simp [S]) (by simp [S])⟩
-      · subst E; exact 𝒜.mpr ⟨h₈, tripleSubset a b x (by simp [S]) (by simp [S]) (by simp [S])⟩
-      · subst E; exact 𝒜.mpr ⟨h₉, tripleSubset c x u (by simp [S]) (by simp [S]) (by simp [S])⟩
-    have hCountLower : 9 ≤ (𝓌 (fun E : Edge α => E ⊆ S) H).card := by
+      · subst E; exact Finset.mem_filter.mpr ⟨h₁, tripleSubset a b c (by simp [S]) (by simp [S]) (by simp [S])⟩
+      · subst E; exact Finset.mem_filter.mpr ⟨h₂, tripleSubset a b u (by simp [S]) (by simp [S]) (by simp [S])⟩
+      · subst E; exact Finset.mem_filter.mpr ⟨h₃, tripleSubset a c x (by simp [S]) (by simp [S]) (by simp [S])⟩
+      · subst E; exact Finset.mem_filter.mpr ⟨h₄, tripleSubset a x u (by simp [S]) (by simp [S]) (by simp [S])⟩
+      · subst E; exact Finset.mem_filter.mpr ⟨h₅, tripleSubset b c x (by simp [S]) (by simp [S]) (by simp [S])⟩
+      · subst E; exact Finset.mem_filter.mpr ⟨h₆, tripleSubset b x u (by simp [S]) (by simp [S]) (by simp [S])⟩
+      · subst E; exact Finset.mem_filter.mpr ⟨h₇, tripleSubset a c u (by simp [S]) (by simp [S]) (by simp [S])⟩
+      · subst E; exact Finset.mem_filter.mpr ⟨h₈, tripleSubset a b x (by simp [S]) (by simp [S]) (by simp [S])⟩
+      · subst E; exact Finset.mem_filter.mpr ⟨h₉, tripleSubset c x u (by simp [S]) (by simp [S]) (by simp [S])⟩
+    have hCountLower : 9 ≤ (Finset.filter (fun E : Edge α => E ⊆ S) H).card := by
       rw [← hTcard]
-      exact 𝒥 hTsub
-    have hFilteredSub : 𝓌 (fun E : Edge α => E ⊆ S) H ⊆
+      exact Finset.card_le_card hTsub
+    have hFilteredSub : Finset.filter (fun E : Edge α => E ⊆ S) H ⊆
         S.powersetCard 3 := by
       intro E hE
-      obtain ⟨hEH, hES⟩ := 𝒜.mp hE
-      exact 𝒠.mpr ⟨hES, hUniform hEH⟩
-    have hCountUpper : (𝓌 (fun E : Edge α => E ⊆ S) H).card ≤ 10 := by
+      obtain ⟨hEH, hES⟩ := Finset.mem_filter.mp hE
+      exact Finset.mem_powersetCard.mpr ⟨hES, hUniform hEH⟩
+    have hCountUpper : (Finset.filter (fun E : Edge α => E ⊆ S) H).card ≤ 10 := by
       calc
-        (𝓌 (fun E : Edge α => E ⊆ S) H).card ≤ (S.powersetCard 3).card := 𝒥 hFilteredSub
-        _ = 10 := by rw [𝒰, hScard]; norm_num [Nat.choose]
+        (Finset.filter (fun E : Edge α => E ⊆ S) H).card ≤ (S.powersetCard 3).card :=
+          Finset.card_le_card hFilteredSub
+        _ = 10 := by rw [Finset.card_powersetCard, hScard]; norm_num [Nat.choose]
     have hne := hNoBlock S hScard
     dsimp at hne
     omega
@@ -11190,10 +11235,10 @@ private theorem Ζtd
     ({z, v} : Edge α) = {a, c} ∨ ({z, v} : Edge α) = {b, c} := by
   have hz : z = a ∨ z = b ∨ z = c := by
     have hm : z ∈ ({a, b, c} : Edge α) := hsub (by simp)
-    simpa only [𝒞, 𝒝] using hm
+    simpa only [Finset.mem_insert, Finset.mem_singleton] using hm
   have hv : v = a ∨ v = b ∨ v = c := by
     have hm : v ∈ ({a, b, c} : Edge α) := hsub (by simp)
-    simpa only [𝒞, 𝒝] using hm
+    simpa only [Finset.mem_insert, Finset.mem_singleton] using hm
   rcases hz with hza | hzb | hzc <;>
     rcases hv with hva | hvb | hvc
   · exact False.elim (hzv (hza.trans hva.symm))
@@ -11212,19 +11257,19 @@ private theorem Ζuy
     (a = c ∧ b = d) ∨ (a = d ∧ b = c) := by
   have ha : a = c ∨ a = d := by
     have hm : a ∈ ({c, d} : Edge α) := by rw [← hpair]; simp
-    simpa only [𝒞, 𝒝] using hm
+    simpa only [Finset.mem_insert, Finset.mem_singleton] using hm
   rcases ha with hac | had
   · left
     refine ⟨hac, ?_⟩
     have hm : d ∈ ({a, b} : Edge α) := by rw [hpair]; simp
-    simp only [𝒞, 𝒝] at hm
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hm
     rcases hm with hda | hdb
     · exact False.elim (hcd (hac ▸ hda).symm)
     · exact hdb.symm
   · right
     refine ⟨had, ?_⟩
     have hm : c ∈ ({a, b} : Edge α) := by rw [hpair]; simp
-    simp only [𝒞, 𝒝] at hm
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hm
     rcases hm with hca | hcb
     · exact False.elim (hcd (hca.trans had))
     · exact hcb.symm
@@ -11252,11 +11297,11 @@ def Ζbg
     (d : Ζt H V q) :
     Ζt H V q := by
   refine ⟨d.v, d.z, d.x, d.y, d.u, d.hvV, d.hzV, d.hxV, d.hyV, d.huV, ?_, ?_, ?_⟩
-  · simpa [𝒣] using d.hq
+  · simpa [Finset.pair_comm] using d.hq
   · rw [d.hbook]
   · rw [d.hreciprocal]
     ext p
-    simp [𝒣, or_comm, or_left_comm, or_assoc]
+    simp [Finset.pair_comm, or_comm, or_left_comm, or_assoc]
 set_option maxHeartbeats 400000 in
 def Ζby
     {H : Family α} {V q : Edge α}
@@ -11266,9 +11311,9 @@ def Ζby
     d.hq, ?_, ?_⟩
   · rw [d.hbook]
     ext p
-    simp [𝒣, or_comm]
+    simp [Finset.pair_comm, or_comm]
   · have hp : ({d.u, d.y} : Edge α) = {d.y, d.u} := by
-      simp [𝒣]
+      simp [Finset.pair_comm]
     rw [hp, d.hreciprocal]
 set_option maxHeartbeats 400000 in
 noncomputable def Ζah
@@ -11304,16 +11349,16 @@ theorem Ζag
     rw [d.hbook]
     simp
   have hpCard : ({d.x, d.y} : Edge α).card = 2 :=
-    (𝒠.mp (𝒜.mp hp).1).2
-  have hxy : d.x ≠ d.y := 𝒭.mp hpCard
+    (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hp).1).2
+  have hxy : d.x ≠ d.y := Finset.card_pair_eq_two_iff.mp hpCard
   have hqDistinct : d.z ≠ d.v := by
-    obtain ⟨s, hs, t, ht, hst, _, _, _⟩ := (𝒜.mp hp).2
+    obtain ⟨s, hs, t, ht, hst, _, _, _⟩ := (Finset.mem_filter.mp hp).2
     have hs' : s = d.z ∨ s = d.v := by
       rw [d.hq] at hs
-      simpa only [𝒞, 𝒝] using hs
+      simpa only [Finset.mem_insert, Finset.mem_singleton] using hs
     have ht' : t = d.z ∨ t = d.v := by
       rw [d.hq] at ht
-      simpa only [𝒞, 𝒝] using ht
+      simpa only [Finset.mem_insert, Finset.mem_singleton] using ht
     rcases hs' with hsZ | hsV <;> rcases ht' with htZ | htV
     · exact False.elim (hst (hsZ.trans htZ.symm))
     · intro hEq
@@ -11325,18 +11370,18 @@ theorem Ζag
     rw [d.hbook]
     simp
   have huCard : ({d.x, d.u} : Edge α).card = 2 :=
-    (𝒠.mp (𝒜.mp hpU).1).2
-  have hxu : d.x ≠ d.u := 𝒭.mp huCard
+    (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hpU).1).2
+  have hxu : d.x ≠ d.u := Finset.card_pair_eq_two_iff.mp huCard
   have hpRecip : ({d.z, d.v} : Edge α) ∈
       Ζc H V ({d.y, d.u} : Edge α) := by
     rw [d.hreciprocal]
     simp
   have hyu : d.y ≠ d.u := by
-    obtain ⟨s, hs, t, ht, hst, _, _, _⟩ := (𝒜.mp hpRecip).2
+    obtain ⟨s, hs, t, ht, hst, _, _, _⟩ := (Finset.mem_filter.mp hpRecip).2
     have hs' : s = d.y ∨ s = d.u := by
-      simpa only [𝒞, 𝒝] using hs
+      simpa only [Finset.mem_insert, Finset.mem_singleton] using hs
     have ht' : t = d.y ∨ t = d.u := by
-      simpa only [𝒞, 𝒝] using ht
+      simpa only [Finset.mem_insert, Finset.mem_singleton] using ht
     rcases hs' with hsY | hsU <;> rcases ht' with htY | htU
     · exact False.elim (hst (hsY.trans htY.symm))
     · intro hEq
@@ -11349,7 +11394,7 @@ set_option maxHeartbeats 400000 in
 private theorem Ζkg
     {a b c d : α} (h : Disjoint ({a, b} : Edge α) ({c, d} : Edge α)) :
     a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d := by
-  have hdis := 𝒤.mp h
+  have hdis := Finset.disjoint_left.mp h
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro he
     subst c
@@ -11389,10 +11434,10 @@ theorem Ζan
       Ζc H V ({d.y, d.u} : Edge α) := by
     rw [d.hreciprocal]
     simp
-  obtain ⟨_, _, _, _, _, hbookXY, _, _⟩ := (𝒜.mp hxyLink).2
-  obtain ⟨_, _, _, _, _, hbookXU, _, _⟩ := (𝒜.mp hxuLink).2
-  obtain ⟨_, _, _, _, _, hrecipXZ, _, _⟩ := (𝒜.mp hxzRecip).2
-  obtain ⟨_, _, _, _, _, hrecipXV, _, _⟩ := (𝒜.mp hxvRecip).2
+  obtain ⟨_, _, _, _, _, hbookXY, _, _⟩ := (Finset.mem_filter.mp hxyLink).2
+  obtain ⟨_, _, _, _, _, hbookXU, _, _⟩ := (Finset.mem_filter.mp hxuLink).2
+  obtain ⟨_, _, _, _, _, hrecipXZ, _, _⟩ := (Finset.mem_filter.mp hxzRecip).2
+  obtain ⟨_, _, _, _, _, hrecipXV, _, _⟩ := (Finset.mem_filter.mp hxvRecip).2
   have hbookXY' : Disjoint ({d.x, d.y} : Edge α) ({d.z, d.v} : Edge α) := by
     simpa only [d.hq] using hbookXY
   have hbookXU' : Disjoint ({d.x, d.u} : Edge α) ({d.z, d.v} : Edge α) := by
@@ -11437,17 +11482,17 @@ theorem Ζpq
   rcases Ζlz d₁ d₂ hneq hsub with hleft | hright
   · have hzy : d₁.z ≠ d₁.y := by
       intro heq
-      have hcard := congrArg 𝓩 hleft
+      have hcard := congrArg Finset.card hleft
       rw [heq] at hcard
-      simp [𝒧 hzv] at hcard
+      simp [Finset.card_pair hzv] at hcard
     rcases Ζuy hzy hleft with h | h
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
   · have hvy : d₁.v ≠ d₁.y := by
       intro heq
-      have hcard := congrArg 𝓩 hright
+      have hcard := congrArg Finset.card hright
       rw [heq] at hcard
-      simp [𝒧 hzv] at hcard
+      simp [Finset.card_pair hzv] at hcard
     rcases Ζuy hvy hright with h | h
     · exact Or.inr (Or.inr (Or.inl h))
     · exact Or.inr (Or.inr (Or.inr h))
@@ -11458,12 +11503,12 @@ theorem Ζhh
     (Ζc H V q).card = 2 := by
   obtain ⟨_, hxy, hxu, hyu⟩ := Ζag d
   rw [d.hbook]
-  apply 𝒧
+  apply Finset.card_pair
   intro he
   have hyMem : d.y ∈ ({d.x, d.u} : Edge α) := by
     rw [← he]
     simp
-  simp only [𝒞, 𝒝] at hyMem
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hyMem
   rcases hyMem with hyx | hyu'
   · exact hxy hyx.symm
   · exact hyu hyu'
@@ -11501,7 +11546,7 @@ theorem Ζhu
       _ = ({{a, b}, {a, x}, {b, x}} : Family α) := by
         rw [d₁.hreciprocal]
         ext p
-        simp [𝒣, hz₁, hv₁, hx₁]; tauto
+        simp [Finset.pair_comm, hz₁, hv₁, hx₁]; tauto
   have h₃ : Ζc H V ({a, c} : Edge α) =
       ({{y, b}, {y, v}} : Family α) := by
     calc
@@ -11516,12 +11561,12 @@ theorem Ζhu
       _ = ({{a, c}, {a, y}, {c, y}} : Family α) := by
         rw [d₂.hreciprocal]
         ext p
-        simp [𝒣, hz₂, hv₂, hx₂]; tauto
+        simp [Finset.pair_comm, hz₂, hv₂, hx₂]; tauto
   have hab' : Ζc H V ({a, b} : Edge α) =
       Ζe H V b a := by
     calc
       Ζc H V ({a, b} : Edge α) = Ζc H V ({b, a} : Edge α) := by
-        simp [𝒣]
+        simp [Finset.pair_comm]
       _ = Ζe H V b a := Ζfp H V hab.symm
   have hcu' : Ζc H V ({c, u} : Edge α) =
       Ζe H V c u := Ζfp H V hcu
@@ -11529,7 +11574,7 @@ theorem Ζhu
       Ζe H V c a := by
     calc
       Ζc H V ({a, c} : Edge α) = Ζc H V ({c, a} : Edge α) := by
-        simp [𝒣]
+        simp [Finset.pair_comm]
       _ = Ζe H V c a := Ζfp H V hac.symm
   have hbv' : Ζc H V ({b, v} : Edge α) =
     Ζe H V b v := by
@@ -11542,7 +11587,7 @@ theorem Ζhu
   · rw [← hab']
     exact h₁
   · rw [← hcu']
-    simpa [𝒣] using h₂
+    simpa [Finset.pair_comm] using h₂
   · rw [← hac']
     exact h₃
   · rw [← hbv']
@@ -11575,7 +11620,7 @@ theorem Ζkm
     have hyMem : d.y ∈ ({d.x, d.u} : Edge α) := by
       rw [← he]
       simp
-    simp only [𝒞, 𝒝] at hyMem
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hyMem
     rcases hyMem with hyx | hyu'
     · exact hxy hyx.symm
     · exact hyu hyu'
@@ -11601,13 +11646,13 @@ theorem Ζjp
     Ζkm]
   obtain ⟨_, hxy, hxu, _⟩ := Ζag d
   have h₁ := Ζaa H V
-    ({d.x, d.y} : Edge α) d.z d.v d.x d.y (𝒧 hxy) rfl
+    ({d.x, d.y} : Edge α) d.z d.v d.x d.y (Finset.card_pair hxy) rfl
   have h₂ := Ζaa H V
-    ({d.x, d.y} : Edge α) d.v d.z d.x d.y (𝒧 hxy) rfl
+    ({d.x, d.y} : Edge α) d.v d.z d.x d.y (Finset.card_pair hxy) rfl
   have h₃ := Ζaa H V
-    ({d.x, d.u} : Edge α) d.z d.v d.x d.u (𝒧 hxu) rfl
+    ({d.x, d.u} : Edge α) d.z d.v d.x d.u (Finset.card_pair hxu) rfl
   have h₄ := Ζaa H V
-    ({d.x, d.u} : Edge α) d.v d.z d.x d.u (𝒧 hxu) rfl
+    ({d.x, d.u} : Edge α) d.v d.z d.x d.u (Finset.card_pair hxu) rfl
   rw [h₁, h₂, h₃, h₄]
 set_option maxHeartbeats 400000 in
 theorem Ζup
@@ -11652,8 +11697,8 @@ theorem Ζng
   have hv : v ∈ N.erase z := by
     by_contra hvNot
     simp [Ζh, N, hvNot] at hpos
-  have hvN : v ∈ N := (𝒡.mp hv).2
-  have hcardPos : 0 < N.card := 𝒦.mpr ⟨v, hvN⟩
+  have hvN : v ∈ N := (Finset.mem_erase.mp hv).2
+  have hcardPos : 0 < N.card := Finset.card_pos.mpr ⟨v, hvN⟩
   have hdegree : 2 ≤ N.card := by
     by_contra h
     have hcardOne : N.card = 1 := by omega
@@ -11737,7 +11782,7 @@ theorem Ζox
       ({d₁.z, d₁.v, d₁.y} : Edge α) := by
     rw [← htriple]
     intro t ht
-    simp only [𝒞, 𝒝] at ht ⊢
+    simp only [Finset.mem_insert, Finset.mem_singleton] at ht ⊢
     rcases ht with h | h <;> simp [h]
   have hsub : q₂ ⊆ ({d₁.z, d₁.v, d₁.y} : Edge α) := by
     simpa only [d₂.hq] using hsub'
@@ -11750,7 +11795,7 @@ private theorem Ζgf
     (hda : d = a) (hec : e = c)
     (htriple : ({a, b, c} : Edge α) = {d, e, f}) : f = b := by
   have hb : b ∈ ({d, e, f} : Edge α) := by rw [← htriple]; simp
-  simp only [𝒞, 𝒝] at hb
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hb
   rcases hb with hbd | hbe | hbf
   · exact False.elim (hab (hda.symm.trans hbd.symm))
   · exact False.elim (hbc (hbe.trans hec))
@@ -11759,7 +11804,7 @@ set_option maxHeartbeats 400000 in
 private theorem Ζiy (a b c : α) :
     ({b, a, c} : Edge α) = {a, b, c} := by
   ext t
-  simp only [𝒞, 𝒝]
+  simp only [Finset.mem_insert, Finset.mem_singleton]
   tauto
 set_option maxHeartbeats 400000 in
 theorem Ζpr
@@ -11940,16 +11985,16 @@ private theorem Ζob
     (hrecv : v ∈ (Ζb H V ({x, y} : Edge α)).erase z) :
     0 ≤ Ζh H V z x y v := by
   have hzComp := Ζv H V hzV hsource
-  have hvComp := (𝒡.mp hrecv).2
-  have hzv : z ≠ v := Ne.symm (𝒡.mp hrecv).1
+  have hvComp := (Finset.mem_erase.mp hrecv).2
+  have hzv : z ≠ v := Ne.symm (Finset.mem_erase.mp hrecv).1
   have hsub : ({z, v} : Edge α) ⊆ Ζb H V ({x, y} : Edge α) := by
     intro a ha
-    rcases 𝒞.mp ha with haz | hav
+    rcases Finset.mem_insert.mp ha with haz | hav
     · exact haz ▸ hzComp
-    · exact (𝒝.mp hav) ▸ hvComp
+    · exact (Finset.mem_singleton.mp hav) ▸ hvComp
   have hdegree : 2 ≤ (Ζb H V ({x, y} : Edge α)).card := by
-    have hc := 𝒥 hsub
-    rw [𝒧 hzv] at hc
+    have hc := Finset.card_le_card hsub
+    rw [Finset.card_pair hzv] at hc
     exact hc
   have hden : (0 : ℚ) <
       ((Ζb H V ({x, y} : Edge α)).card : ℚ) - 1 := by
@@ -11977,14 +12022,14 @@ theorem Ζeo
   have hzComp := Ζv H V d.hzV hsrc.1
   have hvRecv : d.v ∈
       (Ζb H V ({d.x, w} : Edge α)).erase d.z :=
-    𝒡.mpr ⟨Ne.symm hzv, hvComp⟩
+    Finset.mem_erase.mpr ⟨Ne.symm hzv, hvComp⟩
   have hzRecv : d.z ∈
       (Ζb H V ({d.x, w} : Edge α)).erase d.v :=
-    𝒡.mpr ⟨hzv, hzComp⟩
+    Finset.mem_erase.mpr ⟨hzv, hzComp⟩
   have hcard : (Ζc H V ({d.z, d.v} : Edge α)).card = 2 := by
     simpa only [d.hq] using Ζhh d
   have hcardRev : (Ζc H V ({d.v, d.z} : Edge α)).card = 2 := by
-    simpa only [𝒣] using hcard
+    simpa only [Finset.pair_comm] using hcard
   exact ⟨Ζob d.hzV hsrc.1 hvRecv,
     (Ζhl hH d.hzV hsrc.1 hxw hvRecv hcard).le,
     Ζob d.hvV hsrc.2 hzRecv,
@@ -12042,33 +12087,33 @@ theorem Ζko
     simp
   have hsrc := Ζam hyu hp
   have hY : ({d.z, d.v} : Edge α) ∪ {d.y} ∈ H :=
-    (𝒜.mp hsrc.1).2.2
+    (Finset.mem_filter.mp hsrc.1).2.2
   have hU : ({d.z, d.v} : Edge α) ∪ {d.u} ∈ H :=
-    (𝒜.mp hsrc.2).2.2
+    (Finset.mem_filter.mp hsrc.2).2.2
   have hdis : Disjoint ({d.z, d.v} : Edge α) ({d.y, d.u} : Edge α) := by
-    obtain ⟨_, _, _, _, _, hd, _, _⟩ := (𝒜.mp hp).2
+    obtain ⟨_, _, _, _, _, hd, _, _⟩ := (Finset.mem_filter.mp hp).2
     exact hd
   have hyNot : d.y ∉ ({d.z, d.v} : Edge α) := by
     intro hm
-    exact (𝒤.mp hdis) hm (by simp)
+    exact (Finset.disjoint_left.mp hdis) hm (by simp)
   have hyNot' : d.y ≠ d.z ∧ d.y ≠ d.v := by
-    simpa only [𝒞, 𝒝, not_or] using hyNot
+    simpa only [Finset.mem_insert, Finset.mem_singleton, not_or] using hyNot
   have hYEq : ({d.z, d.v} : Edge α) ∪ {d.y} =
       ({d.z, d.v, d.y} : Edge α) := by
     ext t
-    simp only [𝒢, 𝒞, 𝒝]
+    simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
     tauto
   have hUEq : ({d.z, d.v} : Edge α) ∪ {d.u} =
       ({d.z, d.v, d.u} : Edge α) := by
     ext t
-    simp only [𝒢, 𝒞, 𝒝]
+    simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
     tauto
   refine ⟨hYEq ▸ hY, hUEq ▸ hU, ?_⟩
   intro he
   have hyMem : d.y ∈ ({d.z, d.v, d.u} : Edge α) := by
     rw [← he]
     simp
-  simp only [𝒞, 𝒝] at hyMem
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hyMem
   rcases hyMem with hyz | hyv | hyu'
   · exact hyNot'.1 hyz
   · exact hyNot'.2 hyv
@@ -12171,15 +12216,15 @@ theorem Ζnv
   have hSub : ({({d.z, d.v, d.y} : Edge α),
       ({d.z, d.v, d.u} : Edge α)} : Family α) ⊆ H := by
     intro E hE
-    rcases 𝒞.mp hE with h | h
+    rcases Finset.mem_insert.mp hE with h | h
     · exact h ▸ hY
-    · exact (𝒝.mp h) ▸ hU
+    · exact (Finset.mem_singleton.mp h) ▸ hU
   have hReduce : (∑ E ∈ H, Ζx H V q E) =
       ∑ E ∈ ({({d.z, d.v, d.y} : Edge α),
         ({d.z, d.v, d.u} : Edge α)} : Family α),
         Ζx H V q E := by
     symm
-    apply 𝒻 hSub
+    apply Finset.sum_subset hSub
     intro E hEH hEout
     have hEY : E ≠ ({d.z, d.v, d.y} : Edge α) := by
       intro he
@@ -12218,11 +12263,11 @@ theorem Ζro
     Ζgr H V ≤
         ∑ q ∈ Ζac H V, ∑ E ∈ H, Ζx H V q E := by
       unfold Ζgr
-      apply 𝒲
+      apply Finset.sum_le_sum
       intro q hq
       exact hLocal q hq
     _ = Ζmb H V := by
-      rw [𝓍]
+      rw [Finset.sum_comm]
       rfl
 end JSP523.Rank3
 end
@@ -12254,7 +12299,7 @@ theorem Ζku
     have hSingle : Ζfy H V E =
         Ζx H V q E := by
       unfold Ζfy
-      exact 𝓘 q hq
+      exact Finset.sum_eq_single_of_mem q hq
         (fun q' hq' hneq => hOthers q' hq' hneq)
     rw [hSingle]
     exact hPaid E hE q hq hpos
@@ -12267,7 +12312,7 @@ theorem Ζku
       linarith
     have hDemandZero : Ζfy H V E = 0 := by
       unfold Ζfy
-      exact 𝒼 (fun q hq => hZero q hq)
+      exact Finset.sum_eq_zero (fun q hq => hZero q hq)
     rw [hDemandZero]
     exact Ζua hH hU hGround hE
 theorem Ζii
@@ -12286,7 +12331,7 @@ theorem Ζii
       Ζro H V hH
     _ ≤ ∑ E ∈ H, Ζax H V E := by
       unfold Ζmb
-      apply 𝒲
+      apply Finset.sum_le_sum
       intro E hE
       exact Ζku
         H V hH hU hGround hUnique hPaid hE
@@ -12303,12 +12348,12 @@ private theorem Ζsn
     (hACPos : 0 < Ζi G.ac C x) :
     B.filter (fun t => (x, t) ∈ G.ab) = {y} := by
   have hABPos : 0 < Ζi G.ab B x := by
-    exact 𝒦.mpr
-      ⟨y, 𝒜.mpr ⟨hy, hABEdge⟩⟩
+    exact Finset.card_pos.mpr
+      ⟨y, Finset.mem_filter.mpr ⟨hy, hABEdge⟩⟩
   have hOne := (hMixed.1 x hx hABPos hACPos).1
-  obtain ⟨z, hz⟩ := 𝒹.mp hOne
+  obtain ⟨z, hz⟩ := Finset.card_eq_one.mp hOne
   have hyMem : y ∈ B.filter (fun t => (x, t) ∈ G.ab) :=
-    𝒜.mpr ⟨hy, hABEdge⟩
+    Finset.mem_filter.mpr ⟨hy, hABEdge⟩
   rw [hz] at hyMem
   have hyz : y = z := by simpa using hyMem
   simpa [hyz] using hz
@@ -12320,12 +12365,12 @@ private theorem Ζsa
     (hABPos : 0 < Ζi G.ab B x) :
     C.filter (fun t => (x, t) ∈ G.ac) = {z} := by
   have hACPos : 0 < Ζi G.ac C x := by
-    exact 𝒦.mpr
-      ⟨z, 𝒜.mpr ⟨hz, hACEdge⟩⟩
+    exact Finset.card_pos.mpr
+      ⟨z, Finset.mem_filter.mpr ⟨hz, hACEdge⟩⟩
   have hOne := (hMixed.1 x hx hABPos hACPos).2
-  obtain ⟨w, hw⟩ := 𝒹.mp hOne
+  obtain ⟨w, hw⟩ := Finset.card_eq_one.mp hOne
   have hzMem : z ∈ C.filter (fun t => (x, t) ∈ G.ac) :=
-    𝒜.mpr ⟨hz, hACEdge⟩
+    Finset.mem_filter.mpr ⟨hz, hACEdge⟩
   rw [hw] at hzMem
   have hzw : z = w := by simpa using hzMem
   simpa [hzw] using hw
@@ -12339,37 +12384,38 @@ theorem Ζqk
         (fun u => (u, d) ∈ (Ζj H V a b c).ab))
       (((Ζn H V a b c).erase x).filter
         (fun u => (u, d) ∈ (Ζj H V a b c).ac)) := by
-  apply 𝒤.mpr
+  apply Finset.disjoint_left.mpr
   intro u huAB huAC
-  have huAErase := (𝒜.mp huAB).1
+  have huAErase := (Finset.mem_filter.mp huAB).1
   have huA : u ∈ Ζn H V a b c :=
-    (𝒡.mp huAErase).2
-  have hux : u ≠ x := (𝒡.mp huAErase).1
+    (Finset.mem_erase.mp huAErase).2
+  have hux : u ≠ x := (Finset.mem_erase.mp huAErase).1
   have huData := Ζcd.mp huA
-  have hABData := Ζcc.mp (𝒜.mp huAB).2
-  have hACData := Ζcy.mp (𝒜.mp huAC).2
+  have hABData := Ζcc.mp (Finset.mem_filter.mp huAB).2
+  have hACData := Ζcy.mp (Finset.mem_filter.mp huAC).2
   have hdB := Ζbi.mp hABData.2.1
   have hdC := Ζdf.mp hACData.2.1
   have hdu : d ≠ u := by
     intro hEq
     have hCard := hUniform hABData.2.2
     rw [hEq] at hCard
-    have hTwo : ({c, u} : Edge α).card ≤ 2 := 𝓡 c {u}
+    have hTwo : ({c, u} : Edge α).card ≤ 2 :=
+      Finset.card_insert_le c {u}
     simp at hCard
     omega
   have hPair : ({d, u} : Edge α) ∈ Ζe H V b c := by
-    apply 𝒜.mpr
+    apply Finset.mem_filter.mpr
     constructor
-    · apply 𝒠.mpr
-      refine ⟨?_, 𝒧 hdu⟩
+    · apply Finset.mem_powersetCard.mpr
+      refine ⟨?_, Finset.card_pair hdu⟩
       intro t ht
-      rcases 𝒞.mp ht with rfl | ht
+      rcases Finset.mem_insert.mp ht with rfl | ht
       · exact hdB.1
-      · exact (𝒝.mp ht) ▸ huData.1
+      · exact (Finset.mem_singleton.mp ht) ▸ huData.1
     · refine ⟨?_, ?_, ?_⟩
-      · apply 𝒤.mpr
+      · apply Finset.disjoint_left.mpr
         intro t ht hbc
-        simp only [𝒞, 𝒝] at ht hbc
+        simp only [Finset.mem_insert, Finset.mem_singleton] at ht hbc
         rcases ht with htd | htu
         · rcases hbc with htb | htc
           · exact hdB.2.2.1 (htd.symm.trans htb)
@@ -12379,30 +12425,32 @@ theorem Ζqk
           · exact huData.2.2.2.1 (htu.symm.trans htc)
       · have hSet : ({d, u} : Edge α) ∪ {b} = {b, u, d} := by
           ext t
-          simp only [𝒢, 𝒞, 𝒝]
+          simp only [Finset.mem_union, Finset.mem_insert,
+            Finset.mem_singleton]
           tauto
         rw [hSet]
         exact hACData.2.2
       · have hSet : ({d, u} : Edge α) ∪ {c} = {c, u, d} := by
           ext t
-          simp only [𝒢, 𝒞, 𝒝]
+          simp only [Finset.mem_union, Finset.mem_insert,
+            Finset.mem_singleton]
           tauto
         rw [hSet]
         exact hABData.2.2
   rw [hBook] at hPair
-  simp only [𝒞, 𝒝] at hPair
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hPair
   rcases hPair with hda | hdx
   · have huIn : u ∈ ({d, a} : Edge α) := by
       rw [← hda]
       simp
-    simp only [𝒞, 𝒝] at huIn
+    simp only [Finset.mem_insert, Finset.mem_singleton] at huIn
     rcases huIn with hud | hua
     · exact hdu hud.symm
     · exact huData.2.1 hua
   · have huIn : u ∈ ({d, x} : Edge α) := by
       rw [← hdx]
       simp
-    simp only [𝒞, 𝒝] at huIn
+    simp only [Finset.mem_insert, Finset.mem_singleton] at huIn
     rcases huIn with hud | hux'
     · exact hdu hud.symm
     · exact hux hux'
@@ -12433,11 +12481,11 @@ theorem Ζso
   have hMixed : Ζz G A B C :=
     Ζdc hH hUniform hab hac hbc
   have hABPos : 0 < Ζi G.ab B x :=
-    𝒦.mpr
-      ⟨d, 𝒜.mpr ⟨hdB, hABEdge⟩⟩
+    Finset.card_pos.mpr
+      ⟨d, Finset.mem_filter.mpr ⟨hdB, hABEdge⟩⟩
   have hACPos : 0 < Ζi G.ac C x :=
-    𝒦.mpr
-      ⟨d, 𝒜.mpr ⟨hdC, hACEdge⟩⟩
+    Finset.card_pos.mpr
+      ⟨d, Finset.mem_filter.mpr ⟨hdC, hACEdge⟩⟩
   have hAB := Ζsn
     G A B C x d hMixed hx hdB hABEdge hACPos
   have hAC := Ζsa
@@ -12463,22 +12511,22 @@ private theorem Ζoc
   have hyMem : y ∈ ({z, x, y} : Edge α) := by simp
   have hxV := hground _ hE hxMem
   have hyV := hground _ hE hyMem
-  apply 𝒜.mpr
+  apply Finset.mem_filter.mpr
   constructor
-  · apply 𝒠.mpr
+  · apply Finset.mem_powersetCard.mpr
     constructor
     · intro t ht
-      rcases 𝒞.mp ht with htx | hty
+      rcases Finset.mem_insert.mp ht with htx | hty
       · exact htx ▸ hxV
-      · exact (𝒝.mp hty) ▸ hyV
-    · exact 𝒧 (by
+      · exact (Finset.mem_singleton.mp hty) ▸ hyV
+    · exact Finset.card_pair (by
         intro h
         exact hxy h)
   · constructor
     · simp [hzx, hzy]
     · have heq : ({x, y} : Edge α) ∪ {z} = {z, x, y} := by
         ext t
-        simp only [𝒢, 𝒞, 𝒝]
+        simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
         tauto
       rw [heq]
       exact hE
@@ -12492,15 +12540,15 @@ private theorem Ζfl
   have hyV : y ∈ V := hground _ hE (by simp)
   have hyOut : y ∉ ({z, x} : Edge α) := by
     intro hy
-    simp only [𝒞, 𝒝] at hy
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hy
     rcases hy with hyz | hyx
     · exact hzy hyz.symm
     · exact hxy hyx.symm
-  apply 𝒜.mpr
+  apply Finset.mem_filter.mpr
   refine ⟨hyV, hyOut, ?_⟩
   · have heq : ({z, x} : Edge α) ∪ {y} = {z, x, y} := by
       ext q
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     rw [heq]
     exact hE
@@ -12524,34 +12572,34 @@ theorem Ζiz
   have hBX : ({b, x} : Edge α) ∈ Ζe H V a t := by
     rw [hBook]
     simp
-  obtain ⟨_, _, hABC, _⟩ := 𝒜.mp hBC
-  obtain ⟨_, _, hABX, _⟩ := 𝒜.mp hBX
+  obtain ⟨_, _, hABC, _⟩ := Finset.mem_filter.mp hBC
+  obtain ⟨_, _, hABX, _⟩ := Finset.mem_filter.mp hBX
   have hDisj : Disjoint ({b, x} : Edge α) ({a, t} : Edge α) :=
-    (𝒜.mp hBX).2.1
+    (Finset.mem_filter.mp hBX).2.1
   have hax : a ≠ x := by
     intro h
     have haP : a ∈ ({b, x} : Edge α) := by simpa [h]
     have haQ : a ∈ ({a, t} : Edge α) := by simp
-    exact (𝒤.mp hDisj) haP haQ
+    exact (Finset.disjoint_left.mp hDisj) haP haQ
   have hABC' : ({a, b, c} : Edge α) ∈ H := by
     have heq : ({b, c} : Edge α) ∪ {a} = {a, b, c} := by
       ext q
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     rw [heq] at hABC
     exact hABC
   have hABX' : ({a, b, x} : Edge α) ∈ H := by
     have heq : ({b, x} : Edge α) ∪ {a} = {a, b, x} := by
       ext q
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     rw [heq] at hABX
     exact hABX
   constructor
-  · apply 𝒡.mpr
+  · apply Finset.mem_erase.mpr
     refine ⟨Ne.symm hbt, Ζfl hground hac hat hct hBridge⟩
   constructor
-  · apply 𝒡.mpr
+  · apply Finset.mem_erase.mpr
     refine ⟨Ne.symm hcx, Ζfl hground hab hax
       hbx hABX'⟩
   exact ⟨hABC', hABX'⟩
@@ -12569,18 +12617,18 @@ theorem Ζol
   have hPage : ({b, c} : Edge α) ∈ Ζe H V a t := by
     rw [hBook]
     simp
-  obtain ⟨_, _, hABC, hTBC⟩ := 𝒜.mp hPage
+  obtain ⟨_, _, hABC, hTBC⟩ := Finset.mem_filter.mp hPage
   have hABC' : ({a, b, c} : Edge α) ∈ H := by
     have heq : ({b, c} : Edge α) ∪ {a} = {a, b, c} := by
       ext q
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     rw [heq] at hABC
     exact hABC
   have hTBC' : ({t, b, c} : Edge α) ∈ H := by
     have heq : ({b, c} : Edge α) ∪ {t} = {t, b, c} := by
       ext q
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     rw [heq] at hTBC
     exact hTBC
@@ -12588,33 +12636,33 @@ theorem Ζol
   have haV : a ∈ V := hBridgeV (by simp)
   have htV : t ∈ V := hBridgeV (by simp)
   have haComp : a ∈ Ζb H V ({b, c} : Edge α) := by
-    apply 𝒜.mpr
+    apply Finset.mem_filter.mpr
     refine ⟨haV, ?_, ?_⟩
     · simp [hab, hac]
     · have heq : ({b, c} : Edge α) ∪ {a} = {a, b, c} := by
         ext q
-        simp only [𝒢, 𝒞, 𝒝]
+        simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
         tauto
       rw [heq]
       exact hABC'
   have htComp : t ∈ Ζb H V ({b, c} : Edge α) := by
-    apply 𝒜.mpr
+    apply Finset.mem_filter.mpr
     refine ⟨htV, ?_, ?_⟩
     · simp [hbt.symm, hct.symm]
     · have heq : ({b, c} : Edge α) ∪ {t} = {t, b, c} := by
         ext q
-        simp only [𝒢, 𝒞, 𝒝]
+        simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
         tauto
       rw [heq]
       exact hTBC'
   have hat' : a ≠ t := hat
   have hpair : ({a, t} : Edge α) ⊆ Ζb H V ({b, c} : Edge α) := by
     intro q hq
-    rcases 𝒞.mp hq with hqa | hqt
+    rcases Finset.mem_insert.mp hq with hqa | hqt
     · exact hqa ▸ haComp
-    · exact (𝒝.mp hqt) ▸ htComp
-  have hcard := 𝒥 hpair
-  rw [𝒧 hat'] at hcard
+    · exact (Finset.mem_singleton.mp hqt) ▸ htComp
+  have hcard := Finset.card_le_card hpair
+  rw [Finset.card_pair hat'] at hcard
   exact hcard
 set_option maxHeartbeats 1000000 in
 theorem Ζja
@@ -12635,12 +12683,12 @@ theorem Ζja
     exact (Ζr H V hcx p).trans
       (by rw [hBook])
   have hCell : ({c, x} : Edge α) ∈ V.powersetCard 2 := by
-    apply 𝒠.mpr
-    refine ⟨?_, 𝒧 hcx⟩
+    apply Finset.mem_powersetCard.mpr
+    refine ⟨?_, Finset.card_pair hcx⟩
     intro q hq
-    rcases 𝒞.mp hq with hqc | hqx
+    rcases Finset.mem_insert.mp hq with hqc | hqx
     · exact hqc ▸ hcV
-    · exact (𝒝.mp hqx) ▸ hxV
+    · exact (Finset.mem_singleton.mp hqx) ▸ hxV
   have hpbt : ({b, t} : Edge α) ∈ Ζc H V ({c, x} : Edge α) := by
     exact (Ζr H V hcx _).2
       (by rw [hBook]; simp)
@@ -12653,44 +12701,44 @@ theorem Ζja
   have hFiberA : Ζcu H V ({c, x} : Edge α) a = {b, t} := by
     have haNot : a ∉ ({b, t} : Edge α) := by
       intro ha
-      simp only [𝒞, 𝒝] at ha
+      simp only [Finset.mem_insert, Finset.mem_singleton] at ha
       rcases ha with hab' | hat'
       · exact hab hab'
       · exact hat hat'
-    apply 𝓠
+    apply Finset.Subset.antisymm
     · exact Ζhn hH hCell hpbt haNot
     · intro q hq
-      simp only [𝒞, 𝒝] at hq
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hq
       rcases hq with hqb | hqt
       · subst q
         unfold Ζcu
-        exact 𝒜.mpr ⟨hbV, hpab⟩
+        exact Finset.mem_filter.mpr ⟨hbV, hpab⟩
       · subst q
         unfold Ζcu
-        exact 𝒜.mpr ⟨htV, hpat⟩
+        exact Finset.mem_filter.mpr ⟨htV, hpat⟩
   have hFiberT : Ζcu H V ({c, x} : Edge α) t = {a, b} := by
-    apply 𝓠
+    apply Finset.Subset.antisymm
     · exact Ζhn hH hCell hpab
         (by simp [Ne.symm hat, hbt.symm])
     · intro q hq
-      simp only [𝒞, 𝒝] at hq
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hq
       rcases hq with hqa | hqb
       · subst q
         unfold Ζcu
-        exact 𝒜.mpr
-          ⟨haV, by simpa [𝒣] using hpat⟩
+        exact Finset.mem_filter.mpr
+          ⟨haV, by simpa [Finset.pair_comm] using hpat⟩
       · subst q
         unfold Ζcu
-        exact 𝒜.mpr
-          ⟨hbV, by simpa [𝒣] using hpbt⟩
+        exact Finset.mem_filter.mpr
+          ⟨hbV, by simpa [Finset.pair_comm] using hpbt⟩
   have hA := Ζaq H V
     haV hac hax hcx
   have hT := Ζaq H V
     htV htc htx hcx
   rw [hA, hFiberA, hT, hFiberT]
   constructor
-  · rw [𝒧 hbt]
-  · rw [𝒧 hab]
+  · rw [Finset.card_pair hbt]
+  · rw [Finset.card_pair hab]
 set_option maxHeartbeats 1000000 in
 private theorem Ζcs
     {p : Edge α} {u v : α}
@@ -12698,12 +12746,12 @@ private theorem Ζcs
   p = {u, v} := by
   have hsub : ({u, v} : Edge α) ⊆ p := by
     intro q hq
-    rcases 𝒞.mp hq with hqu | hqv
+    rcases Finset.mem_insert.mp hq with hqu | hqv
     · exact hqu ▸ hu
-    · exact (𝒝.mp hqv) ▸ hv
+    · exact (Finset.mem_singleton.mp hqv) ▸ hv
   have hcard : p.card ≤ ({u, v} : Edge α).card := by
-    rw [hp, 𝒧 huv]
-  exact (𝒯 hsub hcard).symm
+    rw [hp, Finset.card_pair huv]
+  exact (Finset.eq_of_subset_of_card_le hsub hcard).symm
 set_option maxHeartbeats 1000000 in
 theorem Ζhi
     {H : Family α} {V : Edge α} {a t b c x : α} {r : ℕ}
@@ -12729,19 +12777,19 @@ theorem Ζhi
   have hBXPage : ({b, x} : Edge α) ∈ Ζe H V a t := by
     rw [hBook]
     simp
-  obtain ⟨_, _, hABC, hTBC⟩ := 𝒜.mp hBCPage
-  obtain ⟨_, _, hABX, hTBX⟩ := 𝒜.mp hBXPage
+  obtain ⟨_, _, hABC, hTBC⟩ := Finset.mem_filter.mp hBCPage
+  obtain ⟨_, _, hABX, hTBX⟩ := Finset.mem_filter.mp hBXPage
   have hSrc : ({a, b, c} : Edge α) ∈ H := by
     have heq : ({b, c} : Edge α) ∪ {a} = {a, b, c} := by
       ext q
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     rw [heq] at hABC
     exact hABC
   have hTBX' : ({t, b, x} : Edge α) ∈ H := by
     have heq : ({b, x} : Edge α) ∪ {t} = {t, b, x} := by
       ext q
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     rw [heq] at hTBX
     exact hTBX
@@ -12750,25 +12798,25 @@ theorem Ζhi
   have htV : t ∈ V := hground _ hBridge (by simp)
   have haV : a ∈ V := hground _ hBridge (by simp)
   have hCell : ({b, t} : Edge α) ∈ V.powersetCard 2 := by
-    apply 𝒠.mpr
-    refine ⟨?_, 𝒧 hbt⟩
+    apply Finset.mem_powersetCard.mpr
+    refine ⟨?_, Finset.card_pair hbt⟩
     intro q hq
-    rcases 𝒞.mp hq with hqb | hqt
+    rcases Finset.mem_insert.mp hq with hqb | hqt
     · exact hqb ▸ hbV
-    · exact (𝒝.mp hqt) ▸ htV
+    · exact (Finset.mem_singleton.mp hqt) ▸ htV
   have hCenter : ({a, c} : Edge α) ∈ Ζc H V ({b, t} : Edge α) := by
-    apply 𝒜.mpr
+    apply Finset.mem_filter.mpr
     refine ⟨?_, ?_⟩
-    · apply 𝒠.mpr
-      refine ⟨?_, 𝒧 hac⟩
+    · apply Finset.mem_powersetCard.mpr
+      refine ⟨?_, Finset.card_pair hac⟩
       intro q hq
-      rcases 𝒞.mp hq with hqa | hqc
+      rcases Finset.mem_insert.mp hq with hqa | hqc
       · exact hqa ▸ haV
-      · exact (𝒝.mp hqc) ▸ hcV
+      · exact (Finset.mem_singleton.mp hqc) ▸ hcV
     · refine ⟨b, by simp, t, by simp, hbt, ?_, ?_, ?_⟩
-      · apply 𝒤.mpr
+      · apply Finset.disjoint_left.mpr
         intro q hqP hqCell
-        simp only [𝒞, 𝒝] at hqP hqCell
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hqP hqCell
         rcases hqP with hqa | hqc <;>
           rcases hqCell with hqb | hqt
         · exact hab (hqa.symm.trans hqb)
@@ -12777,20 +12825,20 @@ theorem Ζhi
         · exact hct (hqc.symm.trans hqt)
       · have heq : ({a, c} : Edge α) ∪ {b} = {a, b, c} := by
           ext q
-          simp only [𝒢, 𝒞, 𝒝]
+          simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
           tauto
         rw [heq]
         exact hSrc
       · have heq : ({a, c} : Edge α) ∪ {t} = {a, c, t} := by
           ext q
-          simp only [𝒢, 𝒞, 𝒝]
+          simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
           tauto
         rw [heq]
         exact hBridge
   have hBookNotAB : ({a, b, x} : Edge α) ∈ H := by
     have heq : ({b, x} : Edge α) ∪ {a} = {a, b, x} := by
       ext q
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     rw [heq] at hABX
     exact hABX
@@ -12803,7 +12851,7 @@ theorem Ζhi
     · exact hbt
     · have heq : ({c, a, b} : Edge α) = ({a, b, c} : Edge α) := by
         ext q
-        simp only [𝒞, 𝒝]
+        simp only [Finset.mem_insert, Finset.mem_singleton]
         tauto
       rw [heq]
       exact hSrc
@@ -12816,7 +12864,7 @@ theorem Ζhi
     · exact hbt
     · have heq : ({c, t, b} : Edge α) = ({b, c} : Edge α) ∪ {t} := by
         ext q
-        simp only [𝒢, 𝒞, 𝒝]
+        simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
         tauto
       rw [heq]
       exact hTBC
@@ -12826,7 +12874,7 @@ theorem Ζhi
     refine ⟨hx, hbB, ?_⟩
     have heq : ({t, b, x} : Edge α) = ({t, x, b} : Edge α) := by
       ext q
-      simp only [𝒞, 𝒝]
+      simp only [Finset.mem_insert, Finset.mem_singleton]
       tauto
     rw [← heq]
     exact hTBX'
@@ -12836,7 +12884,7 @@ theorem Ζhi
     refine ⟨hx, hbC, ?_⟩
     have heq : ({a, b, x} : Edge α) = ({a, x, b} : Edge α) := by
       ext q
-      simp only [𝒞, 𝒝]
+      simp only [Finset.mem_insert, Finset.mem_singleton]
       tauto
     rw [← heq]
     exact hBookNotAB
@@ -12844,15 +12892,15 @@ theorem Ζhi
     Ζdc hH hUniform
       hac.symm hct hat
   have hABpos : 0 < Ζi G.ab B x := by
-    exact 𝒦.mpr ⟨b, 𝒜.mpr ⟨hbB, hABedge⟩⟩
+    exact Finset.card_pos.mpr ⟨b, Finset.mem_filter.mpr ⟨hbB, hABedge⟩⟩
   have hACpos : 0 < Ζi G.ac C x := by
-    exact 𝒦.mpr ⟨b, 𝒜.mpr ⟨hbC, hACedge⟩⟩
+    exact Finset.card_pos.mpr ⟨b, Finset.mem_filter.mpr ⟨hbC, hACedge⟩⟩
   have hACone : C.filter (fun z => (x, z) ∈ G.ac) = {b} := by
     have hCard : (C.filter (fun z => (x, z) ∈ G.ac)).card = 1 :=
       (hMixed.1 x hx hABpos hACpos).2
-    obtain ⟨z, hz⟩ := 𝒹.mp hCard
+    obtain ⟨z, hz⟩ := Finset.card_eq_one.mp hCard
     have hbmem : b ∈ C.filter (fun z => (x, z) ∈ G.ac) :=
-      𝒜.mpr ⟨hbC, hACedge⟩
+      Finset.mem_filter.mpr ⟨hbC, hACedge⟩
     rw [hz] at hbmem
     have hbz : b = z := by simpa using hbmem
     simpa [hbz] using hz
@@ -12863,7 +12911,7 @@ theorem Ζhi
     exact h
   have hBCzero : Ζf G.bc B b = 0 := by
     by_contra hne
-    have hpos : 0 < Ζf G.bc B b := 𝒬 hne
+    have hpos : 0 < Ζf G.bc B b := Nat.pos_of_ne_zero hne
     have hOne := hMixed.2.2 b hbC
       (by rw [hFullDegree]; omega) hpos
     omega
@@ -12874,8 +12922,8 @@ theorem Ζhi
     intro p hp
     by_cases hpCenter : p = ({a, c} : Edge α)
     · rw [hpCenter]
-      exact 𝒞.mpr (Or.inl rfl)
-    · obtain ⟨hpV, hpCert⟩ := 𝒜.mp hp
+      exact Finset.mem_insert.mpr (Or.inl rfl)
+    · obtain ⟨hpV, hpCert⟩ := Finset.mem_filter.mp hp
       obtain ⟨u, hu, v, hv, huv, hpDisj, hpu, hpv⟩ := hpCert
       have huCases : u = b ∨ u = t := by simpa using hu
       have hvCases : v = b ∨ v = t := by simpa using hv
@@ -12900,41 +12948,41 @@ theorem Ζhi
       have hACmem : a ∈ p ∨ c ∈ p := by
         by_contra h
         apply hhit
-        apply 𝒤.mpr
+        apply Finset.disjoint_left.mpr
         intro q hqP hqAC
-        simp only [𝒞, 𝒝] at hqAC
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hqAC
         rcases hqAC with hqa | hqc
         · exact (not_or.mp h).1 (hqa ▸ hqP)
         · exact (not_or.mp h).2 (hqc ▸ hqP)
       have hpCard : p.card = 2 :=
-        (𝒠.mp hpV).2
+        (Finset.mem_powersetCard.mp hpV).2
       have hcNot : c ∉ p := by
         intro hcP
         have haNot : a ∉ p := by
           intro haP
           exact hpCenter (Ζcs hpCard haP hcP hac)
         have hMore : (p.erase c).Nonempty := by
-          apply 𝒦.mp
-          have hErase := 𝒩 hcP
+          apply Finset.card_pos.mp
+          have hErase := Finset.card_erase_add_one hcP
           omega
         obtain ⟨u, huErase⟩ := hMore
-        have hcu : u ≠ c := (𝒡.mp huErase).1
-        have huP : u ∈ p := (𝒡.mp huErase).2
+        have hcu : u ≠ c := (Finset.mem_erase.mp huErase).1
+        have huP : u ∈ p := (Finset.mem_erase.mp huErase).2
         have huNeA : u ≠ a := by
           intro hEq
           exact hpCenter (by
             rw [Ζcs hpCard hcP huP hcu.symm]
-            simp [hEq, 𝒣])
+            simp [hEq, Finset.pair_comm])
         have huNeT : u ≠ t := by
           intro hEq
           have htP : t ∈ p := hEq ▸ huP
-          exact (𝒤.mp hpDisj) htP (by simp)
+          exact (Finset.disjoint_left.mp hpDisj) htP (by simp)
         have huNeB : u ≠ b := by
           intro hEq
           have hbP : b ∈ p := hEq ▸ huP
-          exact (𝒤.mp hpDisj) hbP (by simp)
+          exact (Finset.disjoint_left.mp hpDisj) hbP (by simp)
         have huV : u ∈ V :=
-          (𝒠.mp hpV).1 huP
+          (Finset.mem_powersetCard.mp hpV).1 huP
         have huB : u ∈ B := by
           change u ∈ Ζu H V c a t
           apply Ζbi.mpr
@@ -12961,31 +13009,31 @@ theorem Ζhi
           rw [← heq]
           exact hpb
         have hposB : 0 < Ζf G.bc B b := by
-          exact 𝒦.mpr
-            ⟨u, 𝒜.mpr ⟨huB, huBC⟩⟩
+          exact Finset.card_pos.mpr
+            ⟨u, Finset.mem_filter.mpr ⟨huB, huBC⟩⟩
         exact (Nat.ne_of_gt hposB) hBCzero
       have haP := hACmem.resolve_right hcNot
       have hMore : (p.erase a).Nonempty := by
-        apply 𝒦.mp
-        have hErase := 𝒩 haP
+        apply Finset.card_pos.mp
+        have hErase := Finset.card_erase_add_one haP
         omega
       obtain ⟨u, huErase⟩ := hMore
-      have hau : a ≠ u := (𝒡.mp huErase).1.symm
-      have huP : u ∈ p := (𝒡.mp huErase).2
+      have hau : a ≠ u := (Finset.mem_erase.mp huErase).1.symm
+      have huP : u ∈ p := (Finset.mem_erase.mp huErase).2
       have huNeC : u ≠ c := by
         intro hEq
         exact hpCenter (by
           rw [Ζcs hpCard haP huP hau]
-          simp [hEq, 𝒣])
+          simp [hEq, Finset.pair_comm])
       have huNeT : u ≠ t := by
         intro hEq
         have htP : t ∈ p := hEq ▸ huP
-        exact (𝒤.mp hpDisj) htP (by simp)
+        exact (Finset.disjoint_left.mp hpDisj) htP (by simp)
       have huNeB : u ≠ b := by
         intro hEq
         have hbP : b ∈ p := hEq ▸ huP
-        exact (𝒤.mp hpDisj) hbP (by simp)
-      have huV : u ∈ V := (𝒠.mp hpV).1 huP
+        exact (Finset.disjoint_left.mp hpDisj) hbP (by simp)
+      have huV : u ∈ V := (Finset.mem_powersetCard.mp hpV).1 huP
       have huA : u ∈ A := by
         change u ∈ Ζn H V c a t
         apply Ζcd.mpr
@@ -13010,20 +13058,22 @@ theorem Ζhi
           simp
         rw [← heq]
         exact hpb
-      have huN : u ∈ N := 𝒜.mpr ⟨huA, huAC⟩
+      have huN : u ∈ N := Finset.mem_filter.mpr ⟨huA, huAC⟩
       have hpEq : p = ({a, u} : Edge α) :=
         Ζcs hpCard haP huP hau
       rw [hpEq]
-      exact 𝒞.mpr (Or.inr (𝒱.mpr ⟨u, huN, rfl⟩))
-  have hCard : (Ζc H V ({b, t} : Edge α)).card ≤ T.card := 𝒥 hJsub
+      exact Finset.mem_insert.mpr (Or.inr (Finset.mem_image.mpr ⟨u, huN, rfl⟩))
+  have hCard : (Ζc H V ({b, t} : Edge α)).card ≤ T.card :=
+    Finset.card_le_card hJsub
   have hTCard : T.card ≤ N.card + 1 := by
     dsimp [T]
     calc
       (insert ({a, c} : Edge α) (N.image fun u => ({a, u} : Edge α))).card ≤
-          (N.image fun u => ({a, u} : Edge α)).card + 1 := 𝓡 _ _
-      _ ≤ N.card + 1 := 𝓓 𝓃 1
+          (N.image fun u => ({a, u} : Edge α)).card + 1 :=
+        Finset.card_insert_le _ _
+      _ ≤ N.card + 1 := Nat.add_le_add_right Finset.card_image_le 1
   have hNCard : N.card = r + 1 := by
-    change (𝓌 (fun u => (u, b) ∈ G.ac) A).card = r + 1
+    change (Finset.filter (fun u => (u, b) ∈ G.ac) A).card = r + 1
     exact hFullDegree
   rw [hNCard] at hTCard
   omega
@@ -13033,14 +13083,14 @@ private theorem Ζuq
     Ζe H V t a = Ζe H V a t := by
   unfold Ζe
   ext p
-  simp only [𝒜]
+  simp only [Finset.mem_filter]
   constructor
   · rintro ⟨hpV, hpDisj, hpt, hpa⟩
     refine ⟨hpV, ?_, hpa, hpt⟩
-    simpa only [𝒣] using hpDisj
+    simpa only [Finset.pair_comm] using hpDisj
   · rintro ⟨hpV, hpDisj, hpa, hpt⟩
     refine ⟨hpV, ?_, hpt, hpa⟩
-    simpa only [𝒣] using hpDisj
+    simpa only [Finset.pair_comm] using hpDisj
 set_option maxHeartbeats 1000000 in
 private theorem Ζnw
     (H : Family α) (V : Edge α) (a c t : α) :
@@ -13048,7 +13098,7 @@ private theorem Ζnw
       Ζn H V c a t := by
   rw [Ζap,
     Ζap]
-  simp [𝒣]
+  simp [Finset.pair_comm]
 set_option maxHeartbeats 1000000 in
 private theorem Ζvm
     (H : Family α) (V : Edge α) (a c t : α) :
@@ -13087,7 +13137,7 @@ theorem Ζkv
   have hBridgeSwap : ({t, c, a} : Edge α) ∈ H := by
     have heq : ({t, c, a} : Edge α) = ({a, c, t} : Edge α) := by
       ext q
-      simp only [𝒞, 𝒝]
+      simp only [Finset.mem_insert, Finset.mem_singleton]
       tauto
     rw [heq]
     exact hBridge
@@ -13099,7 +13149,7 @@ theorem Ζkv
     rw [Ζvj H V a c t,
       Ζnw H V a c t]
     exact hsDegree
-  simpa [𝒣] using Ζhi
+  simpa [Finset.pair_comm] using Ζhi
     (H := H) (V := V) (a := t) (t := a) (b := b) (c := c) (x := x)
     (hH := hH) (hUniform := hUniform) (hground := hground)
     (hab := hbt.symm) (hac := hct.symm) (hat := hat.symm)
@@ -13127,10 +13177,10 @@ theorem Ζej
           Ζg (Ζm H V z x u).card := by
       rw [huCount]
     rw [hAt]
-    exact 𝓰
+    exact Finset.single_le_sum
       (f := fun q => Ζg dx -
         Ζg (Ζm H V z x q).card)
-      (fun q hq => sub_nonneg.mpr (Ζdi (𝒥
+      (fun q hq => sub_nonneg.mpr (Ζdi (Finset.card_le_card
         (Ζbc H V z x q)))) hu
   have hDef2 : Ζg dy - Ζg k ≤
       (∑ q ∈ (Ζk H V z x).erase y,
@@ -13140,11 +13190,11 @@ theorem Ζej
         Ζg dy -
           Ζg (Ζm H V z y v).card := by
       exact sub_le_sub_left (Ζdi hvCount) _
-    exact hAtV.trans (𝓰
+    exact hAtV.trans (Finset.single_le_sum
       (f := fun q => Ζg dy -
         Ζg (Ζm H V z y q).card)
       (fun q hq => sub_nonneg.mpr (Ζdi
-        (𝒥
+        (Finset.card_le_card
           (Ζbc H V z y q)))) hv)
   have hDef : Ζg dx + Ζg dy -
       (Ζg 2 + Ζg k) ≤
@@ -13215,45 +13265,45 @@ theorem Ζsp
   have hPageBX : ({b, x} : Edge α) ∈ Ζe H V a t := by
     rw [hBookAt]
     simp
-  obtain ⟨_, _, hABC, hTBC⟩ := 𝒜.mp hPageBC
-  obtain ⟨_, _, hABX, hTBX⟩ := 𝒜.mp hPageBX
+  obtain ⟨_, _, hABC, hTBC⟩ := Finset.mem_filter.mp hPageBC
+  obtain ⟨_, _, hABX, hTBX⟩ := Finset.mem_filter.mp hPageBX
   have hABC' : ({a, b, c} : Edge α) ∈ H := by
     have heq : ({b, c} : Edge α) ∪ {a} = {a, b, c} := by
       ext q
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact heq.symm ▸ hABC
   have hTBC' : ({t, b, c} : Edge α) ∈ H := by
     have heq : ({b, c} : Edge α) ∪ {t} = {t, b, c} := by
       ext q
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact heq.symm ▸ hTBC
   have hABX' : ({a, b, x} : Edge α) ∈ H := by
     have heq : ({b, x} : Edge α) ∪ {a} = {a, b, x} := by
       ext q
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact heq.symm ▸ hABX
   have hTBX' : ({t, b, x} : Edge α) ∈ H := by
     have heq : ({b, x} : Edge α) ∪ {t} = {t, b, x} := by
       ext q
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact heq.symm ▸ hTBX
   have hxb : x ∈ (Ζk H V a b).erase c := hAlt.2.1
   have hta : t ∈ (Ζk H V a c).erase b := hAlt.1
   have hxt : x ∈ (Ζk H V t b).erase c := by
-    apply 𝒡.mpr
+    apply Finset.mem_erase.mpr
     refine ⟨hcx.symm, ?_⟩
     exact Ζfl hground hbt.symm htx hbx hTBX'
   have hatN : a ∈ (Ζk H V t c).erase b := by
-    apply 𝒡.mpr
+    apply Finset.mem_erase.mpr
     refine ⟨hab, ?_⟩
     have hBridgeTCA : ({t, c, a} : Edge α) ∈ H := by
       have heq : ({t, c, a} : Edge α) = ({a, c, t} : Edge α) := by
         ext q
-        simp only [𝒞, 𝒝]
+        simp only [Finset.mem_insert, Finset.mem_singleton]
         tauto
       exact heq ▸ hBridge
     exact Ζfl hground hct.symm hat.symm hac.symm hBridgeTCA
@@ -13261,19 +13311,19 @@ theorem Ζsp
   have htV : t ∈ V := hground _ hBridge (by simp)
   have hcV : c ∈ V := hground _ hBridge (by simp)
   have hbV : b ∈ V := by
-    have hmem := (𝒜.mp hPageBC).1
-    exact (𝒠.mp hmem).1 (by simp)
+    have hmem := (Finset.mem_filter.mp hPageBC).1
+    exact (Finset.mem_powersetCard.mp hmem).1 (by simp)
   have hxV : x ∈ V := by
-    have hmem := (𝒜.mp hPageBX).1
-    exact (𝒠.mp hmem).1 (by simp)
+    have hmem := (Finset.mem_filter.mp hPageBX).1
+    exact (Finset.mem_powersetCard.mp hmem).1 (by simp)
   have hCounts := Ζja hH haV hbV htV hcV hxV
     hab hat hbt hac hax hcx hct.symm htx hBookCx
   have hCardBT : (Ζc H V ({b, t} : Edge α)).card ≤ r + 2 := by
-    simpa [𝒣] using
+    simpa [Finset.pair_comm] using
       Ζhi hH hUniform hground
         hab hac hat hbc hbt hct hBridge hBookAt hx hrDegree hr
   have hCardBA : (Ζc H V ({b, a} : Edge α)).card ≤ s + 2 := by
-    simpa [𝒣] using
+    simpa [Finset.pair_comm] using
       Ζkv hH hUniform hground
         hab hac hat hbc hbt hct hBridge hBookAt hx hsDegree hs
   have hCommonA : (Ζm H V a b t).card ≤ r + 2 := by
@@ -13288,7 +13338,7 @@ theorem Ζsp
   have hACB : ({a, c, b} : Edge α) ∈ H := by
     have heq : ({a, c, b} : Edge α) = ({a, b, c} : Edge α) := by
       ext q
-      simp only [𝒞, 𝒝]
+      simp only [Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact heq ▸ hABC'
   have hTCB : ({t, c, b} : Edge α) ∈ H := by
@@ -13352,19 +13402,19 @@ theorem Ζsp
   have hTBXCanon : ({t, x, b} : Edge α) ∈ H := by
     have heq : ({t, x, b} : Edge α) = ({t, b, x} : Edge α) := by
       ext q
-      simp only [𝒞, 𝒝]
+      simp only [Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact heq ▸ hTBX'
   have hABXCanon : ({a, x, b} : Edge α) ∈ H := by
     have heq : ({a, x, b} : Edge α) = ({a, b, x} : Edge α) := by
       ext q
-      simp only [𝒞, 𝒝]
+      simp only [Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact heq ▸ hABX'
   have hBridgeCAT : ({c, a, t} : Edge α) ∈ H := by
     have heq : ({c, a, t} : Edge α) = ({a, c, t} : Edge α) := by
       ext q
-      simp only [𝒞, 𝒝]
+      simp only [Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact heq ▸ hBridge
   have hGain := Ζso
@@ -13382,7 +13432,7 @@ theorem Ζsp
       Ζax H V ({a, c, t} : Edge α) := by
     have hEdge : ({c, a, t} : Edge α) = ({a, c, t} : Edge α) := by
       ext q
-      simp only [𝒞, 𝒝]
+      simp only [Finset.mem_insert, Finset.mem_singleton]
       tauto
     simpa [hEdge, min_comm] using hGain
   exact (min_le_min hPayA hPayT).trans hMin
@@ -13414,7 +13464,7 @@ theorem Ζkp
       Ζe H V d.y d.u = Ζc H V ({d.y, d.u} : Edge α) :=
         (Ζip H V hyu).symm
       _ = ({{d.x, d.z}, {d.x, d.v}, {d.z, d.v}} : Family α) := by
-        simpa [𝒣] using d.hreciprocal
+        simpa [Finset.pair_comm] using d.hreciprocal
 theorem Ζps
     {H : Family α} {V q : Edge α}
     (d : Ζt H V q) :
@@ -13425,18 +13475,18 @@ theorem Ζps
   have hPage : ({d.z, d.v} : Edge α) ∈ Ζe H V d.y d.u := by
     rw [hPages.2]
     simp
-  obtain ⟨_, _, hy, hu⟩ := 𝒜.mp hPage
+  obtain ⟨_, _, hy, hu⟩ := Finset.mem_filter.mp hPage
   constructor
   · have heq : ({d.z, d.v} : Edge α) ∪ {d.y} =
         ({d.z, d.v, d.y} : Edge α) := by
       ext w
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact heq ▸ hy
   · have heq : ({d.z, d.v} : Edge α) ∪ {d.u} =
         ({d.z, d.v, d.u} : Edge α) := by
       ext w
-      simp only [𝒢, 𝒞, 𝒝]
+      simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]
       tauto
     exact heq ▸ hu
 theorem Ζli
@@ -13453,21 +13503,21 @@ theorem Ζli
   have hSub : Ζc H V ({b, t} : Edge α) ⊆ S := by
     intro p hp
     by_cases heq : p = ({a, c} : Edge α)
-    · exact 𝒞.mpr (Or.inl heq)
+    · exact Finset.mem_insert.mpr (Or.inl heq)
     · rcases hSplit p hp heq with ⟨u, hu, heq⟩ | ⟨u, hu, heq⟩
-      · apply 𝒞.mpr
+      · apply Finset.mem_insert.mpr
         right
-        apply 𝒢.mpr
+        apply Finset.mem_union.mpr
         left
-        apply 𝒱.mpr
+        apply Finset.mem_image.mpr
         exact ⟨u, hu, heq.symm⟩
-      · apply 𝒞.mpr
+      · apply Finset.mem_insert.mpr
         right
-        apply 𝒢.mpr
+        apply Finset.mem_union.mpr
         right
-        apply 𝒱.mpr
+        apply Finset.mem_image.mpr
         exact ⟨u, hu, heq.symm⟩
-  have hCard := 𝒥 hSub
+  have hCard := Finset.card_le_card hSub
   have hS : S.card ≤ N₁.card + N₂.card + 1 := by
     dsimp [S]
     calc
@@ -13475,16 +13525,17 @@ theorem Ζli
         ((N₁.image fun u => ({a, u} : Edge α)) ∪
           (N₂.image fun u => ({c, u} : Edge α)))).card ≤
         ((N₁.image fun u => ({a, u} : Edge α)) ∪
-          (N₂.image fun u => ({c, u} : Edge α))).card + 1 := 𝓡 _ _
+          (N₂.image fun u => ({c, u} : Edge α))).card + 1 :=
+          Finset.card_insert_le _ _
       _ ≤ (N₁.image fun u => ({a, u} : Edge α)).card +
           (N₂.image fun u => ({c, u} : Edge α)).card + 1 := by
-          exact 𝓓
-            (𝓢
+          exact Nat.add_le_add_right
+            (Finset.card_union_le
               (N₁.image fun u => ({a, u} : Edge α))
               (N₂.image fun u => ({c, u} : Edge α))) 1
       _ ≤ N₁.card + N₂.card + 1 := by
-          exact 𝓓
-            (Nat.add_le_add 𝓃 𝓃) 1
+          exact Nat.add_le_add_right
+            (Nat.add_le_add Finset.card_image_le Finset.card_image_le) 1
   exact hCard.trans hS
 private theorem Ζct
     {p : Edge α} {u v : α}
@@ -13492,12 +13543,12 @@ private theorem Ζct
     p = {u, v} := by
   have hsub : ({u, v} : Edge α) ⊆ p := by
     intro q hq
-    rcases 𝒞.mp hq with hqu | hqv
+    rcases Finset.mem_insert.mp hq with hqu | hqv
     · exact hqu ▸ hu
-    · exact (𝒝.mp hqv) ▸ hv
+    · exact (Finset.mem_singleton.mp hqv) ▸ hv
   have hcard : p.card ≤ ({u, v} : Edge α).card := by
-    rw [hp, 𝒧 huv]
-  exact (𝒯 hsub hcard).symm
+    rw [hp, Finset.card_pair huv]
+  exact (Finset.eq_of_subset_of_card_le hsub hcard).symm
 theorem Ζkw
     {H : Family α} {V : Edge α} {a t b c x : α}
     (hH : Admissible H) (hground : ∀ E ∈ H, E ⊆ V)
@@ -13520,82 +13571,82 @@ theorem Ζkw
     rw [hBook]; simp
   have hPageBX : ({b, x} : Edge α) ∈ Ζe H V a t := by
     rw [hBook]; simp
-  obtain ⟨_, _, hABC, hTBC⟩ := 𝒜.mp hPageBC
-  obtain ⟨_, _, hABX, hTBX⟩ := 𝒜.mp hPageBX
+  obtain ⟨_, _, hABC, hTBC⟩ := Finset.mem_filter.mp hPageBC
+  obtain ⟨_, _, hABX, hTBX⟩ := Finset.mem_filter.mp hPageBX
   have hSrc : ({a, b, c} : Edge α) ∈ H := by
     have heq : ({b, c} : Edge α) ∪ {a} = {a, b, c} := by
-      ext q; simp only [𝒢, 𝒞, 𝒝]; tauto
+      ext q; simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]; tauto
     rw [heq] at hABC; exact hABC
   have hTBX' : ({t, b, x} : Edge α) ∈ H := by
     have heq : ({b, x} : Edge α) ∪ {t} = {t, b, x} := by
-      ext q; simp only [𝒢, 𝒞, 𝒝]; tauto
+      ext q; simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]; tauto
     rw [heq] at hTBX; exact hTBX
   have hbV : b ∈ V := hground _ hSrc (by simp)
   have hcV : c ∈ V := hground _ hSrc (by simp)
   have htV : t ∈ V := hground _ hBridge (by simp)
   have haV : a ∈ V := hground _ hBridge (by simp)
   have hCell : ({b, t} : Edge α) ∈ V.powersetCard 2 := by
-    apply 𝒠.mpr
-    refine ⟨?_, 𝒧 hbt⟩
+    apply Finset.mem_powersetCard.mpr
+    refine ⟨?_, Finset.card_pair hbt⟩
     intro q hq
-    rcases 𝒞.mp hq with hqb | hqt
+    rcases Finset.mem_insert.mp hq with hqb | hqt
     · exact hqb ▸ hbV
-    · exact (𝒝.mp hqt) ▸ htV
+    · exact (Finset.mem_singleton.mp hqt) ▸ htV
   have hCenter : ({a, c} : Edge α) ∈ Ζc H V ({b, t} : Edge α) := by
-    apply 𝒜.mpr
+    apply Finset.mem_filter.mpr
     refine ⟨?_, ?_⟩
-    · apply 𝒠.mpr
-      refine ⟨?_, 𝒧 hac⟩
+    · apply Finset.mem_powersetCard.mpr
+      refine ⟨?_, Finset.card_pair hac⟩
       intro q hq
-      rcases 𝒞.mp hq with hqa | hqc
+      rcases Finset.mem_insert.mp hq with hqa | hqc
       · exact hqa ▸ haV
-      · exact (𝒝.mp hqc) ▸ hcV
+      · exact (Finset.mem_singleton.mp hqc) ▸ hcV
     · refine ⟨b, by simp, t, by simp, hbt, ?_, ?_, ?_⟩
-      · apply 𝒤.mpr
+      · apply Finset.disjoint_left.mpr
         intro q hqP hqCell
-        simp only [𝒞, 𝒝] at hqP hqCell
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hqP hqCell
         rcases hqP with hqa | hqc <;> rcases hqCell with hqb | hqt
         · exact hab (hqa.symm.trans hqb)
         · exact hat (hqa.symm.trans hqt)
         · exact hbc.symm (hqc.symm.trans hqb)
         · exact hct (hqc.symm.trans hqt)
       · have heq : ({a, c} : Edge α) ∪ {b} = {a, b, c} := by
-          ext q; simp only [𝒢, 𝒞, 𝒝]; tauto
+          ext q; simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]; tauto
         rw [heq]; exact hSrc
       · have heq : ({a, c} : Edge α) ∪ {t} = {a, c, t} := by
-          ext q; simp only [𝒢, 𝒞, 𝒝]; tauto
+          ext q; simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]; tauto
         rw [heq]; exact hBridge
   have hbB : b ∈ B := by
     change b ∈ Ζu H V c a t
     apply Ζbi.mpr
     refine ⟨hbV, hbc, hab.symm, hbt, ?_⟩
     have heq : ({c, t, b} : Edge α) = ({b, c} : Edge α) ∪ {t} := by
-      ext q; simp only [𝒢, 𝒞, 𝒝]; tauto
+      ext q; simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]; tauto
     rw [heq]; exact hTBC
   have hbC : b ∈ C := by
     change b ∈ Ζae H V c a t
     apply Ζdf.mpr
     refine ⟨hbV, hbc, hab.symm, hbt, ?_⟩
     have heq : ({c, a, b} : Edge α) = ({a, b, c} : Edge α) := by
-      ext q; simp only [𝒞, 𝒝]; tauto
+      ext q; simp only [Finset.mem_insert, Finset.mem_singleton]; tauto
     rw [heq]; exact hSrc
   have hABX' : ({a, b, x} : Edge α) ∈ H := by
     have heq : ({b, x} : Edge α) ∪ {a} = {a, b, x} := by
-      ext q; simp only [𝒢, 𝒞, 𝒝]; tauto
+      ext q; simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]; tauto
     rw [heq] at hABX; exact hABX
   have hABedge : (x, b) ∈ G.ab := by
     change (x, b) ∈ (Ζj H V c a t).ab
     apply Ζcc.mpr
     refine ⟨hx, hbB, ?_⟩
     have heq : ({t, b, x} : Edge α) = ({t, x, b} : Edge α) := by
-      ext q; simp only [𝒞, 𝒝]; tauto
+      ext q; simp only [Finset.mem_insert, Finset.mem_singleton]; tauto
     rw [← heq]; exact hTBX'
   have hACedge : (x, b) ∈ G.ac := by
     change (x, b) ∈ (Ζj H V c a t).ac
     apply Ζcy.mpr
     refine ⟨hx, hbC, ?_⟩
     have heq : ({a, b, x} : Edge α) = ({a, x, b} : Edge α) := by
-      ext q; simp only [𝒞, 𝒝]; tauto
+      ext q; simp only [Finset.mem_insert, Finset.mem_singleton]; tauto
     rw [← heq]; exact hABX'
   let N₁ := A.filter (fun u => (u, b) ∈ G.ac)
   let N₂ := B.filter (fun u => (u, b) ∈ G.bc)
@@ -13604,17 +13655,17 @@ theorem Ζkw
         (∃ u ∈ N₁, p = ({a, u} : Edge α)) ∨
         (∃ u ∈ N₂, p = ({c, u} : Edge α)) := by
     intro p hp hpNe
-    obtain ⟨hpV, hpCert⟩ := 𝒜.mp hp
+    obtain ⟨hpV, hpCert⟩ := Finset.mem_filter.mp hp
     obtain ⟨v₁, hv₁, v₂, hv₂, hvne, hpDisj, hpB, hpT⟩ := hpCert
     have hhit : ¬ Disjoint p ({a, c} : Edge α) :=
       Ζdw hH hCell hp hCenter
-    have hp2 : p.card = 2 := (𝒠.mp hpV).2
+    have hp2 : p.card = 2 := (Finset.mem_powersetCard.mp hpV).2
     have hmeet : a ∈ p ∨ c ∈ p := by
       by_contra h
       apply hhit
-      apply 𝒤.mpr
+      apply Finset.disjoint_left.mpr
       intro q hqp hqac
-      simp only [𝒞, 𝒝] at hqac
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hqac
       rcases hqac with hqa | hqc
       · exact (not_or.mp h).1 (hqa ▸ hqp)
       · exact (not_or.mp h).2 (hqc ▸ hqp)
@@ -13639,19 +13690,19 @@ theorem Ζkw
         intro hcP'
         exact hpNe (Ζct hp2 haP hcP' hac)
       have hrest : (p.erase a).Nonempty := by
-        apply 𝒦.mp
-        have hErase := 𝒩 haP
+        apply Finset.card_pos.mp
+        have hErase := Finset.card_erase_add_one haP
         omega
       obtain ⟨u, huErase⟩ := hrest
-      have hau : a ≠ u := (𝒡.mp huErase).1.symm
-      have huP : u ∈ p := (𝒡.mp huErase).2
-      have huV : u ∈ V := (𝒠.mp hpV).1 huP
+      have hau : a ≠ u := (Finset.mem_erase.mp huErase).1.symm
+      have huP : u ∈ p := (Finset.mem_erase.mp huErase).2
+      have huV : u ∈ V := (Finset.mem_powersetCard.mp hpV).1 huP
       have huA : u ∈ A := by
         change u ∈ Ζn H V c a t
         apply Ζcd.mpr
         refine ⟨huV, ?_, Ne.symm hau, ?_, ?_⟩
         · intro he; subst u; exact huNeC huP
-        · intro he; subst u; exact (𝒤.mp hpDisj) huP (by simp)
+        · intro he; subst u; exact (Finset.disjoint_left.mp hpDisj) huP (by simp)
         · have heq : p ∪ {t} = ({a, t, u} : Edge α) := by
             rw [Ζct hp2 haP huP hau]
             ext q; simp [or_comm]
@@ -13666,26 +13717,26 @@ theorem Ζkw
         rw [heq] at hPB
         simpa [or_comm, or_left_comm] using hPB
       left
-      exact ⟨u, by change u ∈ A.filter (fun u => (u, b) ∈ G.ac); exact 𝒜.mpr ⟨huA, huAC⟩,
+      exact ⟨u, by change u ∈ A.filter (fun u => (u, b) ∈ G.ac); exact Finset.mem_filter.mpr ⟨huA, huAC⟩,
         Ζct hp2 haP huP hau⟩
     · have huNeA : a ∉ p := by
         intro haP'
-        exact hpNe (by simpa [𝒣] using Ζct hp2 hcP haP' hac.symm)
+        exact hpNe (by simpa [Finset.pair_comm] using Ζct hp2 hcP haP' hac.symm)
       have hrest : (p.erase c).Nonempty := by
-        apply 𝒦.mp
-        have hErase := 𝒩 hcP
+        apply Finset.card_pos.mp
+        have hErase := Finset.card_erase_add_one hcP
         omega
       obtain ⟨u, huErase⟩ := hrest
-      have hcu : c ≠ u := (𝒡.mp huErase).1.symm
-      have huP : u ∈ p := (𝒡.mp huErase).2
-      have huV : u ∈ V := (𝒠.mp hpV).1 huP
+      have hcu : c ≠ u := (Finset.mem_erase.mp huErase).1.symm
+      have huP : u ∈ p := (Finset.mem_erase.mp huErase).2
+      have huV : u ∈ V := (Finset.mem_powersetCard.mp hpV).1 huP
       have huB : u ∈ B := by
         change u ∈ Ζu H V c a t
         apply Ζbi.mpr
         refine ⟨huV, Ne.symm hcu, ?_, ?_, ?_⟩
         · intro he; subst u; exact huNeA huP
         · intro he; subst u
-          exact (𝒤.mp hpDisj) huP (by simp)
+          exact (Finset.disjoint_left.mp hpDisj) huP (by simp)
         · have heq : p ∪ {t} = ({c, t, u} : Edge α) := by
             rw [Ζct hp2 hcP huP hcu]
             ext q; simp [or_comm]
@@ -13700,7 +13751,7 @@ theorem Ζkw
         rw [heq] at hPB
         simpa [or_comm, or_left_comm] using hPB
       right
-      exact ⟨u, by change u ∈ B.filter (fun u => (u, b) ∈ G.bc); exact 𝒜.mpr ⟨huB, huBC⟩,
+      exact ⟨u, by change u ∈ B.filter (fun u => (u, b) ∈ G.bc); exact Finset.mem_filter.mpr ⟨huB, huBC⟩,
         Ζct hp2 hcP huP hcu⟩
   have hCard := Ζli H V N₁ N₂ hSplit
   simpa [N₁, N₂, Ζf, Ζi, A, B, G] using hCard
@@ -13727,20 +13778,20 @@ theorem Ζiq
     rw [hBookAt]; simp
   have hPageBX : ({b, x} : Edge α) ∈ Ζe H V a t := by
     rw [hBookAt]; simp
-  obtain ⟨_, _, hABC, hTBC⟩ := 𝒜.mp hPageBC
+  obtain ⟨_, _, hABC, hTBC⟩ := Finset.mem_filter.mp hPageBC
   have hABC' : ({a, b, c} : Edge α) ∈ H := by
     have heq : ({b, c} : Edge α) ∪ {a} = {a, b, c} := by
-      ext q; simp only [𝒢, 𝒞, 𝒝]; tauto
+      ext q; simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]; tauto
     exact heq.symm ▸ hABC
   have haV : a ∈ V := hground _ hBridge (by simp)
   have htV : t ∈ V := hground _ hBridge (by simp)
   have hcV : c ∈ V := hground _ hBridge (by simp)
   have hbV : b ∈ V := by
-    have hmem := (𝒜.mp hPageBC).1
-    exact (𝒠.mp hmem).1 (by simp)
+    have hmem := (Finset.mem_filter.mp hPageBC).1
+    exact (Finset.mem_powersetCard.mp hmem).1 (by simp)
   have hxV : x ∈ V := by
-    have hmem := (𝒜.mp hPageBX).1
-    exact (𝒠.mp hmem).1 (by simp)
+    have hmem := (Finset.mem_filter.mp hPageBX).1
+    exact (Finset.mem_powersetCard.mp hmem).1 (by simp)
   have hCounts := Ζja hH haV hbV htV hcV hxV
     hab hat hbt hac hax hcx hct.symm htx hBookCx
   have hCardBT := Ζkw
@@ -13754,7 +13805,7 @@ theorem Ζiq
     rw [heq]
     exact (Ζcv H V {b, t} a).trans hCardBT
   have hRoot : ({c, b} : Edge α) ∈ Ζaf H V a := by
-    simpa [𝒣] using Ζat H V hPageBC
+    simpa [Finset.pair_comm] using Ζat H V hPageBC
   have hWeight := Ζej
     H V hRoot hbc.symm hAlt.2.1 hAlt.1 hCounts.1 hCommonA
   let D := Ζf (Ζj H V c a t).ac
@@ -13796,15 +13847,15 @@ theorem Ζep
     rw [hBookAt]; simp
   have hPageBX : ({b, x} : Edge α) ∈ Ζe H V a t := by
     rw [hBookAt]; simp
-  obtain ⟨_, _, hABC, hTBC⟩ := 𝒜.mp hPageBC
-  obtain ⟨_, _, hABX, hTBX⟩ := 𝒜.mp hPageBX
+  obtain ⟨_, _, hABC, hTBC⟩ := Finset.mem_filter.mp hPageBC
+  obtain ⟨_, _, hABX, hTBX⟩ := Finset.mem_filter.mp hPageBX
   have hABC' : ({a, b, c} : Edge α) ∈ H := by
     have heq : ({b, c} : Edge α) ∪ {a} = {a, b, c} := by
-      ext q; simp only [𝒢, 𝒞, 𝒝]; tauto
+      ext q; simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]; tauto
     exact heq.symm ▸ hABC
   have hTBX' : ({t, b, x} : Edge α) ∈ H := by
     have heq : ({b, x} : Edge α) ∪ {t} = {t, b, x} := by
-      ext q; simp only [𝒢, 𝒞, 𝒝]; tauto
+      ext q; simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]; tauto
     exact heq.symm ▸ hTBX
   have hbV : b ∈ V := hground _ hABC' (by simp)
   have htV : t ∈ V := hground _ hBridge (by simp)
@@ -13813,50 +13864,50 @@ theorem Ζep
     apply Ζbi.mpr
     refine ⟨hbV, hbc, hab.symm, hbt, ?_⟩
     have heq : ({c, t, b} : Edge α) = ({b, c} : Edge α) ∪ {t} := by
-      ext q; simp only [𝒢, 𝒞, 𝒝]; tauto
+      ext q; simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]; tauto
     rw [heq]; exact hTBC
   have hbC : b ∈ C := by
     apply Ζdf.mpr
     refine ⟨hbV, hbc, hab.symm, hbt, ?_⟩
     have heq : ({c, a, b} : Edge α) = ({a, b, c} : Edge α) := by
-      ext q; simp only [𝒞, 𝒝]; tauto
+      ext q; simp only [Finset.mem_insert, Finset.mem_singleton]; tauto
     rw [heq]; exact hABC'
   have hABX' : ({a, b, x} : Edge α) ∈ H := by
     have heq : ({b, x} : Edge α) ∪ {a} = {a, b, x} := by
-      ext q; simp only [𝒢, 𝒞, 𝒝]; tauto
+      ext q; simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton]; tauto
     exact heq.symm ▸ hABX
   have hABedge : (x, b) ∈ G.ab := by
     apply Ζcc.mpr
     refine ⟨hx, hbB, ?_⟩
     have heq : ({t, b, x} : Edge α) = ({t, x, b} : Edge α) := by
-      ext q; simp only [𝒞, 𝒝]; tauto
+      ext q; simp only [Finset.mem_insert, Finset.mem_singleton]; tauto
     rw [← heq]; exact hTBX'
   have hACedge : (x, b) ∈ G.ac := by
     apply Ζcy.mpr
     refine ⟨hx, hbC, ?_⟩
     have heq : ({a, b, x} : Edge α) = ({a, x, b} : Edge α) := by
-      ext q; simp only [𝒞, 𝒝]; tauto
+      ext q; simp only [Finset.mem_insert, Finset.mem_singleton]; tauto
     rw [← heq]; exact hABX'
   have hMixed : Ζz G A B C :=
     Ζdc hH hUniform hac.symm hct hat
   have hABpos : 0 < Ζi G.ab B x :=
-    𝒦.mpr ⟨b, 𝒜.mpr ⟨hbB, hABedge⟩⟩
+    Finset.card_pos.mpr ⟨b, Finset.mem_filter.mpr ⟨hbB, hABedge⟩⟩
   have hACposX : 0 < Ζi G.ac C x :=
-    𝒦.mpr ⟨b, 𝒜.mpr ⟨hbC, hACedge⟩⟩
+    Finset.card_pos.mpr ⟨b, Finset.mem_filter.mpr ⟨hbC, hACedge⟩⟩
   have hACone : C.filter (fun z => (x, z) ∈ G.ac) = {b} := by
     have hCard : (C.filter (fun z => (x, z) ∈ G.ac)).card = 1 :=
       (hMixed.1 x hx hABpos hACposX).2
-    obtain ⟨z, hz⟩ := 𝒹.mp hCard
+    obtain ⟨z, hz⟩ := Finset.card_eq_one.mp hCard
     have hbmem : b ∈ C.filter (fun z => (x, z) ∈ G.ac) :=
-      𝒜.mpr ⟨hbC, hACedge⟩
+      Finset.mem_filter.mpr ⟨hbC, hACedge⟩
     rw [hz] at hbmem
     have hbz : b = z := by simpa using hbmem
     simpa [hbz] using hz
   have hACpos : 0 < Ζf G.ac A b := by
-    exact 𝒦.mpr ⟨x, 𝒜.mpr ⟨hx, hACedge⟩⟩
+    exact Finset.card_pos.mpr ⟨x, Finset.mem_filter.mpr ⟨hx, hACedge⟩⟩
   have hBCzero : Ζf G.bc B b = 0 := by
     by_contra hzero
-    have hBCpos : 0 < Ζf G.bc B b := 𝒬 hzero
+    have hBCpos : 0 < Ζf G.bc B b := Nat.pos_of_ne_zero hzero
     have hOne := hMixed.2.2 b hbC hACpos hBCpos
     rcases hOne with ⟨hAConeB, hBConeB⟩
     rw [hAConeB, hBConeB] at hTotal
@@ -13876,7 +13927,7 @@ private theorem Ζje
     Ζn H V c t a = Ζn H V c a t := by
   rw [Ζap,
     Ζap]
-  simp [𝒣]
+  simp [Finset.pair_comm]
 private theorem Ζue
     (H : Family α) (V : Edge α) (a c t : α) :
     Ζae H V c t a = Ζu H V c a t := by
@@ -13896,14 +13947,14 @@ private theorem Ζkd
     Ζe H V t a = Ζe H V a t := by
   unfold Ζe
   ext p
-  simp only [𝒜]
+  simp only [Finset.mem_filter]
   constructor
   · rintro ⟨hpV, hpDisj, hpt, hpa⟩
     refine ⟨hpV, ?_, hpa, hpt⟩
-    simpa only [𝒣] using hpDisj
+    simpa only [Finset.pair_comm] using hpDisj
   · rintro ⟨hpV, hpDisj, hpa, hpt⟩
     refine ⟨hpV, ?_, hpt, hpa⟩
-    simpa only [𝒣] using hpDisj
+    simpa only [Finset.pair_comm] using hpDisj
 theorem Ζir
     {H : Family α} {V : Edge α} {a t b c x : α}
     (hH : Admissible H) (hUniform : Uniform 3 H)
@@ -13940,7 +13991,7 @@ theorem Ζir
       ({{t, b}, {t, a}, {b, a}} : Family α) := by
     rw [hBookCx]
     ext p
-    simp [𝒣]
+    simp [Finset.pair_comm]
     tauto
   have hT := Ζep
     (H := H) (V := V) (a := t) (t := a) (b := b) (c := c) (x := x)
@@ -14019,7 +14070,7 @@ theorem Ζjb
       ({{d.z, d.x}, {d.z, d.v}, {d.x, d.v}} : Family α) := by
     rw [hBookCx]
     ext p
-    simp [𝒣]
+    simp [Finset.pair_comm]
   have hPay := Ζjq
     (H := H) (V := V) (a := d.z) (t := d.v) (b := d.x) (c := d.y) (x := d.u)
     hH hUniform hground hzx hzy hzv hxy hvx.symm hxu
@@ -14042,10 +14093,10 @@ theorem Ζjb
     Ζv H V d.hvV hRootV
   have hvErase : d.v ∈
       (Ζb H V ({d.x, d.y} : Edge α)).erase d.z :=
-    𝒡.mpr ⟨hzv.symm, hvComp⟩
+    Finset.mem_erase.mpr ⟨hzv.symm, hvComp⟩
   have hzErase : d.z ∈
       (Ζb H V ({d.x, d.y} : Edge α)).erase d.v :=
-    𝒡.mpr ⟨hzv, hzComp⟩
+    Finset.mem_erase.mpr ⟨hzv, hzComp⟩
   have hChargeZ : Ζh H V d.z d.x d.y d.v =
       Ζq H V d.z d.x d.y /
         (((Ζb H V ({d.x, d.y} : Edge α)).card : ℚ) - 1) := by
@@ -14147,26 +14198,26 @@ theorem Ζkf
       omega
     · have hOut : (S \ V).Nonempty := by
         by_contra h
-        exact hSV (𝓐.mp
-          (𝒴.mp h))
+        exact hSV (Finset.sdiff_eq_empty_iff_subset.mp
+          (Finset.not_nonempty_iff_eq_empty.mp h))
       obtain ⟨x, hxOut⟩ := hOut
-      have hxS : x ∈ S := (𝒪.mp hxOut).1
-      have hxV : x ∉ V := (𝒪.mp hxOut).2
+      have hxS : x ∈ S := (Finset.mem_sdiff.mp hxOut).1
+      have hxV : x ∉ V := (Finset.mem_sdiff.mp hxOut).2
       have hEraseCard : (S.erase x).card = 4 := by
-        have hCard := 𝒩 hxS
+        have hCard := Finset.card_erase_add_one hxS
         omega
       have hSub : B ⊆ (S.erase x).powersetCard 3 := by
         intro E hEB
-        obtain ⟨hEH, hES⟩ := 𝒜.mp hEB
+        obtain ⟨hEH, hES⟩ := Finset.mem_filter.mp hEB
         have hxE : x ∉ E := fun h => hxV (hGround E hEH h)
-        apply 𝒠.mpr
+        apply Finset.mem_powersetCard.mpr
         constructor
         · intro y hy
-          exact 𝒡.mpr
+          exact Finset.mem_erase.mpr
             ⟨fun h => hxE (h ▸ hy), hES hy⟩
         · exact hU hEH
-      have hCard := 𝒥 hSub
-      rw [𝒰, hEraseCard] at hCard
+      have hCard := Finset.card_le_card hSub
+      rw [Finset.card_powersetCard, hEraseCard] at hCard
       norm_num at hCard
       omega
   change B.card ≠ 9 ∧ B.card ≠ 10
@@ -14210,9 +14261,9 @@ theorem Ζni
     (H : Family α) (V : Edge α) :
     (Ζbp H V).card + (Ζac H V).card ≤
       2 * V.card.choose 2 := by
-  have hPairs := 𝒥 (Ζhj H V)
-  have hCells := 𝒥 (Ζbr H V)
-  rw [𝒰] at hPairs hCells
+  have hPairs := Finset.card_le_card (Ζhj H V)
+  have hCells := Finset.card_le_card (Ζbr H V)
+  rw [Finset.card_powersetCard] at hPairs hCells
   omega
 theorem Ζuf
     (H : Family α) (V : Edge α)
@@ -14241,20 +14292,20 @@ end
 theorem OMA.solution : OMA.R_Erdos643_erdos_643_parts_ii_R2.H1 := by
   intro n
   unfold Hypergraph.extremalNumber
-  refine 𝓺 fun H hH => ?_
-  obtain ⟨hsub, hfree⟩ := (@𝒜 _ (fun H : Finset (Finset (Fin n)) => ¬ H.HasRepeatedDisjointUnion)
+  refine Finset.sup_le fun H hH => ?_
+  obtain ⟨hsub, hfree⟩ := (@Finset.mem_filter _ (fun H : Finset (Finset (Fin n)) => ¬ H.HasRepeatedDisjointUnion)
     (fun _ => Classical.propDecidable _) _ _).mp hH
-  rw [𝔇] at hsub
+  rw [Finset.mem_powerset] at hsub
   have hUniform : JSP523.Uniform 3 H := by
     intro E hE
-    exact (𝒠.mp (hsub hE)).2
-  have hGround : ∀ E ∈ H, E ⊆ (𝓴 : Finset (Fin n)) := fun E _ => 𝓿 E
+    exact (Finset.mem_powersetCard.mp (hsub hE)).2
+  have hGround : ∀ E ∈ H, E ⊆ (Finset.univ : Finset (Fin n)) := fun E _ => Finset.subset_univ E
   have hAdm : JSP523.Admissible H := by
     intro A B C D hA hB hC hD hq
     exact hfree ⟨A, hA, B, hB, C, hC, D, hD, hq.disjAB, hq.disjCD, hq.sameUnion,
       hq.distinct.ab, hq.distinct.cd, hq.distinct.ac, hq.distinct.ad, hq.distinct.bc,
       hq.distinct.bd⟩
-  have h := (JSP523.Rank3.Ζuf H (𝓴 : Finset (Fin n))
+  have h := (JSP523.Rank3.Ζuf H (Finset.univ : Finset (Fin n))
     hUniform hAdm hGround).2.2
   simpa using h
 

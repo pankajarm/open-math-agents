@@ -20,7 +20,9 @@ theorem grad (x : E) : gradient L x = x := by
     ((hasStrictFDerivAt_norm_sq x).hasFDerivAt).const_mul (1 / 2 : ℝ)
   have e : InnerProductSpace.toDual ℝ E x = (1 / 2 : ℝ) • (2 • innerSL ℝ x) := by
     ext v
-    simp [innerSL_apply_apply]
+    simp only [InnerProductSpace.toDual_apply_apply, ContinuousLinearMap.smul_apply,
+      innerSL_apply_apply, smul_eq_mul, nsmul_eq_mul]
+    ring
   rw [e]
   exact h
 
@@ -50,6 +52,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_375281.main) := by
       exact (hF.tendsto 0).comp h0
     have hT' : Tendsto (fun t : ℝ => F (Real.exp (-t) • z)) atTop (𝓝 (F z)) := by
       refine tendsto_const_nhds.congr fun t => ?_
-      simpa using hc 0 t
+      have := hc 0 t
+      simpa using this
     exact tendsto_nhds_unique hT' hT
   exact hxy ((key x).trans (key y).symm)

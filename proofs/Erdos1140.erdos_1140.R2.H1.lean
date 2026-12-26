@@ -1,10 +1,9 @@
 import OMAReductions.R_Erdos1140_erdos_1140_R2
 import Mathlib
-namespace Real
-end Real
 
 open Filter
 
+-- The level-8p argument is from @sturdy4days's merged PR #20140.
 -- Its Siegel lower-bound development and source notices are retained below.
 
 /- From merged OMA #8180 (0675effa26d78cdd4eb11a9fd04c6c4ec6f10809), retaining the primitive
@@ -240,7 +239,49 @@ namespace Rectangle
 lemma symm : Rectangle z w = Rectangle w z := by
   simp [Rectangle, uIcc_comm]
 
+
 end Rectangle
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 end
 
@@ -260,9 +301,27 @@ noncomputable def HIntegral (f : ℂ → E) (x₁ x₂ y : ℝ) : E :=
 noncomputable def VIntegral (f : ℂ → E) (x y₁ y₂ : ℝ) : E :=
     I • ∫ y in y₁..y₂, f (x + y * I)
 
+
+
+
+
 noncomputable def RectangleIntegral (f : ℂ → E) (z w : ℂ) : E :=
     HIntegral f z.re w.re z.im - HIntegral f z.re w.re w.im +
     VIntegral f w.re z.im w.im - VIntegral f z.re z.im w.im
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 def RectangleBorderIntegrable (f : ℂ → E) (z w : ℂ) : Prop :=
     IntervalIntegrable (fun x => f (x + z.im * I)) volume z.re w.re ∧
@@ -281,6 +340,40 @@ theorem RectangleBorderIntegrable.add {f g : ℂ → E}
   rw [h₁, h₂, h₃, h₄]
   module
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 def HasSimplePolesOn (f : ℂ → ℂ) (s : Set ℂ) : Prop :=
   ∀ z ∈ s, (-1 : ℤ) ≤ meromorphicOrderAt f z
 
@@ -292,31 +385,48 @@ lemma HasSimplePolesOn.mono {f : ℂ → ℂ} {s t : Set ℂ}
 noncomputable def residue (f : ℂ → ℂ) (z₀ : ℂ) : ℂ :=
   Filter.limUnder (nhdsWithin z₀ {z₀}ᶜ) (fun z ↦ (z - z₀) * f z)
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 end
 
 section
 
 open Filter Set Complex Real
 
+
+
 end
 
 section
 
 noncomputable section
 
-end
-end
+namespace BombieriVinogradov.SiegelWalfisz
 
-section
 
-noncomputable section
-
-end
-end
-
-section
-
-noncomputable section
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -325,19 +435,13 @@ section
 
 noncomputable section
 
-end
-end
+namespace BombieriVinogradov.SiegelWalfisz
 
-section
 
-noncomputable section
 
-end
-end
 
-section
 
-noncomputable section
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -346,12 +450,78 @@ section
 
 noncomputable section
 
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
 end
 end
 
 section
 
 noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -362,19 +532,12 @@ noncomputable section
 
 open Set
 
-end
-end
+namespace BombieriVinogradov.SiegelWalfisz
 
-section
 
-noncomputable section
 
-end
-end
 
-section
-
-noncomputable section
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -382,6 +545,187 @@ end
 section
 
 noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+open Finset
+open scoped BigOperators
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+
+
+
+
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -393,85 +737,11 @@ noncomputable section
 open Finset
 open scoped BigOperators
 
-end
-end
+namespace BombieriVinogradov.SiegelWalfisz
 
-section
 
-noncomputable section
 
-end
-end
-
-section
-
-noncomputable section
-
-end
-end
-
-section
-
-noncomputable section
-
-end
-end
-
-section
-
-noncomputable section
-
-end
-end
-
-section
-
-noncomputable section
-
-end
-end
-
-section
-
-noncomputable section
-
-end
-end
-
-section
-
-noncomputable section
-
-end
-end
-
-section
-
-noncomputable section
-
-end
-end
-
-section
-
-noncomputable section
-
-end
-end
-
-section
-
-noncomputable section
-
-end
-end
-
-section
-
-noncomputable section
-
-open Finset
-open scoped BigOperators
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -482,6 +752,12 @@ noncomputable section
 
 open MeasureTheory Set
 
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
 end
 end
 
@@ -490,6 +766,15 @@ section
 noncomputable section
 
 open Filter MeasureTheory Set Topology
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+
+
+
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -500,12 +785,10 @@ noncomputable section
 
 open Filter MeasureTheory Set
 
-end
-end
+namespace BombieriVinogradov.SiegelWalfisz
 
-section
 
-noncomputable section
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -513,6 +796,26 @@ end
 section
 
 noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -523,6 +826,13 @@ noncomputable section
 
 open Filter Topology
 
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
 end
 end
 
@@ -532,12 +842,10 @@ noncomputable section
 
 open Filter Topology
 
-end
-end
+namespace BombieriVinogradov.SiegelWalfisz
 
-section
 
-noncomputable section
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -546,12 +854,10 @@ section
 
 noncomputable section
 
-end
-end
+namespace BombieriVinogradov.SiegelWalfisz
 
-section
 
-noncomputable section
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -560,12 +866,10 @@ section
 
 noncomputable section
 
-end
-end
+namespace BombieriVinogradov.SiegelWalfisz
 
-section
 
-noncomputable section
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -574,19 +878,16 @@ section
 
 noncomputable section
 
-end
-end
+namespace BombieriVinogradov.SiegelWalfisz
 
-section
 
-noncomputable section
 
-end
-end
 
-section
 
-noncomputable section
+
+
+
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -595,12 +896,96 @@ section
 
 noncomputable section
 
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
 end
 end
 
 section
 
 noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -611,6 +996,12 @@ noncomputable section
 
 open MeasureTheory Set
 
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
 end
 end
 
@@ -620,12 +1011,28 @@ noncomputable section
 
 open Filter MeasureTheory Set Topology
 
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
 end
 end
 
 section
 
 noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -636,6 +1043,14 @@ noncomputable section
 
 open Filter Topology
 
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
 end
 end
 
@@ -645,12 +1060,10 @@ noncomputable section
 
 open Filter Topology
 
-end
-end
+namespace BombieriVinogradov.SiegelWalfisz
 
-section
 
-noncomputable section
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -659,23 +1072,11 @@ section
 
 noncomputable section
 
-end
-end
+namespace BombieriVinogradov.SiegelWalfisz
 
-section
 
-noncomputable section
 
-end
-end
-
-section
-
-end
-
-section
-
-noncomputable section
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -684,12 +1085,10 @@ section
 
 noncomputable section
 
-end
-end
+namespace BombieriVinogradov.SiegelWalfisz
 
-section
 
-noncomputable section
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -698,6 +1097,36 @@ section
 
 noncomputable section
 
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+namespace Real
+
+
+end Real
+
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
 end
 end
 
@@ -705,12 +1134,10 @@ section
 
 noncomputable section
 
-end
-end
+namespace BombieriVinogradov.SiegelWalfisz
 
-section
 
-noncomputable section
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -718,6 +1145,61 @@ end
 section
 
 noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -728,12 +1210,10 @@ noncomputable section
 
 open Set
 
-end
-end
+namespace BombieriVinogradov.SiegelWalfisz
 
-section
 
-noncomputable section
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -742,6 +1222,12 @@ section
 
 noncomputable section
 
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
 end
 end
 
@@ -749,12 +1235,39 @@ section
 
 noncomputable section
 
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+end BombieriVinogradov.SiegelWalfisz
+
 end
 end
 
 section
 
 noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -766,6 +1279,12 @@ noncomputable section
 open Finset
 open scoped BigOperators
 
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
 end
 end
 
@@ -773,12 +1292,23 @@ section
 
 noncomputable section
 
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
 end
 end
 
 section
 
 noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -788,6 +1318,16 @@ section
 noncomputable section
 
 open Finset
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+
+
+
+
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -799,19 +1339,11 @@ noncomputable section
 open Finset
 open scoped BigOperators
 
-end
-end
+namespace BombieriVinogradov.SiegelWalfisz
 
-section
 
-noncomputable section
 
-end
-end
-
-section
-
-noncomputable section
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -820,12 +1352,10 @@ section
 
 noncomputable section
 
-end
-end
+namespace BombieriVinogradov.SiegelWalfisz
 
-section
 
-noncomputable section
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -834,12 +1364,10 @@ section
 
 noncomputable section
 
-end
-end
+namespace BombieriVinogradov.SiegelWalfisz
 
-section
 
-noncomputable section
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -848,19 +1376,14 @@ section
 
 noncomputable section
 
-end
-end
+namespace BombieriVinogradov.SiegelWalfisz
 
-section
 
-noncomputable section
 
-end
-end
 
-section
 
-noncomputable section
+
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -869,6 +1392,12 @@ section
 
 noncomputable section
 
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+
+end BombieriVinogradov.SiegelWalfisz
+
 end
 end
 
@@ -876,12 +1405,94 @@ section
 
 noncomputable section
 
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+end BombieriVinogradov.SiegelWalfisz
+
 end
 end
 
 section
 
 noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+end BombieriVinogradov.SiegelWalfisz
+
+end
+end
+
+section
+
+noncomputable section
+
+namespace BombieriVinogradov.SiegelWalfisz
+
+
+end BombieriVinogradov.SiegelWalfisz
 
 end
 end
@@ -921,6 +1532,7 @@ theorem three_le_level_of_ne_one {N : ℕ} [NeZero N]
     have hx : x = 1 := Subsingleton.elim _ _
     subst x
     simp
+
 
 theorem primitiveCharacter_ne_one {N : ℕ} [NeZero N]
     (chi : DirichletCharacter ℂ N) (hchi : chi ≠ 1) :
@@ -1306,6 +1918,7 @@ namespace BombieriVinogradov.SiegelWalfisz
 
 def siegelCauchyCircle : Set ℂ := sphere 2 (3 / 2 : ℝ)
 
+
 theorem siegelCauchyCircle_norm_sub_one_lower {s : ℂ}
     (hs : s ∈ siegelCauchyCircle) : (1 / 2 : ℝ) ≤ ‖s - 1‖ := by
   have hdist : dist s (2 : ℂ) = (3 / 2 : ℝ) := by
@@ -1325,6 +1938,7 @@ theorem siegelCauchyCircle_ne_one {s : ℂ} (hs : s ∈ siegelCauchyCircle) : s 
   subst s
   have hbound := siegelCauchyCircle_norm_sub_one_lower hs
   norm_num at hbound
+
 
 end BombieriVinogradov.SiegelWalfisz
 
@@ -1994,6 +2608,7 @@ theorem norm_LFunction_le_square_on_analyticDomain {N : ℕ} [NeZero N]
         linarith
       · positivity
 
+
 theorem norm_LFunction_one_le_square {N : ℕ} [NeZero N]
     (χ : DirichletCharacter ℂ N) (hχ : χ ≠ 1) :
     ‖χ.LFunction 1‖ ≤ characterLBoundConstant * (N : ℝ) ^ 2 := by
@@ -2080,6 +2695,7 @@ theorem siegelProductCoefficients_grouped_swap {N M : ℕ}
         (toArithmeticFunction (χ ·) * characterPairArithmetic χ ψ) := by
   rw [siegelProductCoefficients]
   ring
+
 
 end BombieriVinogradov.SiegelWalfisz
 

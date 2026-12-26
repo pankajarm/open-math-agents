@@ -44,7 +44,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_402230.main := by
       invFun := g
       left_inv := by
         intro p
-        grind
+        apply Subtype.ext
+        apply Prod.ext
+        · change p.val.1 + (a+b) - (a+b) = _
+          omega
+        · change shifted n a b / (p.val.1 + (a+b)) - (a+b) = _
+          rw [hdiv]
+          omega
       right_inv := by
         intro e
         apply Subtype.ext

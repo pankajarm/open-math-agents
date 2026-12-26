@@ -8,26 +8,23 @@ namespace OMA1192Ren
 /-! ## The additive energy of a finite set of naturals -/
 
 /-- Pairs of tuples (indexed by `ι` and `κ`) with entries in `B` and equal sums. -/
-abbrev PT (B : Finset ℕ) (y j : ℕ) : Type :=
-  (Fin j → ↥(insert y B)) × (Fin j → ↥(insert y B))
-
-noncomputable def q1 (B : Finset ℕ) (ι : Type) [Fintype ι] (κ : Type) [Fintype κ] :
+noncomputable def PairSetT (B : Finset ℕ) (ι : Type) [Fintype ι] (κ : Type) [Fintype κ] :
     Finset ((ι → ↥B) × (κ → ↥B)) := by
   classical
   exact univ.filter (fun p => ∑ i, (p.1 i : ℕ) = ∑ i, (p.2 i : ℕ))
 
 /-- The number of such pairs. -/
 noncomputable def EgyTT (B : Finset ℕ) (ι : Type) [Fintype ι] (κ : Type) [Fintype κ] : ℕ :=
-  (q1 B ι κ).card
+  (PairSetT B ι κ).card
 
 /-- The `j`-fold additive energy of `B`. -/
 noncomputable def Egy (B : Finset ℕ) (j : ℕ) : ℕ := EgyTT B (Fin j) (Fin j)
 
-lemma q2 {B : Finset ℕ} {ι κ : Type} [Fintype ι] [Fintype κ]
+lemma mem_pairSetT {B : Finset ℕ} {ι κ : Type} [Fintype ι] [Fintype κ]
     {p : (ι → ↥B) × (κ → ↥B)} :
-    p ∈ q1 B ι κ ↔ ∑ i, (p.1 i : ℕ) = ∑ i, (p.2 i : ℕ) := by
+    p ∈ PairSetT B ι κ ↔ ∑ i, (p.1 i : ℕ) = ∑ i, (p.2 i : ℕ) := by
   classical
-  simp [q1]
+  simp [PairSetT]
 
 lemma card_filter_equiv {α β : Type} [Fintype α] [Fintype β] (e : α ≃ β)
     (P : α → Prop) (Q : β → Prop) [DecidablePred P] [DecidablePred Q] (h : ∀ a, P a ↔ Q (e a)) :
@@ -69,13 +66,13 @@ lemma Egy_eq_fin {ι κ : Type} [Fintype ι] [Fintype κ] (B : Finset ℕ) (n m 
 lemma EgyTT_mono {ι κ : Type} [Fintype ι] [Fintype κ] {B B' : Finset ℕ} (h : B ⊆ B') :
     EgyTT B ι κ ≤ EgyTT B' ι κ := by
   classical
-  have key : (q1 B ι κ).card ≤ (q1 B' ι κ).card := by
-    have hsub : (q1 B ι κ).image (fun p : (ι → ↥B) × (κ → ↥B) =>
+  have key : (PairSetT B ι κ).card ≤ (PairSetT B' ι κ).card := by
+    have hsub : (PairSetT B ι κ).image (fun p : (ι → ↥B) × (κ → ↥B) =>
         (Prod.mk (fun i => (⟨(p.1 i : ℕ), h (p.1 i).2⟩ : ↥B'))
-          (fun i => (⟨(p.2 i : ℕ), h (p.2 i).2⟩ : ↥B')))) ⊆ q1 B' ι κ := by
+          (fun i => (⟨(p.2 i : ℕ), h (p.2 i).2⟩ : ↥B')))) ⊆ PairSetT B' ι κ := by
       intro q hq
       rcases mem_image.mp hq with ⟨p, hp, rfl⟩
-      rw [q2] at hp ⊢
+      rw [mem_pairSetT] at hp ⊢
       simpa using hp
     have hinj : Function.Injective (fun p : (ι → ↥B) × (κ → ↥B) =>
         (Prod.mk (fun i => (⟨(p.1 i : ℕ), h (p.1 i).2⟩ : ↥B'))
@@ -84,8 +81,8 @@ lemma EgyTT_mono {ι κ : Type} [Fintype ι] [Fintype κ] {B B' : Finset ℕ} (h
       simp only [Prod.mk.injEq, funext_iff, Subtype.mk.injEq] at heq
       obtain ⟨h1, h2⟩ := heq
       exact Prod.ext (funext fun i => Subtype.ext (h1 i)) (funext fun i => Subtype.ext (h2 i))
-    calc (q1 B ι κ).card
-        = ((q1 B ι κ).image _).card := (card_image_of_injective _ hinj).symm
+    calc (PairSetT B ι κ).card
+        = ((PairSetT B ι κ).image _).card := (card_image_of_injective _ hinj).symm
       _ ≤ _ := card_le_card hsub
   exact key
 
@@ -99,25 +96,25 @@ noncomputable def Spos (B : Finset ℕ) (y j : ℕ) (u : Fin j → ↥(insert y 
   classical
   exact univ.filter (fun i => (u i : ℕ) = y)
 
-lemma q9 {B : Finset ℕ} {y j : ℕ} {u : Fin j → ↥(insert y B)} {i : Fin j} :
+lemma mem_Spos {B : Finset ℕ} {y j : ℕ} {u : Fin j → ↥(insert y B)} {i : Fin j} :
     i ∈ Spos B y j u ↔ (u i : ℕ) = y := by
   classical
   simp [Spos]
 
-lemma q10 {B : Finset ℕ} {y : ℕ} (hy : y ∉ B) {j : ℕ}
+lemma Spos_eq_empty_iff {B : Finset ℕ} {y : ℕ} (hy : y ∉ B) {j : ℕ}
     {u : Fin j → ↥(insert y B)} :
     Spos B y j u = ∅ ↔ ∀ i, (u i : ℕ) ∈ B := by
   constructor
   · intro h i
     have h1 : i ∉ Spos B y j u := by simp [h]
-    rw [q9] at h1
+    rw [mem_Spos] at h1
     rcases Finset.mem_insert.mp (u i).2 with h2 | h2
     · exact absurd h2 h1
     · exact h2
   · intro h
     rw [Finset.eq_empty_iff_forall_notMem]
     intro i hi
-    rw [q9] at hi
+    rw [mem_Spos] at hi
     exact hy (hi ▸ h i)
 
 lemma sum_compl_split {α : Type} [Fintype α] [DecidableEq α] (s : Finset α) (f : α → ℕ) :
@@ -125,14 +122,14 @@ lemma sum_compl_split {α : Type} [Fintype α] [DecidableEq α] (s : Finset α) 
   rw [add_comm, ← Finset.sum_sdiff (Finset.subset_univ s), Finset.compl_eq_univ_sdiff]
 
 /-- A tuple whose `y`-positions are `S` splits its sum as `#S * y` plus the sum off `S`. -/
-lemma q3 {B : Finset ℕ} {y j : ℕ} {u : Fin j → ↥(insert y B)}
+lemma sum_eq_card_mul_add {B : Finset ℕ} {y j : ℕ} {u : Fin j → ↥(insert y B)}
     {S : Finset (Fin j)} (hS : Spos B y j u = S) :
     ∑ i, (u i : ℕ) = S.card * y + ∑ i ∈ Sᶜ, (u i : ℕ) := by
   have h2 : ∑ i ∈ S, (u i : ℕ) = S.card * y := by
     have h3 : ∀ i ∈ S, (u i : ℕ) = y := by
       intro i hi
       have h4 : i ∈ Spos B y j u := by rw [hS]; exact hi
-      rwa [q9] at h4
+      rwa [mem_Spos] at h4
     rw [sum_congr rfl h3, sum_const, smul_eq_mul]
   rw [sum_compl_split S (fun i => (u i : ℕ)), h2]
 
@@ -140,53 +137,58 @@ lemma q3 {B : Finset ℕ} {y j : ℕ} {u : Fin j → ↥(insert y B)}
 
 /-- Pairs of tuples in `(B ∪ {y})^j` with equal sums. -/
 noncomputable def AllPairs (B : Finset ℕ) (y j : ℕ) :
-    Finset (PT B y j) :=
-  q1 (insert y B) (Fin j) (Fin j)
+    Finset ((Fin j → ↥(insert y B)) × (Fin j → ↥(insert y B))) :=
+  PairSetT (insert y B) (Fin j) (Fin j)
 
 /-- Those pairs all of whose entries lie in `B`. -/
-noncomputable def q12 (B : Finset ℕ) (y j : ℕ) :
-    Finset (PT B y j) := by
+noncomputable def OldPairs (B : Finset ℕ) (y j : ℕ) :
+    Finset ((Fin j → ↥(insert y B)) × (Fin j → ↥(insert y B))) := by
   classical
-  exact (q1 (insert y B) (Fin j) (Fin j)).filter
+  exact (PairSetT (insert y B) (Fin j) (Fin j)).filter
     (fun p => (∀ i, (p.1 i : ℕ) ∈ B) ∧ (∀ i, (p.2 i : ℕ) ∈ B))
 
 /-- Pairs of tuples in `(B ∪ {y})^j` with equal sums having an entry equal to `y`. -/
-noncomputable def q6 (B : Finset ℕ) (y j : ℕ) :
-    Finset (PT B y j) := by
+noncomputable def NewPairs (B : Finset ℕ) (y j : ℕ) :
+    Finset ((Fin j → ↥(insert y B)) × (Fin j → ↥(insert y B))) := by
   classical
-  exact (q1 (insert y B) (Fin j) (Fin j)).filter
+  exact (PairSetT (insert y B) (Fin j) (Fin j)).filter
     (fun p => ¬ ((∀ i, (p.1 i : ℕ) ∈ B) ∧ (∀ i, (p.2 i : ℕ) ∈ B)))
 
 lemma Egy_eq_allPairs (B : Finset ℕ) (y j : ℕ) : Egy (insert y B) j = (AllPairs B y j).card := rfl
 
-lemma q11 {B : Finset ℕ} {y j : ℕ}
-    {p : PT B y j} :
-    p ∈ q12 B y j ↔ (∑ i, (p.1 i : ℕ) = ∑ i, (p.2 i : ℕ)) ∧
+lemma mem_allPairs {B : Finset ℕ} {y j : ℕ}
+    {p : (Fin j → ↥(insert y B)) × (Fin j → ↥(insert y B))} :
+    p ∈ AllPairs B y j ↔ ∑ i, (p.1 i : ℕ) = ∑ i, (p.2 i : ℕ) :=
+  mem_pairSetT
+
+lemma mem_oldPairs {B : Finset ℕ} {y j : ℕ}
+    {p : (Fin j → ↥(insert y B)) × (Fin j → ↥(insert y B))} :
+    p ∈ OldPairs B y j ↔ (∑ i, (p.1 i : ℕ) = ∑ i, (p.2 i : ℕ)) ∧
       (∀ i, (p.1 i : ℕ) ∈ B) ∧ (∀ i, (p.2 i : ℕ) ∈ B) := by
   classical
-  unfold q12
-  rw [mem_filter, q2]
+  unfold OldPairs
+  rw [mem_filter, mem_pairSetT]
 
 lemma mem_newPairs {B : Finset ℕ} {y j : ℕ}
-    {p : PT B y j} :
-    p ∈ q6 B y j ↔ (∑ i, (p.1 i : ℕ) = ∑ i, (p.2 i : ℕ)) ∧
+    {p : (Fin j → ↥(insert y B)) × (Fin j → ↥(insert y B))} :
+    p ∈ NewPairs B y j ↔ (∑ i, (p.1 i : ℕ) = ∑ i, (p.2 i : ℕ)) ∧
       ¬ ((∀ i, (p.1 i : ℕ) ∈ B) ∧ (∀ i, (p.2 i : ℕ) ∈ B)) := by
   classical
-  unfold q6
-  rw [mem_filter, q2]
+  unfold NewPairs
+  rw [mem_filter, mem_pairSetT]
 
 
 lemma card_oldPairs {B : Finset ℕ} {y : ℕ} (hy : y ∉ B) (j : ℕ) :
-    (q12 B y j).card = Egy B j := by
+    (OldPairs B y j).card = Egy B j := by
   classical
-  have hmem : ∀ p ∈ q12 B y j, (∀ k, (p.1 k : ℕ) ∈ B) ∧ (∀ k, (p.2 k : ℕ) ∈ B) :=
-    fun p hp => ⟨(q11.mp hp).2.1, (q11.mp hp).2.2⟩
+  have hmem : ∀ p ∈ OldPairs B y j, (∀ k, (p.1 k : ℕ) ∈ B) ∧ (∀ k, (p.2 k : ℕ) ∈ B) :=
+    fun p hp => ⟨(mem_oldPairs.mp hp).2.1, (mem_oldPairs.mp hp).2.2⟩
   unfold Egy EgyTT
   refine card_bij (fun p hp => Prod.mk (fun k => (⟨(p.1 k : ℕ), (hmem p hp).1 k⟩ : ↥B))
     (fun k => (⟨(p.2 k : ℕ), (hmem p hp).2 k⟩ : ↥B))) ?_ ?_ ?_
   · intro p hp
-    rw [q2]
-    exact (q11.mp hp).1
+    rw [mem_pairSetT]
+    exact (mem_oldPairs.mp hp).1
   · intro p hp q hq heq
     simp only [Prod.mk.injEq, funext_iff, Subtype.mk.injEq] at heq
     obtain ⟨h1, h2⟩ := heq
@@ -194,35 +196,35 @@ lemma card_oldPairs {B : Finset ℕ} {y : ℕ} (hy : y ∉ B) (j : ℕ) :
   · intro q hq
     refine ⟨Prod.mk (fun k => (⟨(q.1 k : ℕ), mem_insert_of_mem (q.1 k).2⟩ : ↥(insert y B)))
       (fun k => (⟨(q.2 k : ℕ), mem_insert_of_mem (q.2 k).2⟩ : ↥(insert y B))), ?_, ?_⟩
-    · rw [q11]
-      exact ⟨by simpa using (q2.mp hq), fun k => (q.1 k).2, fun k => (q.2 k).2⟩
+    · rw [mem_oldPairs]
+      exact ⟨by simpa using (mem_pairSetT.mp hq), fun k => (q.1 k).2, fun k => (q.2 k).2⟩
     · simp only [Prod.mk.injEq, funext_iff, Subtype.mk.injEq]
 
 lemma Egy_insert {B : Finset ℕ} {y : ℕ} (hy : y ∉ B) (j : ℕ) :
-    Egy (insert y B) j = Egy B j + (q6 B y j).card := by
+    Egy (insert y B) j = Egy B j + (NewPairs B y j).card := by
   classical
-  have h1 : (AllPairs B y j).card = (q12 B y j).card + (q6 B y j).card := by
-    unfold AllPairs q12 q6
-    exact (card_filter_add_card_filter_not (s := q1 (insert y B) (Fin j) (Fin j))
-      (p := fun p : PT B y j =>
+  have h1 : (AllPairs B y j).card = (OldPairs B y j).card + (NewPairs B y j).card := by
+    unfold AllPairs OldPairs NewPairs
+    exact (card_filter_add_card_filter_not (s := PairSetT (insert y B) (Fin j) (Fin j))
+      (p := fun p : (Fin j → ↥(insert y B)) × (Fin j → ↥(insert y B)) =>
         (∀ i, (p.1 i : ℕ) ∈ B) ∧ (∀ i, (p.2 i : ℕ) ∈ B))).symm
   rw [Egy_eq_allPairs, h1, card_oldPairs hy j]
 
 
 /-- Pairs of tuples in `(B ∪ {y})^j` with equal sums, with `y`-positions `S` and `T`. -/
 noncomputable def Fib (B : Finset ℕ) (y j : ℕ) (S T : Finset (Fin j)) :
-    Finset (PT B y j) := by
+    Finset ((Fin j → ↥(insert y B)) × (Fin j → ↥(insert y B))) := by
   classical
-  exact (q1 (insert y B) (Fin j) (Fin j)).filter
+  exact (PairSetT (insert y B) (Fin j) (Fin j)).filter
     (fun p => Spos B y j p.1 = S ∧ Spos B y j p.2 = T)
 
-lemma q8 {B : Finset ℕ} {y j : ℕ} {S T : Finset (Fin j)}
-    {p : PT B y j} :
+lemma mem_Fib {B : Finset ℕ} {y j : ℕ} {S T : Finset (Fin j)}
+    {p : (Fin j → ↥(insert y B)) × (Fin j → ↥(insert y B))} :
     p ∈ Fib B y j S T ↔ (∑ i, (p.1 i : ℕ) = ∑ i, (p.2 i : ℕ)) ∧
       Spos B y j p.1 = S ∧ Spos B y j p.2 = T := by
   classical
   unfold Fib
-  rw [mem_filter, q2]
+  rw [mem_filter, mem_pairSetT]
 
 /-- The set of pairs of position sets with at least one nonempty. -/
 noncomputable def Qset (j : ℕ) : Finset (Finset (Fin j) × Finset (Fin j)) := by
@@ -245,22 +247,22 @@ lemma mem_Qeq {j : ℕ} {q : Finset (Fin j) × Finset (Fin j)} :
   simp [Qeq]
 
 lemma NewPairs_card_eq_sum {B : Finset ℕ} {y : ℕ} (hy : y ∉ B) (j : ℕ) :
-    (q6 B y j).card = ∑ q ∈ Qset j, (Fib B y j q.1 q.2).card := by
+    (NewPairs B y j).card = ∑ q ∈ Qset j, (Fib B y j q.1 q.2).card := by
   classical
-  set f : PT B y j → Finset (Fin j) × Finset (Fin j) :=
+  set f : (Fin j → ↥(insert y B)) × (Fin j → ↥(insert y B)) → Finset (Fin j) × Finset (Fin j) :=
     fun p => (Spos B y j p.1, Spos B y j p.2) with hf
-  have himage : (q6 B y j).image f ⊆ Qset j := by
+  have himage : (NewPairs B y j).image f ⊆ Qset j := by
     intro q hq
     rcases mem_image.mp hq with ⟨p, hp, rfl⟩
     rw [mem_Qset]
     by_contra hc
     push_neg at hc
-    exact (mem_newPairs.mp hp).2 ⟨(q10 hy).mp hc.1, (q10 hy).mp hc.2⟩
+    exact (mem_newPairs.mp hp).2 ⟨(Spos_eq_empty_iff hy).mp hc.1, (Spos_eq_empty_iff hy).mp hc.2⟩
   have hfib : ∀ q ∈ Qset j,
-      (q6 B y j).filter (fun p => f p = q) = Fib B y j q.1 q.2 := by
+      (NewPairs B y j).filter (fun p => f p = q) = Fib B y j q.1 q.2 := by
     intro q hq
     ext p
-    rw [mem_filter, mem_newPairs, q8, hf]
+    rw [mem_filter, mem_newPairs, mem_Fib, hf]
     constructor
     · rintro ⟨⟨hsum, _⟩, hq'⟩
       rw [Prod.mk.injEq] at hq'
@@ -270,32 +272,32 @@ lemma NewPairs_card_eq_sum {B : Finset ℕ} {y : ℕ} (hy : y ∉ B) (j : ℕ) :
       intro hall
       rw [mem_Qset] at hq
       rcases hq with hq | hq
-      · exact hq (by rw [← h1]; exact (q10 hy).mpr hall.1)
-      · exact hq (by rw [← h2]; exact (q10 hy).mpr hall.2)
+      · exact hq (by rw [← h1]; exact (Spos_eq_empty_iff hy).mpr hall.1)
+      · exact hq (by rw [← h2]; exact (Spos_eq_empty_iff hy).mpr hall.2)
   rw [card_eq_sum_card_image (f := f)]
-  calc ∑ q ∈ (q6 B y j).image f, #{a ∈ q6 B y j | f a = q}
-      = ∑ q ∈ (q6 B y j).image f, (Fib B y j q.1 q.2).card := by
+  calc ∑ q ∈ (NewPairs B y j).image f, #{a ∈ NewPairs B y j | f a = q}
+      = ∑ q ∈ (NewPairs B y j).image f, (Fib B y j q.1 q.2).card := by
         refine sum_congr rfl ?_
         intro q hq
         rw [hfib q (himage hq)]
     _ = ∑ q ∈ Qset j, (Fib B y j q.1 q.2).card := by
         refine sum_subset himage ?_
         intro q hq hqnot
-        have hempty : (q6 B y j).filter (fun p => f p = q) = ∅ := by
+        have hempty : (NewPairs B y j).filter (fun p => f p = q) = ∅ := by
           rw [Finset.eq_empty_iff_forall_notMem]
           intro p hp
           exact hqnot (mem_image.mpr ⟨p, (mem_filter.mp hp).1, (mem_filter.mp hp).2⟩)
         rw [← hfib q hq, hempty, card_empty]
 
 
-lemma q7 {B : Finset ℕ} {y j : ℕ} (hy : y ∉ B) {u : Fin j → ↥(insert y B)}
+lemma mem_B_of_notMem_Spos {B : Finset ℕ} {y j : ℕ} (hy : y ∉ B) {u : Fin j → ↥(insert y B)}
     {i : Fin j} (hi : i ∉ Spos B y j u) : (u i : ℕ) ∈ B := by
-  rw [q9] at hi
+  rw [mem_Spos] at hi
   rcases Finset.mem_insert.mp (u i).2 with h | h
   · exact absurd h hi
   · exact h
 
-lemma q5 {B : Finset ℕ} {y j : ℕ} {S : Finset (Fin j)}
+lemma sum_compl_eq_coe {B : Finset ℕ} {y j : ℕ} {S : Finset (Fin j)}
     {u : Fin j → ↥(insert y B)} (hS : Spos B y j u = S) :
     ∑ i : ↥Sᶜ, (u i.1 : ℕ) = ∑ i ∈ Sᶜ, (u i : ℕ) :=
   Finset.sum_coe_sort (Sᶜ) (fun i => (u i : ℕ))
@@ -304,18 +306,18 @@ lemma q5 {B : Finset ℕ} {y j : ℕ} {S : Finset (Fin j)}
 lemma Fib_card_le_diag {B : Finset ℕ} {y : ℕ} (hy : y ∉ B) {j : ℕ} {S T : Finset (Fin j)}
     (hST : S.card = T.card) : (Fib B y j S T).card ≤ EgyTT B ↥Sᶜ ↥Tᶜ := by
   classical
-  rw [← Fintype.card_coe (Fib B y j S T), EgyTT, ← Fintype.card_coe (q1 B ↥Sᶜ ↥Tᶜ)]
+  rw [← Fintype.card_coe (Fib B y j S T), EgyTT, ← Fintype.card_coe (PairSetT B ↥Sᶜ ↥Tᶜ)]
   refine Fintype.card_le_of_injective (f := fun p : ↥(Fib B y j S T) =>
-    (⟨Prod.mk (fun i : ↥Sᶜ => (⟨(p.1.1 i.1 : ℕ), q7 hy (by
-        rw [(q8.mp p.2).2.1]; exact Finset.mem_compl.mp i.2)⟩ : ↥B))
-      (fun i : ↥Tᶜ => (⟨(p.1.2 i.1 : ℕ), q7 hy (by
-        rw [(q8.mp p.2).2.2]; exact Finset.mem_compl.mp i.2)⟩ : ↥B)),
-      q2.mpr ?_⟩ : ↥(q1 B ↥Sᶜ ↥Tᶜ))) ?_
+    (⟨Prod.mk (fun i : ↥Sᶜ => (⟨(p.1.1 i.1 : ℕ), mem_B_of_notMem_Spos hy (by
+        rw [(mem_Fib.mp p.2).2.1]; exact Finset.mem_compl.mp i.2)⟩ : ↥B))
+      (fun i : ↥Tᶜ => (⟨(p.1.2 i.1 : ℕ), mem_B_of_notMem_Spos hy (by
+        rw [(mem_Fib.mp p.2).2.2]; exact Finset.mem_compl.mp i.2)⟩ : ↥B)),
+      mem_pairSetT.mpr ?_⟩ : ↥(PairSetT B ↥Sᶜ ↥Tᶜ))) ?_
   · simp only [Subtype.coe_mk]
-    rw [q5 (q8.mp p.2).2.1, q5 (q8.mp p.2).2.2]
-    have e1 := q3 (q8.mp p.2).2.1
-    have e2 := q3 (q8.mp p.2).2.2
-    have hs := (q8.mp p.2).1
+    rw [sum_compl_eq_coe (mem_Fib.mp p.2).2.1, sum_compl_eq_coe (mem_Fib.mp p.2).2.2]
+    have e1 := sum_eq_card_mul_add (mem_Fib.mp p.2).2.1
+    have e2 := sum_eq_card_mul_add (mem_Fib.mp p.2).2.2
+    have hs := (mem_Fib.mp p.2).1
     rw [e1, e2, ← hST] at hs
     exact Nat.add_left_cancel hs
   · rintro ⟨p, hp⟩ ⟨p', hp'⟩ heq
@@ -325,11 +327,11 @@ lemma Fib_card_le_diag {B : Finset ℕ} {y : ℕ} (hy : y ∉ B) {j : ℕ} {S T 
       intro k
       by_cases hk : k ∈ S
       · have h1k : (p.1 k : ℕ) = y := by
-          have hh : k ∈ Spos B y j p.1 := by rw [(q8.mp hp).2.1]; exact hk
-          rwa [q9] at hh
+          have hh : k ∈ Spos B y j p.1 := by rw [(mem_Fib.mp hp).2.1]; exact hk
+          rwa [mem_Spos] at hh
         have h2k : (p'.1 k : ℕ) = y := by
-          have hh : k ∈ Spos B y j p'.1 := by rw [(q8.mp hp').2.1]; exact hk
-          rwa [q9] at hh
+          have hh : k ∈ Spos B y j p'.1 := by rw [(mem_Fib.mp hp').2.1]; exact hk
+          rwa [mem_Spos] at hh
         exact Subtype.ext (by rw [h1k, h2k])
       · have hh := congrFun h1 ⟨k, Finset.mem_compl.mpr hk⟩
         exact Subtype.ext (by simpa using congrArg (fun x : ↥B => (x : ℕ)) hh)
@@ -337,11 +339,11 @@ lemma Fib_card_le_diag {B : Finset ℕ} {y : ℕ} (hy : y ∉ B) {j : ℕ} {S T 
       intro k
       by_cases hk : k ∈ T
       · have h1k : (p.2 k : ℕ) = y := by
-          have hh : k ∈ Spos B y j p.2 := by rw [(q8.mp hp).2.2]; exact hk
-          rwa [q9] at hh
+          have hh : k ∈ Spos B y j p.2 := by rw [(mem_Fib.mp hp).2.2]; exact hk
+          rwa [mem_Spos] at hh
         have h2k : (p'.2 k : ℕ) = y := by
-          have hh : k ∈ Spos B y j p'.2 := by rw [(q8.mp hp').2.2]; exact hk
-          rwa [q9] at hh
+          have hh : k ∈ Spos B y j p'.2 := by rw [(mem_Fib.mp hp').2.2]; exact hk
+          rwa [mem_Spos] at hh
         exact Subtype.ext (by rw [h1k, h2k])
       · have hh := congrFun h2 ⟨k, Finset.mem_compl.mpr hk⟩
         exact Subtype.ext (by simpa using congrArg (fun x : ↥B => (x : ℕ)) hh)
@@ -361,13 +363,13 @@ lemma Fib_sum_le_nondiag {B : Finset ℕ} {j : ℕ} (J : Finset ℕ) (hJ : ∀ y
       ≤ Fintype.card ((↥Sᶜ → ↥B) × (↥Tᶜ → ↥B)) := by
     refine Fintype.card_le_of_injective (f := fun q : ↥(J.sigma (fun y => Fib B y j S T)) =>
       Prod.mk
-        (fun i : ↥Sᶜ => (⟨(q.1.2.1 i.1 : ℕ), q7
+        (fun i : ↥Sᶜ => (⟨(q.1.2.1 i.1 : ℕ), mem_B_of_notMem_Spos
           (hJ q.1.1 (Finset.mem_sigma.mp q.2).1) (by
-            rw [(q8.mp (Finset.mem_sigma.mp q.2).2).2.1]
+            rw [(mem_Fib.mp (Finset.mem_sigma.mp q.2).2).2.1]
             exact Finset.mem_compl.mp i.2)⟩ : ↥B))
-        (fun i : ↥Tᶜ => (⟨(q.1.2.2 i.1 : ℕ), q7
+        (fun i : ↥Tᶜ => (⟨(q.1.2.2 i.1 : ℕ), mem_B_of_notMem_Spos
           (hJ q.1.1 (Finset.mem_sigma.mp q.2).1) (by
-            rw [(q8.mp (Finset.mem_sigma.mp q.2).2).2.2]
+            rw [(mem_Fib.mp (Finset.mem_sigma.mp q.2).2).2.2]
             exact Finset.mem_compl.mp i.2)⟩ : ↥B))) ?_
     intro a b hab
     obtain ⟨q, hq⟩ := a
@@ -376,24 +378,24 @@ lemma Fib_sum_le_nondiag {B : Finset ℕ} {j : ℕ} (J : Finset ℕ) (hJ : ∀ y
     obtain ⟨y', u', v'⟩ := q'
     obtain ⟨hyq, hpq⟩ := Finset.mem_sigma.mp hq
     obtain ⟨hyq', hpq'⟩ := Finset.mem_sigma.mp hq'
-    have hpqm := q8.mp hpq
-    have hpqm' := q8.mp hpq'
+    have hpqm := mem_Fib.mp hpq
+    have hpqm' := mem_Fib.mp hpq'
     simp only [Prod.mk.injEq] at hab
     obtain ⟨h1, h2⟩ := hab
     have hA : (∑ i ∈ Sᶜ, (u i : ℕ)) = ∑ i ∈ Sᶜ, (u' i : ℕ) := by
-      rw [← q5 hpqm.2.1, ← q5 hpqm'.2.1]
+      rw [← sum_compl_eq_coe hpqm.2.1, ← sum_compl_eq_coe hpqm'.2.1]
       exact congrArg (fun g : ↥Sᶜ → ↥B => ∑ i, (g i : ℕ)) h1
     have hC : (∑ i ∈ Tᶜ, (v i : ℕ)) = ∑ i ∈ Tᶜ, (v' i : ℕ) := by
-      rw [← q5 hpqm.2.2, ← q5 hpqm'.2.2]
+      rw [← sum_compl_eq_coe hpqm.2.2, ← sum_compl_eq_coe hpqm'.2.2]
       exact congrArg (fun g : ↥Tᶜ → ↥B => ∑ i, (g i : ℕ)) h2
     have hs : S.card * y + (∑ i ∈ Sᶜ, (u i : ℕ)) = T.card * y + ∑ i ∈ Tᶜ, (v i : ℕ) := by
-      have e1 := q3 hpqm.2.1
-      have e2 := q3 hpqm.2.2
+      have e1 := sum_eq_card_mul_add hpqm.2.1
+      have e2 := sum_eq_card_mul_add hpqm.2.2
       rw [e1, e2] at hpqm
       exact hpqm.1
     have hs' : S.card * y' + (∑ i ∈ Sᶜ, (u' i : ℕ)) = T.card * y' + ∑ i ∈ Tᶜ, (v' i : ℕ) := by
-      have e1 := q3 hpqm'.2.1
-      have e2 := q3 hpqm'.2.2
+      have e1 := sum_eq_card_mul_add hpqm'.2.1
+      have e2 := sum_eq_card_mul_add hpqm'.2.2
       rw [e1, e2] at hpqm'
       exact hpqm'.1
     rw [← hA, ← hC] at hs'
@@ -420,10 +422,10 @@ lemma Fib_sum_le_nondiag {B : Finset ℕ} {j : ℕ} (J : Finset ℕ) (hJ : ∀ y
         by_cases hk : k ∈ S
         · have e1 : (u k : ℕ) = y := by
             have hh : k ∈ Spos B y j u := by rw [hpqm.2.1]; exact hk
-            rwa [q9] at hh
+            rwa [mem_Spos] at hh
           have e2 : (u' k : ℕ) = y := by
             have hh : k ∈ Spos B y j u' := by rw [hpqm'.2.1]; exact hk
-            rwa [q9] at hh
+            rwa [mem_Spos] at hh
           exact Subtype.ext (by rw [e1, e2])
         · have hh := congrFun h1 ⟨k, Finset.mem_compl.mpr hk⟩
           exact Subtype.ext (by simpa using congrArg (fun x : ↥B => (x : ℕ)) hh)
@@ -432,10 +434,10 @@ lemma Fib_sum_le_nondiag {B : Finset ℕ} {j : ℕ} (J : Finset ℕ) (hJ : ∀ y
         by_cases hk : k ∈ T
         · have e1 : (v k : ℕ) = y := by
             have hh : k ∈ Spos B y j v := by rw [hpqm.2.2]; exact hk
-            rwa [q9] at hh
+            rwa [mem_Spos] at hh
           have e2 : (v' k : ℕ) = y := by
             have hh : k ∈ Spos B y j v' := by rw [hpqm'.2.2]; exact hk
-            rwa [q9] at hh
+            rwa [mem_Spos] at hh
           exact Subtype.ext (by rw [e1, e2])
         · have hh := congrFun h2 ⟨k, Finset.mem_compl.mpr hk⟩
           exact Subtype.ext (by simpa using congrArg (fun x : ↥B => (x : ℕ)) hh)
@@ -488,11 +490,11 @@ lemma step_sum_le {B J : Finset ℕ} {j : ℕ} (hj : 1 ≤ j) (hJ : ∀ y ∈ J,
       ≤ J.card * (∑ q ∈ Qeq j, Egy B (j - q.1.card)) + 4 ^ j * B.card ^ (2 * j - 1) := by
   classical
   have hsub : Qeq j ⊆ Qset j := fun q hq => mem_Qset_of_mem_Qeq hq
-  have hdiff : ∀ y ∈ J, Egy (insert y B) j - Egy B j = (q6 B y j).card := by
+  have hdiff : ∀ y ∈ J, Egy (insert y B) j - Egy B j = (NewPairs B y j).card := by
     intro y hy
     have h := Egy_insert (hJ y hy) j
     omega
-  have hnew : ∀ y ∈ J, (q6 B y j).card = ∑ q ∈ Qset j, (Fib B y j q.1 q.2).card :=
+  have hnew : ∀ y ∈ J, (NewPairs B y j).card = ∑ q ∈ Qset j, (Fib B y j q.1 q.2).card :=
     fun y hy => NewPairs_card_eq_sum (hJ y hy) j
   -- diagonal part
   have hdiag : ∑ q ∈ Qeq j, ∑ y ∈ J, (Fib B y j q.1 q.2).card
@@ -545,7 +547,7 @@ lemma step_sum_le {B J : Finset ℕ} {j : ℕ} (hj : 1 ≤ j) (hJ : ∀ y ∈ J,
             le_trans (Finset.card_le_card Finset.sdiff_subset) (card_Qset_le j)
           exact Nat.mul_le_mul_right _ hc
   calc ∑ y ∈ J, (Egy (insert y B) j - Egy B j)
-      = ∑ y ∈ J, (q6 B y j).card := Finset.sum_congr rfl hdiff
+      = ∑ y ∈ J, (NewPairs B y j).card := Finset.sum_congr rfl hdiff
     _ = ∑ y ∈ J, ∑ q ∈ Qset j, (Fib B y j q.1 q.2).card := Finset.sum_congr rfl hnew
     _ = ∑ q ∈ Qset j, ∑ y ∈ J, (Fib B y j q.1 q.2).card := Finset.sum_comm
     _ = ∑ q ∈ (Qset j \ Qeq j), ∑ y ∈ J, (Fib B y j q.1 q.2).card
@@ -559,10 +561,10 @@ lemma step_sum_le {B J : Finset ℕ} {j : ℕ} (hj : 1 ≤ j) (hJ : ∀ y ∈ J,
 
 lemma Egy_zero (B : Finset ℕ) : Egy B 0 = 1 := by
   classical
-  have h : q1 B (Fin 0) (Fin 0) = univ := by
+  have h : PairSetT B (Fin 0) (Fin 0) = univ := by
     apply Finset.eq_univ_of_forall
     intro p
-    rw [q2]
+    rw [mem_pairSetT]
     simp
   unfold Egy EgyTT
   rw [h, Finset.card_univ]
@@ -571,7 +573,7 @@ lemma Egy_zero (B : Finset ℕ) : Egy B 0 = 1 := by
 /-! ## The constants -/
 
 /-- The recursively defined constants. -/
-noncomputable def q0 (r : ℕ) : ℕ → ℕ :=
+noncomputable def Ccoef (r : ℕ) : ℕ → ℕ :=
   fun j => Nat.strongRecOn j (fun j ih =>
     if h : j = 0 then 1
     else r * ((Qeq j).attach.sum (fun q => ih (j - q.1.1.card) (by
@@ -580,24 +582,24 @@ noncomputable def q0 (r : ℕ) : ℕ → ℕ :=
       omega)) + 2 * 4 ^ j))
 
 /-- The diagonal coefficient sum (attached form). -/
-noncomputable def DsumC (r j : ℕ) : ℕ := (Qeq j).attach.sum (fun q => q0 r (j - q.1.1.card))
+noncomputable def DsumC (r j : ℕ) : ℕ := (Qeq j).attach.sum (fun q => Ccoef r (j - q.1.1.card))
 
-lemma DsumC_eq_sum (r j : ℕ) : DsumC r j = ∑ q ∈ Qeq j, q0 r (j - q.1.card) :=
-  Finset.sum_attach (Qeq j) (fun q => q0 r (j - q.1.card))
+lemma DsumC_eq_sum (r j : ℕ) : DsumC r j = ∑ q ∈ Qeq j, Ccoef r (j - q.1.card) :=
+  Finset.sum_attach (Qeq j) (fun q => Ccoef r (j - q.1.card))
 
-lemma Ccoef_zero (r : ℕ) : q0 r 0 = 1 := by
-  unfold q0
+lemma Ccoef_zero (r : ℕ) : Ccoef r 0 = 1 := by
+  unfold Ccoef
   rw [Nat.strongRecOn_eq]
   simp
 
 lemma Ccoef_succ (r : ℕ) {j : ℕ} (hj : 1 ≤ j) :
-    q0 r j = r * (DsumC r j + 2 * 4 ^ j) := by
-  unfold q0 DsumC
+    Ccoef r j = r * (DsumC r j + 2 * 4 ^ j) := by
+  unfold Ccoef DsumC
   rw [Nat.strongRecOn_eq]
   rw [dif_neg (by omega : ¬ j = 0)]
   rfl
 
-lemma Ccoef_pos (r : ℕ) (hr : 1 ≤ r) {j : ℕ} (hj : 1 ≤ j) : 0 < q0 r j := by
+lemma Ccoef_pos (r : ℕ) (hr : 1 ≤ r) {j : ℕ} (hj : 1 ≤ j) : 0 < Ccoef r j := by
   rw [Ccoef_succ r hj]
   have h4 : 1 ≤ 2 * 4 ^ j := by
     have : 1 ≤ 4 ^ j := Nat.one_le_pow _ _ (by norm_num)
@@ -607,13 +609,13 @@ lemma Ccoef_pos (r : ℕ) (hr : 1 ≤ r) {j : ℕ} (hj : 1 ≤ j) : 0 < q0 r j :
   omega
 
 
-lemma q4 {a b : ℕ} (h : a ≤ b) (n : ℕ) : a ^ n ≤ b ^ n := Nat.pow_le_pow_left h n
+lemma pow_le_pow_left_nat {a b : ℕ} (h : a ≤ b) (n : ℕ) : a ^ n ≤ b ^ n := Nat.pow_le_pow_left h n
 
 /-- One induction step: a good new element exists. -/
 lemma exists_good_y (r : ℕ) (hr : 2 ≤ r) {B : Finset ℕ} {t : ℕ} (hcard : B.card = t)
-    (hE : ∀ j ∈ Finset.Icc 1 r, Egy B j ≤ q0 r j * t ^ j) :
+    (hE : ∀ j ∈ Finset.Icc 1 r, Egy B j ≤ Ccoef r j * t ^ j) :
     ∃ y ∈ Finset.Ico ((t + 1) ^ r) (2 * (t + 1) ^ r) \ B,
-      ∀ j ∈ Finset.Icc 1 r, Egy (insert y B) j ≤ q0 r j * (t + 1) ^ j := by
+      ∀ j ∈ Finset.Icc 1 r, Egy (insert y B) j ≤ Ccoef r j * (t + 1) ^ j := by
   classical
   set m := t + 1 with hmdef
   set J := Finset.Ico (m ^ r) (2 * m ^ r) \ B with hJdef
@@ -655,7 +657,7 @@ lemma exists_good_y (r : ℕ) (hr : 2 ≤ r) {B : Finset ℕ} {t : ℕ} (hcard :
   -- the per-j real bound
   have hreal : ∀ j ∈ Finset.Icc 1 r,
       ((∑ y ∈ J, (Egy (insert y B) j - Egy B j) : ℕ) : ℝ)
-        ≤ (J.card : ℝ) * ((q0 r j : ℝ) * (m : ℝ) ^ (j - 1) / (r : ℝ)) := by
+        ≤ (J.card : ℝ) * ((Ccoef r j : ℝ) * (m : ℝ) ^ (j - 1) / (r : ℝ)) := by
     intro j hj
     have hj1 : 1 ≤ j := (Finset.mem_Icc.mp hj).1
     have hjr : j ≤ r := (Finset.mem_Icc.mp hj).2
@@ -673,10 +675,10 @@ lemma exists_good_y (r : ℕ) (hr : 2 ≤ r) {B : Finset ℕ} {t : ℕ} (hcard :
       · have hmem : j - q.1.card ∈ Finset.Icc 1 r := by
           rw [Finset.mem_Icc]
           omega
-        have hIH : Egy B (j - q.1.card) ≤ q0 r (j - q.1.card) * t ^ (j - q.1.card) :=
+        have hIH : Egy B (j - q.1.card) ≤ Ccoef r (j - q.1.card) * t ^ (j - q.1.card) :=
           hE (j - q.1.card) hmem
         have hle : t ^ (j - q.1.card) ≤ m ^ (j - 1) := by
-          calc t ^ (j - q.1.card) ≤ m ^ (j - q.1.card) := q4 (by omega) _
+          calc t ^ (j - q.1.card) ≤ m ^ (j - q.1.card) := pow_le_pow_left_nat (by omega) _
             _ ≤ m ^ (j - 1) := Nat.pow_le_pow_right (by omega) (by omega)
         exact le_trans hIH (Nat.mul_le_mul_left _ hle)
     -- off-diagonal estimate
@@ -684,7 +686,7 @@ lemma exists_good_y (r : ℕ) (hr : 2 ≤ r) {B : Finset ℕ} {t : ℕ} (hcard :
       rw [hcard]
       have h2j : 1 ≤ 2 * j - 1 := by omega
       calc 4 ^ j * t ^ (2 * j - 1) ≤ 4 ^ j * m ^ (2 * j - 1) :=
-            Nat.mul_le_mul_left _ (q4 (by omega) _)
+            Nat.mul_le_mul_left _ (pow_le_pow_left_nat (by omega) _)
         _ = 4 ^ j * (m ^ (j - 1) * m ^ j) := by
             rw [← Nat.pow_add]
             congr 2
@@ -711,30 +713,30 @@ lemma exists_good_y (r : ℕ) (hr : 2 ≤ r) {B : Finset ℕ} {t : ℕ} (hcard :
       refine le_trans h' (le_of_eq ?_)
       push_cast
       ring
-    have hC : (q0 r j : ℝ) = (r : ℝ) * ((DsumC r j : ℝ) + 2 * (4 : ℝ) ^ j) := by
+    have hC : (Ccoef r j : ℝ) = (r : ℝ) * ((DsumC r j : ℝ) + 2 * (4 : ℝ) ^ j) := by
       have h := Ccoef_succ r hj1
       push_cast [h]
       ring
     have hkey : (J.card : ℝ) * ((DsumC r j : ℝ) * (m : ℝ) ^ (j - 1))
         + 2 * (J.card : ℝ) * ((4 : ℝ) ^ j * (m : ℝ) ^ (j - 1))
-        = (J.card : ℝ) * ((q0 r j : ℝ) * (m : ℝ) ^ (j - 1) / (r : ℝ)) := by
+        = (J.card : ℝ) * ((Ccoef r j : ℝ) * (m : ℝ) ^ (j - 1) / (r : ℝ)) := by
       rw [hC]
       field_simp
     rw [← hkey]
     exact hcast
   -- the summed Δ bound
   have hDelta : (∑ y ∈ J, ∑ j ∈ Finset.Icc 1 r,
-      ((Egy (insert y B) j - Egy B j : ℕ) : ℝ) / ((q0 r j : ℝ) * (m : ℝ) ^ (j - 1)))
+      ((Egy (insert y B) j - Egy B j : ℕ) : ℝ) / ((Ccoef r j : ℝ) * (m : ℝ) ^ (j - 1)))
       ≤ (J.card : ℝ) := by
     rw [Finset.sum_comm]
     have hb : ∀ j ∈ Finset.Icc 1 r, (∑ y ∈ J,
-        ((Egy (insert y B) j - Egy B j : ℕ) : ℝ) / ((q0 r j : ℝ) * (m : ℝ) ^ (j - 1)))
+        ((Egy (insert y B) j - Egy B j : ℕ) : ℝ) / ((Ccoef r j : ℝ) * (m : ℝ) ^ (j - 1)))
         ≤ (J.card : ℝ) / (r : ℝ) := by
       intro j hj
       have hj1 : 1 ≤ j := (Finset.mem_Icc.mp hj).1
-      have hK : (0 : ℝ) < (q0 r j : ℝ) * (m : ℝ) ^ (j - 1) := by
+      have hK : (0 : ℝ) < (Ccoef r j : ℝ) * (m : ℝ) ^ (j - 1) := by
         have hp := Ccoef_pos r hr1 hj1
-        have hp' : (0 : ℝ) < (q0 r j : ℝ) := by exact_mod_cast hp
+        have hp' : (0 : ℝ) < (Ccoef r j : ℝ) := by exact_mod_cast hp
         have : (0 : ℝ) < (m : ℝ) ^ (j - 1) := pow_pos hmpos _
         exact mul_pos hp' this
       rw [← Finset.sum_div]
@@ -743,11 +745,11 @@ lemma exists_good_y (r : ℕ) (hr : 2 ≤ r) {B : Finset ℕ} {t : ℕ} (hcard :
       rw [← hsum]
       rw [div_le_div_iff₀ hK hrpos]
       have := hreal j hj
-      have hK' : ((q0 r j : ℝ) * (m : ℝ) ^ (j - 1) / (r : ℝ)) * (r : ℝ)
-          = (q0 r j : ℝ) * (m : ℝ) ^ (j - 1) := by field_simp
+      have hK' : ((Ccoef r j : ℝ) * (m : ℝ) ^ (j - 1) / (r : ℝ)) * (r : ℝ)
+          = (Ccoef r j : ℝ) * (m : ℝ) ^ (j - 1) := by field_simp
       nlinarith [this, hK']
     calc ∑ j ∈ Finset.Icc 1 r, (∑ y ∈ J,
-        ((Egy (insert y B) j - Egy B j : ℕ) : ℝ) / ((q0 r j : ℝ) * (m : ℝ) ^ (j - 1)))
+        ((Egy (insert y B) j - Egy B j : ℕ) : ℝ) / ((Ccoef r j : ℝ) * (m : ℝ) ^ (j - 1)))
         ≤ ∑ _j ∈ Finset.Icc 1 r, (J.card : ℝ) / (r : ℝ) := Finset.sum_le_sum hb
       _ = (J.card : ℝ) := by
           rw [Finset.sum_const, Nat.card_Icc, Nat.add_sub_cancel]
@@ -755,11 +757,11 @@ lemma exists_good_y (r : ℕ) (hr : 2 ≤ r) {B : Finset ℕ} {t : ℕ} (hcard :
           field_simp
   -- pigeonhole
   obtain ⟨y, hyJ, hyb⟩ : ∃ y ∈ J, (∑ j ∈ Finset.Icc 1 r,
-      ((Egy (insert y B) j - Egy B j : ℕ) : ℝ) / ((q0 r j : ℝ) * (m : ℝ) ^ (j - 1))) ≤ 1 := by
+      ((Egy (insert y B) j - Egy B j : ℕ) : ℝ) / ((Ccoef r j : ℝ) * (m : ℝ) ^ (j - 1))) ≤ 1 := by
     by_contra hcon
     push_neg at hcon
     have hlt : (J.card : ℝ) < ∑ y ∈ J, ∑ j ∈ Finset.Icc 1 r,
-        ((Egy (insert y B) j - Egy B j : ℕ) : ℝ) / ((q0 r j : ℝ) * (m : ℝ) ^ (j - 1)) := by
+        ((Egy (insert y B) j - Egy B j : ℕ) : ℝ) / ((Ccoef r j : ℝ) * (m : ℝ) ^ (j - 1)) := by
       have h1 : (J.card : ℝ) = ∑ _y ∈ J, (1 : ℝ) := by simp
       rw [h1]
       obtain ⟨y0, hy0⟩ := hJne
@@ -768,19 +770,19 @@ lemma exists_good_y (r : ℕ) (hr : 2 ≤ r) {B : Finset ℕ} {t : ℕ} (hcard :
   refine ⟨y, hyJ, ?_⟩
   intro j hj
   have hj1 : 1 ≤ j := (Finset.mem_Icc.mp hj).1
-  have hK : (0 : ℝ) < (q0 r j : ℝ) * (m : ℝ) ^ (j - 1) := by
+  have hK : (0 : ℝ) < (Ccoef r j : ℝ) * (m : ℝ) ^ (j - 1) := by
     have hp := Ccoef_pos r hr1 hj1
-    have hp' : (0 : ℝ) < (q0 r j : ℝ) := by exact_mod_cast hp
+    have hp' : (0 : ℝ) < (Ccoef r j : ℝ) := by exact_mod_cast hp
     have : (0 : ℝ) < (m : ℝ) ^ (j - 1) := pow_pos hmpos _
     exact mul_pos hp' this
   have hnonneg : ∀ j' ∈ Finset.Icc 1 r, 0 ≤
-      ((Egy (insert y B) j' - Egy B j' : ℕ) : ℝ) / ((q0 r j' : ℝ) * (m : ℝ) ^ (j' - 1)) := by
+      ((Egy (insert y B) j' - Egy B j' : ℕ) : ℝ) / ((Ccoef r j' : ℝ) * (m : ℝ) ^ (j' - 1)) := by
     intro j' hj'
     have : (0 : ℝ) ≤ ((Egy (insert y B) j' - Egy B j' : ℕ) : ℝ) := Nat.cast_nonneg _
     positivity
   have hsingle := Finset.single_le_sum hnonneg hj
-  have hterm : ((Egy (insert y B) j - Egy B j : ℕ) : ℝ) ≤ (q0 r j : ℝ) * (m : ℝ) ^ (j - 1) := by
-    have h1 : ((Egy (insert y B) j - Egy B j : ℕ) : ℝ) / ((q0 r j : ℝ) * (m : ℝ) ^ (j - 1)) ≤ 1 :=
+  have hterm : ((Egy (insert y B) j - Egy B j : ℕ) : ℝ) ≤ (Ccoef r j : ℝ) * (m : ℝ) ^ (j - 1) := by
+    have h1 : ((Egy (insert y B) j - Egy B j : ℕ) : ℝ) / ((Ccoef r j : ℝ) * (m : ℝ) ^ (j - 1)) ≤ 1 :=
       le_trans hsingle hyb
     rwa [div_le_one hK] at h1
   -- back to ℕ
@@ -788,18 +790,18 @@ lemma exists_good_y (r : ℕ) (hr : 2 ≤ r) {B : Finset ℕ} {t : ℕ} (hcard :
   have hsub : ((Egy (insert y B) j : ℝ)) - (Egy B j : ℝ)
       = ((Egy (insert y B) j - Egy B j : ℕ) : ℝ) := by
     rw [Nat.cast_sub hmono]
-  have hnatle : Egy (insert y B) j ≤ Egy B j + q0 r j * m ^ (j - 1) := by
-    have h1 : (Egy (insert y B) j : ℝ) ≤ (Egy B j : ℝ) + (q0 r j : ℝ) * (m : ℝ) ^ (j - 1) := by
+  have hnatle : Egy (insert y B) j ≤ Egy B j + Ccoef r j * m ^ (j - 1) := by
+    have h1 : (Egy (insert y B) j : ℝ) ≤ (Egy B j : ℝ) + (Ccoef r j : ℝ) * (m : ℝ) ^ (j - 1) := by
       have := hterm
       rw [← hsub] at this
       linarith
-    have h2 : (Egy (insert y B) j : ℝ) ≤ ((Egy B j + q0 r j * m ^ (j - 1) : ℕ) : ℝ) := by
+    have h2 : (Egy (insert y B) j : ℝ) ≤ ((Egy B j + Ccoef r j * m ^ (j - 1) : ℕ) : ℝ) := by
       push_cast
       exact h1
     exact_mod_cast h2
   refine le_trans hnatle ?_
-  have h1 : Egy B j ≤ q0 r j * t ^ j := hE j hj
-  have htj : t ^ j ≤ m ^ j := q4 (by omega) j
+  have h1 : Egy B j ≤ Ccoef r j * t ^ j := hE j hj
+  have htj : t ^ j ≤ m ^ j := pow_le_pow_left_nat (by omega) j
   have hstep : t ^ j + m ^ (j - 1) ≤ m ^ j := by
     have hA : t ^ j ≤ t * m ^ (j - 1) := by
       have hpow : t ^ j = t * t ^ (j - 1) := by
@@ -807,7 +809,7 @@ lemma exists_good_y (r : ℕ) (hr : 2 ≤ r) {B : Finset ℕ} {t : ℕ} (hcard :
         rw [pow_succ]
         ring
       rw [hpow]
-      exact Nat.mul_le_mul_left _ (q4 (by omega) _)
+      exact Nat.mul_le_mul_left _ (pow_le_pow_left_nat (by omega) _)
     have hB : m ^ j = m * m ^ (j - 1) := by
       conv_lhs => rw [show j = j - 1 + 1 by omega]
       rw [pow_succ]
@@ -816,17 +818,41 @@ lemma exists_good_y (r : ℕ) (hr : 2 ≤ r) {B : Finset ℕ} {t : ℕ} (hcard :
       rw [hmdef]
       ring
     omega
-  calc Egy B j + q0 r j * m ^ (j - 1)
-      ≤ q0 r j * t ^ j + q0 r j * m ^ (j - 1) := Nat.add_le_add_right h1 _
-    _ = q0 r j * (t ^ j + m ^ (j - 1)) := by ring
-    _ ≤ q0 r j * m ^ j := Nat.mul_le_mul_left _ hstep
-    _ = q0 r j * (t + 1) ^ j := by rw [hmdef]
+  calc Egy B j + Ccoef r j * m ^ (j - 1)
+      ≤ Ccoef r j * t ^ j + Ccoef r j * m ^ (j - 1) := Nat.add_le_add_right h1 _
+    _ = Ccoef r j * (t ^ j + m ^ (j - 1)) := by ring
+    _ ≤ Ccoef r j * m ^ j := Nat.mul_le_mul_left _ hstep
+    _ = Ccoef r j * (t + 1) ^ j := by rw [hmdef]
 
 /-! ## The second-moment (energy) inequality -/
 
 /-- The number of `r`-tuples from `B` summing to `n`. -/
 noncomputable def FibT (B : Finset ℕ) (r n : ℕ) : ℕ :=
   (univ.filter (fun v : Fin r → ↥B => ∑ i, (v i : ℕ) = n)).card
+
+lemma ncard_fiber_eq (B : Finset ℕ) (r n : ℕ) :
+    {v : Fin r → ℕ | (∀ i, v i ∈ (B : Set ℕ)) ∧ ∑ i, v i = n}.ncard = FibT B r n := by
+  classical
+  set fib : Finset (Fin r → ↥B) := univ.filter (fun v => ∑ i, (v i : ℕ) = n) with hfib
+  let e : ↥{v : Fin r → ℕ | (∀ i, v i ∈ (B : Set ℕ)) ∧ ∑ i, v i = n} ≃ ↥fib :=
+    { toFun := fun v => ⟨fun i => ⟨(v : Fin r → ℕ) i, v.2.1 i⟩, by
+        rw [hfib, Finset.mem_filter]
+        exact ⟨Finset.mem_univ _, by simpa using v.2.2⟩⟩
+      invFun := fun w => ⟨fun i => (((w : ↥fib) : Fin r → ↥B) i : ℕ), by
+        rw [Set.mem_setOf_eq]
+        refine ⟨fun i => (((w : ↥fib) : Fin r → ↥B) i).2, ?_⟩
+        have hw := (Finset.mem_filter.mp (w : ↥fib).2).2
+        simpa using hw⟩
+      left_inv := fun v => by
+        refine Subtype.ext (funext fun i => ?_)
+        rfl
+      right_inv := fun w => by
+        refine Subtype.ext (funext fun i => ?_)
+        exact Subtype.ext rfl }
+  haveI : Fintype ↥{v : Fin r → ℕ | (∀ i, v i ∈ (B : Set ℕ)) ∧ ∑ i, v i = n} :=
+    Fintype.ofEquiv _ e.symm
+  rw [← Set.fintypeCard_eq_ncard, FibT, ← Fintype.card_coe fib]
+  exact Fintype.card_congr e
 
 lemma f_r_le_fibT {A : Set ℕ} {B : Finset ℕ} {r n : ℕ}
     (h : ∀ u ∈ A, u ≤ n → u ∈ (B : Set ℕ)) : Erdos1192.f_r A r n ≤ FibT B r n := by
@@ -855,7 +881,7 @@ lemma f_r_le_fibT {A : Set ℕ} {B : Finset ℕ} {r n : ℕ}
 lemma sum_sq_le_egy (B : Finset ℕ) (r x : ℕ) :
     ∑ n ∈ Finset.range (x + 1), (FibT B r n) ^ 2 ≤ Egy B r := by
   classical
-  set P := q1 B (Fin r) (Fin r) with hP
+  set P := PairSetT B (Fin r) (Fin r) with hP
   set g : ((Fin r → ↥B) × (Fin r → ↥B)) → ℕ := fun p => ∑ i, (p.1 i : ℕ) with hg
   set fib : ℕ → Finset (Fin r → ↥B) :=
     fun n => univ.filter (fun v => ∑ i, (v i : ℕ) = n) with hfib
@@ -864,7 +890,7 @@ lemma sum_sq_le_egy (B : Finset ℕ) (r x : ℕ) :
     have hm : ∀ a ∈ (fib n ×ˢ fib n), a ∈ P.filter (fun p => g p = n) := by
       intro a ha
       rw [Finset.mem_product, hfib, Finset.mem_filter, Finset.mem_filter] at ha
-      rw [Finset.mem_filter, q2]
+      rw [Finset.mem_filter, mem_pairSetT]
       refine ⟨?_, ?_⟩
       · exact ha.1.2.trans ha.2.2.symm
       · rw [hg]
@@ -908,10 +934,10 @@ lemma sum_sq_le_egy (B : Finset ℕ) (r x : ℕ) :
 
 lemma Egy_empty {j : ℕ} (hj : 1 ≤ j) : Egy (∅ : Finset ℕ) j = 0 := by
   classical
-  have h : q1 (∅ : Finset ℕ) (Fin j) (Fin j) = ∅ := by
+  have h : PairSetT (∅ : Finset ℕ) (Fin j) (Fin j) = ∅ := by
     rw [Finset.eq_empty_iff_forall_notMem]
     intro p hp
-    rw [q2] at hp
+    rw [mem_pairSetT] at hp
     exact Finset.notMem_empty _ (p.1 ⟨0, hj⟩).2
   unfold Egy EgyTT
   rw [h, Finset.card_empty]
@@ -928,7 +954,7 @@ structure GSt (r : ℕ) where
   hfresh : t = 0 ∨ a ∉ prev
   hlo : t = 0 ∨ t ^ r ≤ a
   hhi : t = 0 ∨ a < 2 * t ^ r
-  henergy : ∀ j ∈ Finset.Icc 1 r, Egy B j ≤ q0 r j * t ^ j
+  henergy : ∀ j ∈ Finset.Icc 1 r, Egy B j ≤ Ccoef r j * t ^ j
 
 noncomputable def GSt.init (r : ℕ) : GSt r where
   B := ∅
@@ -951,7 +977,7 @@ noncomputable def GSt.next (r : ℕ) (hr : 2 ≤ r) (s : GSt r) : GSt r :=
   let h := exists_good_y r hr s.hcard s.henergy
   let y := h.choose
   have hy : y ∈ Finset.Ico ((s.t + 1) ^ r) (2 * (s.t + 1) ^ r) \ s.B := h.choose_spec.1
-  have hEn : ∀ j ∈ Finset.Icc 1 r, Egy (insert y s.B) j ≤ q0 r j * (s.t + 1) ^ j :=
+  have hEn : ∀ j ∈ Finset.Icc 1 r, Egy (insert y s.B) j ≤ Ccoef r j * (s.t + 1) ^ j :=
     h.choose_spec.2
   { B := insert y s.B
     prev := s.B
@@ -991,6 +1017,11 @@ lemma BB_succ_eq (r : ℕ) (hr : 2 ≤ r) (n : ℕ) :
     omega
   · exact h
 
+lemma BB_card (r : ℕ) (hr : 2 ≤ r) (n : ℕ) : (BB r hr n).card = n := by
+  have h := (St r hr n).hcard
+  rw [St_t r hr n] at h
+  exact h
+
 lemma bb_fresh (r : ℕ) (hr : 2 ≤ r) (n : ℕ) : bb r hr (n + 1) ∉ BB r hr n := by
   have h := (St r hr (n + 1)).hfresh
   rcases h with h | h
@@ -1015,7 +1046,7 @@ lemma bb_hi (r : ℕ) (hr : 2 ≤ r) (n : ℕ) : bb r hr (n + 1) < 2 * (n + 1) ^
     exact h
 
 lemma BB_energy (r : ℕ) (hr : 2 ≤ r) (n j : ℕ) (hj : j ∈ Finset.Icc 1 r) :
-    Egy (BB r hr n) j ≤ q0 r j * n ^ j := by
+    Egy (BB r hr n) j ≤ Ccoef r j * n ^ j := by
   have h := (St r hr n).henergy j hj
   rw [St_t r hr n] at h
   exact h
@@ -1060,7 +1091,7 @@ theorem solution_aux (r : ℕ) (hr : 2 ≤ r) :
   classical
   refine ⟨{n : ℕ | ∃ t : ℕ, 1 ≤ t ∧ bb r hr t = n}, ?_, ?_⟩
   · -- the energy bound
-    refine Asymptotics.IsBigO.of_bound (q0 r r : ℝ) ?_
+    refine Asymptotics.IsBigO.of_bound (Ccoef r r : ℝ) ?_
     filter_upwards with x
     set T := Nat.findGreatest (fun t => t ^ r ≤ x) x with hTdef
     have hx0 : 0 ≤ x := Nat.zero_le x
@@ -1103,25 +1134,25 @@ theorem solution_aux (r : ℕ) (hr : 2 ≤ r) :
         Nat.cast_nonneg _
       nlinarith [h1', h2]
     have hb2 : ((∑ n ∈ Finset.range (x + 1), (FibT (BB r hr T) r n) ^ 2 : ℕ) : ℝ)
-        ≤ ((q0 r r * x : ℕ) : ℝ) := by
+        ≤ ((Ccoef r r * x : ℕ) : ℝ) := by
       have h2 : ((∑ n ∈ Finset.range (x + 1), (FibT (BB r hr T) r n) ^ 2 : ℕ) : ℝ)
           ≤ ((Egy (BB r hr T) r : ℕ) : ℝ) := by
         exact_mod_cast sum_sq_le_egy (BB r hr T) r x
-      have h3 : ((Egy (BB r hr T) r : ℕ) : ℝ) ≤ ((q0 r r * T ^ r : ℕ) : ℝ) := by
+      have h3 : ((Egy (BB r hr T) r : ℕ) : ℝ) ≤ ((Ccoef r r * T ^ r : ℕ) : ℝ) := by
         have := BB_energy r hr T r (by rw [Finset.mem_Icc]; omega)
         exact_mod_cast this
-      have h4 : ((q0 r r * T ^ r : ℕ) : ℝ) ≤ ((q0 r r * x : ℕ) : ℝ) := by
+      have h4 : ((Ccoef r r * T ^ r : ℕ) : ℝ) ≤ ((Ccoef r r * x : ℕ) : ℝ) := by
         have hp : ((T ^ r : ℕ) : ℝ) ≤ (x : ℝ) := by exact_mod_cast hTle
-        have hc : (0 : ℝ) ≤ (q0 r r : ℝ) := Nat.cast_nonneg _
-        have : (q0 r r : ℝ) * (T ^ r : ℕ) ≤ (q0 r r : ℝ) * (x : ℝ) := by nlinarith
-        calc ((q0 r r * T ^ r : ℕ) : ℝ) = (q0 r r : ℝ) * (T ^ r : ℕ) := by push_cast; ring
-          _ ≤ (q0 r r : ℝ) * (x : ℝ) := this
-          _ = ((q0 r r * x : ℕ) : ℝ) := by push_cast; ring
+        have hc : (0 : ℝ) ≤ (Ccoef r r : ℝ) := Nat.cast_nonneg _
+        have : (Ccoef r r : ℝ) * (T ^ r : ℕ) ≤ (Ccoef r r : ℝ) * (x : ℝ) := by nlinarith
+        calc ((Ccoef r r * T ^ r : ℕ) : ℝ) = (Ccoef r r : ℝ) * (T ^ r : ℕ) := by push_cast; ring
+          _ ≤ (Ccoef r r : ℝ) * (x : ℝ) := this
+          _ = ((Ccoef r r * x : ℕ) : ℝ) := by push_cast; ring
       calc ((∑ n ∈ Finset.range (x + 1), (FibT (BB r hr T) r n) ^ 2 : ℕ) : ℝ)
           ≤ ((Egy (BB r hr T) r : ℕ) : ℝ) := h2
-        _ ≤ ((q0 r r * T ^ r : ℕ) : ℝ) := h3
-        _ ≤ ((q0 r r * x : ℕ) : ℝ) := h4
-    have hb3 : ((q0 r r * x : ℕ) : ℝ) = (q0 r r : ℝ) * (x : ℝ) := by push_cast; ring
+        _ ≤ ((Ccoef r r * T ^ r : ℕ) : ℝ) := h3
+        _ ≤ ((Ccoef r r * x : ℕ) : ℝ) := h4
+    have hb3 : ((Ccoef r r * x : ℕ) : ℝ) = (Ccoef r r : ℝ) * (x : ℝ) := by push_cast; ring
     have hnn : (0 : ℝ) ≤ ∑ n ∈ Finset.range (x + 1),
         (Erdos1192.f_r {n : ℕ | ∃ t : ℕ, 1 ≤ t ∧ bb r hr t = n} r n : ℝ) ^ 2 := by positivity
     rw [Real.norm_eq_abs, Real.norm_eq_abs]
@@ -1129,8 +1160,8 @@ theorem solution_aux (r : ℕ) (hr : 2 ≤ r) :
     calc ∑ n ∈ Finset.range (x + 1),
         (Erdos1192.f_r {n : ℕ | ∃ t : ℕ, 1 ≤ t ∧ bb r hr t = n} r n : ℝ) ^ 2
         ≤ ((∑ n ∈ Finset.range (x + 1), (FibT (BB r hr T) r n) ^ 2 : ℕ) : ℝ) := hb1
-      _ ≤ ((q0 r r * x : ℕ) : ℝ) := hb2
-      _ = (q0 r r : ℝ) * (x : ℝ) := hb3
+      _ ≤ ((Ccoef r r * x : ℕ) : ℝ) := hb2
+      _ = (Ccoef r r : ℝ) * (x : ℝ) := hb3
   · -- the counting bound
     refine Asymptotics.IsBigO.of_bound 4 ?_
     filter_upwards [Filter.eventually_ge_atTop 2] with x hx
@@ -1181,7 +1212,7 @@ theorem solution_aux (r : ℕ) (hr : 2 ≤ r) :
           have hhi := bb_hi r hr (t - 1)
           rw [Nat.sub_add_cancel ht1] at hhi
           have hmono : 2 * t ^ r ≤ 2 * T ^ r :=
-            Nat.mul_le_mul_left 2 (q4 htt r)
+            Nat.mul_le_mul_left 2 (pow_le_pow_left_nat htt r)
           omega
         · exact ⟨t, ht1, rfl⟩
       calc T = (Finset.Ico 1 (T + 1)).card := by rw [Nat.card_Ico]; omega

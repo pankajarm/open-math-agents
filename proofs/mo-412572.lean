@@ -32,6 +32,16 @@ section
 variable {f : (Fin n → ℝ) → ℝ} (hS : SignAdditive f)
 include hS
 
+lemma half_neg {x : Fin n → ℝ} (hx : x ∈ orthant n) (h : f x < 0) :
+    f ((1 / 2 : ℝ) • x) < 0 := by
+  by_contra hc
+  push Not at hc
+  have hh := orth_smul hx (by norm_num : (0 : ℝ) < 1 / 2)
+  have := (hS _ hh _ hh).1 hc hc
+  rw [← add_smul] at this
+  norm_num at this
+  linarith
+
 lemma half_nonneg {x : Fin n → ℝ} (hx : x ∈ orthant n) (h : 0 ≤ f x) :
     0 ≤ f ((1 / 2 : ℝ) • x) := by
   by_contra hc
@@ -108,7 +118,8 @@ lemma ray_nonneg (hc : ContinuousOn f (orthant n)) {b : Fin n → ℝ} (hb : b �
 
 end
 
-theorem solve : type_of% @OMA.S_mo_412572.main := by
+theorem solve : ∀ (n : ℕ), 0 < n → ∀ f : (Fin n → ℝ) → ℝ, ContinuousOn f (orthant n) →
+    SignAdditive f → ∃ c : Fin n → ℝ, ∀ x ∈ orthant n, (0 ≤ ∑ i, c i * x i ↔ 0 ≤ f x) := by
   intro n hn f hc hS
   set A : Set (Fin n → ℝ) := orthant n ∩ f ⁻¹' Set.Iio 0
   set B : Set (Fin n → ℝ) := orthant n ∩ f ⁻¹' Set.Ici 0

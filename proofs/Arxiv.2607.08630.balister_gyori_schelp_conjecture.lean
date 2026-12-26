@@ -22,73 +22,93 @@ def symp {s : ℕ} (u v : 𝔽₂ s × 𝔽₂ s) : ZMod 2 :=
 def sign2 (c : ZMod 2) : ℚ :=
   if c = 0 then 1 else -1
 
-lemma zz05 (c : ZMod 2) : c + c = 0 := by
+lemma zmod2_add_self (c : ZMod 2) : c + c = 0 := by
   fin_cases c <;> decide
 
-lemma zz0g (c : ZMod 2) : c = 0 ∨ c = 1 :=
+lemma zmod2_eq_zero_or_one (c : ZMod 2) : c = 0 ∨ c = 1 :=
   match c with
   | ⟨0, _⟩ => Or.inl rfl
   | ⟨1, _⟩ => Or.inr rfl
 
-lemma zz0r {s : ℕ} (x : 𝔽₂ s) : x + x = 0 := by
-  ext r; exact zz05 (x r)
+lemma vec_add_self {s : ℕ} (x : 𝔽₂ s) : x + x = 0 := by
+  ext r; exact zmod2_add_self (x r)
 
-lemma zz0y {s : ℕ} (b : 𝔽₂ s) : dot2 0 b = 0 := by
+lemma dot2_zero_left {s : ℕ} (b : 𝔽₂ s) : dot2 0 b = 0 := by
   simp [dot2]
 
 lemma dot2_zero_right {s : ℕ} (a : 𝔽₂ s) : dot2 a 0 = 0 := by
   simp [dot2]
 
-lemma zz2e {s : ℕ} (a₁ a₂ b : 𝔽₂ s) : dot2 (a₁ + a₂) b = dot2 a₁ b + dot2 a₂ b := by
+lemma dot2_add_left {s : ℕ} (a₁ a₂ b : 𝔽₂ s) : dot2 (a₁ + a₂) b = dot2 a₁ b + dot2 a₂ b := by
   simp [dot2, add_mul, Finset.sum_add_distrib]
 
-lemma zz1m {s : ℕ} (a b₁ b₂ : 𝔽₂ s) : dot2 a (b₁ + b₂) = dot2 a b₁ + dot2 a b₂ := by
+lemma dot2_add_right {s : ℕ} (a b₁ b₂ : 𝔽₂ s) : dot2 a (b₁ + b₂) = dot2 a b₁ + dot2 a b₂ := by
   simp [dot2, mul_add, Finset.sum_add_distrib]
 
 lemma dot2_comm {s : ℕ} (a b : 𝔽₂ s) : dot2 a b = dot2 b a := by
   simp [dot2, mul_comm]
 
-lemma zz19 {s : ℕ} (j : Fin s) (x : 𝔽₂ s) : dot2 (Pi.single j 1) x = x j := by
+lemma dot2_single_left {s : ℕ} (j : Fin s) (x : 𝔽₂ s) : dot2 (Pi.single j 1) x = x j := by
   simp [dot2, Pi.single_apply]
 
 lemma dot2_single_right {s : ℕ} (x : 𝔽₂ s) (j : Fin s) : dot2 x (Pi.single j 1) = x j := by
-  rw [dot2_comm, zz19]
+  rw [dot2_comm, dot2_single_left]
+
+lemma dot2_sum_left {s : ℕ} {ι : Type*} (S : Finset ι) (f : ι → 𝔽₂ s) (b : 𝔽₂ s) :
+    dot2 (∑ i ∈ S, f i) b = ∑ i ∈ S, dot2 (f i) b := by
+  classical
+  induction S using Finset.induction_on with
+  | empty => simp [dot2_zero_left]
+  | insert a S ha ih => simp [Finset.sum_insert ha, dot2_add_left, ih]
+
+lemma dot2_sum_right {s : ℕ} {ι : Type*} (a : 𝔽₂ s) (S : Finset ι) (f : ι → 𝔽₂ s) :
+    dot2 a (∑ i ∈ S, f i) = ∑ i ∈ S, dot2 a (f i) := by
+  rw [dot2_comm, dot2_sum_left]; exact Finset.sum_congr rfl fun _ _ => dot2_comm _ _
 
 lemma symp_symm {s : ℕ} (u v : 𝔽₂ s × 𝔽₂ s) : symp u v = symp v u := by
   simp [symp, add_comm]
 
 lemma symp_self {s : ℕ} (u : 𝔽₂ s × 𝔽₂ s) : symp u u = 0 := by
-  exact zz05 (dot2 u.2 u.1)
+  exact zmod2_add_self (dot2 u.2 u.1)
+
+lemma symp_zero_left {s : ℕ} (v : 𝔽₂ s × 𝔽₂ s) : symp 0 v = 0 := by
+  simp [symp, dot2_zero_left, dot2_zero_right]
 
 lemma symp_zero_right {s : ℕ} (u : 𝔽₂ s × 𝔽₂ s) : symp u 0 = 0 := by
-  simp [symp, zz0y, dot2_zero_right]
+  simp [symp, dot2_zero_left, dot2_zero_right]
 
-lemma zz2c {s : ℕ} (u₁ u₂ v : 𝔽₂ s × 𝔽₂ s) :
+lemma symp_add_left {s : ℕ} (u₁ u₂ v : 𝔽₂ s × 𝔽₂ s) :
     symp (u₁ + u₂) v = symp u₁ v + symp u₂ v := by
-  simp only [symp, Prod.fst_add, Prod.snd_add, zz2e, zz1m]
+  simp only [symp, Prod.fst_add, Prod.snd_add, dot2_add_left, dot2_add_right]
   ring
 
-lemma zz0s {s : ℕ} (u v₁ v₂ : 𝔽₂ s × 𝔽₂ s) :
+lemma symp_add_right {s : ℕ} (u v₁ v₂ : 𝔽₂ s × 𝔽₂ s) :
     symp u (v₁ + v₂) = symp u v₁ + symp u v₂ := by
-  rw [symp_symm, zz2c, symp_symm v₁, symp_symm v₂]
+  rw [symp_symm, symp_add_left, symp_symm v₁, symp_symm v₂]
 
-lemma zz2b {s : ℕ} (δ a β : 𝔽₂ s) : symp (δ, 0) (a, β) = dot2 β δ := by
-  simp [symp, zz0y]
+lemma symp_fst_zero {s : ℕ} (δ a β : 𝔽₂ s) : symp (δ, 0) (a, β) = dot2 β δ := by
+  simp [symp, dot2_zero_left]
 
 lemma sign2_zero : sign2 0 = 1 := by decide
 lemma sign2_one : sign2 1 = -1 := by decide
 
 lemma sign2_add (a b : ZMod 2) : sign2 (a + b) = sign2 a * sign2 b := by
-  rcases zz0g a with rfl | rfl <;>
-    rcases zz0g b with rfl | rfl <;>
-    simp [sign2_zero, sign2_one, zz05]
+  rcases zmod2_eq_zero_or_one a with rfl | rfl <;>
+    rcases zmod2_eq_zero_or_one b with rfl | rfl <;>
+    simp [sign2_zero, sign2_one, zmod2_add_self]
 
-lemma zz0l (a : ZMod 2) : sign2 a = 1 ∨ sign2 a = -1 := by
-  rcases zz0g a with rfl | rfl <;> simp [sign2_zero, sign2_one]
+lemma sign2_mul_self (a : ZMod 2) : sign2 a * sign2 a = 1 := by
+  rcases zmod2_eq_zero_or_one a with rfl | rfl <;> norm_num [sign2_zero, sign2_one]
+
+lemma sign2_ne_zero (a : ZMod 2) : sign2 a ≠ 0 := by
+  rcases zmod2_eq_zero_or_one a with rfl | rfl <;> norm_num [sign2_zero, sign2_one]
+
+lemma sign2_eq_one_or_neg_one (a : ZMod 2) : sign2 a = 1 ∨ sign2 a = -1 := by
+  rcases zmod2_eq_zero_or_one a with rfl | rfl <;> simp [sign2_zero, sign2_one]
 
 /- ### 2. Coordinate height, even basis, functionals, and label classes -/
 
-lemma zz13 {s : ℕ} {v : 𝔽₂ s} (hv : v ≠ 0) :
+lemma vecHeight_support_nonempty {s : ℕ} {v : 𝔽₂ s} (hv : v ≠ 0) :
     (Finset.univ.filter fun j : Fin s => v j ≠ 0).Nonempty := by
   by_contra h
   rw [Finset.not_nonempty_iff_eq_empty] at h
@@ -97,31 +117,31 @@ lemma zz13 {s : ℕ} {v : 𝔽₂ s} (hv : v ≠ 0) :
   simpa using hj
 
 def vecHeight {s : ℕ} (v : 𝔽₂ s) (hv : v ≠ 0) : Fin s :=
-  (Finset.univ.filter fun j : Fin s => v j ≠ 0).max' (zz13 hv)
+  (Finset.univ.filter fun j : Fin s => v j ≠ 0).max' (vecHeight_support_nonempty hv)
 
-lemma zz11 {s : ℕ} {v : 𝔽₂ s} (hv : v ≠ 0) : v (vecHeight v hv) = 1 := by
+lemma vecHeight_apply {s : ℕ} {v : 𝔽₂ s} (hv : v ≠ 0) : v (vecHeight v hv) = 1 := by
   have hmem := Finset.max'_mem (Finset.univ.filter fun j : Fin s => v j ≠ 0)
-    (zz13 hv)
+    (vecHeight_support_nonempty hv)
   have hne : v (vecHeight v hv) ≠ 0 := (Finset.mem_filter.1 hmem).2
-  rcases zz0g (v (vecHeight v hv)) with h0 | h1
+  rcases zmod2_eq_zero_or_one (v (vecHeight v hv)) with h0 | h1
   · exact (hne h0).elim
   · exact h1
 
-lemma zz09 {s : ℕ} {v : 𝔽₂ s} (hv : v ≠ 0)
+lemma apply_eq_zero_of_vecHeight_lt {s : ℕ} {v : 𝔽₂ s} (hv : v ≠ 0)
     {m : Fin s} (hm : vecHeight v hv < m) : v m = 0 := by
   by_contra hne
   have hle : m ≤ vecHeight v hv :=
     Finset.le_max' _ m (Finset.mem_filter.2 ⟨Finset.mem_univ m, hne⟩)
   exact not_lt.2 hle hm
 
-lemma zz1d {s : ℕ} {u w : 𝔽₂ s} (hu : u ≠ 0) (hw : w ≠ 0)
+lemma add_apply_eq_zero_of_vecHeight_eq {s : ℕ} {u w : 𝔽₂ s} (hu : u ≠ 0) (hw : w ≠ 0)
     (heq : vecHeight u hu = vecHeight w hw) {m : Fin s} (hm : vecHeight u hu ≤ m) :
     (u + w) m = 0 := by
   rcases eq_or_lt_of_le hm with rfl | hlt
-  · simp only [Pi.add_apply, zz11 hu]
-    rw [heq, zz11 hw]
-    exact zz05 1
-  · simp [zz09 hu hlt, zz09 hw (heq ▸ hlt)]
+  · simp only [Pi.add_apply, vecHeight_apply hu]
+    rw [heq, vecHeight_apply hw]
+    exact zmod2_add_self 1
+  · simp [apply_eq_zero_of_vecHeight_lt hu hlt, apply_eq_zero_of_vecHeight_lt hw (heq ▸ hlt)]
 
 def IsEvenBasis {s : ℕ} {ι : Type*} [Fintype ι] (d : ι → 𝔽₂ s) (hd : ∀ i, d i ≠ 0) : Prop :=
   ∀ j : Fin s, Even (Finset.univ.filter fun i : ι => vecHeight (d i) (hd i) = j).card
@@ -134,10 +154,10 @@ def eta {s : ℕ} {ι : Type*} (d : ι → 𝔽₂ s) (hd : ∀ i, d i ≠ 0) (i
 
 lemma dot2_eta_self {s : ℕ} {ι : Type*} (d : ι → 𝔽₂ s) (hd : ∀ i, d i ≠ 0) (i : ι) :
     dot2 (eta d hd i) (d i) = 1 := by
-  simp [eta, zz19, zz11 (hd i)]
+  simp [eta, dot2_single_left, vecHeight_apply (hd i)]
 
-lemma zz1f {s : ℕ} (hs : 1 ≤ s) : dot2 (eLast hs) (eLast hs) = 1 := by
-  simp [eLast, zz19]
+lemma dot2_eLast_self {s : ℕ} (hs : 1 ≤ s) : dot2 (eLast hs) (eLast hs) = 1 := by
+  simp [eLast, dot2_single_left]
 
 lemma sum_eta_eq_zero {s : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
     (d : ι → 𝔽₂ s) (hd : ∀ i, d i ≠ 0) (heven : IsEvenBasis d hd) :
@@ -153,7 +173,7 @@ lemma sum_eta_eq_zero {s : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
     · simp [eta, h, Ne.symm h]
   rw [hrew]
   obtain ⟨k, hk⟩ := heven j
-  rw [hk, Nat.cast_add, zz05]
+  rw [hk, Nat.cast_add, zmod2_add_self]
 
 def bClass {s : ℕ} {ι : Type*} (hs : 1 ≤ s) (d : ι → 𝔽₂ s) (hd : ∀ i, d i ≠ 0) (i : ι) :
     𝔽₂ s × 𝔽₂ s :=
@@ -162,7 +182,10 @@ def bClass {s : ℕ} {ι : Type*} (hs : 1 ≤ s) (d : ι → 𝔽₂ s) (hd : �
 def bSum {α : Type*} {s : ℕ} (b : α → 𝔽₂ s × 𝔽₂ s) (S : Finset α) : 𝔽₂ s × 𝔽₂ s :=
   ∑ i ∈ S, b i
 
-lemma zz24 {α : Type*} {s : ℕ} (b : α → 𝔽₂ s × 𝔽₂ s) (a : α) : bSum b {a} = b a := by
+lemma bSum_empty {α : Type*} {s : ℕ} (b : α → 𝔽₂ s × 𝔽₂ s) : bSum b ∅ = 0 := by
+  simp [bSum]
+
+lemma bSum_singleton {α : Type*} {s : ℕ} (b : α → 𝔽₂ s × 𝔽₂ s) (a : α) : bSum b {a} = b a := by
   simp [bSum]
 
 lemma bSum_union {α : Type*} [DecidableEq α] {s : ℕ} (b : α → 𝔽₂ s × 𝔽₂ s)
@@ -177,7 +200,7 @@ lemma bSum_univ_eq_zero {s : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
     bSum (bClass hs d hd) Finset.univ = (0, 0) := by
   have hev_vec : ∀ x : 𝔽₂ s, (Fintype.card ι : ℕ) • x = 0 := fun x => by
     obtain ⟨k, hk⟩ := hcard
-    rw [hk, add_nsmul, zz0r]
+    rw [hk, add_nsmul, vec_add_self]
   apply Prod.ext
   · rw [bSum, Prod.fst_sum]
     simp [bClass, Finset.sum_add_distrib, hev_vec, hsum]
@@ -210,7 +233,7 @@ def IsSignedTrans {s : ℕ} (X : Matrix (𝔽₂ s) (𝔽₂ s) ℚ) (κ : 𝔽�
 lemma WMat_zero {s : ℕ} : WMat (0 : 𝔽₂ s) 0 = (1 : Matrix (𝔽₂ s) (𝔽₂ s) ℚ) := by
   ext x y
   by_cases h : x = y
-  · subst h; simp [WMat, zz0y, sign2_zero]
+  · subst h; simp [WMat, dot2_zero_left, sign2_zero]
   · simp [WMat, h, Ne.symm h]
 
 lemma WMat_mul {s : ℕ} (a β c γ : 𝔽₂ s) :
@@ -226,7 +249,7 @@ lemma WMat_mul {s : ℕ} (a β c γ : 𝔽₂ s) :
   rw [hsum]
   by_cases h : y = x + (a + c)
   · have h' : y = x + a + c := by rw [h, add_assoc]
-    simp only [WMat, if_pos h, if_pos h', zz2e, zz1m, sign2_add]
+    simp only [WMat, if_pos h, if_pos h', dot2_add_left, dot2_add_right, sign2_add]
     ring
   · have h' : y ≠ x + a + c := fun h1 => h (by rw [h1, add_assoc])
     simp [WMat, h, h']
@@ -235,7 +258,7 @@ lemma WMat_comm {s : ℕ} (a β c γ : 𝔽₂ s) :
     WMat a β * WMat c γ = sign2 (symp (a, β) (c, γ)) • (WMat c γ * WMat a β) := by
   rw [WMat_mul, WMat_mul, add_comm c a, add_comm γ β, smul_smul, ← sign2_add]
   congr 2
-  rw [symp, add_comm (dot2 β c) (dot2 γ a), add_assoc, zz05, add_zero]
+  rw [symp, add_comm (dot2 β c) (dot2 γ a), add_assoc, zmod2_add_self, add_zero]
 
 lemma IsSignedTrans.mul {s : ℕ} {X Y : Matrix (𝔽₂ s) (𝔽₂ s) ℚ} {κ₁ κ₂ : 𝔽₂ s × 𝔽₂ s}
     (hX : IsSignedTrans X κ₁) (hY : IsSignedTrans Y κ₂) :
@@ -244,7 +267,7 @@ lemma IsSignedTrans.mul {s : ℕ} {X Y : Matrix (𝔽₂ s) (𝔽₂ s) ℚ} {κ
   rcases hY with ⟨ε₂, hε₂, rfl⟩
   refine ⟨ε₁ * ε₂ * sign2 (dot2 κ₂.2 κ₁.1), ?_, ?_⟩
   · rcases hε₁ with rfl | rfl <;> rcases hε₂ with rfl | rfl <;>
-      rcases zz0l (dot2 κ₂.2 κ₁.1) with h | h <;> simp [h]
+      rcases sign2_eq_one_or_neg_one (dot2 κ₂.2 κ₁.1) with h | h <;> simp [h]
   · rw [Matrix.smul_mul, Matrix.mul_smul, WMat_mul, smul_smul, smul_smul]
     rfl
 
@@ -257,13 +280,13 @@ lemma IsSignedTrans.comm {s : ℕ} {X Y : Matrix (𝔽₂ s) (𝔽₂ s) ℚ} {�
     WMat_comm κ₁.1 κ₁.2 κ₂.1 κ₂.2, smul_smul, smul_smul, smul_smul, smul_smul]
   congr 1; ring
 
-lemma zz2i {s : ℕ} {β : 𝔽₂ s} (hβ : β ≠ 0) :
+lemma sum_sign2_dot2_eq_zero {s : ℕ} {β : 𝔽₂ s} (hβ : β ≠ 0) :
     ∑ x : 𝔽₂ s, sign2 (dot2 β x) = 0 := by
   have hex : ∃ j : Fin s, β j ≠ 0 := by
     by_contra hall; push Not at hall; exact hβ (funext hall)
   obtain ⟨j, hj⟩ := hex
   have hj1 : β j = 1 := by
-    rcases zz0g (β j) with h0 | h1
+    rcases zmod2_eq_zero_or_one (β j) with h0 | h1
     · exact (hj h0).elim
     · exact h1
   let e : 𝔽₂ s := Pi.single j 1
@@ -273,7 +296,7 @@ lemma zz2i {s : ℕ} {β : 𝔽₂ s} (hβ : β ≠ 0) :
   have hneg : (∑ x : 𝔽₂ s, sign2 (dot2 β (x + e))) = -∑ x : 𝔽₂ s, sign2 (dot2 β x) := by
     rw [← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl fun x _ => ?_
-    rw [zz1m, hdot, sign2_add, sign2_one, mul_neg_one]
+    rw [dot2_add_right, hdot, sign2_add, sign2_one, mul_neg_one]
   linarith
 
 lemma trace_WMat {s : ℕ} (a β : 𝔽₂ s) :
@@ -283,20 +306,20 @@ lemma trace_WMat {s : ℕ} (a β : 𝔽₂ s) :
   · subst ha
     by_cases hβ : β = 0
     · subst hβ
-      simp only [Matrix.diag_apply, WMat, add_zero, ↓reduceIte, zz0y, sign2_zero,
+      simp only [Matrix.diag_apply, WMat, add_zero, ↓reduceIte, dot2_zero_left, sign2_zero,
         Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
       have hcard : Fintype.card (𝔽₂ s) = 2 ^ s := by
         simp [𝔽₂, 𝔽, ZMod.card]
       rw [hcard]; norm_cast
     · simp only [Prod.mk.injEq, true_and, hβ, ↓reduceIte, Matrix.diag_apply, WMat, add_zero]
-      exact zz2i hβ
+      exact sum_sign2_dot2_eq_zero hβ
   · have hpair : (a, β) ≠ (0, 0) := fun h => ha (congrArg Prod.fst h)
     simp only [hpair, ↓reduceIte, Matrix.diag_apply, WMat]
     refine Finset.sum_eq_zero fun x _ => ?_
     have hne : x ≠ x + a := fun h => ha (by simpa using h.symm)
     simp [hne]
 
-lemma zz2h {s : ℕ} {X : Matrix (𝔽₂ s) (𝔽₂ s) ℚ} {κ : 𝔽₂ s × 𝔽₂ s}
+lemma trace_of_isSignedTrans {s : ℕ} {X : Matrix (𝔽₂ s) (𝔽₂ s) ℚ} {κ : 𝔽₂ s × 𝔽₂ s}
     (hX : IsSignedTrans X κ) :
     ∃ ε : ℚ, (ε = 1 ∨ ε = -1) ∧
       Matrix.trace X = if κ = (0, 0) then ε * (2 ^ s : ℚ) else 0 := by
@@ -307,14 +330,17 @@ lemma zz2h {s : ℕ} {X : Matrix (𝔽₂ s) (𝔽₂ s) ℚ} {κ : 𝔽₂ s ×
 
 lemma J0Mat_mul_self {s : ℕ} (hs : 1 ≤ s) :
     J0Mat hs * J0Mat hs = -(1 : Matrix (𝔽₂ s) (𝔽₂ s) ℚ) := by
-  rw [J0Mat, WMat_mul, zz1f hs, sign2_one, zz0r, WMat_zero, neg_one_smul]
+  rw [J0Mat, WMat_mul, dot2_eLast_self hs, sign2_one, vec_add_self, WMat_zero, neg_one_smul]
 
 lemma BMat_isSignedTrans {s : ℕ} {ι : Type*} (hs : 1 ≤ s) (d : ι → 𝔽₂ s)
     (hd : ∀ i, d i ≠ 0) (i : ι) :
     IsSignedTrans (BMat hs d hd i) (bClass hs d hd i) := by
   rw [BMat, J0Mat, JMat, WMat_mul, ← neg_smul]
   refine ⟨-sign2 (dot2 (eta d hd i) (eLast hs)), ?_, rfl⟩
-  rcases zz0l (dot2 (eta d hd i) (eLast hs)) with h | h <;> simp [h]
+  rcases sign2_eq_one_or_neg_one (dot2 (eta d hd i) (eLast hs)) with h | h <;> simp [h]
+
+lemma BWord_nil {s : ℕ} {ι : Type*} (hs : 1 ≤ s) (d : ι → 𝔽₂ s) (hd : ∀ i, d i ≠ 0) :
+    BWord hs d hd [] = 1 := rfl
 
 lemma BWord_singleton {s : ℕ} {ι : Type*} (hs : 1 ≤ s) (d : ι → 𝔽₂ s) (hd : ∀ i, d i ≠ 0) (i : ι) :
     BWord hs d hd [i] = BMat hs d hd i := by
@@ -325,10 +351,28 @@ lemma BWord_append {s : ℕ} {ι : Type*} (hs : 1 ≤ s) (d : ι → 𝔽₂ s) 
     BWord hs d hd (w₁ ++ w₂) = BWord hs d hd w₁ * BWord hs d hd w₂ := by
   simp [BWord]
 
+lemma BWord_isSignedTrans {s : ℕ} {ι : Type*} [DecidableEq ι] (hs : 1 ≤ s)
+    (d : ι → 𝔽₂ s) (hd : ∀ i, d i ≠ 0) (w : List ι) (hw : w.Nodup) :
+    IsSignedTrans (BWord hs d hd w) (bSum (bClass hs d hd) w.toFinset) := by
+  induction w with
+  | nil =>
+    refine ⟨1, Or.inl rfl, ?_⟩
+    simp [BWord, bSum, WMat_zero]
+  | cons a t ih =>
+    rw [List.nodup_cons] at hw
+    have h1 : BWord hs d hd (a :: t) = BMat hs d hd a * BWord hs d hd t := by
+      simp [BWord]
+    rw [h1, List.toFinset_cons]
+    have hnotmem : a ∉ t.toFinset := by simpa using hw.1
+    rw [bSum, Finset.sum_insert hnotmem]
+    exact (BMat_isSignedTrans hs d hd a).mul (ih hw.2)
+
+/- ### 4. Orderings and logarithmic coefficients `Lcoeff` -/
+
 noncomputable def orderings {α : Type*} [DecidableEq α] (S : Finset α) : Finset (List α) :=
   S.toList.permutations.toFinset
 
-lemma zz02 {α : Type*} [DecidableEq α] {S : Finset α} {w : List α} :
+lemma mem_orderings {α : Type*} [DecidableEq α] {S : Finset α} {w : List α} :
     w ∈ orderings S ↔ w.Nodup ∧ w.toFinset = S := by
   simp only [orderings, List.mem_toFinset, List.mem_permutations]
   constructor
@@ -341,9 +385,9 @@ lemma zz02 {α : Type*} [DecidableEq α] {S : Finset α} {w : List α} :
     have hx : x ∈ w.toFinset ↔ x ∈ S := by rw [hfin]
     simpa [List.mem_toFinset] using hx
 
-lemma zz04 {α : Type*} [DecidableEq α] {S : Finset α} {w : List α}
+lemma length_of_mem_orderings {α : Type*} [DecidableEq α] {S : Finset α} {w : List α}
     (hw : w ∈ orderings S) : w.length = S.card := by
-  rcases zz02.1 hw with ⟨hnodup, hfin⟩
+  rcases mem_orderings.1 hw with ⟨hnodup, hfin⟩
   rw [← hfin, List.toFinset_card_of_nodup hnodup]
 
 noncomputable def Lcoeff {s : ℕ} {ι : Type*} [DecidableEq ι] (hs : 1 ≤ s)
@@ -393,6 +437,12 @@ lemma val2Eq_ne_zero {m : ℕ} {q : ℚ} (h : Val2Eq m q) : q ≠ 0 := by
 
 lemma val2Ge_zero (m : ℕ) : Val2Ge m 0 :=
   ⟨0, 1, odd_one, by simp⟩
+
+lemma val2Ge_mono {m₁ m₂ : ℕ} {q : ℚ} (h : Val2Ge m₁ q) (hle : m₂ ≤ m₁) : Val2Ge m₂ q := by
+  rcases h with ⟨a, b, hb, rfl⟩
+  refine ⟨2 ^ (m₁ - m₂) * a, b, hb, ?_⟩
+  push_cast
+  rw [← mul_assoc, ← pow_add, Nat.add_sub_of_le hle]
 
 lemma val2Ge_add {m : ℕ} {q₁ q₂ : ℚ} (h₁ : Val2Ge m q₁) (h₂ : Val2Ge m q₂) :
     Val2Ge m (q₁ + q₂) := by
@@ -603,7 +653,7 @@ instance : Algebra ℚ (SqFreeRing ι) where
     · intro T _ hT; simp [toRatHom, hT]
     · intro h; exact (h (Finset.mem_powerset.2 (Finset.empty_subset S))).elim
 
-lemma zz1q (q : ℚ) (S : Finset ι) :
+lemma algebraMap_coeff (q : ℚ) (S : Finset ι) :
     (algebraMap ℚ (SqFreeRing ι) q).coeff S = if S = ∅ then q else 0 := rfl
 
 lemma sum_coeff {α : Type*} (s : Finset α) (f : α → SqFreeRing ι) (S : Finset ι) :
@@ -677,7 +727,7 @@ lemma coeffEmpty_pow (f : SqFreeRing ι) (n : ℕ) :
   map_pow coeffEmptyHom f n
 
 /-- Nilpotency degree bound for products of elements in the maximal ideal `𝔪`. -/
-lemma zz0b {f g : SqFreeRing ι} {a b : ℕ}
+lemma mul_coeff_eq_zero_of_bound {f g : SqFreeRing ι} {a b : ℕ}
     (hf : ∀ S, S.card < a → f.coeff S = 0)
     (hg : ∀ S, S.card < b → g.coeff S = 0) :
     ∀ S, S.card < a + b → (f * g).coeff S = 0 := by
@@ -692,32 +742,32 @@ lemma zz0b {f g : SqFreeRing ι} {a b : ℕ}
   · have hb : (S \ T).card < b := by omega
     simp [hg (S \ T) hb]
 
-lemma zz0j {f : SqFreeRing ι} (hf : f.coeff ∅ = 0) :
+lemma pow_coeff_eq_zero_of_card_lt {f : SqFreeRing ι} (hf : f.coeff ∅ = 0) :
     ∀ m : ℕ, ∀ S : Finset ι, S.card < m → (f ^ m).coeff S = 0 := by
   intro m
   induction m with
   | zero => intro S hS; omega
   | succ m ih =>
     rw [pow_succ]
-    refine zz0b ih fun S hS => ?_
+    refine mul_coeff_eq_zero_of_bound ih fun S hS => ?_
     have h0 : S = ∅ := Finset.card_eq_zero.1 (by omega)
     rw [h0, hf]
 
-lemma zz1x [Fintype ι] {f : SqFreeRing ι} (hf : f.coeff ∅ = 0) :
+lemma pow_eq_zero_of_coeff_empty [Fintype ι] {f : SqFreeRing ι} (hf : f.coeff ∅ = 0) :
     f ^ (Fintype.card ι + 1) = 0 := by
   refine SqFreeRing.ext fun S => ?_
-  exact zz0j hf (Fintype.card ι + 1) S
+  exact pow_coeff_eq_zero_of_card_lt hf (Fintype.card ι + 1) S
     (Nat.lt_succ_of_le (Finset.card_le_univ S))
 
 lemma mul_pow_eq_zero_of_gt [Fintype ι] {a b : SqFreeRing ι}
     (ha : a.coeff ∅ = 0) (hb : b.coeff ∅ = 0) {i j : ℕ} (hij : Fintype.card ι < i + j) :
     a ^ i * b ^ j = 0 := by
   refine SqFreeRing.ext fun S => ?_
-  refine zz0b
-    (zz0j ha i) (zz0j hb j) S ?_
+  refine mul_coeff_eq_zero_of_bound
+    (pow_coeff_eq_zero_of_card_lt ha i) (pow_coeff_eq_zero_of_card_lt hb j) S ?_
   exact lt_of_le_of_lt (Finset.card_le_univ S) hij
 
-lemma zz1n [Fintype ι] {u : SqFreeRing ι} (hu : u.coeff ∅ ≠ 0) :
+lemma isUnit_of_coeff_empty_ne_zero [Fintype ι] {u : SqFreeRing ι} (hu : u.coeff ∅ ≠ 0) :
     IsUnit u := by
   let c : ℚ := u.coeff ∅
   let g : SqFreeRing ι := c⁻¹ • u - 1
@@ -729,7 +779,7 @@ lemma zz1n [Fintype ι] {u : SqFreeRing ι} (hu : u.coeff ∅ ≠ 0) :
   have hgeom : (1 + g) * ∑ m ∈ Finset.range (Fintype.card ι + 1), (-g) ^ m = 1 := by
     have h := geom_sum_mul (-g) (Fintype.card ι + 1)
     have hnilp : (-g) ^ (Fintype.card ι + 1) = 0 :=
-      zz1x (by simp [hg])
+      pow_eq_zero_of_coeff_empty (by simp [hg])
     rw [hnilp, zero_sub] at h
     have h1 : (∑ m ∈ Finset.range (Fintype.card ι + 1), (-g) ^ m) * (-(1 + g)) = -1 := by
       have hneg : -g - 1 = -(1 + g) := by ring
@@ -832,7 +882,7 @@ lemma sfExp_mul_neg [Fintype ι] {a : SqFreeRing ι} (ha : a.coeff ∅ = 0) :
   rw [← sfExp_add ha (by simp [ha]), add_neg_cancel, sfExp_zero]
 
 /-- Matrix nilpotency bound for matrices over `SqFreeRing ι` with zero constant term. -/
-lemma zz0d {α : Type*} [Fintype α] [DecidableEq α]
+lemma matrix_pow_coeff_eq_zero_of_card_lt {α : Type*} [Fintype α] [DecidableEq α]
     {X : Matrix α α (SqFreeRing ι)} (hX : ∀ x y, (X x y).coeff ∅ = 0) :
     ∀ m : ℕ, ∀ x y : α, ∀ S : Finset ι, S.card < m → ((X ^ m) x y).coeff S = 0 := by
   intro m
@@ -842,22 +892,22 @@ lemma zz0d {α : Type*} [Fintype α] [DecidableEq α]
     intro x y S hS
     rw [pow_succ, Matrix.mul_apply, sum_coeff]
     refine Finset.sum_eq_zero fun z _ => ?_
-    refine zz0b (ih x z) (fun T hT => ?_) S hS
+    refine mul_coeff_eq_zero_of_bound (ih x z) (fun T hT => ?_) S hS
     have h0 : T = ∅ := Finset.card_eq_zero.1 (by omega)
     rw [h0, hX z y]
 
-lemma zz21 [Fintype ι] {α : Type*} [Fintype α] [DecidableEq α]
+lemma matrix_pow_eq_zero [Fintype ι] {α : Type*} [Fintype α] [DecidableEq α]
     {X : Matrix α α (SqFreeRing ι)} (hX : ∀ x y, (X x y).coeff ∅ = 0) :
     X ^ (Fintype.card ι + 1) = 0 := by
   refine Matrix.ext fun x y => SqFreeRing.ext fun S => ?_
-  exact zz0d hX (Fintype.card ι + 1) x y S
+  exact matrix_pow_coeff_eq_zero_of_card_lt hX (Fintype.card ι + 1) x y S
     (Nat.lt_succ_of_le (Finset.card_le_univ S))
 
 /- ### Lemma 2.6: Exponential expansion of `(sfExp Λ).coeff univ` over set partitions -/
 
 /-- Exact formula for `(f ^ m).coeff S` as a sum over `m`-tuples of pairwise disjoint subsets
 partitioning `S`. -/
-lemma zz2a [Fintype ι] {f : SqFreeRing ι} (hf : f.coeff ∅ = 0) :
+lemma pow_coeff_eq_sum_tuples [Fintype ι] {f : SqFreeRing ι} (hf : f.coeff ∅ = 0) :
     ∀ (m : ℕ) (S : Finset ι),
       (f ^ m).coeff S =
         ∑ tup ∈ (Finset.univ : Finset (Fin m → Finset ι)).filter
@@ -1024,7 +1074,7 @@ lemma sfExp_coeff_univ [Fintype ι] {Λ : SqFreeRing ι} (hΛ : Λ.coeff ∅ = 0
   simp only [smul_coeff, h0, h1, zero_add]
   congr 1
   refine Finset.sum_congr rfl fun m _ => ?_
-  rw [zz2a hΛ m Finset.univ]
+  rw [pow_coeff_eq_sum_tuples hΛ m Finset.univ]
   let Tups := (Finset.univ : Finset (Fin m → Finset ι)).filter
     (fun tup => (∀ j, (tup j).Nonempty) ∧
       (∀ j₁ j₂, j₁ ≠ j₂ → Disjoint (tup j₁) (tup j₂)) ∧
@@ -1118,7 +1168,7 @@ lemma sfExp_coeff_univ [Fintype ι] {Λ : SqFreeRing ι} (hΛ : Λ.coeff ∅ = 0
 
 /-- Valuation corollary of Lemma 2.6: if every proper nonempty `S` has `Val2Ge S.card (Λ.coeff S)`
 and `univ` has `Val2Eq (M - 1) (Λ.coeff univ)`, then `Val2Eq (M - 1) ((sfExp Λ).coeff univ)`. -/
-lemma zz29 [Fintype ι] {Λ : SqFreeRing ι} (hΛ : Λ.coeff ∅ = 0)
+lemma sfExp_coeff_univ_val2Eq [Fintype ι] {Λ : SqFreeRing ι} (hΛ : Λ.coeff ∅ = 0)
     (hM : 1 ≤ Fintype.card ι)
     (hprop : ∀ S : Finset ι, S.Nonempty → S ≠ Finset.univ → Val2Ge S.card (Λ.coeff S))
     (huniv : Val2Eq (Fintype.card ι - 1) (Λ.coeff Finset.univ)) :
@@ -1162,7 +1212,7 @@ open Polynomial
 
 /-- Over any `ℚ`-algebra `K`, two polynomials with equal derivative and equal value at `0`
 are equal. -/
-lemma zz14 {K : Type*} [CommRing K] [Algebra ℚ K]
+lemma poly_eq_of_derivative_eq_of_eval_zero {K : Type*} [CommRing K] [Algebra ℚ K]
     {P Q : Polynomial K} (hder : P.derivative = Q.derivative) (h0 : P.eval 0 = Q.eval 0) :
     P = Q := by
   ext n
@@ -1200,7 +1250,7 @@ lemma poly_derivative_prod {α K : Type*} [DecidableEq α] [CommRing K]
     rw [Finset.erase_insert_of_ne hia.symm, Finset.prod_insert (by simp [ha])]
     ring
 
-lemma zz28 {α β R : Type*} [Fintype α] [DecidableEq α] [CommRing R]
+lemma det_updateRow_finset_sum {α β R : Type*} [Fintype α] [DecidableEq α] [CommRing R]
     (B : Matrix α α R) (r : α) (s : Finset β) (u : β → α → R) :
     (B.updateRow r (∑ i ∈ s, u i)).det = ∑ i ∈ s, (B.updateRow r (u i)).det := by
   classical
@@ -1213,7 +1263,7 @@ lemma zz28 {α β R : Type*} [Fintype α] [DecidableEq α] [CommRing R]
 
 /-- **Jacobi's formula** over `Polynomial K`:
 `(B.det).derivative = Matrix.trace (B.adjugate * B.map Polynomial.derivative)`. -/
-lemma zz1e {α K : Type*} [Fintype α] [DecidableEq α] [CommRing K]
+lemma det_derivative_eq_trace_adjugate {α K : Type*} [Fintype α] [DecidableEq α] [CommRing K]
     (B : Matrix α α (Polynomial K)) :
     B.det.derivative = Matrix.trace (B.adjugate * B.map Polynomial.derivative) := by
   have h1 : B.det.derivative =
@@ -1248,7 +1298,7 @@ lemma zz1e {α K : Type*} [Fintype α] [DecidableEq α] [CommRing K]
   have hrow : (fun c => (B r c).derivative) =
       ∑ i : α, (B r i).derivative • Pi.single i (1 : Polynomial K) := by
     ext c; simp [Finset.sum_apply, Pi.single_apply]
-  rw [hrow, zz28]
+  rw [hrow, det_updateRow_finset_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Matrix.det_updateRow_smul, Matrix.map_apply, mul_comm, ← Matrix.adjugate_apply]
 
@@ -1269,7 +1319,7 @@ lemma poly_derivative_pow {K : Type*} [CommRing K] (p : Polynomial K) (n : ℕ) 
 /-- **Matrix Exponential–Determinant–Trace Identity** in `SqFreeRing ι`:
 for any matrix `X` over `SqFreeRing ι` whose entries have zero constant term,
 `(1 + X).det = sfExp (∑ m ∈ Icc 1 M, ((-1)^(m-1) / m) • trace (X^m))`. -/
-theorem zz1z {ι α : Type*} [Fintype ι] [DecidableEq ι]
+theorem det_one_add_eq_sfExp_trace {ι α : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype α] [DecidableEq α]
     (X : Matrix α α (SqFreeRing ι)) (hX : ∀ x y, (X x y).coeff ∅ = 0) :
     (1 + X).det =
@@ -1294,7 +1344,7 @@ theorem zz1z {ι α : Type*} [Fintype ι] [DecidableEq ι]
       have hm1 : 0 < m := (Finset.mem_Icc.1 hm).1
       have hz : ∑ x : α, ((X ^ m).diag x).coeff ∅ = 0 :=
         Finset.sum_eq_zero fun x _ =>
-          SqFreeRing.zz0d hX m x x ∅ (by simpa using hm1)
+          SqFreeRing.matrix_pow_coeff_eq_zero_of_card_lt hX m x x ∅ (by simpa using hm1)
       rw [hz, mul_zero]
     · simp
   have hΛp_der_coeff_empty : ∀ d : ℕ, (Λp.derivative.coeff d).coeff ∅ = 0 := by
@@ -1313,14 +1363,14 @@ theorem zz1z {ι α : Type*} [Fintype ι] [DecidableEq ι]
       intro d S hS
       rw [pow_succ, Polynomial.coeff_mul, SqFreeRing.sum_coeff]
       refine Finset.sum_eq_zero fun uv _ => ?_
-      refine SqFreeRing.zz0b (ih uv.1) (fun T hT => ?_) S hS
+      refine SqFreeRing.mul_coeff_eq_zero_of_bound (ih uv.1) (fun T hT => ?_) S hS
       have h0 : T = ∅ := Finset.card_eq_zero.1 (by omega)
       rw [h0, hp uv.2]
   have hΛp_pow_mul_der : (-Λp) ^ M * (-Λp).derivative = 0 := by
     refine Polynomial.ext fun d => SqFreeRing.ext fun S => ?_
     rw [Polynomial.coeff_mul, SqFreeRing.sum_coeff, Polynomial.coeff_zero, SqFreeRing.zero_coeff]
     refine Finset.sum_eq_zero fun uv _ => ?_
-    refine SqFreeRing.zz0b
+    refine SqFreeRing.mul_coeff_eq_zero_of_bound
       (hpoly_nilp (-Λp) (fun d => by rw [Polynomial.coeff_neg, SqFreeRing.neg_coeff, hΛp_coeff_empty d, neg_zero]) M uv.1)
       (fun T (hT : T.card < 1) => ?_) S (Nat.lt_succ_of_le (Finset.card_le_univ S))
     have h0 : T = ∅ := Finset.card_eq_zero.1 (by omega)
@@ -1385,7 +1435,7 @@ theorem zz1z {ι α : Type*} [Fintype ι] [DecidableEq ι]
       ext x y
       simp [Matrix.mul_apply, map_sum, map_mul]
   have hsX_nilp : sX ^ (M + 1) = 0 := by
-    rw [hsX_pow, SqFreeRing.zz21 hX]
+    rw [hsX_pow, SqFreeRing.matrix_pow_eq_zero hX]
     ext x y; simp
   let Binv : Matrix α α (Polynomial A) := ∑ j ∈ Finset.range (M + 1), (-sX) ^ j
   have hB_mul_Binv : B * Binv = 1 := by
@@ -1480,7 +1530,7 @@ theorem zz1z {ι α : Type*} [Fintype ι] [DecidableEq ι]
       rw [hneg_pow, Matrix.smul_mul, hsX_pow, Matrix.smul_mul]
       have hprod : (X ^ M).map Polynomial.C * X.map Polynomial.C = (X ^ (M + 1)).map Polynomial.C := by
         rw [pow_succ]; ext x y; simp [Matrix.mul_apply, map_sum, map_mul]
-      rw [hprod, SqFreeRing.zz21 hX]
+      rw [hprod, SqFreeRing.matrix_pow_eq_zero hX]
       have hz : ((0 : Matrix α α A).map Polynomial.C) = 0 := by ext x y; simp
       rw [hz, smul_zero, smul_zero, Matrix.trace_zero]
     rw [hM_term, add_zero]
@@ -1501,7 +1551,7 @@ theorem zz1z {ι α : Type*} [Fintype ι] [DecidableEq ι]
     rw [hCsmul]; ring
   -- Hence (E * B.det)' = 0!
   have hQ_der : (E * B.det).derivative = 0 := by
-    rw [Polynomial.derivative_mul, hE_der, zz1e, hadj, hB_der,
+    rw [Polynomial.derivative_mul, hE_der, det_derivative_eq_trace_adjugate, hadj, hB_der,
       Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul, ← hΛp_der, Polynomial.derivative_neg]
     ring
   have hQ_zero : (E * B.det).eval 0 = 1 := by
@@ -1528,7 +1578,7 @@ theorem zz1z {ι α : Type*} [Fintype ι] [DecidableEq ι]
       rw [hmap, Matrix.det_one]
     rw [hE0, hB0, mul_one]
   have hQ_eq : E * B.det = 1 :=
-    zz14 (by rw [hQ_der, Polynomial.derivative_one])
+    poly_eq_of_derivative_eq_of_eval_zero (by rw [hQ_der, Polynomial.derivative_one])
       (by rw [hQ_zero, Polynomial.eval_one])
   -- Evaluate at s = 1
   have h1 := congrArg (Polynomial.eval (1 : A)) hQ_eq
@@ -1555,7 +1605,7 @@ theorem zz1z {ι α : Type*} [Fintype ι] [DecidableEq ι]
     have hm1 : 0 < m := (Finset.mem_Icc.1 hm).1
     have hz : ∑ x : α, ((X ^ m).diag x).coeff ∅ = 0 :=
       Finset.sum_eq_zero fun x _ =>
-        SqFreeRing.zz0d hX m x x ∅ (by simpa using hm1)
+        SqFreeRing.matrix_pow_coeff_eq_zero_of_card_lt hX m x x ∅ (by simpa using hm1)
     rw [hz, mul_zero]
   calc (1 + X).det = 1 * (1 + X).det := (one_mul _).symm
     _ = (SqFreeRing.sfExp Λ * SqFreeRing.sfExp (-Λ)) * (1 + X).det := by
@@ -1565,7 +1615,7 @@ theorem zz1z {ι α : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Coefficient formula for `X = ∑ i, var i • BMat i`:
 `((1/2) • ∑ m ∈ Icc 1 M, ((-1)^(m-1)/m) • trace (X^m)).coeff S = Lcoeff S` for nonempty `S`. -/
-lemma zz0z {s : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
+lemma logDet_half_coeff_eq_Lcoeff {s : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
     (hs : 1 ≤ s) (d : ι → 𝔽₂ s) (hd : ∀ i, d i ≠ 0) :
     let X : Matrix (𝔽₂ s) (𝔽₂ s) (SqFreeRing ι) :=
       ∑ i : ι, SqFreeRing.var i • (BMat hs d hd i).map (algebraMap ℚ (SqFreeRing ι))
@@ -1636,17 +1686,17 @@ lemma zz0z {s : ℕ} {ι : Type*} [Fintype ι] [DecidableEq ι]
       refine Finset.sum_bij (fun f _ => List.ofFn f) ?_ ?_ ?_ ?_
       · intro f hf
         rw [Finset.mem_filter] at hf
-        exact zz02.2 hf.2
+        exact mem_orderings.2 hf.2
       · intro f₁ _ f₂ _ heq
         exact List.ofFn_injective heq
       · intro w hw
-        have hlen : w.length = m := (zz04 hw).trans hcard
+        have hlen : w.length = m := (length_of_mem_orderings hw).trans hcard
         refine ⟨fun i => w[i.val]'(by omega), ?_, ?_⟩
         · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
           have hof : List.ofFn (fun i : Fin m => w[i.val]'(by omega)) = w := by
             refine List.ext_get (by simp [hlen]) fun i h1 h2 => by simp
           rw [hof]
-          exact zz02.1 hw
+          exact mem_orderings.1 hw
         · refine List.ext_get (by simp [hlen]) fun i h1 h2 => by simp
       · intro _ _; rfl
     · rw [if_neg hcard]
@@ -1845,7 +1895,7 @@ lemma pairAction_term_eq {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
   exact Equiv.prod_comp σ (fun k => A (π (k, 0)) (π (k, 1)))
 
 /-- Every fixed-point-free involution `ι` on `Fin M × Fin 2` is conjugate to `baseInv M`. -/
-lemma zz07 {M : ℕ} {ι : Equiv.Perm (Fin M × Fin 2)}
+lemma exists_perm_realizing_fpfInv {M : ℕ} {ι : Equiv.Perm (Fin M × Fin 2)}
     (hι : ι ∈ fpfInvolutions (Fin M × Fin 2)) :
     ∃ π : Equiv.Perm (Fin M × Fin 2), π * baseInv M * π⁻¹ = ι := by
   rcases (Finset.mem_filter.1 hι).2 with ⟨hsq, hfpf⟩
@@ -1903,7 +1953,7 @@ lemma zz07 {M : ℕ} {ι : Equiv.Perm (Fin M × Fin 2)}
   · simp [π, πFun, baseInv]
   · simp [π, πFun, baseInv, hinv]
 
-lemma zz0q {M : ℕ} {g : Equiv.Perm (Fin M × Fin 2)}
+lemma exists_pairAction_of_comm_baseInv {M : ℕ} {g : Equiv.Perm (Fin M × Fin 2)}
     (hg_comm : g * baseInv M = baseInv M * g) :
     ∃ σ : Equiv.Perm (Fin M), ∃ fl : Fin M → Bool, g = pairAction σ fl := by
   have hg_pair : ∀ k : Fin M, (g (k, 1)).1 = (g (k, 0)).1 ∧ (g (k, 1)).2 = 1 - (g (k, 0)).2 := by
@@ -1946,19 +1996,19 @@ noncomputable def pfTerm {M : ℕ} {K : Type*} [CommRing K]
     (A : Matrix (Fin M × Fin 2) (Fin M × Fin 2) K)
     (ι : Equiv.Perm (Fin M × Fin 2)) : K :=
   if h : ι ∈ fpfInvolutions (Fin M × Fin 2) then
-    let π := Classical.choose (zz07 h)
+    let π := Classical.choose (exists_perm_realizing_fpfInv h)
     ((Equiv.Perm.sign π : ℤ) : K) * ∏ k : Fin M, A (π (k, 0)) (π (k, 1))
   else 0
 
-lemma zz0h {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
+lemma pfTerm_eq_of_realizing {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
     {A : Matrix (Fin M × Fin 2) (Fin M × Fin 2) K}
     (hskew : ∀ x y, A y x = -A x y)
     {ι : Equiv.Perm (Fin M × Fin 2)} (hι : ι ∈ fpfInvolutions (Fin M × Fin 2))
     {π : Equiv.Perm (Fin M × Fin 2)} (hπ : π * baseInv M * π⁻¹ = ι) :
     pfTerm A ι = ((Equiv.Perm.sign π : ℤ) : K) * ∏ k : Fin M, A (π (k, 0)) (π (k, 1)) := by
   simp only [pfTerm, dif_pos hι]
-  set π₀ := Classical.choose (zz07 hι)
-  have hπ₀ : π₀ * baseInv M * π₀⁻¹ = ι := Classical.choose_spec (zz07 hι)
+  set π₀ := Classical.choose (exists_perm_realizing_fpfInv hι)
+  have hπ₀ : π₀ * baseInv M * π₀⁻¹ = ι := Classical.choose_spec (exists_perm_realizing_fpfInv hι)
   let g : Equiv.Perm (Fin M × Fin 2) := π⁻¹ * π₀
   have hg_comm : g * baseInv M = baseInv M * g := by
     have h1 : π * baseInv M * π⁻¹ = π₀ * baseInv M * π₀⁻¹ := hπ.trans hπ₀.symm
@@ -1968,13 +2018,13 @@ lemma zz0h {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
         _ = π⁻¹ * (π₀ * baseInv M * π₀⁻¹) * π₀ := by rw [h1]
         _ = (π⁻¹ * π₀) * baseInv M := by group
     exact h2.symm
-  obtain ⟨σ, fl, hg_eq⟩ := zz0q hg_comm
+  obtain ⟨σ, fl, hg_eq⟩ := exists_pairAction_of_comm_baseInv hg_comm
   have hπ₀_eq : π₀ = π * pairAction σ fl := by rw [← hg_eq]; simp [g]
   rw [hπ₀_eq]
   exact pairAction_term_eq hskew π σ fl
 
 /-- **Matching-sum formula for Pfaffian**: `pfaffian A = ∑ ι ∈ fpfInvolutions, pfTerm A ι`. -/
-lemma zz0w {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
+lemma pfaffian_eq_sum_fpfInvolutions {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
     {A : Matrix (Fin M × Fin 2) (Fin M × Fin 2) K}
     (hskew : ∀ x y, A y x = -A x y) :
     pfaffian A = ∑ ι ∈ fpfInvolutions (Fin M × Fin 2), pfTerm A ι := by
@@ -2004,10 +2054,10 @@ lemma zz0w {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
   have hconst : ∀ π ∈ Finset.univ.filter (fun π => proj π = ι),
       ((Equiv.Perm.sign π : ℤ) : K) * ∏ k : Fin M, A (π (k, 0)) (π (k, 1)) = pfTerm A ι := by
     intro π hπ
-    exact (zz0h hskew hι (Finset.mem_filter.1 hπ).2).symm
+    exact (pfTerm_eq_of_realizing hskew hι (Finset.mem_filter.1 hπ).2).symm
   rw [Finset.sum_congr rfl hconst, Finset.sum_const, nsmul_eq_mul]
   -- Fiber cardinality = 2^M * M!
-  obtain ⟨π₀, hπ₀⟩ := zz07 hι
+  obtain ⟨π₀, hπ₀⟩ := exists_perm_realizing_fpfInv hι
   have hfib : (Finset.univ.filter (fun π => proj π = ι)).card = 2 ^ M * M.factorial := by
     have hcard : Fintype.card (Equiv.Perm (Fin M) × (Fin M → Bool)) = 2 ^ M * M.factorial := by
       rw [Fintype.card_prod, Fintype.card_perm, Fintype.card_fun, Fintype.card_bool,
@@ -2044,7 +2094,7 @@ lemma zz0w {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
         calc g * baseInv M = π₀⁻¹ * (π * baseInv M * π⁻¹) * π := by simp [g]; group
           _ = π₀⁻¹ * (π₀ * baseInv M * π₀⁻¹) * π := by rw [hproj, ← hπ₀]
           _ = baseInv M * g := by simp [g]; group
-      obtain ⟨σ, fl, hg_eq⟩ := zz0q hg_comm
+      obtain ⟨σ, fl, hg_eq⟩ := exists_pairAction_of_comm_baseInv hg_comm
       exact ⟨(σ, fl), Finset.mem_univ _, by rw [← hg_eq]; simp [g]⟩
   rw [hfib, Algebra.smul_def, ← mul_assoc]
   have hcancel : algebraMap ℚ K ((2 ^ M * M.factorial : ℕ) : ℚ)⁻¹ * ((2 ^ M * M.factorial : ℕ) : K) = 1 := by
@@ -2053,13 +2103,13 @@ lemma zz0w {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
     rw [hnat, ← map_mul, inv_mul_cancel₀ (by positivity), map_one]
   rw [hcancel, one_mul]
 
-lemma zz0m {α : Type*} (ρ : Equiv.Perm α) (x : α) : ρ (ρ⁻¹ x) = x :=
+lemma perm_apply_inv {α : Type*} (ρ : Equiv.Perm α) (x : α) : ρ (ρ⁻¹ x) = x :=
   ρ.apply_symm_apply x
 
-lemma zz0t {α : Type*} (ρ : Equiv.Perm α) (x : α) : ρ⁻¹ (ρ x) = x :=
+lemma perm_inv_apply {α : Type*} (ρ : Equiv.Perm α) (x : α) : ρ⁻¹ (ρ x) = x :=
   ρ.symm_apply_apply x
 
-lemma zz01 {α : Type*} [Fintype α] (ρ : Equiv.Perm α) (x : α) :
+lemma perm_mem_periodicPts {α : Type*} [Fintype α] (ρ : Equiv.Perm α) (x : α) :
     x ∈ Function.periodicPts ρ := by
   obtain ⟨a, b, hab, heq⟩ := Finite.exists_ne_map_eq_of_infinite (fun n : ℕ => ρ^[n] x)
   have hlt : ∃ i j : ℕ, i < j ∧ ρ^[i] x = ρ^[j] x := by
@@ -2078,13 +2128,13 @@ noncomputable def permOrbit {α : Type*} [Fintype α] [DecidableEq α] (ρ : Equ
     Finset α :=
   (Finset.range (Function.minimalPeriod ρ x)).image fun t => ρ^[t] x
 
-lemma zz00 {α : Type*} [Fintype α] [DecidableEq α] (ρ : Equiv.Perm α) (x : α) :
+lemma mem_permOrbit_self {α : Type*} [Fintype α] [DecidableEq α] (ρ : Equiv.Perm α) (x : α) :
     x ∈ permOrbit ρ x := by
   have hpos : 0 < Function.minimalPeriod ρ x :=
-    Function.minimalPeriod_pos_of_mem_periodicPts (zz01 ρ x)
+    Function.minimalPeriod_pos_of_mem_periodicPts (perm_mem_periodicPts ρ x)
   exact Finset.mem_image.2 ⟨0, Finset.mem_range.2 hpos, rfl⟩
 
-lemma zz06 {α : Type*} [Fintype α] [DecidableEq α] (ρ : Equiv.Perm α) (x y : α) :
+lemma mem_permOrbit_iff {α : Type*} [Fintype α] [DecidableEq α] (ρ : Equiv.Perm α) (x y : α) :
     y ∈ permOrbit ρ x ↔ ∃ t : ℕ, ρ^[t] x = y := by
   constructor
   · intro hy
@@ -2092,37 +2142,37 @@ lemma zz06 {α : Type*} [Fintype α] [DecidableEq α] (ρ : Equiv.Perm α) (x y 
     exact ⟨t, rfl⟩
   · rintro ⟨t, rfl⟩
     have hpos : 0 < Function.minimalPeriod ρ x :=
-      Function.minimalPeriod_pos_of_mem_periodicPts (zz01 ρ x)
+      Function.minimalPeriod_pos_of_mem_periodicPts (perm_mem_periodicPts ρ x)
     refine Finset.mem_image.2 ⟨t % Function.minimalPeriod ρ x,
       Finset.mem_range.2 (Nat.mod_lt t hpos), ?_⟩
     exact Function.iterate_mod_minimalPeriod_eq
 
-lemma zz1v {α : Type*} [Fintype α] [DecidableEq α] (ρ : Equiv.Perm α) (x : α) :
+lemma permOrbit_apply {α : Type*} [Fintype α] [DecidableEq α] (ρ : Equiv.Perm α) (x : α) :
     permOrbit ρ (ρ x) = permOrbit ρ x := by
   ext y
-  rw [zz06, zz06]
+  rw [mem_permOrbit_iff, mem_permOrbit_iff]
   constructor
   · rintro ⟨t, rfl⟩; exact ⟨t + 1, by rw [Function.iterate_succ_apply]⟩
   · rintro ⟨t, rfl⟩
     cases t with
     | zero =>
       have hpos : 0 < Function.minimalPeriod ρ x :=
-        Function.minimalPeriod_pos_of_mem_periodicPts (zz01 ρ x)
+        Function.minimalPeriod_pos_of_mem_periodicPts (perm_mem_periodicPts ρ x)
       refine ⟨Function.minimalPeriod ρ x - 1, ?_⟩
       rw [← Function.iterate_succ_apply ρ, Nat.succ_eq_add_one, Nat.sub_add_cancel hpos,
         Function.iterate_minimalPeriod]
       rfl
     | succ t => exact ⟨t, by rw [Function.iterate_succ_apply]⟩
 
-lemma zz0n {α : Type*} [Fintype α] [DecidableEq α] {ρ : Equiv.Perm α} {x y : α}
+lemma permOrbit_eq_of_mem {α : Type*} [Fintype α] [DecidableEq α] {ρ : Equiv.Perm α} {x y : α}
     (hy : y ∈ permOrbit ρ x) : permOrbit ρ y = permOrbit ρ x := by
-  obtain ⟨t, rfl⟩ := (zz06 ρ x y).1 hy
+  obtain ⟨t, rfl⟩ := (mem_permOrbit_iff ρ x y).1 hy
   clear hy
   induction t with
   | zero => rfl
-  | succ t ih => rw [Function.iterate_succ_apply', zz1v, ih]
+  | succ t ih => rw [Function.iterate_succ_apply', permOrbit_apply, ih]
 
-lemma zz26 {α : Type*} [Fintype α] [DecidableEq α] (ρ : Equiv.Perm α) (x : α) :
+lemma minimalPeriod_perm_apply {α : Type*} [Fintype α] [DecidableEq α] (ρ : Equiv.Perm α) (x : α) :
     Function.minimalPeriod ρ (ρ x) = Function.minimalPeriod ρ x := by
   have h1 : (permOrbit ρ x).card = Function.minimalPeriod ρ x := by
     rw [permOrbit, Finset.card_image_of_injOn, Finset.card_range]
@@ -2132,16 +2182,16 @@ lemma zz26 {α : Type*} [Fintype α] [DecidableEq α] (ρ : Equiv.Perm α) (x : 
     rw [permOrbit, Finset.card_image_of_injOn, Finset.card_range]
     intro a ha b hb hab
     exact Function.iterate_injOn_Iio_minimalPeriod (Finset.mem_range.1 ha) (Finset.mem_range.1 hb) hab
-  rw [← h2, zz1v, h1]
+  rw [← h2, permOrbit_apply, h1]
 
-lemma zz1c {α : Type*} [Fintype α] [DecidableEq α]
+lemma minimalPeriod_eq_of_mem_permOrbit {α : Type*} [Fintype α] [DecidableEq α]
     {ρ : Equiv.Perm α} {x y : α} (hy : y ∈ permOrbit ρ x) :
     Function.minimalPeriod ρ y = Function.minimalPeriod ρ x := by
-  obtain ⟨t, rfl⟩ := (zz06 ρ x y).1 hy
+  obtain ⟨t, rfl⟩ := (mem_permOrbit_iff ρ x y).1 hy
   clear hy
   induction t with
   | zero => rfl
-  | succ t ih => rw [Function.iterate_succ_apply', zz26, ih]
+  | succ t ih => rw [Function.iterate_succ_apply', minimalPeriod_perm_apply, ih]
 
 lemma minimalPeriod_inv_eq {α : Type*} [Fintype α] [DecidableEq α] (ρ : Equiv.Perm α) (x : α) :
     Function.minimalPeriod (ρ⁻¹ : Equiv.Perm α) x = Function.minimalPeriod ρ x := by
@@ -2151,8 +2201,8 @@ lemma minimalPeriod_inv_eq {α : Type*} [Fintype α] [DecidableEq α] (ρ : Equi
     have h2 : ρ^[t] x = (ρ ^ t) x := by
       rw [← Equiv.Perm.coe_pow]
     rw [h1, h2, inv_pow]
-    exact ⟨fun h => by simpa [zz0m] using congrArg (fun y => (ρ ^ t) y) h.symm,
-      fun h => by simpa [zz0t] using congrArg (fun y => (ρ ^ t)⁻¹ y) h.symm⟩
+    exact ⟨fun h => by simpa [perm_apply_inv] using congrArg (fun y => (ρ ^ t) y) h.symm,
+      fun h => by simpa [perm_inv_apply] using congrArg (fun y => (ρ ^ t)⁻¹ y) h.symm⟩
   refine Nat.dvd_antisymm ?_ ?_
   · exact Function.IsPeriodicPt.minimalPeriod_dvd ((hper _).2 Function.iterate_minimalPeriod)
   · exact Function.IsPeriodicPt.minimalPeriod_dvd ((hper _).1 Function.iterate_minimalPeriod)
@@ -2164,7 +2214,7 @@ noncomputable def evenCyclePerms (α : Type*) [Fintype α] [DecidableEq α] : Fi
 
 /-- Odd-cycle cancellation: for an alternating matrix `A` (`A x x = 0`, `A y x = -A x y`),
 `A.det` equals the Leibniz sum restricted to `evenCyclePerms`. -/
-lemma zz22 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
+lemma det_eq_sum_evenCyclePerms {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
     {A : Matrix (Fin M × Fin 2) (Fin M × Fin 2) K}
     (hdiag : ∀ x, A x x = 0) (hskew : ∀ x y, A y x = -A x y) :
     A.det = ∑ ρ ∈ evenCyclePerms (Fin M × Fin 2),
@@ -2252,21 +2302,21 @@ lemma zz22 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
         dsimp only
         by_cases hy : y ∈ O
         · have hρy : ρ y ∈ O := (hO y).2 hy
-          rw [if_pos hy, if_pos hρy, zz0t]
+          rw [if_pos hy, if_pos hρy, perm_inv_apply]
         · rw [if_neg hy, if_neg hy]
       right_inv := fun y => by
         dsimp only
         by_cases hy : y ∈ O
         · have hinv : ρ⁻¹ y ∈ O := (hO (ρ⁻¹ y)).1 (by simpa using hy)
-          rw [if_pos hy, if_pos hinv, zz0m]
+          rw [if_pos hy, if_pos hinv, perm_apply_inv]
         · rw [if_neg hy, if_neg hy] }
   have horb_inv : ∀ (ρ : Equiv.Perm α) (x y : α), ρ y ∈ permOrbit ρ x ↔ y ∈ permOrbit ρ x := by
     intro ρ x y
-    rw [zz06, zz06]
+    rw [mem_permOrbit_iff, mem_permOrbit_iff]
     constructor
     · rintro ⟨t, ht⟩
       have hpos : 0 < Function.minimalPeriod ρ x :=
-        Function.minimalPeriod_pos_of_mem_periodicPts (zz01 ρ x)
+        Function.minimalPeriod_pos_of_mem_periodicPts (perm_mem_periodicPts ρ x)
       cases t with
       | zero =>
         refine ⟨Function.minimalPeriod ρ x - 1, ?_⟩
@@ -2382,20 +2432,20 @@ lemma zz22 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
     set O := permOrbit ρ x₀
     have hO := horb_inv ρ x₀
     ext y
-    rw [zz06]
+    rw [mem_permOrbit_iff]
     constructor
     · rintro ⟨t, rfl⟩
       induction t with
-      | zero => exact zz00 ρ x₀
+      | zero => exact mem_permOrbit_self ρ x₀
       | succ t ih =>
         rw [Function.iterate_succ_apply', hrev_apply ρ hρ, if_pos ih]
         exact (hO _).1 (by simpa using ih)
     · intro hy
-      obtain ⟨t, rfl⟩ := (zz06 ρ x₀ y).1 hy
+      obtain ⟨t, rfl⟩ := (mem_permOrbit_iff ρ x₀ y).1 hy
       -- ρ^[t] x₀ = (rev ρ)^[m * period - t] x₀
       let p := Function.minimalPeriod ρ x₀
       have hp_pos : 0 < p :=
-        Function.minimalPeriod_pos_of_mem_periodicPts (zz01 ρ x₀)
+        Function.minimalPeriod_pos_of_mem_periodicPts (perm_mem_periodicPts ρ x₀)
       have hrev_iter : ∀ k : ℕ, (rev ρ hρ)^[k] x₀ = (ρ⁻¹ : Equiv.Perm α)^[k] x₀ := by
         intro k
         induction k with
@@ -2405,7 +2455,7 @@ lemma zz22 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
           have hmem : (ρ⁻¹ : Equiv.Perm α)^[k] x₀ ∈ O := by
             clear ih
             induction k with
-            | zero => exact zz00 ρ x₀
+            | zero => exact mem_permOrbit_self ρ x₀
             | succ k ihk =>
               rw [Function.iterate_succ_apply']
               exact (hO _).1 (by simpa using ihk)
@@ -2421,7 +2471,7 @@ lemma zz22 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
         exact hfix (t + 1)
       have hle : t ≤ (t + 1) * p := by nlinarith
       apply (ρ ^ ((t + 1) * p - t)).injective
-      rw [zz0m]
+      rw [perm_apply_inv]
       symm
       change ((ρ ^ ((t + 1) * p - t)) * (ρ ^ t)) x₀ = x₀
       rw [← pow_add, Nat.sub_add_cancel hle, hmul_p]
@@ -2433,8 +2483,8 @@ lemma zz22 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
     by_cases hy : y ∈ permOrbit ρ (minOdd ρ hρ)
     · rw [if_pos hy]
       apply (rev ρ hρ).injective
-      rw [zz0m, hrev_apply ρ hρ, if_pos ((horb_inv ρ _ y).2 hy),
-        zz0t]
+      rw [perm_apply_inv, hrev_apply ρ hρ, if_pos ((horb_inv ρ _ y).2 hy),
+        perm_inv_apply]
     · rw [if_neg hy, hrev_apply ρ hρ, if_neg hy]
   have hrev_term : ∀ (ρ : Equiv.Perm α) (hρ : ρ ∈ oddFpfPerms),
       ((Equiv.Perm.sign (rev ρ hρ) : ℤ) : K) * ∏ x : α, A x (rev ρ hρ x) =
@@ -2525,7 +2575,7 @@ def altWalk {α : Type*} (ι₁ ι₂ : Equiv.Perm α) (x : α) : ℕ → α
   | 0 => x
   | t + 1 => if Even t then ι₁ (altWalk ι₁ ι₂ x t) else ι₂ (altWalk ι₁ ι₂ x t)
 
-lemma zz0e {α : Type*} (ι₁ ι₂ : Equiv.Perm α) (x : α) (k : ℕ) :
+lemma altWalk_even {α : Type*} (ι₁ ι₂ : Equiv.Perm α) (x : α) (k : ℕ) :
     altWalk ι₁ ι₂ x (2 * k) = ((ι₂ * ι₁) ^ k) x := by
   induction k with
   | zero => rfl
@@ -2537,10 +2587,10 @@ lemma zz0e {α : Type*} (ι₁ ι₂ : Equiv.Perm α) (x : α) (k : ℕ) :
 
 lemma altWalk_odd {α : Type*} (ι₁ ι₂ : Equiv.Perm α) (x : α) (k : ℕ) :
     altWalk ι₁ ι₂ x (2 * k + 1) = ι₁ (((ι₂ * ι₁) ^ k) x) := by
-  rw [altWalk, if_pos (even_two_mul k), zz0e]
+  rw [altWalk, if_pos (even_two_mul k), altWalk_even]
 
 /-- Disjointness of even and odd steps of an alternating walk of two fixed-point-free involutions. -/
-lemma zz0o {α : Type*} [Fintype α] [DecidableEq α]
+lemma altWalk_even_ne_odd {α : Type*} [Fintype α] [DecidableEq α]
     {ι₁ ι₂ : Equiv.Perm α}
     (h₁ : ι₁ ∈ fpfInvolutions α) (h₂ : ι₂ ∈ fpfInvolutions α) (x : α) (j k : ℕ) :
     ((ι₂ * ι₁) ^ j) x ≠ ι₁ (((ι₂ * ι₁) ^ k) x) := by
@@ -2590,13 +2640,13 @@ lemma zz0o {α : Type*} [Fintype α] [DecidableEq α]
 
 /-- **Cayley's Identity**: For any alternating matrix `A` on `Fin M × Fin 2` over a `ℚ`-algebra `K`,
 `pfaffian A ^ 2 = A.det`. -/
-theorem zz20 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
+theorem pfaffian_sq_eq_det {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
     {A : Matrix (Fin M × Fin 2) (Fin M × Fin 2) K}
     (hdiag : ∀ x, A x x = 0) (hskew : ∀ x y, A y x = -A x y) :
     pfaffian A ^ 2 = A.det := by
   classical
   let α := Fin M × Fin 2
-  rw [sq, zz0w hskew, zz22 hdiag hskew,
+  rw [sq, pfaffian_eq_sum_fpfInvolutions hskew, det_eq_sum_evenCyclePerms hdiag hskew,
     Finset.sum_mul_sum]
   -- Index order on α
   let idx : α → ℕ := fun x => (finProdFinEquiv x).val
@@ -2631,13 +2681,13 @@ theorem zz20 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
     intro S₁ S₂ h₁ h₂ heq; subst heq; rfl
   -- For ρ ∈ evenCyclePerms, define minElt ρ x and distElt ρ x
   let minElt (ρ : Equiv.Perm α) (x : α) : α :=
-    minByIdx (permOrbit ρ x) ⟨x, zz00 ρ x⟩
+    minByIdx (permOrbit ρ x) ⟨x, mem_permOrbit_self ρ x⟩
   have hminElt_apply : ∀ (ρ : Equiv.Perm α) (x : α), minElt ρ (ρ x) = minElt ρ x := fun ρ x =>
-    hminByIdx_eq ⟨ρ x, zz00 ρ (ρ x)⟩ ⟨x, zz00 ρ x⟩ (zz1v ρ x)
+    hminByIdx_eq ⟨ρ x, mem_permOrbit_self ρ (ρ x)⟩ ⟨x, mem_permOrbit_self ρ x⟩ (permOrbit_apply ρ x)
   have hminElt_mem : ∀ (ρ : Equiv.Perm α) (x : α), x ∈ permOrbit ρ (minElt ρ x) := fun ρ x => by
-    have h1 : minElt ρ x ∈ permOrbit ρ x := hminByIdx_mem (permOrbit ρ x) ⟨x, zz00 ρ x⟩
-    rw [zz0n h1]
-    exact zz00 ρ x
+    have h1 : minElt ρ x ∈ permOrbit ρ x := hminByIdx_mem (permOrbit ρ x) ⟨x, mem_permOrbit_self ρ x⟩
+    rw [permOrbit_eq_of_mem h1]
+    exact mem_permOrbit_self ρ x
   let distElt (ρ : Equiv.Perm α) (x : α) : ℕ :=
     Classical.choose (Finset.mem_image.1 (hminElt_mem ρ x))
   have hdist_lt : ∀ (ρ : Equiv.Perm α) (x : α),
@@ -2668,7 +2718,7 @@ theorem zz20 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
         symm
         apply hdist_unique ρ (ρ x)
         · rw [hminElt_apply]
-          exact Function.minimalPeriod_pos_of_mem_periodicPts (zz01 ρ _)
+          exact Function.minimalPeriod_pos_of_mem_periodicPts (perm_mem_periodicPts ρ _)
         · rw [hminElt_apply]
           have hiter : ρ^[distElt ρ x + 1] (minElt ρ x) = minElt ρ x := by
             rw [htop]; exact Function.iterate_minimalPeriod
@@ -2688,21 +2738,21 @@ theorem zz20 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
       left_inv := fun x => by
         dsimp only
         by_cases hx : Even (distElt ρ x)
-        · rw [if_pos hx, if_neg (fun h => (hdist_parity_step ρ hρ x).1 h hx), zz0t]
+        · rw [if_pos hx, if_neg (fun h => (hdist_parity_step ρ hρ x).1 h hx), perm_inv_apply]
         · rw [if_neg hx]
           have hinv_ev : Even (distElt ρ (ρ⁻¹ x)) := by
             by_contra hnot
             exact hx ((hdist_parity_step ρ hρ (ρ⁻¹ x)).2 hnot |> fun h => by simpa using h)
-          rw [if_pos hinv_ev, zz0m]
+          rw [if_pos hinv_ev, perm_apply_inv]
       right_inv := fun x => by
         dsimp only
         by_cases hx : Even (distElt ρ x)
-        · rw [if_pos hx, if_neg (fun h => (hdist_parity_step ρ hρ x).1 h hx), zz0t]
+        · rw [if_pos hx, if_neg (fun h => (hdist_parity_step ρ hρ x).1 h hx), perm_inv_apply]
         · rw [if_neg hx]
           have hinv_ev : Even (distElt ρ (ρ⁻¹ x)) := by
             by_contra hnot
             exact hx ((hdist_parity_step ρ hρ (ρ⁻¹ x)).2 hnot |> fun h => by simpa using h)
-          rw [if_pos hinv_ev, zz0m] }
+          rw [if_pos hinv_ev, perm_apply_inv] }
   let mkInv2 (ρ : Equiv.Perm α) (hρ : ρ ∈ evenCyclePerms α) : Equiv.Perm α :=
     { toFun := fun x => if Even (distElt ρ x) then ρ⁻¹ x else ρ x
       invFun := fun x => if Even (distElt ρ x) then ρ⁻¹ x else ρ x
@@ -2712,16 +2762,16 @@ theorem zz20 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
         · rw [if_pos hx]
           have hinv_odd : ¬ Even (distElt ρ (ρ⁻¹ x)) :=
             (hdist_parity_step ρ hρ (ρ⁻¹ x)).1 (by simpa using hx)
-          rw [if_neg hinv_odd, zz0m]
-        · rw [if_neg hx, if_pos ((hdist_parity_step ρ hρ x).2 hx), zz0t]
+          rw [if_neg hinv_odd, perm_apply_inv]
+        · rw [if_neg hx, if_pos ((hdist_parity_step ρ hρ x).2 hx), perm_inv_apply]
       right_inv := fun x => by
         dsimp only
         by_cases hx : Even (distElt ρ x)
         · rw [if_pos hx]
           have hinv_odd : ¬ Even (distElt ρ (ρ⁻¹ x)) :=
             (hdist_parity_step ρ hρ (ρ⁻¹ x)).1 (by simpa using hx)
-          rw [if_neg hinv_odd, zz0m]
-        · rw [if_neg hx, if_pos ((hdist_parity_step ρ hρ x).2 hx), zz0t] }
+          rw [if_neg hinv_odd, perm_apply_inv]
+        · rw [if_neg hx, if_pos ((hdist_parity_step ρ hρ x).2 hx), perm_inv_apply] }
   have hmkInv_mem : ∀ (ρ : Equiv.Perm α) (hρ : ρ ∈ evenCyclePerms α),
       mkInv1 ρ hρ ∈ fpfInvolutions α ∧ mkInv2 ρ hρ ∈ fpfInvolutions α := by
     intro ρ hρ
@@ -2764,9 +2814,9 @@ theorem zz20 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
           have h0 : distElt ρ (minElt ρ x) = 0 := by
             symm
             apply hdist_unique ρ (minElt ρ x) 0
-            · exact Function.minimalPeriod_pos_of_mem_periodicPts (zz01 ρ _)
-            · exact hminByIdx_eq ⟨_, zz00 ρ _⟩ ⟨x, zz00 ρ x⟩
-                (zz0n (hminByIdx_mem (permOrbit ρ x) ⟨x, zz00 ρ x⟩))
+            · exact Function.minimalPeriod_pos_of_mem_periodicPts (perm_mem_periodicPts ρ _)
+            · exact hminByIdx_eq ⟨_, mem_permOrbit_self ρ _⟩ ⟨x, mem_permOrbit_self ρ x⟩
+                (permOrbit_eq_of_mem (hminByIdx_mem (permOrbit ρ x) ⟨x, mem_permOrbit_self ρ x⟩))
           simp [h0]
         | succ k ih =>
           rw [Function.iterate_succ_apply', hdist_parity_step ρ hρ, ih, Nat.even_add_one]
@@ -2788,11 +2838,11 @@ theorem zz20 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
         intro ρ hρ a b hb
         have hstep : ∀ y, ρ y ∈ permOrbit ρ a ↔ y ∈ permOrbit ρ a := by
           intro y
-          rw [zz06, zz06]
+          rw [mem_permOrbit_iff, mem_permOrbit_iff]
           constructor
           · rintro ⟨t, ht⟩
             have hpos : 0 < Function.minimalPeriod ρ a :=
-              Function.minimalPeriod_pos_of_mem_periodicPts (zz01 ρ a)
+              Function.minimalPeriod_pos_of_mem_periodicPts (perm_mem_periodicPts ρ a)
             cases t with
             | zero =>
               refine ⟨Function.minimalPeriod ρ a - 1, ?_⟩
@@ -2815,10 +2865,10 @@ theorem zz20 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
           ∀ y, permOrbit ρa.1 y ⊆ permOrbit ρb.1 y := by
         intro ρa ρb h1' h2' y z hz
         have hz' : z ∈ permOrbit ρa.1 (minElt ρa.1 y) := by
-          rw [zz0n (hminByIdx_mem (permOrbit ρa.1 y) ⟨y, zz00 ρa.1 y⟩)]; exact hz
+          rw [permOrbit_eq_of_mem (hminByIdx_mem (permOrbit ρa.1 y) ⟨y, mem_permOrbit_self ρa.1 y⟩)]; exact hz
         have hmin_in_b : minElt ρa.1 y ∈ permOrbit ρb.1 y → z ∈ permOrbit ρb.1 y := by
           intro hm
-          obtain ⟨t, rfl⟩ := (zz06 ρa.1 (minElt ρa.1 y) z).1 hz'
+          obtain ⟨t, rfl⟩ := (mem_permOrbit_iff ρa.1 (minElt ρa.1 y) z).1 hz'
           rw [← hwalk ρa.1 ρa.2 y t, h1', h2']
           clear hz hz'
           induction t with
@@ -2834,7 +2884,7 @@ theorem zz20 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
             altWalk (mkInv1 ρb.1 ρb.2) (mkInv2 ρb.1 ρb.2) a t ∈ permOrbit ρb.1 a := by
           intro a t
           induction t with
-          | zero => exact zz00 ρb.1 a
+          | zero => exact mem_permOrbit_self ρb.1 a
           | succ t ih =>
             rw [altWalk]
             split_ifs
@@ -2849,13 +2899,13 @@ theorem zz20 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
           have hmem : y ∈ permOrbit ρb.1 (minElt ρa.1 y) := by
             have := hy_in_orb (minElt ρa.1 y) (distElt ρa.1 y)
             rwa [← hy_eq] at this
-          rw [zz0n hmem]
-          exact zz00 ρb.1 (minElt ρa.1 y)
+          rw [permOrbit_eq_of_mem hmem]
+          exact mem_permOrbit_self ρb.1 (minElt ρa.1 y)
         exact hmin_in_b hm_in_b
       exact Finset.Subset.antisymm (hsub ρ₁ ρ₂ h1 h2 x) (hsub ρ₂ ρ₁ h1.symm h2.symm x)
     apply Subtype.ext; refine Equiv.Perm.ext fun x => ?_
     have hmin_eq : minElt ρ₁.1 x = minElt ρ₂.1 x :=
-      hminByIdx_eq ⟨x, zz00 ρ₁.1 x⟩ ⟨x, zz00 ρ₂.1 x⟩ (horb_eq x)
+      hminByIdx_eq ⟨x, mem_permOrbit_self ρ₁.1 x⟩ ⟨x, mem_permOrbit_self ρ₂.1 x⟩ (horb_eq x)
     have hwalk_eq : ∀ t : ℕ, ρ₁.1^[t] (minElt ρ₁.1 x) = ρ₂.1^[t] (minElt ρ₂.1 x) := fun t => by
       rw [← hwalk ρ₁.1 ρ₁.2 x t, ← hwalk ρ₂.1 ρ₂.2 x t, h1, h2, hmin_eq]
     have hx1 := hdist_spec ρ₁.1 x
@@ -2874,7 +2924,7 @@ theorem zz20 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
       (Finset.range (2 * Function.minimalPeriod σ x)).image (altWalk ι₁ ι₂ x)
     have hcomp_self : ∀ x, x ∈ comp x := fun x => by
       have hpos : 0 < Function.minimalPeriod σ x :=
-        Function.minimalPeriod_pos_of_mem_periodicPts (zz01 σ x)
+        Function.minimalPeriod_pos_of_mem_periodicPts (perm_mem_periodicPts σ x)
       exact Finset.mem_image.2 ⟨0, Finset.mem_range.2 (by omega), rfl⟩
     have hcomp_iff : ∀ x y, y ∈ comp x ↔ ∃ t : ℕ, altWalk ι₁ ι₂ x t = y := by
       intro x y
@@ -2883,12 +2933,12 @@ theorem zz20 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
       · rintro ⟨t, rfl⟩
         let L := Function.minimalPeriod σ x
         have hL : 0 < L :=
-          Function.minimalPeriod_pos_of_mem_periodicPts (zz01 σ x)
+          Function.minimalPeriod_pos_of_mem_periodicPts (perm_mem_periodicPts σ x)
         rcases Nat.even_or_odd t with ⟨k, hk⟩ | ⟨k, hk⟩
-        · rw [hk, ← two_mul, zz0e]
+        · rw [hk, ← two_mul, altWalk_even]
           refine Finset.mem_image.2 ⟨2 * (k % L), Finset.mem_range.2 (by
             have := Nat.mod_lt k hL; omega), ?_⟩
-          rw [zz0e, Equiv.Perm.coe_pow, Equiv.Perm.coe_pow]
+          rw [altWalk_even, Equiv.Perm.coe_pow, Equiv.Perm.coe_pow]
           exact Function.iterate_mod_minimalPeriod_eq
         · rw [hk, altWalk_odd]
           refine Finset.mem_image.2 ⟨2 * (k % L) + 1, Finset.mem_range.2 (by
@@ -2905,14 +2955,14 @@ theorem zz20 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
       rcases Nat.even_or_odd t with ⟨k, hk⟩ | ⟨k, hk⟩
       · rw [hk, ← two_mul]
         constructor
-        · exact (hcomp_iff x _).2 ⟨2 * k + 1, by rw [altWalk_odd, zz0e]⟩
+        · exact (hcomp_iff x _).2 ⟨2 * k + 1, by rw [altWalk_odd, altWalk_even]⟩
         · -- ι₂ (σ^k x) = ι₁ (σ^(k - 1) x) mod L
           let L := Function.minimalPeriod σ x
           have hL : 0 < L :=
-            Function.minimalPeriod_pos_of_mem_periodicPts (zz01 σ x)
+            Function.minimalPeriod_pos_of_mem_periodicPts (perm_mem_periodicPts σ x)
           have hσL : (σ ^ L) x = x := by rw [Equiv.Perm.coe_pow]; exact Function.iterate_minimalPeriod
           refine (hcomp_iff x _).2 ⟨2 * ((k + L - 1) % L) + 1, ?_⟩
-          rw [altWalk_odd, zz0e, Equiv.Perm.coe_pow, Function.iterate_mod_minimalPeriod_eq,
+          rw [altWalk_odd, altWalk_even, Equiv.Perm.coe_pow, Function.iterate_mod_minimalPeriod_eq,
             ← Equiv.Perm.coe_pow]
           apply ι₂.injective
           rw [hinv₂]
@@ -2922,9 +2972,9 @@ theorem zz20 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
       · rw [hk]
         constructor
         · refine (hcomp_iff x _).2 ⟨2 * k, ?_⟩
-          rw [altWalk_odd, zz0e, hinv₁]
+          rw [altWalk_odd, altWalk_even, hinv₁]
         · refine (hcomp_iff x _).2 ⟨2 * (k + 1), ?_⟩
-          rw [altWalk_odd, zz0e, pow_succ']; rfl
+          rw [altWalk_odd, altWalk_even, pow_succ']; rfl
     have hcomp_eq : ∀ x y, y ∈ comp x → comp y = comp x := by
       intro x y hy
       have hsub : ∀ a b, b ∈ comp a → comp b ⊆ comp a := by
@@ -2973,13 +3023,13 @@ theorem zz20 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
       simp only [isEvenPos, (hminComp_inv x).1]
       constructor
       · rintro ⟨j, hj⟩ ⟨k, hk⟩
-        exact zz0o h₁ h₂ (minComp x) j k (hj.trans (congrArg ι₁ hk.symm))
+        exact altWalk_even_ne_odd h₁ h₂ (minComp x) j k (hj.trans (congrArg ι₁ hk.symm))
       · intro hnot
         have hx : x ∈ comp (minComp x) := by
           rw [hcomp_eq x (minComp x) (hminByIdx_mem (comp x) ⟨x, hcomp_self x⟩)]; exact hcomp_self x
         obtain ⟨t, ht⟩ := (hcomp_iff (minComp x) x).1 hx
         rcases Nat.even_or_odd t with ⟨k, hk⟩ | ⟨k, hk⟩
-        · rw [hk, ← two_mul, zz0e] at ht
+        · rw [hk, ← two_mul, altWalk_even] at ht
           exact (hnot ⟨k, ht⟩).elim
         · rw [hk, altWalk_odd] at ht
           exact ⟨k, by have h := congrArg ι₁ ht; rwa [hinv₁] at h⟩
@@ -2995,7 +3045,7 @@ theorem zz20 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
         -- ι₂ x = σ^j m and x = σ^k m ⇒ σ^k m = ι₂ (σ^j m) = ι₁ (σ^(j-1) m)
         let L := Function.minimalPeriod σ (minComp x)
         have hL : 0 < L :=
-          Function.minimalPeriod_pos_of_mem_periodicPts (zz01 σ _)
+          Function.minimalPeriod_pos_of_mem_periodicPts (perm_mem_periodicPts σ _)
         have hσL : (σ ^ L) (minComp x) = minComp x := by
           rw [Equiv.Perm.coe_pow]; exact Function.iterate_minimalPeriod
         have h1 : (σ ^ (j + L)) (minComp x) = ι₂ x := by
@@ -3007,13 +3057,13 @@ theorem zz20 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
           rw [← h1, hstep]
           simp only [σ, Equiv.Perm.coe_mul, Function.comp_apply, hinv₂]
         rw [hinv₂] at h2
-        exact zz0o h₁ h₂ (minComp x) k (j + L - 1) (hk.trans h2)
+        exact altWalk_even_ne_odd h₁ h₂ (minComp x) k (j + L - 1) (hk.trans h2)
       · intro hnot
         have hx : x ∈ comp (minComp x) := by
           rw [hcomp_eq x (minComp x) (hminByIdx_mem (comp x) ⟨x, hcomp_self x⟩)]; exact hcomp_self x
         obtain ⟨t, ht⟩ := (hcomp_iff (minComp x) x).1 hx
         rcases Nat.even_or_odd t with ⟨k, hk⟩ | ⟨k, hk⟩
-        · rw [hk, ← two_mul, zz0e] at ht
+        · rw [hk, ← two_mul, altWalk_even] at ht
           exact (hnot ⟨k, ht⟩).elim
         · rw [hk, altWalk_odd] at ht
           exact ⟨k + 1, by rw [pow_succ']; simp [σ, ht]⟩
@@ -3046,10 +3096,10 @@ theorem zz20 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
       | succ t ih =>
         rw [Function.iterate_succ_apply', ih, altWalk]
         rcases Nat.even_or_odd t with ⟨k, hk⟩ | ⟨k, hk⟩
-        · rw [hk, ← two_mul, if_pos (even_two_mul k), zz0e]
+        · rw [hk, ← two_mul, if_pos (even_two_mul k), altWalk_even]
           have hmc : minComp ((σ ^ k) (minComp x)) = minComp x := by
             have hm : (σ ^ k) (minComp x) ∈ comp (minComp x) :=
-              (hcomp_iff _ _).2 ⟨2 * k, zz0e ι₁ ι₂ _ k⟩
+              (hcomp_iff _ _).2 ⟨2 * k, altWalk_even ι₁ ι₂ _ k⟩
             have hmc_eq : comp ((σ ^ k) (minComp x)) = comp x := by
               rw [hcomp_eq _ _ hm, hcomp_eq x (minComp x) (hminByIdx_mem (comp x) ⟨x, hcomp_self x⟩)]
             exact hminByIdx_eq ⟨_, hcomp_self _⟩ ⟨x, hcomp_self x⟩ hmc_eq
@@ -3066,40 +3116,40 @@ theorem zz20 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
             rintro ⟨j, hj⟩
             change (σ ^ j) (minComp (ι₁ ((σ ^ k) (minComp x)))) = _ at hj
             rw [hmc] at hj
-            exact zz0o h₁ h₂ (minComp x) j k hj
+            exact altWalk_even_ne_odd h₁ h₂ (minComp x) j k hj
           simp only [ρ, Equiv.coe_fn_mk, if_neg hnot]
     -- permOrbit ρ x = comp x and minimalPeriod ρ (minComp x) = 2 * minimalPeriod σ (minComp x)
     have hρ_orb : ∀ x, permOrbit ρ x = comp x := by
       intro x
       have h1 : permOrbit ρ (minComp x) = comp (minComp x) := by
-        ext y; rw [zz06, hcomp_iff]
+        ext y; rw [mem_permOrbit_iff, hcomp_iff]
         exact ⟨fun ⟨t, ht⟩ => ⟨t, (hρ_walk x t).symm.trans ht⟩,
           fun ⟨t, ht⟩ => ⟨t, (hρ_walk x t).trans ht⟩⟩
       have hx_in : x ∈ permOrbit ρ (minComp x) := by
         rw [h1, hcomp_eq x (minComp x) (hminByIdx_mem (comp x) ⟨x, hcomp_self x⟩)]; exact hcomp_self x
-      rw [zz0n hx_in, h1,
+      rw [permOrbit_eq_of_mem hx_in, h1,
         hcomp_eq x (minComp x) (hminByIdx_mem (comp x) ⟨x, hcomp_self x⟩)]
     have hρ_even : ρ ∈ evenCyclePerms α := by
       refine Finset.mem_filter.2 ⟨Finset.mem_univ _, fun x => ?_⟩
       have hmin_eq : minElt ρ x = minComp x :=
-        hminByIdx_eq ⟨x, zz00 ρ x⟩ ⟨x, hcomp_self x⟩ (hρ_orb x)
-      rw [← zz1c
-            (hminByIdx_mem (permOrbit ρ x) ⟨x, zz00 ρ x⟩),
-        show minByIdx (permOrbit ρ x) ⟨x, zz00 ρ x⟩ = minComp x from hmin_eq]
+        hminByIdx_eq ⟨x, mem_permOrbit_self ρ x⟩ ⟨x, hcomp_self x⟩ (hρ_orb x)
+      rw [← minimalPeriod_eq_of_mem_permOrbit
+            (hminByIdx_mem (permOrbit ρ x) ⟨x, mem_permOrbit_self ρ x⟩),
+        show minByIdx (permOrbit ρ x) ⟨x, mem_permOrbit_self ρ x⟩ = minComp x from hmin_eq]
       let L := Function.minimalPeriod σ (minComp x)
       have hper : Function.minimalPeriod ρ (minComp x) = 2 * L := by
         have hpos : 0 < Function.minimalPeriod ρ (minComp x) :=
-          Function.minimalPeriod_pos_of_mem_periodicPts (zz01 ρ _)
+          Function.minimalPeriod_pos_of_mem_periodicPts (perm_mem_periodicPts ρ _)
         have hdvd : Function.minimalPeriod ρ (minComp x) ∣ 2 * L :=
           Function.IsPeriodicPt.minimalPeriod_dvd (show ρ^[2 * L] (minComp x) = minComp x by
-            rw [hρ_walk, zz0e, Equiv.Perm.coe_pow]
+            rw [hρ_walk, altWalk_even, Equiv.Perm.coe_pow]
             exact Function.iterate_minimalPeriod)
         have hge : 2 * L ≤ Function.minimalPeriod ρ (minComp x) := by
           set p := Function.minimalPeriod ρ (minComp x)
           have hp_eq : altWalk ι₁ ι₂ (minComp x) p = minComp x := by
             rw [← hρ_walk]; exact Function.iterate_minimalPeriod
           rcases Nat.even_or_odd p with ⟨k, hk⟩ | ⟨k, hk⟩
-          · rw [hk, ← two_mul, zz0e] at hp_eq
+          · rw [hk, ← two_mul, altWalk_even] at hp_eq
             have hk_pos : 0 < k := by omega
             have hdvdL : L ∣ k :=
               Function.IsPeriodicPt.minimalPeriod_dvd (show σ^[k] (minComp x) = minComp x by
@@ -3107,27 +3157,27 @@ theorem zz20 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
             have hLk := Nat.le_of_dvd hk_pos hdvdL
             omega
           · rw [hk, altWalk_odd] at hp_eq
-            exact (zz0o h₁ h₂ (minComp x) 0 k (by simpa using hp_eq.symm)).elim
+            exact (altWalk_even_ne_odd h₁ h₂ (minComp x) 0 k (by simpa using hp_eq.symm)).elim
         exact le_antisymm (Nat.le_of_dvd (by
-          have := Function.minimalPeriod_pos_of_mem_periodicPts (zz01 σ (minComp x))
+          have := Function.minimalPeriod_pos_of_mem_periodicPts (perm_mem_periodicPts σ (minComp x))
           omega) hdvd) hge
       rw [hper]; exact even_two_mul L
     refine ⟨⟨ρ, hρ_even⟩, Finset.mem_attach _ _, ?_⟩
     have hpar_eq : ∀ x, Even (distElt ρ x) ↔ isEvenPos x := by
       intro x
       have hmin_eq : minElt ρ x = minComp x :=
-        hminByIdx_eq ⟨x, zz00 ρ x⟩ ⟨x, hcomp_self x⟩ (hρ_orb x)
+        hminByIdx_eq ⟨x, mem_permOrbit_self ρ x⟩ ⟨x, hcomp_self x⟩ (hρ_orb x)
       have hx_walk : altWalk ι₁ ι₂ (minComp x) (distElt ρ x) = x := by
         rw [← hρ_walk, ← hmin_eq, hdist_spec]
       constructor
       · rintro ⟨k, hk⟩
-        rw [hk, ← two_mul, zz0e] at hx_walk
+        rw [hk, ← two_mul, altWalk_even] at hx_walk
         exact ⟨k, hx_walk⟩
       · rintro ⟨j, hj⟩
         by_contra hnot
         rcases Nat.not_even_iff_odd.1 hnot with ⟨k, hk⟩
         rw [hk, altWalk_odd] at hx_walk
-        exact zz0o h₁ h₂ (minComp x) j k (hj.trans hx_walk.symm)
+        exact altWalk_even_ne_odd h₁ h₂ (minComp x) j k (hj.trans hx_walk.symm)
     apply Prod.ext
     · refine Equiv.Perm.ext fun x => ?_
       simp only [mkInv1, Equiv.coe_fn_mk, ρ, hpar_eq x]
@@ -3191,8 +3241,8 @@ theorem zz20 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
           (hdist_parity_step ρ hρ (ρ (eE k).1)).2
             (fun h => (hdist_parity_step ρ hρ (eE k).1).1 h (Finset.mem_filter.1 (eE k).2).2)
         simp [π₂, π₁, π₁Fun, baseInv, mkInv2, hev]
-    rw [zz0h hskew (hmkInv_mem ρ hρ).1 hπ₁_real,
-      zz0h hskew (hmkInv_mem ρ hρ).2 hπ₂_real]
+    rw [pfTerm_eq_of_realizing hskew (hmkInv_mem ρ hρ).1 hπ₁_real,
+      pfTerm_eq_of_realizing hskew (hmkInv_mem ρ hρ).2 hπ₂_real]
     have hsign_mul : ((Equiv.Perm.sign π₁ : ℤ) : K) * ((Equiv.Perm.sign π₂ : ℤ) : K) =
         ((Equiv.Perm.sign ρ : ℤ) : K) := by
       simp only [π₂, map_mul, Units.val_mul, Int.cast_mul]
@@ -3216,7 +3266,7 @@ theorem zz20 {M : ℕ} {K : Type*} [CommRing K] [Algebra ℚ K]
       _ = ((Equiv.Perm.sign ρ : ℤ) : K) * ∏ x : α, A x (ρ x) := by rw [hsign_mul, hprod_mul]
 
 /-- Any `WMat a β` with `dot2 β a = 1` is alternating (`A x x = 0` and `A y x = -A x y`). -/
-lemma zz1a {s : ℕ} {a β : 𝔽₂ s} (hba : dot2 β a = 1) :
+lemma WMat_alternating {s : ℕ} {a β : 𝔽₂ s} (hba : dot2 β a = 1) :
     (∀ x, WMat a β x x = 0) ∧ (∀ x y, WMat a β y x = -WMat a β x y) := by
   have ha : a ≠ 0 := by intro h; subst h; simp [dot2_zero_right] at hba
   constructor
@@ -3226,10 +3276,10 @@ lemma zz1a {s : ℕ} {a β : 𝔽₂ s} (hba : dot2 β a = 1) :
   · intro x y
     by_cases h : y = x + a
     · subst h
-      have hback : x = x + a + a := by rw [add_assoc, zz0r, add_zero]
-      simp only [WMat, if_pos hback, ↓reduceIte, zz1m, hba, sign2_add, sign2_one,
+      have hback : x = x + a + a := by rw [add_assoc, vec_add_self, add_zero]
+      simp only [WMat, if_pos hback, ↓reduceIte, dot2_add_right, hba, sign2_add, sign2_one,
         mul_neg_one]
-    · have hback : x ≠ y + a := fun h' => h (by rw [h', add_assoc, zz0r, add_zero])
+    · have hback : x ≠ y + a := fun h' => h (by rw [h', add_assoc, vec_add_self, add_zero])
       simp [WMat, h, hback]
 
 /-- `pfaffian` of `J0Mat` (pulled back along any equivalence `e₀ : Fin M × Fin 2 ≃ 𝔽₂ s`) is `±1`. -/
@@ -3238,9 +3288,9 @@ lemma pfaffian_J0_eq_pm_one {s : ℕ} (hs : 2 ≤ s)
     let J0' := (J0Mat (by omega : 1 ≤ s)).submatrix e₀ e₀
     pfaffian J0' = 1 ∨ pfaffian J0' = -1 := by
   intro J0'
-  have halt := zz1a (zz1f (by omega : 1 ≤ s))
+  have halt := WMat_alternating (dot2_eLast_self (by omega : 1 ≤ s))
   have hskew' : ∀ x y, J0' y x = -J0' x y := fun x y => halt.2 (e₀ x) (e₀ y)
-  rw [zz0w hskew']
+  rw [pfaffian_eq_sum_fpfInvolutions hskew']
   -- Translation by eLast on Fin M × Fin 2
   let ι₀ : Equiv.Perm (Fin (2 ^ (s - 1)) × Fin 2) :=
     e₀.symm.permCongr (Equiv.addRight (eLast (by omega : 1 ≤ s)))
@@ -3253,13 +3303,13 @@ lemma pfaffian_J0_eq_pm_one {s : ℕ} (hs : 2 ≤ s)
   have hι₀_mem : ι₀ ∈ fpfInvolutions (Fin (2 ^ (s - 1)) × Fin 2) := by
     refine Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_, fun x hx => ?_⟩
     · refine Equiv.Perm.ext fun x => e₀.injective ?_
-      simp [hι₀_apply, add_assoc, zz0r]
+      simp [hι₀_apply, add_assoc, vec_add_self]
     · have := hι₀_apply x
       rw [hx] at this
       exact heLast_ne (by simpa using this.symm)
   rw [Finset.sum_eq_single ι₀]
-  · obtain ⟨π, hπ⟩ := zz07 hι₀_mem
-    rw [zz0h hskew' hι₀_mem hπ]
+  · obtain ⟨π, hπ⟩ := exists_perm_realizing_fpfInv hι₀_mem
+    rw [pfTerm_eq_of_realizing hskew' hι₀_mem hπ]
     have hprod_pm : ∀ k : Fin (2 ^ (s - 1)), J0' (π (k, 0)) (π (k, 1)) = 1 ∨
         J0' (π (k, 0)) (π (k, 1)) = -1 := fun k => by
       have hstep : ι₀ (π (k, 0)) = π (k, 1) := by
@@ -3267,7 +3317,7 @@ lemma pfaffian_J0_eq_pm_one {s : ℕ} (hs : 2 ≤ s)
       have heq : e₀ (π (k, 1)) = e₀ (π (k, 0)) + eLast (by omega : 1 ≤ s) := by
         rw [← hstep, hι₀_apply]
       simp only [J0', Matrix.submatrix_apply, J0Mat, WMat, if_pos heq]
-      exact zz0l _
+      exact sign2_eq_one_or_neg_one _
     have hall : (∏ k : Fin (2 ^ (s - 1)), J0' (π (k, 0)) (π (k, 1))) = 1 ∨
         (∏ k : Fin (2 ^ (s - 1)), J0' (π (k, 0)) (π (k, 1))) = -1 := by
       have hgen : ∀ S : Finset (Fin (2 ^ (s - 1))),
@@ -3283,8 +3333,8 @@ lemma pfaffian_J0_eq_pm_one {s : ℕ} (hs : 2 ≤ s)
     rcases Int.units_eq_one_or (Equiv.Perm.sign π) with h1 | h1 <;>
       rcases hall with h2 | h2 <;> simp [h1, h2]
   · intro ι hι hne
-    obtain ⟨π, hπ⟩ := zz07 hι
-    rw [zz0h hskew' hι hπ]
+    obtain ⟨π, hπ⟩ := exists_perm_realizing_fpfInv hι
+    rw [pfTerm_eq_of_realizing hskew' hι hπ]
     -- Since ι ≠ ι₀, some pair (π (k,0), π (k,1)) does not differ by eLast
     have hex : ∃ k : Fin (2 ^ (s - 1)), e₀ (π (k, 1)) ≠ e₀ (π (k, 0)) + eLast (by omega : 1 ≤ s) := by
       by_contra hall; push Not at hall
@@ -3296,7 +3346,7 @@ lemma pfaffian_J0_eq_pm_one {s : ℕ} (hs : 2 ≤ s)
       have h2 : ι (π (k, 1)) = π (k, 0) := by rw [← hπ]; simp [baseInv]
       rcases (show b = 0 ∨ b = 1 by fin_cases b <;> simp) with rfl | rfl
       · rw [h1, hι₀_apply, hall k]
-      · rw [h2, hι₀_apply, hall k, add_assoc, zz0r, add_zero]
+      · rw [h2, hι₀_apply, hall k, add_assoc, vec_add_self, add_zero]
     obtain ⟨k₀, hk₀⟩ := hex
     have hz : J0' (π (k₀, 0)) (π (k₀, 1)) = 0 := by
       simp [J0', Matrix.submatrix_apply, J0Mat, WMat, hk₀]
@@ -3305,7 +3355,7 @@ lemma pfaffian_J0_eq_pm_one {s : ℕ} (hs : 2 ≤ s)
 
 /-- **Lemma 2.1 (Realization certificate)**: if the `t_univ` coefficient of
 `pfaffian (J0 + ∑ t_i J_i)` (in `SqFreeRing (Fin M)`) is nonzero, then `d` has a realization! -/
-lemma zz0v {s : ℕ} (hs : 2 ≤ s)
+lemma exists_realization_of_pfaffian_coeff_ne_zero {s : ℕ} (hs : 2 ≤ s)
     (d : Fin (2 ^ (s - 1)) → 𝔽₂ s) (hd : ∀ i, d i ≠ 0)
     (e₀ : Fin (2 ^ (s - 1)) × Fin 2 ≃ 𝔽₂ s)
     (hne : (pfaffian (Matrix.submatrix ((J0Mat (by omega : 1 ≤ s)).map
@@ -3378,7 +3428,7 @@ lemma zz0v {s : ℕ} (hs : 2 ≤ s)
             by_cases hV0 : V = ∅
             · subst hV0
               rw [Finset.sdiff_empty, ih T hT, mul_zero]
-            · simp [term, SqFreeRing.zz1q, hV0]
+            · simp [term, SqFreeRing.algebraMap_coeff, hV0]
           | some i =>
             have hfilt : ((insert a U).filter fun j => (f j).isSome).card =
                 (U.filter fun j => (f j).isSome).card + 1 := by
@@ -3439,7 +3489,7 @@ lemma zz0v {s : ℕ} (hs : 2 ≤ s)
   have heq : e₀ (π (σEquiv.symm i, 1)) = e₀ (π (σEquiv.symm i, 0)) + d i := by
     by_contra hnot; exact hne_i (if_neg hnot)
   simp only [e, Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map_apply, Equiv.refl_apply]
-  rw [heq, ← add_assoc, zz0r, zero_add]
+  rw [heq, ← add_assoc, vec_add_self, zero_add]
 
 end Pfaffian
 
@@ -3448,7 +3498,7 @@ end Pfaffian
 /-- **Part A Main Theorem**: Assuming `Lcoeff` satisfies Proposition 2.7 (`Val2Ge S.card` on
 proper nonempty `S`) and Proposition 2.8 (`Val2Eq (M - 1)` on `univ`), there exists a
 realizing perfect matching `e : Fin (2^(s-1)) × Fin 2 ≃ 𝔽₂ s`. -/
-theorem zz10 {s : ℕ} (hs : 2 ≤ s)
+theorem exists_realization_of_Lcoeff_valuation {s : ℕ} (hs : 2 ≤ s)
     (d : Fin (2 ^ (s - 1)) → 𝔽₂ s) (hd : ∀ i, d i ≠ 0)
     (hprop : ∀ S : Finset (Fin (2 ^ (s - 1))), S.Nonempty → S ≠ Finset.univ →
       Val2Ge S.card (Lcoeff (by omega : 1 ≤ s) d hd S))
@@ -3485,9 +3535,9 @@ theorem zz10 {s : ℕ} (hs : 2 ≤ s)
       Matrix.one_mul, neg_neg]
   -- 2. A is alternating, so pfaffian (A.submatrix e₀ e₀) ^ 2 = A.det
   have hA_alt : (∀ x, A x x = 0) ∧ (∀ x y, A y x = -A x y) := by
-    have h0 := zz1a (zz1f hs1)
+    have h0 := WMat_alternating (dot2_eLast_self hs1)
     have hi : ∀ i, (∀ x, JMat d hd i x x = 0) ∧ (∀ x y, JMat d hd i y x = -JMat d hd i x y) :=
-      fun i => zz1a (dot2_eta_self d hd i)
+      fun i => WMat_alternating (dot2_eta_self d hd i)
     constructor
     · intro x
       simp only [A, Matrix.add_apply, Matrix.map_apply, Matrix.sum_apply, Matrix.smul_apply,
@@ -3501,7 +3551,7 @@ theorem zz10 {s : ℕ} (hs : 2 ≤ s)
       · refine Finset.sum_congr rfl fun i _ => by rw [(hi i).2 x y, map_neg, smul_neg]
   let A' := A.submatrix e₀ e₀
   have hpf_sq : pfaffian A' ^ 2 = A.det := by
-    rw [zz20 (A := A') (fun x => hA_alt.1 (e₀ x)) (fun x y => hA_alt.2 (e₀ x) (e₀ y))]
+    rw [pfaffian_sq_eq_det (A := A') (fun x => hA_alt.1 (e₀ x)) (fun x y => hA_alt.2 (e₀ x) (e₀ y))]
     exact Matrix.det_reindex_self e₀.symm A
   -- 3. Pfaffian of J0' is ±1, hence J0'.det = 1 and pfaffian A' / pfaffian J0' = F
   let J0' := (J0Mat hs1).submatrix e₀ e₀
@@ -3513,8 +3563,8 @@ theorem zz10 {s : ℕ} (hs : 2 ≤ s)
       (RingHom.map_det (algebraMap ℚ (SqFreeRing (Fin M))) (J0Mat hs1)).symm
     rw [hmap_det]
     have hdetJ0 : (J0Mat hs1).det = 1 := by
-      have h0 := zz1a (zz1f hs1)
-      have hsq := zz20 (A := J0') (fun x => h0.1 (e₀ x)) (fun x y => h0.2 (e₀ x) (e₀ y))
+      have h0 := WMat_alternating (dot2_eLast_self hs1)
+      have hsq := pfaffian_sq_eq_det (A := J0') (fun x => h0.1 (e₀ x)) (fun x y => h0.2 (e₀ x) (e₀ y))
       rw [hpfJ0_sq, show J0'.det = (J0Mat hs1).det from Matrix.det_reindex_self e₀.symm (J0Mat hs1)] at hsq
       exact hsq.symm
     rw [hdetJ0, map_one]
@@ -3530,7 +3580,7 @@ theorem zz10 {s : ℕ} (hs : 2 ≤ s)
         have hhom : SqFreeRing.coeffEmptyHom (algebraMap ℚ (SqFreeRing (Fin M))
             ((2 ^ M * M.factorial : ℕ) : ℚ)⁻¹) = ((2 ^ M * M.factorial : ℕ) : ℚ)⁻¹ := by
           simp only [SqFreeRing.coeffEmptyHom, RingHom.coe_mk, MonoidHom.coe_mk, OneHom.coe_mk,
-            SqFreeRing.zz1q, ↓reduceIte]
+            SqFreeRing.algebraMap_coeff, ↓reduceIte]
         rw [hhom]
         change ((2 ^ M * M.factorial : ℕ) : ℚ)⁻¹ * _ = ((2 ^ M * M.factorial : ℕ) : ℚ)⁻¹ * _
         congr 1
@@ -3539,7 +3589,7 @@ theorem zz10 {s : ℕ} (hs : 2 ≤ s)
         refine Finset.prod_congr rfl fun k _ => ?_
         simp only [A', A, J0', Matrix.submatrix_apply, Matrix.add_apply, Matrix.map_apply,
           Matrix.sum_apply, Matrix.smul_apply, SqFreeRing.coeffEmptyHom, RingHom.coe_mk,
-          MonoidHom.coe_mk, OneHom.coe_mk, SqFreeRing.add_coeff, SqFreeRing.zz1q,
+          MonoidHom.coe_mk, OneHom.coe_mk, SqFreeRing.add_coeff, SqFreeRing.algebraMap_coeff,
           ↓reduceIte, SqFreeRing.sum_coeff]
         have hsum0 : ∑ i : Fin M, (SqFreeRing.var i •
             algebraMap ℚ (SqFreeRing (Fin M)) (JMat d hd i (e₀ (π (k, 0))) (e₀ (π (k, 1))))).coeff ∅ = 0 := by
@@ -3556,21 +3606,21 @@ theorem zz10 {s : ℕ} (hs : 2 ≤ s)
     rw [smul_eq_mul, SqFreeRing.mul_coeff]
     simp [SqFreeRing.var]
   have hdet_eq : (1 + X).det = SqFreeRing.sfExp Λ ^ 2 := by
-    have hΛ_coeff := zz0z hs1 d hd
+    have hΛ_coeff := logDet_half_coeff_eq_Lcoeff hs1 d hd
     have hΛ_empty : Λ.coeff ∅ = 0 := hΛ_coeff.1
-    rw [zz1z X hX_empty, sq, ← SqFreeRing.sfExp_add hΛ_empty hΛ_empty]
+    rw [det_one_add_eq_sfExp_trace X hX_empty, sq, ← SqFreeRing.sfExp_add hΛ_empty hΛ_empty]
     congr 1
     simp only [Λ, ← two_smul ℚ, smul_smul]
     norm_num
   -- 6. Unique square root with constant term 1 in SqFreeRing (Fin M): F = sfExp Λ!
-  have hΛ_coeff := zz0z hs1 d hd
+  have hΛ_coeff := logDet_half_coeff_eq_Lcoeff hs1 d hd
   have hF_eq : F = SqFreeRing.sfExp Λ := by
     have hdiff : (F - SqFreeRing.sfExp Λ) * (F + SqFreeRing.sfExp Λ) = 0 := by
       calc (F - SqFreeRing.sfExp Λ) * (F + SqFreeRing.sfExp Λ)
           = F ^ 2 - SqFreeRing.sfExp Λ ^ 2 := by ring
         _ = 0 := by rw [hF_sq, hdet_eq, sub_self]
     have hunit : IsUnit (F + SqFreeRing.sfExp Λ) := by
-      refine SqFreeRing.zz1n ?_
+      refine SqFreeRing.isUnit_of_coeff_empty_ne_zero ?_
       rw [SqFreeRing.add_coeff, hF_empty, SqFreeRing.sfExp_coeff_empty hΛ_coeff.1]
       norm_num
     exact sub_eq_zero.1 (hunit.mul_left_eq_zero.1 hdiff)
@@ -3579,7 +3629,7 @@ theorem zz10 {s : ℕ} (hs : 2 ≤ s)
     rw [Fintype.card_fin]; exact Nat.one_le_two_pow
   have hval : Val2Eq (Fintype.card (Fin M) - 1) (F.coeff Finset.univ) := by
     rw [hF_eq]
-    refine SqFreeRing.zz29 hΛ_coeff.1 hM1 ?_ ?_
+    refine SqFreeRing.sfExp_coeff_univ_val2Eq hΛ_coeff.1 hM1 ?_ ?_
     · intro S hSne hSnu
       rw [hΛ_coeff.2 S hSne]
       exact hprop S hSne hSnu
@@ -3590,7 +3640,7 @@ theorem zz10 {s : ℕ} (hs : 2 ≤ s)
   have hF_ne : F.coeff Finset.univ ≠ 0 := val2Eq_ne_zero hval
   have hpf_ne : (pfaffian A').coeff Finset.univ ≠ 0 := by
     intro h0; apply hF_ne; simp [F, h0]
-  exact zz0v hs d hd e₀ hpf_ne
+  exact exists_realization_of_pfaffian_coeff_ne_zero hs d hd e₀ hpf_ne
 
 end OMA.BGS
 
@@ -3629,7 +3679,7 @@ lemma IsTree.subset_root {α : Type*} [DecidableEq α] :
       · exact (h₁.subset_root C hC).trans (hunion ▸ Finset.subset_union_left)
       · exact (h₂.subset_root C hC).trans (hunion ▸ Finset.subset_union_right)
 
-lemma IsTree.zz0a {α : Type*} [DecidableEq α] :
+lemma IsTree.nonempty_node {α : Type*} [DecidableEq α] :
     ∀ {k : ℕ} {A : Finset α} {N : Finset (Finset α)}, IsTree k A N → ∀ C ∈ N, C.Nonempty
   | 0, A, _, h, C, hC => by
     have hcard : A.card = 1 := h.1
@@ -3642,8 +3692,8 @@ lemma IsTree.zz0a {α : Type*} [DecidableEq α] :
     rcases Finset.mem_insert.1 hC with rfl | hC
     · exact Finset.card_pos.1 (by rw [hcard]; positivity)
     · rcases Finset.mem_union.1 hC with hC | hC
-      · exact h₁.zz0a C hC
-      · exact h₂.zz0a C hC
+      · exact h₁.nonempty_node C hC
+      · exact h₂.nonempty_node C hC
 
 lemma IsTree.card_eq_root {α : Type*} [DecidableEq α] {k : ℕ} {A : Finset α}
     {N : Finset (Finset α)} (h : IsTree k A N) {C : Finset α} (hC : C ∈ N)
@@ -3658,7 +3708,7 @@ lemma mem_treesOn {α : Type*} [DecidableEq α] {k : ℕ} {A : Finset α}
   intro C hC
   exact Finset.mem_powerset.2 (h.subset_root C hC)
 
-lemma IsTree.zz1g {α : Type*} [DecidableEq α] {k : ℕ} {A : Finset α}
+lemma IsTree.children_unique {α : Type*} [DecidableEq α] {k : ℕ} {A : Finset α}
     {A₁ A₂ B₁ B₂ : Finset α} {N₁ N₂ M₁ M₂ : Finset (Finset α)}
     (hdisjA : Disjoint A₁ A₂) (hunionA : A₁ ∪ A₂ = A)
     (hA₁ : IsTree k A₁ N₁) (hA₂ : IsTree k A₂ N₂)
@@ -3692,7 +3742,7 @@ lemma IsTree.zz1g {α : Type*} [DecidableEq α] {k : ℕ} {A : Finset α}
         have : 0 < 2 ^ k := by positivity
         omega
       · exact hC
-      · obtain ⟨x, hx⟩ := hK₂.zz0a C hC
+      · obtain ⟨x, hx⟩ := hK₂.nonempty_node C hC
         exact (Finset.disjoint_left.1 hd (hsub hx) (hK₂.subset_root C hC hx)).elim
     · intro hC
       exact ⟨Or.inr (Or.inl hC), hK₁.subset_root C hC⟩
@@ -3758,11 +3808,11 @@ lemma isGoodTree_succ_iff {α : Type*} [DecidableEq α] {s : ℕ} (b : α → �
       ⟨A₁, A₂, N₁, N₂, hdisj, hunion, h₁, h₂, rfl⟩
     have hC1ne : C₁ ≠ A := by
       rintro rfl
-      obtain ⟨x, hx⟩ := htree.zz0a C₂ hC₂
+      obtain ⟨x, hx⟩ := htree.nonempty_node C₂ hC₂
       exact Finset.disjoint_left.1 hd (htree.subset_root C₂ hC₂ hx) hx
     have hC2ne : C₂ ≠ A := by
       rintro rfl
-      obtain ⟨x, hx⟩ := htree.zz0a C₁ hC₁
+      obtain ⟨x, hx⟩ := htree.nonempty_node C₁ hC₁
       exact Finset.disjoint_right.1 hd (htree.subset_root C₁ hC₁ hx) hx
     have hC1' := (Finset.mem_insert.1 hC₁).resolve_left hC1ne
     have hC2' := (Finset.mem_insert.1 hC₂).resolve_left hC2ne
@@ -3771,7 +3821,7 @@ lemma isGoodTree_succ_iff {α : Type*} [DecidableEq α] {s : ℕ} (b : α → �
     · have hu1 : C₁ ∪ C₂ ∈ N₁ := by
         rcases Finset.mem_insert.1 hu with huA | hu12
         · exfalso
-          obtain ⟨x, hx⟩ := h₂.zz0a A₂ h₂.mem_self
+          obtain ⟨x, hx⟩ := h₂.nonempty_node A₂ h₂.mem_self
           have hxA : x ∈ A := hunion ▸ Finset.mem_union_right A₁ hx
           rw [← huA] at hxA
           rcases Finset.mem_union.1 hxA with hx1 | hx2
@@ -3780,7 +3830,7 @@ lemma isGoodTree_succ_iff {α : Type*} [DecidableEq α] {s : ℕ} (b : α → �
         · rcases Finset.mem_union.1 hu12 with h1 | h2
           · exact h1
           · exfalso
-            obtain ⟨x, hx⟩ := h₁.zz0a C₁ hC1_1
+            obtain ⟨x, hx⟩ := h₁.nonempty_node C₁ hC1_1
             exact Finset.disjoint_left.1 hdisj (h₁.subset_root C₁ hC1_1 hx)
               (h₂.subset_root _ h2 (Finset.mem_union_left _ hx))
       exact hg₁ C₁ hC1_1 C₂ hC2_1 hd hc hu1
@@ -3789,11 +3839,11 @@ lemma isGoodTree_succ_iff {α : Type*} [DecidableEq α] {s : ℕ} (b : α → �
         · exact huA
         · rcases Finset.mem_union.1 hu12 with h1 | h2
           · exfalso
-            obtain ⟨x, hx⟩ := h₂.zz0a C₂ hC2_2
+            obtain ⟨x, hx⟩ := h₂.nonempty_node C₂ hC2_2
             exact Finset.disjoint_left.1 hdisj
               (h₁.subset_root _ h1 (Finset.mem_union_right _ hx)) (h₂.subset_root C₂ hC2_2 hx)
           · exfalso
-            obtain ⟨x, hx⟩ := h₁.zz0a C₁ hC1_1
+            obtain ⟨x, hx⟩ := h₁.nonempty_node C₁ hC1_1
             exact Finset.disjoint_left.1 hdisj (h₁.subset_root C₁ hC1_1 hx)
               (h₂.subset_root _ h2 (Finset.mem_union_left _ hx))
       have hC1_eq : C₁ = A₁ := by
@@ -3816,11 +3866,11 @@ lemma isGoodTree_succ_iff {α : Type*} [DecidableEq α] {s : ℕ} (b : α → �
         · exact huA
         · rcases Finset.mem_union.1 hu12 with h1 | h2
           · exfalso
-            obtain ⟨x, hx⟩ := h₂.zz0a C₁ hC1_2
+            obtain ⟨x, hx⟩ := h₂.nonempty_node C₁ hC1_2
             exact Finset.disjoint_left.1 hdisj
               (h₁.subset_root _ h1 (Finset.mem_union_left _ hx)) (h₂.subset_root C₁ hC1_2 hx)
           · exfalso
-            obtain ⟨x, hx⟩ := h₁.zz0a C₂ hC2_1
+            obtain ⟨x, hx⟩ := h₁.nonempty_node C₂ hC2_1
             exact Finset.disjoint_left.1 hdisj (h₁.subset_root C₂ hC2_1 hx)
               (h₂.subset_root _ h2 (Finset.mem_union_right _ hx))
       have hC1_eq : C₁ = A₂ := by
@@ -3841,7 +3891,7 @@ lemma isGoodTree_succ_iff {α : Type*} [DecidableEq α] {s : ℕ} (b : α → �
     · have hu2 : C₁ ∪ C₂ ∈ N₂ := by
         rcases Finset.mem_insert.1 hu with huA | hu12
         · exfalso
-          obtain ⟨x, hx⟩ := h₁.zz0a A₁ h₁.mem_self
+          obtain ⟨x, hx⟩ := h₁.nonempty_node A₁ h₁.mem_self
           have hxA : x ∈ A := hunion ▸ Finset.mem_union_left A₂ hx
           rw [← huA] at hxA
           rcases Finset.mem_union.1 hxA with hx1 | hx2
@@ -3849,7 +3899,7 @@ lemma isGoodTree_succ_iff {α : Type*} [DecidableEq α] {s : ℕ} (b : α → �
           · exact Finset.disjoint_left.1 hdisj hx (h₂.subset_root C₂ hC2_2 hx2)
         · rcases Finset.mem_union.1 hu12 with h1 | h2
           · exfalso
-            obtain ⟨x, hx⟩ := h₂.zz0a C₁ hC1_2
+            obtain ⟨x, hx⟩ := h₂.nonempty_node C₁ hC1_2
             exact Finset.disjoint_left.1 hdisj
               (h₁.subset_root _ h1 (Finset.mem_union_left _ hx)) (h₂.subset_root C₁ hC1_2 hx)
           · exact h2
@@ -3857,10 +3907,10 @@ lemma isGoodTree_succ_iff {α : Type*} [DecidableEq α] {s : ℕ} (b : α → �
 
 /- ### 8. Splitting orderings (`List α`), `treeOfList`, Lemma 4.2, and Lemma 4.3 -/
 
-lemma zz1t {α : Type*} [DecidableEq α] (x : α) :
+lemma orderings_singleton {α : Type*} [DecidableEq α] (x : α) :
     orderings ({x} : Finset α) = {[x]} := by
   ext w
-  rw [zz02, Finset.mem_singleton]
+  rw [mem_orderings, Finset.mem_singleton]
   constructor
   · rintro ⟨hnd, hfin⟩
     have hlen : w.length = 1 := by
@@ -3873,7 +3923,7 @@ lemma zz1t {α : Type*} [DecidableEq α] (x : α) :
   · rintro rfl
     exact ⟨List.nodup_singleton x, by simp⟩
 
-lemma zz1s {α β : Type*} [DecidableEq α] [AddCommMonoid β]
+lemma sum_orderings_split {α β : Type*} [DecidableEq α] [AddCommMonoid β]
     {A : Finset α} {a b : ℕ} (hcard : A.card = a + b) (f : List α → β) :
     ∑ w ∈ orderings A, f w =
       ∑ A₁ ∈ A.powersetCard a, ∑ w₁ ∈ orderings A₁, ∑ w₂ ∈ orderings (A \ A₁),
@@ -3887,8 +3937,8 @@ lemma zz1s {α β : Type*} [DecidableEq α] [AddCommMonoid β]
   rw [← hrhs]
   refine Finset.sum_bij (fun w _ => ⟨(w.take a).toFinset, (w.take a, w.drop a)⟩) ?_ ?_ ?_ ?_
   · intro w hw
-    rcases zz02.1 hw with ⟨hnd, hfin⟩
-    have hlen : w.length = a + b := (zz04 hw).trans hcard
+    rcases mem_orderings.1 hw with ⟨hnd, hfin⟩
+    have hlen : w.length = a + b := (length_of_mem_orderings hw).trans hcard
     have hnd_app : (w.take a ++ w.drop a).Nodup := by rwa [List.take_append_drop]
     obtain ⟨hnd1, hnd2, hdisj_list⟩ := List.nodup_append.1 hnd_app
     have hdisj : Disjoint (w.take a).toFinset (w.drop a).toFinset :=
@@ -3903,7 +3953,7 @@ lemma zz1s {α β : Type*} [DecidableEq α] [AddCommMonoid β]
     have hdrop_eq : (w.drop a).toFinset = A \ (w.take a).toFinset := by
       rw [← hunion, Finset.union_sdiff_cancel_left hdisj]
     simp only [S_rhs, Finset.mem_sigma, Finset.mem_product, Finset.mem_powersetCard]
-    exact ⟨⟨hsub1, hcard1⟩, zz02.2 ⟨hnd1, rfl⟩, zz02.2 ⟨hnd2, hdrop_eq⟩⟩
+    exact ⟨⟨hsub1, hcard1⟩, mem_orderings.2 ⟨hnd1, rfl⟩, mem_orderings.2 ⟨hnd2, hdrop_eq⟩⟩
   · intro w₁ _ w₂ _ h
     have hp : (w₁.take a, w₁.drop a) = (w₂.take a, w₂.drop a) :=
       congrArg (fun p : Σ _A₁ : Finset α, List α × List α => p.2) h
@@ -3913,9 +3963,9 @@ lemma zz1s {α β : Type*} [DecidableEq α] [AddCommMonoid β]
     rcases p with ⟨A₁, ⟨u, v⟩⟩
     simp only [S_rhs, Finset.mem_sigma, Finset.mem_product, Finset.mem_powersetCard] at hp
     obtain ⟨⟨hA₁sub, hA₁card⟩, hu, hv⟩ := hp
-    rcases zz02.1 hu with ⟨hund, hufin⟩
-    rcases zz02.1 hv with ⟨hvnd, hvfin⟩
-    have hulen : u.length = a := (zz04 hu).trans hA₁card
+    rcases mem_orderings.1 hu with ⟨hund, hufin⟩
+    rcases mem_orderings.1 hv with ⟨hvnd, hvfin⟩
+    have hulen : u.length = a := (length_of_mem_orderings hu).trans hA₁card
     have hnd_uv : (u ++ v).Nodup := by
       refine List.nodup_append.2 ⟨hund, hvnd, fun x hx y hy hxy => ?_⟩
       subst hxy
@@ -3924,32 +3974,63 @@ lemma zz1s {α β : Type*} [DecidableEq α] [AddCommMonoid β]
       exact (Finset.mem_sdiff.1 hx2).2 hx1
     have hfin_uv : (u ++ v).toFinset = A := by
       rw [List.toFinset_append, hufin, hvfin, Finset.union_sdiff_of_subset hA₁sub]
-    refine ⟨u ++ v, zz02.2 ⟨hnd_uv, hfin_uv⟩, ?_⟩
+    refine ⟨u ++ v, mem_orderings.2 ⟨hnd_uv, hfin_uv⟩, ?_⟩
     simp [List.take_left' hulen, List.drop_left' hulen, hufin]
   · intro w _
     rw [List.take_append_drop]
+
+lemma card_orderings {α : Type*} [DecidableEq α] :
+    ∀ (n : ℕ) (S : Finset α), S.card = n → (orderings S).card = n.factorial
+  | 0, S, hS => by
+    rw [Finset.card_eq_zero.1 hS]
+    have hemp : orderings (∅ : Finset α) = {[]} := by
+      ext w
+      rw [mem_orderings, Finset.mem_singleton]
+      constructor
+      · rintro ⟨_, hfin⟩
+        cases w with
+        | nil => rfl
+        | cons x xs =>
+          have : x ∈ (∅ : Finset α) := hfin ▸ List.mem_toFinset.2 (List.mem_cons_self ..)
+          exact (Finset.notMem_empty x this).elim
+      · rintro rfl; simp
+    rw [hemp, Finset.card_singleton]; rfl
+  | n + 1, S, hS => by
+    have hsplit := sum_orderings_split (a := 1) (b := n) (by omega : S.card = 1 + n)
+      (fun _ => (1 : ℕ))
+    simp only [Finset.sum_const, smul_eq_mul, mul_one] at hsplit
+    rw [hsplit]
+    have hterm : ∀ A₁ ∈ S.powersetCard 1,
+        (orderings A₁).card * (orderings (S \ A₁)).card = n.factorial := by
+      intro A₁ hA₁
+      obtain ⟨hsub, hcard1⟩ := Finset.mem_powersetCard.1 hA₁
+      obtain ⟨x, rfl⟩ := Finset.card_eq_one.1 hcard1
+      rw [orderings_singleton, Finset.card_singleton, one_mul]
+      exact card_orderings n (S \ {x}) (by rw [Finset.card_sdiff_of_subset hsub, hS, Finset.card_singleton]; omega)
+    rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_powersetCard, hS,
+      Nat.choose_one_right, smul_eq_mul, Nat.factorial_succ]
 
 def treeOfList {α : Type*} [DecidableEq α] : ℕ → List α → Finset (Finset α)
   | 0, w => {w.toFinset}
   | k + 1, w => insert w.toFinset
       (treeOfList k (w.take (2 ^ k)) ∪ treeOfList k (w.drop (2 ^ k)))
 
-lemma zz1i {α : Type*} [DecidableEq α] {k : ℕ} {w₁ w₂ : List α}
+lemma treeOfList_append {α : Type*} [DecidableEq α] {k : ℕ} {w₁ w₂ : List α}
     (hlen : w₁.length = 2 ^ k) :
     treeOfList (k + 1) (w₁ ++ w₂) =
       insert (w₁.toFinset ∪ w₂.toFinset) (treeOfList k w₁ ∪ treeOfList k w₂) := by
   simp [treeOfList, List.take_left' hlen, List.drop_left' hlen, List.toFinset_append]
 
-lemma zz08 {α : Type*} [DecidableEq α] :
+lemma treeOfList_isTree {α : Type*} [DecidableEq α] :
     ∀ (k : ℕ) {A : Finset α} {w : List α},
       w ∈ orderings A → A.card = 2 ^ k → IsTree k A (treeOfList k w)
   | 0, A, w, hw, hA => by
-    rcases zz02.1 hw with ⟨_, hfin⟩
+    rcases mem_orderings.1 hw with ⟨_, hfin⟩
     exact ⟨hA, by simp [treeOfList, hfin]⟩
   | k + 1, A, w, hw, hA => by
-    rcases zz02.1 hw with ⟨hnd, hfin⟩
+    rcases mem_orderings.1 hw with ⟨hnd, hfin⟩
     have hlen : w.length = 2 ^ k + 2 ^ k := by
-      rw [zz04 hw, hA]; ring
+      rw [length_of_mem_orderings hw, hA]; ring
     have hnd_app : (w.take (2 ^ k) ++ w.drop (2 ^ k)).Nodup := by rwa [List.take_append_drop]
     obtain ⟨hnd1, hnd2, hdisj_list⟩ := List.nodup_append.1 hnd_app
     have hdisj : Disjoint (w.take (2 ^ k)).toFinset (w.drop (2 ^ k)).toFinset :=
@@ -3964,11 +4045,11 @@ lemma zz08 {α : Type*} [DecidableEq α] :
     refine ⟨(w.take (2 ^ k)).toFinset, (w.drop (2 ^ k)).toFinset,
       treeOfList k (w.take (2 ^ k)), treeOfList k (w.drop (2 ^ k)),
       hdisj, hunion,
-      zz08 k (zz02.2 ⟨hnd1, rfl⟩) hcard1,
-      zz08 k (zz02.2 ⟨hnd2, rfl⟩) hcard2, ?_⟩
+      treeOfList_isTree k (mem_orderings.2 ⟨hnd1, rfl⟩) hcard1,
+      treeOfList_isTree k (mem_orderings.2 ⟨hnd2, rfl⟩) hcard2, ?_⟩
     simp [treeOfList, hfin]
 
-lemma zz2j {α β : Type*} [DecidableEq α] [AddCommMonoid β]
+lemma sum_inducing_tree_succ {α β : Type*} [DecidableEq α] [AddCommMonoid β]
     {k : ℕ} {A A₁ A₂ : Finset α} {N₁ N₂ : Finset (Finset α)}
     (hdisj : Disjoint A₁ A₂) (hunion : A₁ ∪ A₂ = A)
     (h₁ : IsTree k A₁ N₁) (h₂ : IsTree k A₂ N₂) (f : List α → β) :
@@ -3979,14 +4060,14 @@ lemma zz2j {α β : Type*} [DecidableEq α] [AddCommMonoid β]
         if treeOfList k w₁ = N₂ ∧ treeOfList k w₂ = N₁ then f (w₁ ++ w₂) else 0) := by
   have hAcard : A.card = 2 ^ k + 2 ^ k := by
     rw [← hunion, Finset.card_union_of_disjoint hdisj, h₁.card, h₂.card]
-  rw [zz1s hAcard]
+  rw [sum_orderings_split hAcard]
   have hA₁mem : A₁ ∈ A.powersetCard (2 ^ k) :=
     Finset.mem_powersetCard.2 ⟨hunion ▸ Finset.subset_union_left, h₁.card⟩
   have hA₂mem : A₂ ∈ A.powersetCard (2 ^ k) :=
     Finset.mem_powersetCard.2 ⟨hunion ▸ Finset.subset_union_right, h₂.card⟩
   have hA₁neA₂ : A₁ ≠ A₂ := by
     intro heq
-    obtain ⟨x, hx⟩ := h₁.zz0a A₁ h₁.mem_self
+    obtain ⟨x, hx⟩ := h₁.nonempty_node A₁ h₁.mem_self
     exact Finset.disjoint_left.1 hdisj hx (heq ▸ hx)
   have hzero_other : ∀ X ∈ A.powersetCard (2 ^ k), X ≠ A₁ → X ≠ A₂ →
       (∑ w₁ ∈ orderings X, ∑ w₂ ∈ orderings (A \ X),
@@ -3997,14 +4078,14 @@ lemma zz2j {α β : Type*} [DecidableEq α] [AddCommMonoid β]
       rw [Finset.card_sdiff_of_subset hXsub, hAcard, hXcard]; omega
     apply Finset.sum_eq_zero; intro w₁ hw₁
     apply Finset.sum_eq_zero; intro w₂ hw₂
-    have hlen1 : w₁.length = 2 ^ k := (zz04 hw₁).trans hXcard
-    have hfin1 : w₁.toFinset = X := (zz02.1 hw₁).2
-    have hfin2 : w₂.toFinset = A \ X := (zz02.1 hw₂).2
-    rw [zz1i hlen1, hfin1, hfin2, Finset.union_sdiff_of_subset hXsub, if_neg]
+    have hlen1 : w₁.length = 2 ^ k := (length_of_mem_orderings hw₁).trans hXcard
+    have hfin1 : w₁.toFinset = X := (mem_orderings.1 hw₁).2
+    have hfin2 : w₂.toFinset = A \ X := (mem_orderings.1 hw₂).2
+    rw [treeOfList_append hlen1, hfin1, hfin2, Finset.union_sdiff_of_subset hXsub, if_neg]
     intro heq
-    have huniq := IsTree.zz1g
+    have huniq := IsTree.children_unique
       Finset.disjoint_sdiff (Finset.union_sdiff_of_subset hXsub)
-      (zz08 k hw₁ hXcard) (zz08 k hw₂ hXc2)
+      (treeOfList_isTree k hw₁ hXcard) (treeOfList_isTree k hw₂ hXc2)
       hdisj hunion h₁ h₂ heq
     rcases huniq with ⟨h1, -, -, -⟩ | ⟨h1, -, -, -⟩
     · exact hX1 h1
@@ -4017,16 +4098,16 @@ lemma zz2j {α β : Type*} [DecidableEq α] [AddCommMonoid β]
   congr 1
   · apply Finset.sum_congr rfl; intro w₁ hw₁
     apply Finset.sum_congr rfl; intro w₂ hw₂
-    have hlen1 : w₁.length = 2 ^ k := (zz04 hw₁).trans h₁.card
-    have hfin1 : w₁.toFinset = A₁ := (zz02.1 hw₁).2
-    have hfin2 : w₂.toFinset = A₂ := (zz02.1 hw₂).2
-    rw [zz1i hlen1, hfin1, hfin2, hunion]
+    have hlen1 : w₁.length = 2 ^ k := (length_of_mem_orderings hw₁).trans h₁.card
+    have hfin1 : w₁.toFinset = A₁ := (mem_orderings.1 hw₁).2
+    have hfin2 : w₂.toFinset = A₂ := (mem_orderings.1 hw₂).2
+    rw [treeOfList_append hlen1, hfin1, hfin2, hunion]
     have hiff : insert A (treeOfList k w₁ ∪ treeOfList k w₂) = insert A (N₁ ∪ N₂) ↔
         treeOfList k w₁ = N₁ ∧ treeOfList k w₂ = N₂ := by
       constructor
       · intro heq
-        have huniq := IsTree.zz1g hdisj hunion
-          (zz08 k hw₁ h₁.card) (zz08 k hw₂ h₂.card)
+        have huniq := IsTree.children_unique hdisj hunion
+          (treeOfList_isTree k hw₁ h₁.card) (treeOfList_isTree k hw₂ h₂.card)
           hdisj hunion h₁ h₂ heq
         rcases huniq with ⟨-, -, hN1, hN2⟩ | ⟨h12, -, -, -⟩
         · exact ⟨hN1, hN2⟩
@@ -4035,22 +4116,82 @@ lemma zz2j {α β : Type*} [DecidableEq α] [AddCommMonoid β]
     simp only [hiff]
   · apply Finset.sum_congr rfl; intro w₁ hw₁
     apply Finset.sum_congr rfl; intro w₂ hw₂
-    have hlen1 : w₁.length = 2 ^ k := (zz04 hw₁).trans h₂.card
-    have hfin1 : w₁.toFinset = A₂ := (zz02.1 hw₁).2
-    have hfin2 : w₂.toFinset = A₁ := (zz02.1 hw₂).2
-    rw [zz1i hlen1, hfin1, hfin2, Finset.union_comm, hunion]
+    have hlen1 : w₁.length = 2 ^ k := (length_of_mem_orderings hw₁).trans h₂.card
+    have hfin1 : w₁.toFinset = A₂ := (mem_orderings.1 hw₁).2
+    have hfin2 : w₂.toFinset = A₁ := (mem_orderings.1 hw₂).2
+    rw [treeOfList_append hlen1, hfin1, hfin2, Finset.union_comm, hunion]
     have hiff : insert A (treeOfList k w₁ ∪ treeOfList k w₂) = insert A (N₁ ∪ N₂) ↔
         treeOfList k w₁ = N₂ ∧ treeOfList k w₂ = N₁ := by
       constructor
       · intro heq
-        have huniq := IsTree.zz1g hdisj.symm (by rw [Finset.union_comm, hunion])
-          (zz08 k hw₁ h₂.card) (zz08 k hw₂ h₁.card)
+        have huniq := IsTree.children_unique hdisj.symm (by rw [Finset.union_comm, hunion])
+          (treeOfList_isTree k hw₁ h₂.card) (treeOfList_isTree k hw₂ h₁.card)
           hdisj hunion h₁ h₂ heq
         rcases huniq with ⟨h21, -, -, -⟩ | ⟨-, -, hN1, hN2⟩
         · exact (hA₁neA₂ h21.symm).elim
         · exact ⟨hN1, hN2⟩
       · rintro ⟨h1, h2⟩; rw [h1, h2, Finset.union_comm]
     simp only [hiff]
+
+/-- Lemma 4.2(a): Every tree on `A` (`|A| = 2^k`) is induced by exactly `2^(2^k - 1)` orderings. -/
+theorem lemma_4_2_fibers {α : Type*} [DecidableEq α] :
+    ∀ (k : ℕ) {A : Finset α} {N : Finset (Finset α)}, IsTree k A N →
+      ((orderings A).filter (fun w => treeOfList k w = N)).card = 2 ^ (2 ^ k - 1)
+  | 0, A, N, h => by
+    obtain ⟨hAcard, rfl⟩ := h
+    obtain ⟨x, rfl⟩ := Finset.card_eq_one.1 hAcard
+    rw [orderings_singleton]
+    have hfilt : ({[x]} : Finset (List α)).filter (fun w => treeOfList 0 w = {{x}}) = {[x]} := by
+      ext w
+      simp only [Finset.mem_filter, Finset.mem_singleton, and_iff_left_iff_imp]
+      rintro rfl
+      simp [treeOfList]
+    rw [hfilt, Finset.card_singleton]
+    norm_num
+  | k + 1, A, N, h => by
+    obtain ⟨A₁, A₂, N₁, N₂, hdisj, hunion, h₁, h₂, rfl⟩ := h
+    have hcard_eq : ((orderings A).filter (fun w => treeOfList (k + 1) w = insert A (N₁ ∪ N₂))).card =
+        ∑ w ∈ orderings A,
+          if treeOfList (k + 1) w = insert A (N₁ ∪ N₂) then (1 : ℕ) else 0 := by
+      rw [Finset.card_filter]
+    rw [hcard_eq, sum_inducing_tree_succ hdisj hunion h₁ h₂ (fun _ => (1 : ℕ))]
+    have hprod : ∀ {X₁ X₂ : Finset α} {M₁ M₂ : Finset (Finset α)},
+        IsTree k X₁ M₁ → IsTree k X₂ M₂ →
+        (∑ w₁ ∈ orderings X₁, ∑ w₂ ∈ orderings X₂,
+          if treeOfList k w₁ = M₁ ∧ treeOfList k w₂ = M₂ then (1 : ℕ) else 0) =
+          2 ^ (2 ^ k - 1) * 2 ^ (2 ^ k - 1) := by
+      intro X₁ X₂ M₁ M₂ hX₁ hX₂
+      have hite : ∀ (w₁ w₂ : List α),
+          (if treeOfList k w₁ = M₁ ∧ treeOfList k w₂ = M₂ then (1 : ℕ) else 0) =
+            (if treeOfList k w₁ = M₁ then 1 else 0) * (if treeOfList k w₂ = M₂ then 1 else 0) := by
+        intro w₁ w₂; split_ifs <;> simp_all
+      simp_rw [hite, ← Finset.mul_sum, ← Finset.sum_mul, ← Finset.card_filter]
+      rw [lemma_4_2_fibers k hX₁, lemma_4_2_fibers k hX₂]
+    rw [hprod h₁ h₂, hprod h₂ h₁]
+    have hpos : 1 ≤ 2 ^ k := Nat.one_le_two_pow
+    have hexp : 2 ^ (k + 1) - 1 = (2 ^ k - 1) + (2 ^ k - 1) + 1 := by
+      have : 2 ^ (k + 1) = 2 ^ k + 2 ^ k := by ring
+      omega
+    rw [hexp, pow_succ, pow_add]
+    ring
+
+/-- Lemma 4.2(b): `(treesOn k A).card * 2^(2^k - 1) = (2^k)!`. -/
+theorem lemma_4_2_card {α : Type*} [DecidableEq α] (k : ℕ) {A : Finset α}
+    (hA : A.card = 2 ^ k) :
+    (treesOn k A).card * 2 ^ (2 ^ k - 1) = (2 ^ k).factorial := by
+  have hmaps : ∀ w ∈ orderings A, treeOfList k w ∈ treesOn k A :=
+    fun w hw => mem_treesOn.2 (treeOfList_isTree k hw hA)
+  have hpart := Finset.card_eq_sum_card_fiberwise hmaps
+  rw [card_orderings (2 ^ k) A hA] at hpart
+  have hconst : ∑ N ∈ treesOn k A,
+      ((orderings A).filter (fun w => treeOfList k w = N)).card =
+      (treesOn k A).card * 2 ^ (2 ^ k - 1) := by
+    calc
+      ∑ N ∈ treesOn k A, ((orderings A).filter (fun w => treeOfList k w = N)).card
+        = ∑ _N ∈ treesOn k A, 2 ^ (2 ^ k - 1) :=
+            Finset.sum_congr rfl (fun N hN => lemma_4_2_fibers k (mem_treesOn.1 hN))
+      _ = (treesOn k A).card * 2 ^ (2 ^ k - 1) := by simp
+  rw [← hconst, ← hpart]
 
 /-- Sum of `BWord` over all orderings of `A` inducing the tree `N`. -/
 noncomputable def treeSum {s : ℕ} {ι : Type*} [DecidableEq ι] (hs : 1 ≤ s)
@@ -4075,12 +4216,12 @@ theorem lemma_4_3 {s : ℕ} {ι : Type*} [DecidableEq ι] (hs : 1 ≤ s)
     obtain ⟨x, rfl⟩ := Finset.card_eq_one.1 hAcard
     refine ⟨fun _ => ?_, fun hng => (hng (isGoodTree_zero _ (Finset.card_singleton x))).elim⟩
     refine ⟨BMat hs d hd x, ?_, ?_, ?_⟩
-    · rw [zz24]; exact BMat_isSignedTrans hs d hd x
+    · rw [bSum_singleton]; exact BMat_isSignedTrans hs d hd x
     · intro w hw _
-      rw [zz1t, Finset.mem_singleton] at hw
+      rw [orderings_singleton, Finset.mem_singleton] at hw
       rw [hw, BWord_singleton]
     · unfold treeSum
-      rw [zz1t, Finset.sum_singleton]
+      rw [orderings_singleton, Finset.sum_singleton]
       have htr : treeOfList 0 [x] = {{x}} := by simp [treeOfList]
       simp [htr, BWord_singleton]
   | k + 1, A, N, h => by
@@ -4091,7 +4232,7 @@ theorem lemma_4_3 {s : ℕ} {ι : Type*} [DecidableEq ι] (hs : 1 ≤ s)
         treeSum hs d hd k A₁ N₁ * treeSum hs d hd k A₂ N₂ +
         treeSum hs d hd k A₂ N₂ * treeSum hs d hd k A₁ N₁ := by
       unfold treeSum
-      rw [zz2j hdisj hunion h₁ h₂ (BWord hs d hd)]
+      rw [sum_inducing_tree_succ hdisj hunion h₁ h₂ (BWord hs d hd)]
       have hterm : ∀ {X₁ X₂ : Finset ι} {M₁ M₂ : Finset (Finset ι)},
           (∑ w₁ ∈ orderings X₁, ∑ w₂ ∈ orderings X₂,
             if treeOfList k w₁ = M₁ ∧ treeOfList k w₂ = M₂ then
@@ -4127,10 +4268,10 @@ theorem lemma_4_3 {s : ℕ} {ι : Type*} [DecidableEq ι] (hs : 1 ≤ s)
       · rw [← hunion, bSum_union _ hdisj]
         exact hB₁st.mul hB₂st
       · intro w hw htr
-        rcases zz02.1 hw with ⟨hnd, hfin⟩
+        rcases mem_orderings.1 hw with ⟨hnd, hfin⟩
         have hAcard : A.card = 2 ^ k + 2 ^ k := by
           rw [← hunion, Finset.card_union_of_disjoint hdisj, h₁.card, h₂.card]
-        have hlen : w.length = 2 ^ k + 2 ^ k := (zz04 hw).trans hAcard
+        have hlen : w.length = 2 ^ k + 2 ^ k := (length_of_mem_orderings hw).trans hAcard
         have hnd_app : (w.take (2 ^ k) ++ w.drop (2 ^ k)).Nodup := by rwa [List.take_append_drop]
         obtain ⟨hnd1, hnd2, hdisj_l⟩ := List.nodup_append.1 hnd_app
         have hdisj_w : Disjoint (w.take (2 ^ k)).toFinset (w.drop (2 ^ k)).toFinset :=
@@ -4143,13 +4284,13 @@ theorem lemma_4_3 {s : ℕ} {ι : Type*} [DecidableEq ι] (hs : 1 ≤ s)
         have hcard2 : (w.drop (2 ^ k)).toFinset.card = 2 ^ k := by
           rw [List.toFinset_card_of_nodup hnd2, List.length_drop, hlen]; omega
         have hw1 : w.take (2 ^ k) ∈ orderings (w.take (2 ^ k)).toFinset :=
-          zz02.2 ⟨hnd1, rfl⟩
+          mem_orderings.2 ⟨hnd1, rfl⟩
         have hw2 : w.drop (2 ^ k) ∈ orderings (w.drop (2 ^ k)).toFinset :=
-          zz02.2 ⟨hnd2, rfl⟩
+          mem_orderings.2 ⟨hnd2, rfl⟩
         have htr' : insert A (treeOfList k (w.take (2 ^ k)) ∪ treeOfList k (w.drop (2 ^ k))) =
             insert A (N₁ ∪ N₂) := by simpa [treeOfList, hfin] using htr
-        have huniq := IsTree.zz1g hdisj_w hunion_w
-          (zz08 k hw1 hcard1) (zz08 k hw2 hcard2)
+        have huniq := IsTree.children_unique hdisj_w hunion_w
+          (treeOfList_isTree k hw1 hcard1) (treeOfList_isTree k hw2 hcard2)
           hdisj hunion h₁ h₂ htr'
         have hbw : BWord hs d hd w =
             BWord hs d hd (w.take (2 ^ k)) * BWord hs d hd (w.drop (2 ^ k)) := by
@@ -4168,7 +4309,7 @@ theorem lemma_4_3 {s : ℕ} {ι : Type*} [DecidableEq ι] (hs : 1 ≤ s)
         · have hsymp1 : symp (bSum (bClass hs d hd) A₁) (bSum (bClass hs d hd) A₂) = 1 := by
             have hne : symp (bSum (bClass hs d hd) A₁) (bSum (bClass hs d hd) A₂) ≠ 0 :=
               fun h0 => hng (hgood_iff.2 ⟨hg₁, hg₂, h0⟩)
-            exact (zz0g _).resolve_left hne
+            exact (zmod2_eq_zero_or_one _).resolve_left hne
           obtain ⟨B₁, hB₁st, -, hB₁sum⟩ := ih₁.1 hg₁
           obtain ⟨B₂, hB₂st, -, hB₂sum⟩ := ih₂.1 hg₂
           have hanti : B₂ * B₁ = -(B₁ * B₂) := by
@@ -4180,7 +4321,7 @@ theorem lemma_4_3 {s : ℕ} {ι : Type*} [DecidableEq ι] (hs : 1 ≤ s)
 
 /-- Summing `BWord` over all orderings of `A` (`|A| = 2^k`) equals `2^(2^k - 1)` times the sum
 over good trees on `A`. -/
-lemma zz1j {s : ℕ} {ι : Type*} [DecidableEq ι] (hs : 1 ≤ s)
+lemma sum_BWord_pow_two {s : ℕ} {ι : Type*} [DecidableEq ι] (hs : 1 ≤ s)
     (d : ι → 𝔽₂ s) (hd : ∀ i, d i ≠ 0)
     (k : ℕ) {A : Finset ι} (hA : A.card = 2 ^ k) :
     ∃ B_of : Finset (Finset ι) → Matrix (𝔽₂ s) (𝔽₂ s) ℚ,
@@ -4213,7 +4354,7 @@ lemma zz1j {s : ℕ} {ι : Type*} [DecidableEq ι] (hs : 1 ≤ s)
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro w hw
-    rw [Finset.sum_ite_eq, if_pos (mem_treesOn.2 (zz08 k hw hA))]
+    rw [Finset.sum_ite_eq, if_pos (mem_treesOn.2 (treeOfList_isTree k hw hA))]
   rw [hpart]
   have hfilt : ∑ N ∈ treesOn k A, treeSum hs d hd k A N =
       ∑ N ∈ goodTreesOn (bClass hs d hd) k A, treeSum hs d hd k A N := by
@@ -4233,28 +4374,28 @@ def popcount : ℕ → ℕ
   | 0 => 0
   | n + 1 => (n + 1) % 2 + popcount ((n + 1) / 2)
 
-lemma zz16 : popcount 0 = 0 := by rw [popcount]
+lemma popcount_zero : popcount 0 = 0 := by rw [popcount]
 
-lemma zz12 (n : ℕ) (hn : 0 < n) : popcount n = n % 2 + popcount (n / 2) := by
+lemma popcount_pos_eq (n : ℕ) (hn : 0 < n) : popcount n = n % 2 + popcount (n / 2) := by
   cases n with
   | zero => omega
   | succ m => rw [popcount]
 
 lemma popcount_one : popcount 1 = 1 := by
-  rw [zz12 1 (by omega)]
-  norm_num [zz16]
+  rw [popcount_pos_eq 1 (by omega)]
+  norm_num [popcount_zero]
 
-lemma zz18 (n : ℕ) : popcount (2 * n) = popcount n := by
+lemma popcount_two_mul (n : ℕ) : popcount (2 * n) = popcount n := by
   cases n with
-  | zero => simp [zz16]
+  | zero => simp [popcount_zero]
   | succ m =>
-    rw [zz12 (2 * (m + 1)) (by omega)]
+    rw [popcount_pos_eq (2 * (m + 1)) (by omega)]
     have h1 : 2 * (m + 1) % 2 = 0 := by omega
     have h2 : 2 * (m + 1) / 2 = m + 1 := by omega
     rw [h1, h2, zero_add]
 
-lemma zz1b (n : ℕ) : popcount (2 * n + 1) = 1 + popcount n := by
-  rw [zz12 (2 * n + 1) (by omega)]
+lemma popcount_two_mul_add_one (n : ℕ) : popcount (2 * n + 1) = 1 + popcount n := by
+  rw [popcount_pos_eq (2 * n + 1) (by omega)]
   have h1 : (2 * n + 1) % 2 = 1 := by omega
   have h2 : (2 * n + 1) / 2 = n := by omega
   rw [h1, h2]
@@ -4263,19 +4404,19 @@ lemma popcount_pow_two (a : ℕ) : popcount (2 ^ a) = 1 := by
   induction a with
   | zero => simpa using popcount_one
   | succ a ih =>
-    rw [show 2 ^ (a + 1) = 2 * 2 ^ a by ring, zz18, ih]
+    rw [show 2 ^ (a + 1) = 2 * 2 ^ a by ring, popcount_two_mul, ih]
 
 lemma popcount_pow_two_mul (v u : ℕ) : popcount (2 ^ v * u) = popcount u := by
   induction v with
   | zero => simp
   | succ v ih =>
-    rw [show 2 ^ (v + 1) * u = 2 * (2 ^ v * u) by ring, zz18, ih]
+    rw [show 2 ^ (v + 1) * u = 2 * (2 ^ v * u) by ring, popcount_two_mul, ih]
 
-lemma zz15 : ∀ {a m : ℕ}, m < 2 ^ a → popcount (2 ^ a + m) = 1 + popcount m
+lemma popcount_pow_two_add : ∀ {a m : ℕ}, m < 2 ^ a → popcount (2 ^ a + m) = 1 + popcount m
   | 0, m, hm => by
     have : m = 0 := by omega
     subst this
-    simp [zz16, popcount_one]
+    simp [popcount_zero, popcount_one]
   | a + 1, m, hm => by
     rcases Nat.even_or_odd m with ⟨q, hqeq⟩ | ⟨q, hqeq⟩
     · have hq' : m = 2 * q := by omega
@@ -4283,41 +4424,41 @@ lemma zz15 : ∀ {a m : ℕ}, m < 2 ^ a → popcount (2 ^ a + m) = 1 + popcount 
         have : 2 ^ (a + 1) = 2 * 2 ^ a := by ring
         omega
       rw [hq', show 2 ^ (a + 1) + 2 * q = 2 * (2 ^ a + q) by ring,
-        zz18, zz18, zz15 hqlt]
+        popcount_two_mul, popcount_two_mul, popcount_pow_two_add hqlt]
     · have hqlt : q < 2 ^ a := by
         have : 2 ^ (a + 1) = 2 * 2 ^ a := by ring
         omega
       rw [hqeq, show 2 ^ (a + 1) + (2 * q + 1) = 2 * (2 ^ a + q) + 1 by ring,
-        zz1b, zz1b, zz15 hqlt]
+        popcount_two_mul_add_one, popcount_two_mul_add_one, popcount_pow_two_add hqlt]
 
-lemma zz2f (n : ℕ) : popcount n ≤ n := by
+lemma popcount_le_self (n : ℕ) : popcount n ≤ n := by
   induction n using Nat.strongRecOn with
   | ind n ih =>
     cases n with
-    | zero => simp [zz16]
+    | zero => simp [popcount_zero]
     | succ m =>
-      rw [zz12 (m + 1) (by omega)]
+      rw [popcount_pos_eq (m + 1) (by omega)]
       have hlt : (m + 1) / 2 < m + 1 := by omega
       have := ih _ hlt
       omega
 
-lemma zz17 : ∀ {m n : ℕ}, n < 2 ^ m → popcount n ≤ m
+lemma popcount_le_of_lt_pow_two : ∀ {m n : ℕ}, n < 2 ^ m → popcount n ≤ m
   | 0, n, hn => by
     have : n = 0 := by omega
-    subst this; simp [zz16]
+    subst this; simp [popcount_zero]
   | m + 1, n, hn => by
     cases n with
-    | zero => simp [zz16]
+    | zero => simp [popcount_zero]
     | succ k =>
-      rw [zz12 (k + 1) (by omega)]
+      rw [popcount_pos_eq (k + 1) (by omega)]
       have hdiv : (k + 1) / 2 < 2 ^ m := by
         have : 2 ^ (m + 1) = 2 * 2 ^ m := by ring
         omega
       have h1 : (k + 1) % 2 ≤ 1 := by omega
-      have h2 := zz17 hdiv
+      have h2 := popcount_le_of_lt_pow_two hdiv
       omega
 
-lemma zz2k (k : ℕ) (hk : 1 ≤ k) :
+lemma exists_odd_mul_pow_two (k : ℕ) (hk : 1 ≤ k) :
     ∃ v u : ℕ, Odd u ∧ k = 2 ^ v * u := by
   induction k using Nat.strongRecOn with
   | ind k ih =>
@@ -4347,10 +4488,10 @@ lemma popcount_add_val2_le {s k v u : ℕ} (hks : k < 2 ^ (s - 1))
       exact hks
     exact Nat.lt_of_mul_lt_mul_left hmul
   have hpop : popcount k = popcount u := by rw [hk, popcount_pow_two_mul]
-  have hle := zz17 hult
+  have hle := popcount_le_of_lt_pow_two hult
   omega
 
-lemma zz1o {ι : Type*} {s : ℕ} (I : Finset ι)
+lemma trace_finset_sum {ι : Type*} {s : ℕ} (I : Finset ι)
     (f : ι → Matrix (𝔽₂ s) (𝔽₂ s) ℚ) :
     Matrix.trace (∑ i ∈ I, f i) = ∑ i ∈ I, Matrix.trace (f i) := by
   classical
@@ -4366,7 +4507,7 @@ def IsSignedTransSum {s : ℕ} (M : Matrix (𝔽₂ s) (𝔽₂ s) ℚ) (κ : �
 lemma IsSignedTransSum.zero {s : ℕ} (κ : 𝔽₂ s × 𝔽₂ s) : IsSignedTransSum 0 κ :=
   ⟨0, by simp⟩
 
-lemma IsSignedTransSum.zz2g {s : ℕ} {X : Matrix (𝔽₂ s) (𝔽₂ s) ℚ}
+lemma IsSignedTransSum.of_isSignedTrans {s : ℕ} {X : Matrix (𝔽₂ s) (𝔽₂ s) ℚ}
     {κ : 𝔽₂ s × 𝔽₂ s} (hX : IsSignedTrans X κ) : IsSignedTransSum X κ := by
   rcases hX with ⟨ε, rfl | rfl, rfl⟩
   · exact ⟨1, by simp⟩
@@ -4396,7 +4537,7 @@ lemma IsSignedTransSum.mul {s : ℕ} {M₁ M₂ : Matrix (𝔽₂ s) (𝔽₂ s)
   obtain ⟨z₁, rfl⟩ := h₁
   obtain ⟨z₂, rfl⟩ := h₂
   rw [smul_mul_smul_comm, WMat_mul, smul_smul]
-  rcases zz0l (dot2 κ₂.2 κ₁.1) with h | h
+  rcases sign2_eq_one_or_neg_one (dot2 κ₂.2 κ₁.1) with h | h
   · exact ⟨z₁ * z₂, by simp [h]⟩
   · exact ⟨-(z₁ * z₂), by simp [h]⟩
 
@@ -4425,9 +4566,9 @@ theorem cor_4_4_matrix {s : ℕ} {ι : Type*} [DecidableEq ι] (hs : 1 ≤ s)
     have hpow_le : 2 ^ a ≤ k := Nat.pow_log_le_self 2 (by omega)
     have hlt_pow : k < 2 ^ (a + 1) := Nat.lt_pow_succ_log_self (by norm_num) k
     by_cases hpow_eq : k = 2 ^ a
-    · obtain ⟨B_of, hB_of, hord⟩ := zz1j hs d hd a (hScard.trans hpow_eq)
+    · obtain ⟨B_of, hB_of, hord⟩ := sum_BWord_pow_two hs d hd a (hScard.trans hpow_eq)
       refine ⟨∑ N ∈ goodTreesOn (bClass hs d hd) a S, B_of N,
-        IsSignedTransSum.sum _ _ (fun N hN => IsSignedTransSum.zz2g (hB_of N hN)), ?_⟩
+        IsSignedTransSum.sum _ _ (fun N hN => IsSignedTransSum.of_isSignedTrans (hB_of N hN)), ?_⟩
       rw [hord, hpow_eq, popcount_pow_two]
     · set r : ℕ := k - 2 ^ a
       have hr1 : 1 ≤ r := by omega
@@ -4437,7 +4578,7 @@ theorem cor_4_4_matrix {s : ℕ} {ι : Type*} [DecidableEq ι] (hs : 1 ≤ s)
       have hrltk : r < k := by omega
       have hk_eq : k = 2 ^ a + r := by omega
       have hpop : popcount k = 1 + popcount r := by
-        rw [hk_eq, zz15 hrlt]
+        rw [hk_eq, popcount_pow_two_add hrlt]
       have hterm : ∀ S₁ ∈ S.powersetCard (2 ^ a),
           ∃ M : Matrix (𝔽₂ s) (𝔽₂ s) ℚ,
             IsSignedTransSum M (bSum (bClass hs d hd) S) ∧
@@ -4448,11 +4589,11 @@ theorem cor_4_4_matrix {s : ℕ} {ι : Type*} [DecidableEq ι] (hs : 1 ≤ s)
         obtain ⟨hS₁sub, hS₁card⟩ := Finset.mem_powersetCard.1 hS₁
         have hS₂card : (S \ S₁).card = r := by
           rw [Finset.card_sdiff_of_subset hS₁sub, hScard, hS₁card]
-        obtain ⟨B_of, hB_of, hord₁⟩ := zz1j hs d hd a hS₁card
+        obtain ⟨B_of, hB_of, hord₁⟩ := sum_BWord_pow_two hs d hd a hS₁card
         obtain ⟨M₂, hM₂, hord₂⟩ := ih r hrltk (S \ S₁) hr1 hS₂card
         let M₁ := ∑ N ∈ goodTreesOn (bClass hs d hd) a S₁, B_of N
         have hM₁ : IsSignedTransSum M₁ (bSum (bClass hs d hd) S₁) :=
-          IsSignedTransSum.sum _ _ (fun N hN => IsSignedTransSum.zz2g (hB_of N hN))
+          IsSignedTransSum.sum _ _ (fun N hN => IsSignedTransSum.of_isSignedTrans (hB_of N hN))
         refine ⟨M₁ * M₂, ?_, ?_⟩
         · have hbs : bSum (bClass hs d hd) S =
               bSum (bClass hs d hd) S₁ + bSum (bClass hs d hd) (S \ S₁) := by
@@ -4460,7 +4601,7 @@ theorem cor_4_4_matrix {s : ℕ} {ι : Type*} [DecidableEq ι] (hs : 1 ≤ s)
           rw [hbs]
           exact hM₁.mul hM₂
         · rw [hord₁, hord₂, smul_mul_smul_comm, ← pow_add]
-          have hpopr : popcount r ≤ r := zz2f r
+          have hpopr : popcount r ≤ r := popcount_le_self r
           have hpow1 : 1 ≤ 2 ^ a := Nat.one_le_two_pow
           have hexp : (2 ^ a - 1) + (r - popcount r) = k - popcount k := by omega
           rw [hexp]
@@ -4476,7 +4617,7 @@ theorem cor_4_4_matrix {s : ℕ} {ι : Type*} [DecidableEq ι] (hs : 1 ≤ s)
         exact (hterm S₁ hS₁).choose_spec
       refine ⟨∑ S₁ ∈ S.powersetCard (2 ^ a), M_of S₁,
         IsSignedTransSum.sum _ _ (fun S₁ hS₁ => (hM_of S₁ hS₁).1), ?_⟩
-      rw [zz1s (hScard.trans hk_eq), Finset.smul_sum]
+      rw [sum_orderings_split (hScard.trans hk_eq), Finset.smul_sum]
       apply Finset.sum_congr rfl
       intro S₁ hS₁
       simp_rw [BWord_append, ← Finset.mul_sum, ← Finset.sum_mul]
@@ -4492,7 +4633,7 @@ theorem cor_4_4_trace {s : ℕ} {ι : Type*} [DecidableEq ι] (hs : 1 ≤ s)
   obtain ⟨M, hM, hord⟩ := cor_4_4_matrix hs d hd S.card S (Finset.card_pos.2 hS) rfl
   obtain ⟨c, htr⟩ := hM.trace_int
   refine ⟨c, ?_⟩
-  rw [← zz1o, hord, Matrix.trace_smul, smul_eq_mul, htr, pow_add]
+  rw [← trace_finset_sum, hord, Matrix.trace_smul, smul_eq_mul, htr, pow_add]
   ring
 
 /-- Proposition 2.7: For every nonempty proper subset `S` (`1 ≤ |S| < 2^(s - 1)`),
@@ -4504,9 +4645,9 @@ theorem prop_2_7 {s : ℕ} {ι : Type*} [DecidableEq ι] (hs : 1 ≤ s)
   have hSne : S.Nonempty := Finset.card_pos.1 (by omega)
   set k := S.card
   obtain ⟨c, htr⟩ := cor_4_4_trace hs d hd hSne
-  obtain ⟨v, u, hu, hku⟩ := zz2k k hk1
+  obtain ⟨v, u, hu, hku⟩ := exists_odd_mul_pow_two k hk1
   have hle := popcount_add_val2_le hks hu hku
-  have hpopk : popcount k ≤ k := zz2f k
+  have hpopk : popcount k ≤ k := popcount_le_self k
   set e : ℕ := (k - popcount k + s) - (k + (v + 1))
   have hexp : k - popcount k + s = k + (v + 1) + e := by omega
   have hu_ne : (u : ℚ) ≠ 0 := by exact_mod_cast hu.pos.ne'
@@ -4535,11 +4676,11 @@ theorem prop_4_5 {s : ℕ} {ι : Type*} [DecidableEq ι] (hs : 2 ≤ s)
     Val2Eq (2 ^ (s - 1) - 1) (Lcoeff (by omega) d hd S) := by
   classical
   have hs1 : 1 ≤ s := by omega
-  obtain ⟨B_of, hB_of, hord⟩ := zz1j hs1 d hd (s - 1) hScard
+  obtain ⟨B_of, hB_of, hord⟩ := sum_BWord_pow_two hs1 d hd (s - 1) hScard
   have htr_each : ∀ N ∈ goodTreesOn (bClass hs1 d hd) (s - 1) S,
       ∃ ε : ℤ, (ε = 1 ∨ ε = -1) ∧ Matrix.trace (B_of N) = (ε : ℚ) * (2 : ℚ) ^ s := by
     intro N hN
-    obtain ⟨εq, hεq, htr⟩ := zz2h (hbzero ▸ hB_of N hN)
+    obtain ⟨εq, hεq, htr⟩ := trace_of_isSignedTrans (hbzero ▸ hB_of N hN)
     simp only [↓reduceIte] at htr
     rcases hεq with rfl | rfl
     · exact ⟨1, Or.inl rfl, by simpa using htr⟩
@@ -4554,7 +4695,7 @@ theorem prop_4_5 {s : ℕ} {ι : Type*} [DecidableEq ι] (hs : 2 ≤ s)
   let tot : ℤ := ∑ N ∈ goodTreesOn (bClass hs1 d hd) (s - 1) S, eps N
   have htr_tot : (∑ w ∈ orderings S, Matrix.trace (BWord hs1 d hd w)) =
       (2 : ℚ) ^ (2 ^ (s - 1) - 1) * (2 : ℚ) ^ s * (tot : ℚ) := by
-    rw [← zz1o, hord, Matrix.trace_smul, smul_eq_mul, zz1o]
+    rw [← trace_finset_sum, hord, Matrix.trace_smul, smul_eq_mul, trace_finset_sum]
     have hsum : ∑ N ∈ goodTreesOn (bClass hs1 d hd) (s - 1) S, Matrix.trace (B_of N) =
         (2 : ℚ) ^ s * (tot : ℚ) := by
       calc
@@ -4642,43 +4783,43 @@ open Finset BigOperators
 
 open scoped Classical
 
-private lemma zz0x {x : ZMod 2} (hx : x ≠ 0) : x = 1 := by
+private lemma zmod2_eq_one_of_ne_zero {x : ZMod 2} (hx : x ≠ 0) : x = 1 := by
   fin_cases x
   · exact absurd rfl hx
   · rfl
 
-private lemma zz0p (n : ℕ) : (n : ZMod 2) = 0 ↔ Even n := by
+private lemma zmod2_nat_cast_eq_zero_iff (n : ℕ) : (n : ZMod 2) = 0 ↔ Even n := by
   rw [ZMod.natCast_eq_zero_iff, even_iff_two_dvd]
 
-private lemma zz0c (n : ℕ) : (n : ZMod 2) = 1 ↔ Odd n := by
+private lemma zmod2_nat_cast_eq_one_iff (n : ℕ) : (n : ZMod 2) = 1 ↔ Odd n := by
   constructor
   · intro h
     by_contra hne
     rw [Nat.not_odd_iff_even] at hne
-    have h0 : (n : ZMod 2) = 0 := (zz0p n).mpr hne
+    have h0 : (n : ZMod 2) = 0 := (zmod2_nat_cast_eq_zero_iff n).mpr hne
     rw [h0] at h
     exact zero_ne_one h
   · intro h
     have hne : (n : ZMod 2) ≠ 0 := fun h0 =>
-      (Nat.not_even_iff_odd.mpr h) ((zz0p n).mp h0)
-    exact zz0x hne
+      (Nat.not_even_iff_odd.mpr h) ((zmod2_nat_cast_eq_zero_iff n).mp h0)
+    exact zmod2_eq_one_of_ne_zero hne
 
 private lemma symp_bSum_right {α : Type*} {s : ℕ} (u : 𝔽₂ s × 𝔽₂ s) (b : α → 𝔽₂ s × 𝔽₂ s)
     (S : Finset α) : symp u (bSum b S) = ∑ i ∈ S, symp u (b i) := by
   induction S using Finset.induction_on with
   | empty => simp [bSum, symp_zero_right]
   | @insert a T ha ih =>
-    rw [bSum, Finset.sum_insert ha, ← bSum, zz0s, ih, Finset.sum_insert ha]
+    rw [bSum, Finset.sum_insert ha, ← bSum, symp_add_right, ih, Finset.sum_insert ha]
 
-private lemma zz0k {s : ℕ} (v : 𝔽₂ s) (hv : v ≠ 0) : v (vecHeight v hv) ≠ 0 := by
-  rw [zz11 hv]; decide
+private lemma vecHeight_apply_ne_zero {s : ℕ} (v : 𝔽₂ s) (hv : v ≠ 0) : v (vecHeight v hv) ≠ 0 := by
+  rw [vecHeight_apply hv]; decide
 
-private lemma zz0f {s : ℕ} {v : 𝔽₂ s} (hv : v ≠ 0) {j : Fin s}
+private lemma vecHeight_eq_of_eq_one_of_gt_zero {s : ℕ} {v : 𝔽₂ s} (hv : v ≠ 0) {j : Fin s}
     (h1 : v j ≠ 0) (h2 : ∀ m : Fin s, j < m → v m = 0) : vecHeight v hv = j := by
   apply le_antisymm
   · by_contra hgt
     push Not at hgt
-    exact zz0k v hv (h2 _ hgt)
+    exact vecHeight_apply_ne_zero v hv (h2 _ hgt)
   · exact Finset.le_max' _ j (Finset.mem_filter.mpr ⟨Finset.mem_univ j, h1⟩)
 
 /- ========================================================================= -/
@@ -4702,10 +4843,10 @@ private lemma exists_even_fiber {α β : Type*} [Fintype α] [DecidableEq β]
   have hlhs : (∑ b ∈ S, ((Finset.univ.filter (fun a : α => f a = b)).card : ZMod 2)) =
       (S.card : ZMod 2) := by
     have hone : ∀ b ∈ S, ((Finset.univ.filter (fun a : α => f a = b)).card : ZMod 2) = 1 :=
-      fun b hb => (zz0c _).mpr (Nat.not_even_iff_odd.mp (hall b hb))
+      fun b hb => (zmod2_nat_cast_eq_one_iff _).mpr (Nat.not_even_iff_odd.mp (hall b hb))
     rw [Finset.sum_congr rfl hone, Finset.sum_const, nsmul_eq_mul, mul_one]
-  rw [hlhs, (zz0p _).mpr hα_even,
-    (zz0c _).mpr hS_odd] at hcast
+  rw [hlhs, (zmod2_nat_cast_eq_zero_iff _).mpr hα_even,
+    (zmod2_nat_cast_eq_one_iff _).mpr hS_odd] at hcast
   exact one_ne_zero hcast
 
 private noncomputable def linearEquiv_map_to_e0 {s : ℕ} (w : 𝔽₂ (s + 1)) (hw : w ≠ 0) :
@@ -4713,7 +4854,7 @@ private noncomputable def linearEquiv_map_to_e0 {s : ℕ} (w : 𝔽₂ (s + 1)) 
   have hex_r : ∃ r : Fin (s + 1), w r ≠ 0 := by
     by_contra h; push Not at h; exact hw (funext h)
   let r : Fin (s + 1) := hex_r.choose
-  have hr : w r = 1 := zz0x hex_r.choose_spec
+  have hr : w r = 1 := zmod2_eq_one_of_ne_zero hex_r.choose_spec
   let σ : Equiv.Perm (Fin (s + 1)) := Equiv.swap 0 r
   let swapE : 𝔽₂ (s + 1) ≃ₗ[ZMod 2] 𝔽₂ (s + 1) :=
     { toFun := fun x k => x (σ k)
@@ -4735,18 +4876,18 @@ private noncomputable def linearEquiv_map_to_e0 {s : ℕ} (w : 𝔽₂ (s + 1)) 
         ext k
         by_cases hk : k = 0
         · simp [hk]
-        · simp only [hk, ↓reduceIte, add_assoc, zz05, add_zero]
+        · simp only [hk, ↓reduceIte, add_assoc, zmod2_add_self, add_zero]
       right_inv := fun x => by
         ext k
         by_cases hk : k = 0
         · simp [hk]
-        · simp only [hk, ↓reduceIte, add_assoc, zz05, add_zero] }
+        · simp only [hk, ↓reduceIte, add_assoc, zmod2_add_self, add_zero] }
   refine ⟨swapE.trans shear, ?_⟩
   ext k
   change shear w₁ k = (Pi.single 0 (1 : ZMod 2) : 𝔽₂ (s + 1)) k
   by_cases hk : k = 0
   · subst hk; simp [shear, hw₁0]
-  · simp [shear, hk, hw₁0, zz05]
+  · simp [shear, hk, hw₁0, zmod2_add_self]
 
 private def consEquiv {s : ℕ} (φ : 𝔽₂ s ≃ₗ[ZMod 2] 𝔽₂ s) :
     𝔽₂ (s + 1) ≃ₗ[ZMod 2] 𝔽₂ (s + 1) where
@@ -4773,7 +4914,7 @@ private def consEquiv {s : ℕ} (φ : 𝔽₂ s ≃ₗ[ZMod 2] 𝔽₂ s) :
 
 /-- Lemma 2.3 (inductive form): every even-length list of nonzero vectors in `𝔽₂ s`
     admits an invertible linear map making every height fiber have even cardinality. -/
-lemma zz1l :
+lemma exists_even_basis_aux :
     ∀ (s : ℕ) {ι : Type} [Fintype ι], Even (Fintype.card ι) →
       ∀ (v : ι → 𝔽₂ s) (hv : ∀ i, v i ≠ 0),
         ∃ φ : 𝔽₂ s ≃ₗ[ZMod 2] 𝔽₂ s,
@@ -4827,12 +4968,12 @@ lemma zz1l :
         exact congrFun ht0 j
       apply hi_not
       ext k
-      refine Fin.cases (by simp [zz0x hv0]) (fun j => ?_) k
+      refine Fin.cases (by simp [zmod2_eq_one_of_ne_zero hv0]) (fun j => ?_) k
       rw [Pi.single_eq_of_ne (Fin.succ_ne_zero j)]
       exact congrFun ht0 j
     have hcard_rest : Even (Fintype.card I_rest) := by
       simpa only [Fintype.card_coe] using hIrest_even
-    rcases zz1l s hcard_rest (fun i : I_rest => Fin.tail (v' i.1)) htail_ne
+    rcases exists_even_basis_aux s hcard_rest (fun i : I_rest => Fin.tail (v' i.1)) htail_ne
       with ⟨φ_tail, hφ_even⟩
     let φ : 𝔽₂ (s + 1) ≃ₗ[ZMod 2] 𝔽₂ (s + 1) := ψ.trans (consEquiv φ_tail)
     refine ⟨φ, fun j => ?_⟩
@@ -4846,12 +4987,12 @@ lemma zz1l :
         · intro hh
           have htail0 : φ_tail (Fin.tail (v' i)) = 0 := by
             ext m
-            have hm := zz09 (hφ_ne i)
+            have hm := apply_eq_zero_of_vecHeight_lt (hφ_ne i)
               (show vecHeight (φ (v i)) (hφ_ne i) < m.succ by rw [hh]; exact Fin.succ_pos m)
             simpa [hφ_apply] using hm
           have hti : Fin.tail (v' i) = 0 := φ_tail.injective (by simpa using htail0)
           have h0 : v' i 0 = 1 := by
-            have h1 := zz11 (hφ_ne i)
+            have h1 := vecHeight_apply (hφ_ne i)
             rw [hh] at h1
             simpa [hφ_apply] using h1
           ext m
@@ -4862,7 +5003,7 @@ lemma zz1l :
           have hti : Fin.tail (v' i) = 0 := by
             ext r; simp [Fin.tail, hi]
           have h0 : v' i 0 = 1 := by simp [hi]
-          apply zz0f (hφ_ne i)
+          apply vecHeight_eq_of_eq_one_of_gt_zero (hφ_ne i)
           · simp [hφ_apply, h0]
           · intro m
             refine Fin.cases (fun hm => absurd hm (lt_irrefl _)) (fun r _ => ?_) m
@@ -4881,17 +5022,17 @@ lemma zz1l :
             have hti : Fin.tail (v' i) = 0 := by
               have hi0' : v' i = Pi.single 0 (1 : ZMod 2) := (Finset.mem_filter.mp hi0).2
               ext r; simp [Fin.tail, hi0']
-            have h1 := zz0k (φ (v i)) (hφ_ne i)
+            have h1 := vecHeight_apply_ne_zero (φ (v i)) (hφ_ne i)
             rw [hh, hφ_apply] at h1
             simp [hti] at h1⟩) ?_ ?_ ?_
         · intro i hi
           simp only [rhs, Finset.mem_filter, Finset.mem_univ, true_and]
           have hh := (Finset.mem_filter.mp hi).2
-          apply zz0f
-          · have h1 := zz0k (φ (v i)) (hφ_ne i)
+          apply vecHeight_eq_of_eq_one_of_gt_zero
+          · have h1 := vecHeight_apply_ne_zero (φ (v i)) (hφ_ne i)
             rw [hh, hφ_apply] at h1; simpa using h1
           · intro m hm
-            have h0 := zz09 (hφ_ne i)
+            have h0 := apply_eq_zero_of_vecHeight_lt (hφ_ne i)
               (show vecHeight (φ (v i)) (hφ_ne i) < m.succ by
                 rw [hh]; exact Fin.succ_lt_succ_iff.mpr hm)
             simpa [hφ_apply] using h0
@@ -4900,8 +5041,8 @@ lemma zz1l :
           simp only [rhs, Finset.mem_filter, Finset.mem_univ, true_and] at hr
           refine ⟨i, ?_, rfl⟩
           simp only [lhs, Finset.mem_filter, Finset.mem_univ, true_and]
-          apply zz0f (hφ_ne i)
-          · have h1 := zz0k (φ_tail (Fin.tail (v' i)))
+          apply vecHeight_eq_of_eq_one_of_gt_zero (hφ_ne i)
+          · have h1 := vecHeight_apply_ne_zero (φ_tail (Fin.tail (v' i)))
               (fun h => htail_ne ⟨i, hi_rest⟩ (φ_tail.injective (by simpa using h)))
             rw [hr] at h1; simpa [hφ_apply] using h1
           · intro m
@@ -4909,7 +5050,7 @@ lemma zz1l :
             have hkr : k < r := Fin.succ_lt_succ_iff.mp hm
             have hne_ft : φ_tail (Fin.tail (v' i)) ≠ 0 :=
               fun h => htail_ne ⟨i, hi_rest⟩ (φ_tail.injective (by simpa using h))
-            have h0 := zz09 hne_ft (by rw [hr]; exact hkr)
+            have h0 := apply_eq_zero_of_vecHeight_lt hne_ft (by rw [hr]; exact hkr)
             simpa [hφ_apply] using h0
       rw [hcard_eq]
       exact hφ_even k
@@ -4972,7 +5113,7 @@ lemma IsTree.card_pos {k : ℕ} {A : Finset α} {N : Finset (Finset α)} (h : Is
   rcases IsTree.card_pow_le h C hC with ⟨m, _, hm⟩
   rw [hm]; exact Nat.two_pow_pos m
 
-lemma IsTree.zz23 {k : ℕ} {A : Finset α} {N : Finset (Finset α)} (h : IsTree k A N)
+lemma IsTree.card_le_root {k : ℕ} {A : Finset α} {N : Finset (Finset α)} (h : IsTree k A N)
     {C : Finset α} (hC : C ∈ N) : C.card ≤ 2 ^ k := by
   rcases IsTree.card_pow_le h C hC with ⟨m, hm, hmc⟩
   rw [hmc]; exact Nat.pow_le_pow_right (by norm_num) hm
@@ -5005,8 +5146,8 @@ lemma IsTree.laminar {k : ℕ} {A : Finset α} {N : Finset (Finset α)} (h : IsT
         have hA : C₁.card = 2 ^ (k + 1) := (IsTree.card_eq htree)
         have hC₂le : C₂.card ≤ 2 ^ k := by
           rcases Finset.mem_union.mp hC₂U with hc | hc
-          · exact IsTree.zz23 h1 hc
-          · exact IsTree.zz23 h2 hc
+          · exact IsTree.card_le_root h1 hc
+          · exact IsTree.card_le_root h2 hc
         have hlt : 2 ^ k < 2 ^ (k + 1) := Nat.pow_lt_pow_right (by norm_num) (by omega)
         omega
       · rcases Finset.mem_union.mp hC₁U with h11 | h12 <;>
@@ -5040,8 +5181,8 @@ lemma IsTree.chain_unique {k : ℕ} {A : Finset α} {N : Finset (Finset α)} (h 
       · exfalso
         have hle : C.card ≤ 2 ^ k := by
           rcases Finset.mem_union.mp hU with hc | hc
-          · exact IsTree.zz23 h1 hc
-          · exact IsTree.zz23 h2 hc
+          · exact IsTree.card_le_root h1 hc
+          · exact IsTree.card_le_root h2 hc
         have hlt : 2 ^ k < 2 ^ (k + 1) := Nat.pow_lt_pow_right (by norm_num) (by omega)
         omega
     · have hmk' : m ≤ k := by omega
@@ -5076,20 +5217,20 @@ lemma IsTree.singleton_mem {k : ℕ} {A : Finset α} {N : Finset (Finset α)} (h
   subst hxy
   exact hCN
 
-lemma IsTree.zz03 {k : ℕ} {A : Finset α} {N : Finset (Finset α)}
+lemma IsTree.subset_of_mem_of_card_le {k : ℕ} {A : Finset α} {N : Finset (Finset α)}
     (h : IsTree k A N) {C₁ C₂ : Finset α} (h1 : C₁ ∈ N) (h2 : C₂ ∈ N)
     {x : α} (hx1 : x ∈ C₁) (hx2 : x ∈ C₂) (hle : C₁.card ≤ C₂.card) : C₁ ⊆ C₂ := by
   rcases IsTree.laminar h C₁ h1 C₂ h2 hle with hsub | hdisj
   · exact hsub
   · exact absurd hx2 (Finset.disjoint_left.mp hdisj hx1)
 
-lemma IsTree.zz0u {k : ℕ} {A : Finset α} {N : Finset (Finset α)}
+lemma IsTree.eq_of_mem_of_card_eq {k : ℕ} {A : Finset α} {N : Finset (Finset α)}
     (h : IsTree k A N) {C₁ C₂ : Finset α} (h1 : C₁ ∈ N) (h2 : C₂ ∈ N)
     {x : α} (hx1 : x ∈ C₁) (hx2 : x ∈ C₂) (heq : C₁.card = C₂.card) : C₁ = C₂ :=
-  Finset.Subset.antisymm (IsTree.zz03 h h1 h2 hx1 hx2 heq.le)
-    (IsTree.zz03 h h2 h1 hx2 hx1 heq.ge)
+  Finset.Subset.antisymm (IsTree.subset_of_mem_of_card_le h h1 h2 hx1 hx2 heq.le)
+    (IsTree.subset_of_mem_of_card_le h h2 h1 hx2 hx1 heq.ge)
 
-lemma IsTree.zz0i {k : ℕ} {A A₁ A₂ : Finset α} {N₁ N₂ : Finset (Finset α)}
+lemma IsTree.filter_subset_left {k : ℕ} {A A₁ A₂ : Finset α} {N₁ N₂ : Finset (Finset α)}
     (hdisj : Disjoint A₁ A₂) (hunion : A₁ ∪ A₂ = A)
     (h1 : IsTree k A₁ N₁) (h2 : IsTree k A₂ N₂) :
     (insert A (N₁ ∪ N₂)).filter (fun C => C ⊆ A₁) = N₁ := by
@@ -5112,7 +5253,7 @@ lemma IsTree.zz0i {k : ℕ} {A A₁ A₂ : Finset α} {N₁ N₂ : Finset (Finse
   · intro hC1
     exact ⟨Or.inr (Or.inl hC1), IsTree.subset_root h1 C hC1⟩
 
-lemma IsTree.zz1h {k : ℕ} {A : Finset α} {N : Finset (Finset α)}
+lemma IsTree.children_unique_of_mem {k : ℕ} {A : Finset α} {N : Finset (Finset α)}
     {A₁ A₂ B₁ B₂ : Finset α} {N₁ N₂ M₁ M₂ : Finset (Finset α)}
     (hdisjA : Disjoint A₁ A₂) (hunionA : A₁ ∪ A₂ = A) (hA1 : IsTree k A₁ N₁) (hA2 : IsTree k A₂ N₂)
     (hNA : N = insert A (N₁ ∪ N₂))
@@ -5123,25 +5264,25 @@ lemma IsTree.zz1h {k : ℕ} {A : Finset α} {N : Finset (Finset α)}
   have htree : IsTree (k + 1) A N := ⟨A₁, A₂, N₁, N₂, hdisjA, hunionA, hA1, hA2, hNA⟩
   have hA1N : A₁ ∈ N := by rw [hNA]; exact Finset.mem_insert_of_mem (Finset.mem_union_left _ (IsTree.root_mem hA1))
   have hB1N : B₁ ∈ N := by rw [hNB]; exact Finset.mem_insert_of_mem (Finset.mem_union_left _ (IsTree.root_mem hB1))
-  have hAB1 : A₁ = B₁ := IsTree.zz0u htree hA1N hB1N haA haB (by rw [(IsTree.card_eq hA1), (IsTree.card_eq hB1)])
+  have hAB1 : A₁ = B₁ := IsTree.eq_of_mem_of_card_eq htree hA1N hB1N haA haB (by rw [(IsTree.card_eq hA1), (IsTree.card_eq hB1)])
   have hAB2 : A₂ = B₂ := by
     have h1 : A \ A₁ = A₂ := by rw [← hunionA, Finset.union_sdiff_cancel_left hdisjA]
     have h2 : A \ B₁ = B₂ := by rw [← hunionB, Finset.union_sdiff_cancel_left hdisjB]
     rw [← h1, hAB1, h2]
   have hNM1 : N₁ = M₁ := by
-    have h1 := IsTree.zz0i hdisjA hunionA hA1 hA2
-    have h2 := IsTree.zz0i hdisjB hunionB hB1 hB2
+    have h1 := IsTree.filter_subset_left hdisjA hunionA hA1 hA2
+    have h2 := IsTree.filter_subset_left hdisjB hunionB hB1 hB2
     rw [← hNA] at h1; rw [← hNB, ← hAB1] at h2
     exact h1.symm.trans h2
   have hNM2 : N₂ = M₂ := by
-    have h1 := IsTree.zz0i hdisjA.symm (by rw [Finset.union_comm, hunionA]) hA2 hA1
-    have h2 := IsTree.zz0i hdisjB.symm (by rw [Finset.union_comm, hunionB]) hB2 hB1
+    have h1 := IsTree.filter_subset_left hdisjA.symm (by rw [Finset.union_comm, hunionA]) hA2 hA1
+    have h2 := IsTree.filter_subset_left hdisjB.symm (by rw [Finset.union_comm, hunionB]) hB2 hB1
     rw [Finset.union_comm N₂ N₁, ← hNA] at h1
     rw [Finset.union_comm M₂ M₁, ← hNB, ← hAB2] at h2
     exact h1.symm.trans h2
   exact ⟨hAB1, hAB2, hNM1, hNM2⟩
 
-lemma zz1y (r : ℕ) :
+lemma odd_choose_pow_two_sub_one (r : ℕ) :
     ∀ m < 2 ^ r, Odd ((2 ^ r - 1).choose m) := by
   intro m hm
   induction m with
@@ -5197,14 +5338,14 @@ lemma zz1y (r : ℕ) :
 
 private lemma odd_sum_of_odd {β : Type*} (S : Finset β) (f : β → ℕ)
     (hS : Odd S.card) (hf : ∀ x ∈ S, Odd (f x)) : Odd (∑ x ∈ S, f x) := by
-  rw [← zz0c, Nat.cast_sum]
-  have h1 : ∀ x ∈ S, (f x : ZMod 2) = 1 := fun x hx => (zz0c _).mpr (hf x hx)
+  rw [← zmod2_nat_cast_eq_one_iff, Nat.cast_sum]
+  have h1 : ∀ x ∈ S, (f x : ZMod 2) = 1 := fun x hx => (zmod2_nat_cast_eq_one_iff _).mpr (hf x hx)
   rw [Finset.sum_congr rfl h1, Finset.sum_const, nsmul_eq_mul, mul_one]
-  exact (zz0c _).mpr hS
+  exact (zmod2_nat_cast_eq_one_iff _).mpr hS
 
 /-- Direct parity theorem for the total number of binary trees on a set of size `2 ^ k`
     (corresponds to `(2^k)! / 2^(2^k - 1)` being odd, proved without Legendre's formula). -/
-lemma zz1p :
+lemma odd_card_treesOn :
     ∀ (k : ℕ) (A : Finset α), A.card = 2 ^ k → Odd (treesOn k A).card
   | 0, A, hA => by
     have heq : treesOn 0 A = {{A}} := by
@@ -5268,7 +5409,7 @@ lemma zz1p :
         rcases Finset.mem_insert.mp hx with rfl | hxS
         · exact ha₀
         · exact (Finset.mem_erase.mp ((Finset.mem_powersetCard.mp hS₂).1 hxS)).2
-      have hu := IsTree.zz1h Finset.disjoint_sdiff
+      have hu := IsTree.children_unique_of_mem Finset.disjoint_sdiff
         (Finset.union_sdiff_of_subset hS₁sub) h1 h2 rfl
         Finset.disjoint_sdiff (Finset.union_sdiff_of_subset hS₂sub) h1' h2' hEq.symm
         (Finset.mem_insert_self a₀ S₁) (Finset.mem_insert_self a₀ S₂)
@@ -5281,7 +5422,7 @@ lemma zz1p :
     rw [hpart, Finset.card_biUnion hdisj_pieces]
     have hchoices_odd : Odd choices.card := by
       simp only [choices, B, Finset.card_powersetCard, Finset.card_erase_of_mem ha₀, hA]
-      exact zz1y (k + 1) (2 ^ k - 1)
+      exact odd_choose_pow_two_sub_one (k + 1) (2 ^ k - 1)
         (by have hlt : 2 ^ k < 2 ^ (k + 1) := Nat.pow_lt_pow_right (by norm_num) (by omega); omega)
     refine odd_sum_of_odd choices (fun S => (piece S).card) hchoices_odd (fun S hS => ?_)
     have hSsub : S ⊆ A.erase a₀ := (Finset.mem_powersetCard.mp hS).1
@@ -5297,7 +5438,7 @@ lemma zz1p :
           Set (Finset (Finset α) × Finset (Finset α))) := by
       intro p₁ hp₁ p₂ hp₂ hEq
       simp only [Finset.mem_coe, Finset.mem_product, mem_treesOn_iff] at hp₁ hp₂
-      have hu := IsTree.zz1h Finset.disjoint_sdiff
+      have hu := IsTree.children_unique_of_mem Finset.disjoint_sdiff
         (Finset.union_sdiff_of_subset hsubA) hp₁.1 hp₁.2 rfl
         Finset.disjoint_sdiff (Finset.union_sdiff_of_subset hsubA) hp₂.1 hp₂.2 hEq
         (Finset.mem_insert_self a₀ S) (Finset.mem_insert_self a₀ S)
@@ -5309,7 +5450,7 @@ lemma zz1p :
       omega
     have hc2 : (A \ insert a₀ S).card = 2 ^ k := by
       rw [Finset.card_sdiff_of_subset hsubA, hA, hc1, pow_succ']; omega
-    exact (zz1p k (insert a₀ S) hc1).mul (zz1p k (A \ insert a₀ S) hc2)
+    exact (odd_card_treesOn k (insert a₀ S) hc1).mul (odd_card_treesOn k (A \ insert a₀ S) hc2)
 
 end TreeTheory
 
@@ -5363,7 +5504,7 @@ lemma IsTree.mapTree {α : Type*} [DecidableEq α] {k : ℕ} {A : Finset α}
     · rw [← Finset.image_union, hunion]
     · simp only [PartC.mapTree, Finset.image_insert, Finset.image_union]
 
-lemma zz27 {α : Type*} [DecidableEq α] [Fintype α] {k : ℕ}
+lemma mapTree_univ_mem_treesOn {α : Type*} [DecidableEq α] [Fintype α] {k : ℕ}
     (τ : Equiv.Perm α) {N : Finset (Finset α)} (hN : IsTree k Finset.univ N) :
     IsTree k Finset.univ (mapTree τ N) := by
   have huniv : (Finset.univ : Finset α).image τ = Finset.univ := by
@@ -5385,20 +5526,20 @@ lemma lemma_5_2 {s : ℕ} {α : Type*} (hs : 1 ≤ s) (d : α → 𝔽₂ s) (hd
     (symp (b u) (b v) = 0) := by
   intro j δ b
   have h1 : ∀ m : Fin s, j ≤ m → δ m = 0 :=
-    fun m hm => zz1d (hd u) (hd v) huv hm
+    fun m hm => add_apply_eq_zero_of_vecHeight_eq (hd u) (hd v) huv hm
   have h2 : b u + b v = (δ, 0) := by
     apply Prod.ext
     · simp only [b, bClass, Prod.fst_add, δ]
       ext m; simp only [Pi.add_apply]
-      have h0 := zz05 (eLast hs m)
+      have h0 := zmod2_add_self (eLast hs m)
       calc eLast hs m + d u m + (eLast hs m + d v m)
           = (eLast hs m + eLast hs m) + (d u m + d v m) := by ring
         _ = d u m + d v m := by rw [h0, zero_add]
     · simp only [b, bClass, Prod.snd_add, eta, huv]
-      exact zz0r _
+      exact vec_add_self _
   have h3 : ∀ i : α, j ≤ vecHeight (d i) (hd i) → symp (δ, 0) (b i) = 0 := by
     intro i hi
-    simp only [b, bClass, zz2b, zz2e, eLast, eta, zz19]
+    simp only [b, bClass, symp_fst_zero, dot2_add_left, eLast, eta, dot2_single_left]
     have hlast : j ≤ ⟨s - 1, by omega⟩ := Fin.le_def.mpr (Nat.le_sub_one_of_lt j.isLt)
     rw [h1 ⟨s - 1, by omega⟩ hlast, h1 _ hi, add_zero]
   have h4 : ∀ i i' : α, vecHeight (d i) (hd i) = vecHeight (d i') (hd i') →
@@ -5406,31 +5547,31 @@ lemma lemma_5_2 {s : ℕ} {α : Type*} (hs : 1 ≤ s) (d : α → 𝔽₂ s) (hd
     intro i i' hii'
     have hsnd : (b i + b i').2 = 0 := by
       simp only [b, bClass, Prod.snd_add, eta, hii']
-      exact zz0r _
+      exact vec_add_self _
     have heq : b i + b i' = ((b i + b i').1, 0) := Prod.ext rfl hsnd
-    rw [heq, zz2b, zz0y]
+    rw [heq, symp_fst_zero, dot2_zero_left]
   have h5 : symp (b u) (b v) = 0 := by
     have hbv : b v = b u + (δ, 0) := by
       rw [← h2]
       apply Prod.ext
       · simp only [Prod.fst_add]; ext m
         simp only [Pi.add_apply]
-        have h0 := zz05 ((b u).1 m)
+        have h0 := zmod2_add_self ((b u).1 m)
         calc (b v).1 m = 0 + (b v).1 m := (zero_add _).symm
           _ = ((b u).1 m + (b u).1 m) + (b v).1 m := by rw [h0]
           _ = (b u).1 m + ((b u).1 m + (b v).1 m) := by ring
       · simp only [Prod.snd_add]; ext m
         simp only [Pi.add_apply]
-        have h0 := zz05 ((b u).2 m)
+        have h0 := zmod2_add_self ((b u).2 m)
         calc (b v).2 m = 0 + (b v).2 m := (zero_add _).symm
           _ = ((b u).2 m + (b u).2 m) + (b v).2 m := by rw [h0]
           _ = (b u).2 m + ((b u).2 m + (b v).2 m) := by ring
-    rw [hbv, zz0s, symp_self, zero_add, symp_symm]
+    rw [hbv, symp_add_right, symp_self, zero_add, symp_symm]
     exact h3 u le_rfl
   exact ⟨h1, h2, h3, h4, h5⟩
 
 /-- Lemma 5.3: `T^{uv} = T` iff `{u, v}` is a cherry of `T`. -/
-lemma zz1u {α : Type*} [DecidableEq α] [Fintype α] {k : ℕ} (hk : 1 ≤ k)
+lemma mapTree_swap_eq_iff {α : Type*} [DecidableEq α] [Fintype α] {k : ℕ} (hk : 1 ≤ k)
     {N : Finset (Finset α)} (hN : IsTree k Finset.univ N) {u v : α} (huv : u ≠ v) :
     mapTree (Equiv.swap u v) N = N ↔ ({u, v} : Finset α) ∈ N := by
   let τ := Equiv.swap u v
@@ -5455,7 +5596,7 @@ lemma zz1u {α : Type*} [DecidableEq α] [Fintype α] {k : ℕ} (hk : 1 ≤ k)
     have hvwN : ({v, w} : Finset α) ∈ N := by
       rw [← hfix, ← hCimg]; exact Finset.mem_image_of_mem _ hCN
     have heq : ({u, w} : Finset α) = {v, w} :=
-      IsTree.zz0u hN (hCw ▸ hCN) hvwN
+      IsTree.eq_of_mem_of_card_eq hN (hCw ▸ hCN) hvwN
         (Finset.mem_insert_of_mem (Finset.mem_singleton_self w))
         (Finset.mem_insert_of_mem (Finset.mem_singleton_self w))
         (by rw [Finset.card_pair hwu.symm, Finset.card_pair hwv.symm])
@@ -5524,7 +5665,7 @@ lemma zz1u {α : Type*} [DecidableEq α] [Fintype α] {k : ℕ} (hk : 1 ≤ k)
 
 /-- Involution parity principle: on a finite set, the cardinality has the same parity
     as the number of fixed points of any involution. -/
-private lemma zz1k {β : Type*} [DecidableEq β]
+private lemma card_mod_two_eq_fixed_of_invol {β : Type*} [DecidableEq β]
     (S : Finset β) (f : β → β) (hclosed : ∀ x ∈ S, f x ∈ S)
     (hinvol : ∀ x ∈ S, f (f x) = x) :
     S.card % 2 = (S.filter (fun x => f x = x)).card % 2 := by
@@ -5777,7 +5918,7 @@ private lemma exists_height_pairing {s m : ℕ} (d : Fin (2 * m) → 𝔽₂ s) 
   exact ⟨(Finset.mem_filter.mp (hmem_all r).2.1).2, (Finset.mem_filter.mp (hmem_all r).2.2).2⟩
 
 /-- Helper: collapsing a tree on `D.biUnion P` with all cherries `P r` (`r ∈ D`) to a tree on `D`. -/
-private lemma zz1w {α β : Type*} [DecidableEq α] [DecidableEq β]
+private lemma collapse_isTree {α β : Type*} [DecidableEq α] [DecidableEq β]
     (P : β → Finset α) (hP_card : ∀ r, (P r).card = 2)
     (hP_disj : ∀ r₁ r₂, r₁ ≠ r₂ → Disjoint (P r₁) (P r₂)) :
     ∀ (k : ℕ) (D : Finset β) (N : Finset (Finset α)),
@@ -5828,8 +5969,8 @@ private lemma zz1w {α β : Type*} [DecidableEq α] [DecidableEq β]
       have hxA : x ∈ A₁ ∪ A₂ := by
         rw [hunion]; exact Finset.mem_biUnion.mpr ⟨r, hr, hx⟩
       rcases Finset.mem_union.mp hxA with hx1 | hx2
-      · exact Or.inl (IsTree.zz03 htree hPrN hA1N hx hx1 h2le1)
-      · exact Or.inr (IsTree.zz03 htree hPrN hA2N hx hx2 h2le2)
+      · exact Or.inl (IsTree.subset_of_mem_of_card_le htree hPrN hA1N hx hx1 h2le1)
+      · exact Or.inr (IsTree.subset_of_mem_of_card_le htree hPrN hA2N hx hx2 h2le2)
     have hDdisj : Disjoint D₁ D₂ := by
       rw [Finset.disjoint_left]; intro r h1r h2r
       rcases Finset.card_pos.mp (by rw [hP_card r]; omega : 0 < (P r).card) with ⟨x, hx⟩
@@ -5866,17 +6007,17 @@ private lemma zz1w {α β : Type*} [DecidableEq α] [DecidableEq β]
       intro r hr
       have hrD := (Finset.mem_filter.mp hr).1
       have hsub := (Finset.mem_filter.mp hr).2
-      have hfilt := IsTree.zz0i hdisj hunion h1 h2
+      have hfilt := IsTree.filter_subset_left hdisj hunion h1 h2
       rw [← hfilt]; exact Finset.mem_filter.mpr ⟨hPmem r hrD, hsub⟩
     have hP2 : ∀ r ∈ D₂, P r ∈ N₂ := by
       intro r hr
       have hrD := (Finset.mem_filter.mp hr).1
       have hsub := (Finset.mem_filter.mp hr).2
-      have hfilt := IsTree.zz0i hdisj.symm (by rw [Finset.union_comm, hunion]) h2 h1
+      have hfilt := IsTree.filter_subset_left hdisj.symm (by rw [Finset.union_comm, hunion]) h2 h1
       rw [Finset.union_comm N₂ N₁] at hfilt
       rw [← hfilt]; exact Finset.mem_filter.mpr ⟨hPmem r hrD, hsub⟩
-    have hT1 := zz1w P hP_card hP_disj k D₁ N₁ (hA1_eq.symm ▸ h1) hP1
-    have hT2 := zz1w P hP_card hP_disj k D₂ N₂ (hA2_eq.symm ▸ h2) hP2
+    have hT1 := collapse_isTree P hP_card hP_disj k D₁ N₁ (hA1_eq.symm ▸ h1) hP1
+    have hT2 := collapse_isTree P hP_card hP_disj k D₂ N₂ (hA2_eq.symm ▸ h2) hP2
     refine ⟨D₁, D₂, _, _, hDdisj, hDunion, hT1, hT2, ?_⟩
     ext E
     simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_insert, Finset.mem_union]
@@ -5914,7 +6055,7 @@ private lemma zz1w {α β : Type*} [DecidableEq α] [DecidableEq β]
         · rintro ⟨⟨hr, _⟩, hsub⟩; exact ⟨hr, hsub⟩
 
 /-- Helper: expanding a tree on `D` by replacing each leaf `r ∈ D` with cherry `P r`. -/
-private lemma zz2d {α β : Type*} [DecidableEq α] [DecidableEq β]
+private lemma expand_isTree {α β : Type*} [DecidableEq α] [DecidableEq β]
     (P : β → Finset α) (hP_card : ∀ r, (P r).card = 2)
     (hP_disj : ∀ r₁ r₂, r₁ ≠ r₂ → Disjoint (P r₁) (P r₂)) :
     ∀ (k : ℕ) (D : Finset β) (M : Finset (Finset β)),
@@ -5951,8 +6092,8 @@ private lemma zz2d {α β : Type*} [DecidableEq α] [DecidableEq β]
       exact Finset.mem_image.mpr ⟨{r₀}, (IsTree.root_mem hM), by simp⟩
   | k + 1, D, M, hM => by
     rcases hM with ⟨D₁, D₂, M₁, M₂, hDdisj, hDunion, hM1, hM2, rfl⟩
-    have h1 := zz2d P hP_card hP_disj k D₁ M₁ hM1
-    have h2 := zz2d P hP_card hP_disj k D₂ M₂ hM2
+    have h1 := expand_isTree P hP_card hP_disj k D₁ M₁ hM1
+    have h2 := expand_isTree P hP_card hP_disj k D₂ M₂ hM2
     have hPdisj : Disjoint (D₁.biUnion P) (D₂.biUnion P) := by
       rw [Finset.disjoint_left]
       intro x hx1 hx2
@@ -5981,7 +6122,7 @@ private lemma zz2d {α β : Type*} [DecidableEq α] [DecidableEq β]
 
 /-- Proposition 5.1: For any `s ≥ 2` and any even-flag list `d : Fin (2^(s-1)) → 𝔽₂ s`
     of nonzero vectors, the number of good binary trees on `Fin (2^(s-1))` is odd. -/
-theorem zz25 {s : ℕ} (hs : 2 ≤ s)
+theorem odd_card_goodTreesOn_aux {s : ℕ} (hs : 2 ≤ s)
     (d : Fin (2 ^ (s - 1)) → 𝔽₂ s) (hd : ∀ i, d i ≠ 0) (heven : IsEvenBasis d hd) :
     Odd (goodTreesOn (bClass (by omega : 1 ≤ s) d hd) (s - 1) Finset.univ).card := by
   let b := bClass (by omega : 1 ≤ s) d hd
@@ -6055,7 +6196,7 @@ theorem zz25 {s : ℕ} (hs : 2 ≤ s)
       intro N hN
       simp only [Gset, goodTreesOn, Finset.mem_filter, mem_treesOn_iff] at hN ⊢
       rcases hN with ⟨⟨hNtree, hNgood⟩, hNch⟩
-      have hTτ : IsTree (s - 1) Finset.univ (mapTree τ N) := zz27 τ hNtree
+      have hTτ : IsTree (s - 1) Finset.univ (mapTree τ N) := mapTree_univ_mem_treesOn τ hNtree
       -- Equation (5.2): `symp (δ, 0) (bSum b C) = 0` for every node `C ∈ N` not a singleton of height `< j`.
       have heq52 : ∀ C ∈ N, (2 ≤ C.card ∨ (∃ i, C = {i} ∧ j ≤ vecHeight (d i) (hd i))) →
           symp (δ, 0) (bSum b C) = 0 := by
@@ -6072,7 +6213,7 @@ theorem zz25 {s : ℕ} (hs : 2 ≤ s)
             · rintro (⟨hi, _⟩ | ⟨hi, _⟩) <;> exact hi
           have hCdisj : Disjoint Clow Chigh :=
             Finset.disjoint_filter.mpr (fun _ _ h1 h2 => not_lt_of_ge h2 h1)
-          rw [hCsplit, bSum_union b hCdisj, zz0s]
+          rw [hCsplit, bSum_union b hCdisj, symp_add_right]
           have hhigh0 : symp (δ, 0) (bSum b Chigh) = 0 := by
             rw [symp_bSum_right]
             exact Finset.sum_eq_zero (fun i hi => hsymp_ge i (Finset.mem_filter.mp hi).2)
@@ -6095,7 +6236,7 @@ theorem zz25 {s : ℕ} (hs : 2 ≤ s)
                   exact not_lt_of_ge hle hxj
                 have hPrN : P r ∈ N := hNch r hrlt
                 have hPrSub : P r ⊆ C :=
-                  IsTree.zz03 hNtree hPrN hCN hxr hxC (by rw [hP_card r]; exact hC2)
+                  IsTree.subset_of_mem_of_card_le hNtree hPrN hCN hxr hxC (by rw [hP_card r]; exact hC2)
                 exact ⟨r, ⟨hrh.symm ▸ hxj, hPrSub⟩, hxr⟩
               · rintro ⟨r, ⟨hrj, hPrSub⟩, hxr⟩
                 have hPr_eq : vecHeight (d x) (hd x) = pH r := by
@@ -6107,10 +6248,10 @@ theorem zz25 {s : ℕ} (hs : 2 ≤ s)
               Finset.sum_biUnion (fun r₁ _ r₂ _ hne => hP_disj r₁ r₂ hne)]
             refine Finset.sum_eq_zero (fun r _ => ?_)
             simp only [P, Finset.sum_pair (hpUV_ne r)]
-            rw [← zz0s]
+            rw [← symp_add_right]
             exact hsymp_pair (pU r) (pV r) ((hpH_eq r).1.trans (hpH_eq r).2.symm)
           rw [hlow0, hhigh0, add_zero]
-        · rw [zz24]; exact hsymp_ge i hi
+        · rw [bSum_singleton]; exact hsymp_ge i hi
       have hb_shift : ∀ C : Finset (Fin (2 ^ (s - 1))),
           bSum b (C.image τ) = bSum b C ∨ bSum b (C.image τ) = bSum b C + (δ, 0) := by
         intro C
@@ -6153,12 +6294,12 @@ theorem zz25 {s : ℕ} (hs : 2 ≤ s)
           rw [hCu]
           apply Prod.ext
           · simp only [Prod.fst_add]; ext k; simp only [Pi.add_apply]
-            have h0 := zz05 ((b u).1 k)
+            have h0 := zmod2_add_self ((b u).1 k)
             calc (b v).1 k + (∑ x ∈ C.erase u, b x).1 k
                 = ((b u).1 k + (b u).1 k) + (b v).1 k + (∑ x ∈ C.erase u, b x).1 k := by rw [h0, zero_add]
               _ = (b u).1 k + (∑ x ∈ C.erase u, b x).1 k + ((b u).1 k + (b v).1 k) := by ring
           · simp only [Prod.snd_add]; ext k; simp only [Pi.add_apply]
-            have h0 := zz05 ((b u).2 k)
+            have h0 := zmod2_add_self ((b u).2 k)
             calc (b v).2 k + (∑ x ∈ C.erase u, b x).2 k
                 = ((b u).2 k + (b u).2 k) + (b v).2 k + (∑ x ∈ C.erase u, b x).2 k := by rw [h0, zero_add]
               _ = (b u).2 k + (∑ x ∈ C.erase u, b x).2 k + ((b u).2 k + (b v).2 k) := by ring
@@ -6182,12 +6323,12 @@ theorem zz25 {s : ℕ} (hs : 2 ≤ s)
           rw [hCv]
           apply Prod.ext
           · simp only [Prod.fst_add]; ext k; simp only [Pi.add_apply]
-            have h0 := zz05 ((b v).1 k)
+            have h0 := zmod2_add_self ((b v).1 k)
             calc (b u).1 k + (∑ x ∈ C.erase v, b x).1 k
                 = ((b v).1 k + (b v).1 k) + (b u).1 k + (∑ x ∈ C.erase v, b x).1 k := by rw [h0, zero_add]
               _ = (b v).1 k + (∑ x ∈ C.erase v, b x).1 k + ((b u).1 k + (b v).1 k) := by ring
           · simp only [Prod.snd_add]; ext k; simp only [Pi.add_apply]
-            have h0 := zz05 ((b v).2 k)
+            have h0 := zmod2_add_self ((b v).2 k)
             calc (b u).2 k + (∑ x ∈ C.erase v, b x).2 k
                 = ((b v).2 k + (b v).2 k) + (b u).2 k + (∑ x ∈ C.erase v, b x).2 k := by rw [h0, zero_add]
               _ = (b v).2 k + (∑ x ∈ C.erase v, b x).2 k + ((b u).2 k + (b v).2 k) := by ring
@@ -6256,7 +6397,7 @@ theorem zz25 {s : ℕ} (hs : 2 ≤ s)
             have hXY2 : (X ∪ {i}).card = 2 := by
               rw [Finset.card_union_of_disjoint hXYd, hXYc, Finset.card_singleton]
             have hXY_eq_Pr : X ∪ {i} = P r :=
-              IsTree.zz0u hNtree hXYu hPrN
+              IsTree.eq_of_mem_of_card_eq hNtree hXYu hPrN
                 (Finset.mem_union_right _ (Finset.mem_singleton_self i)) hir
                 (by rw [hXY2, hP_card r])
             have hXsub : X ⊆ P r := hXY_eq_Pr ▸ Finset.subset_union_left
@@ -6287,15 +6428,15 @@ theorem zz25 {s : ℕ} (hs : 2 ≤ s)
           · have h2s : bSum b (C₂.image τ) = bSum b C₂ + (δ, 0) := (hb_shift C₂).resolve_left h2eq
             have h0 := hsib_ok hC₂N hC₁N hCdisj.symm hCcard.symm
               (by rw [Finset.union_comm]; exact hCunion) h2eq
-            rw [h1eq, h2s, zz0s, hgoodC, zero_add, symp_symm, h0]
+            rw [h1eq, h2s, symp_add_right, hgoodC, zero_add, symp_symm, h0]
         · have h1s : bSum b (C₁.image τ) = bSum b C₁ + (δ, 0) := (hb_shift C₁).resolve_left h1eq
           have h01 := hsib_ok hC₁N hC₂N hCdisj hCcard hCunion h1eq
           by_cases h2eq : bSum b (C₂.image τ) = bSum b C₂
-          · rw [h1s, h2eq, zz2c, hgoodC, h01, add_zero]
+          · rw [h1s, h2eq, symp_add_left, hgoodC, h01, add_zero]
           · have h2s : bSum b (C₂.image τ) = bSum b C₂ + (δ, 0) := (hb_shift C₂).resolve_left h2eq
             have h02 := hsib_ok hC₂N hC₁N hCdisj.symm hCcard.symm
               (by rw [Finset.union_comm]; exact hCunion) h2eq
-            rw [h1s, h2s, zz2c, zz0s, zz0s,
+            rw [h1s, h2s, symp_add_left, symp_add_right, symp_add_right,
               hgoodC, symp_symm (bSum b C₁) (δ, 0), h02, h01, symp_self]
             decide
       · intro r hr
@@ -6324,7 +6465,7 @@ theorem zz25 {s : ℕ} (hs : 2 ≤ s)
       simp only [Gset, goodTreesOn, Finset.mem_filter, mem_treesOn_iff]
       constructor
       · rintro ⟨⟨⟨hNtree, hNgood⟩, hNch⟩, hfix⟩
-        have hP0 : P r₀ ∈ N := (zz1u (by omega : 1 ≤ s - 1) hNtree huv).mp hfix
+        have hP0 : P r₀ ∈ N := (mapTree_swap_eq_iff (by omega : 1 ≤ s - 1) hNtree huv).mp hfix
         refine ⟨⟨hNtree, hNgood⟩, fun r hr => ?_⟩
         by_cases hlt : r.1 < ℓ
         · exact hNch r hlt
@@ -6332,10 +6473,10 @@ theorem zz25 {s : ℕ} (hs : 2 ≤ s)
           rw [heq]; exact hP0
       · rintro ⟨⟨hNtree, hNgood⟩, hNch⟩
         refine ⟨⟨⟨hNtree, hNgood⟩, fun r hr => hNch r (by omega)⟩, ?_⟩
-        exact (zz1u (by omega : 1 ≤ s - 1) hNtree huv).mpr
+        exact (mapTree_swap_eq_iff (by omega : 1 ≤ s - 1) hNtree huv).mpr
           (hNch r₀ (by simp only [r₀]; omega))
     rw [← hfix_set]
-    exact zz1k (Gset ℓ) (mapTree τ) hclosed
+    exact card_mod_two_eq_fixed_of_invol (Gset ℓ) (mapTree τ) hclosed
       (fun N _ => mapTree_invol hτ_invol N)
   -- Chain `hstep` from `0` to `m`:
   have hchain : ∀ k ≤ m, (Gset 0).card % 2 = (Gset k).card % 2 := by
@@ -6362,7 +6503,7 @@ theorem zz25 {s : ℕ} (hs : 2 ≤ s)
         have hUcard : ({x₁} ∪ {x₂} : Finset (Fin (2 ^ (s - 1)))).card = 2 := by
           rw [Finset.card_union_of_disjoint hCdisj, Finset.card_singleton, Finset.card_singleton]
         have hUeq : ({x₁} ∪ {x₂} : Finset (Fin (2 ^ (s - 1)))) = P r :=
-          IsTree.zz0u hT hCunion (hP r)
+          IsTree.eq_of_mem_of_card_eq hT hCunion (hP r)
             (Finset.mem_union_left _ (Finset.mem_singleton_self x₁)) hx₁r
             (by rw [hUcard, hP_card r])
         have h52r := lemma_5_2 (by omega : 1 ≤ s) d hd ((hpH_eq r).1.trans (hpH_eq r).2.symm)
@@ -6371,7 +6512,7 @@ theorem zz25 {s : ℕ} (hs : 2 ≤ s)
         have hx₂_in : x₂ ∈ ({pU r, pV r} : Finset _) := by
           change x₂ ∈ P r; rw [← hUeq]; exact Finset.mem_union_right _ (Finset.mem_singleton_self x₂)
         have hne12 : x₁ ≠ x₂ := Finset.disjoint_singleton.mp hCdisj
-        simp only [zz24]
+        simp only [bSum_singleton]
         rcases Finset.mem_insert.mp hx₁_in with rfl | h1
         · rcases Finset.mem_insert.mp hx₂_in with h2 | h2
           · exact absurd h2.symm hne12
@@ -6392,7 +6533,7 @@ theorem zz25 {s : ℕ} (hs : 2 ≤ s)
             constructor
             · intro hxC
               rcases hP_cov x with ⟨r, hxr⟩
-              exact ⟨r, IsTree.zz03 hT (hP r) hCN hxr hxC (by rw [hP_card r]; exact hC2), hxr⟩
+              exact ⟨r, IsTree.subset_of_mem_of_card_le hT (hP r) hCN hxr hxC (by rw [hP_card r]; exact hC2), hxr⟩
             · rintro ⟨r, hsub, hxr⟩; exact hsub hxr
           rw [hCeq, bSum, Finset.sum_biUnion (fun r₁ _ r₂ _ hne => hP_disj r₁ r₂ hne)]
           rw [Prod.snd_sum]
@@ -6402,7 +6543,7 @@ theorem zz25 {s : ℕ} (hs : 2 ≤ s)
           exact congrArg Prod.snd h52r.2.1
         have heq1 : bSum b C₁ = ((bSum b C₁).1, 0) := Prod.ext rfl (hsnd0 C₁ hC₁ h2le1)
         have heq2 : bSum b C₂ = ((bSum b C₂).1, 0) := Prod.ext rfl (hsnd0 C₂ hC₂ h2le2)
-        rw [heq1, heq2, zz2b, zz0y]
+        rw [heq1, heq2, symp_fst_zero, dot2_zero_left]
   -- Bijection between `Gset m` and `treesOn (s - 2) (Finset.univ : Finset (Fin m))`:
   have hbiU : (Finset.univ : Finset (Fin m)).biUnion P = Finset.univ := by
     ext x; simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, iff_true]; exact hP_cov x
@@ -6416,7 +6557,7 @@ theorem zz25 {s : ℕ} (hs : 2 ≤ s)
       simp only [Finset.mem_filter, mem_treesOn_iff] at hN ⊢
       have hN' : IsTree ((s - 2) + 1) ((Finset.univ : Finset (Fin m)).biUnion P) N := by
         rw [hbiU, show (s - 2) + 1 = s - 1 by omega]; exact hN.1
-      exact zz1w P hP_card hP_disj (s - 2) Finset.univ N hN' (fun r _ => hN.2 r)
+      exact collapse_isTree P hP_card hP_disj (s - 2) Finset.univ N hN' (fun r _ => hN.2 r)
     · intro N₁ hN₁ N₂ hN₂ hEq
       simp only [Finset.mem_filter, mem_treesOn_iff] at hN₁ hN₂
       have hreconst : ∀ N : Finset (Finset (Fin (2 ^ (s - 1)))),
@@ -6447,7 +6588,7 @@ theorem zz25 {s : ℕ} (hs : 2 ≤ s)
             · rintro ⟨r, hsub, hxr⟩; exact hsub hxr
             · intro hxC
               rcases hP_cov x with ⟨r, hxr⟩
-              exact ⟨r, IsTree.zz03 hTN (hPN r) hCN hxr hxC
+              exact ⟨r, IsTree.subset_of_mem_of_card_le hTN (hPN r) hCN hxr hxC
                 (by rw [hP_card r]; exact hC2), hxr⟩
         · rintro (⟨_, ⟨D, ⟨hDN, hD2⟩, rfl⟩, rfl⟩ | ⟨x, rfl⟩)
           · have hDeq : ((Finset.univ : Finset (Fin m)).filter (fun r => P r ⊆ D)).biUnion P = D := by
@@ -6456,7 +6597,7 @@ theorem zz25 {s : ℕ} (hs : 2 ≤ s)
               · rintro ⟨r, hsub, hxr⟩; exact hsub hxr
               · intro hxD
                 rcases hP_cov x with ⟨r, hxr⟩
-                exact ⟨r, IsTree.zz03 hTN (hPN r) hDN hxr hxD
+                exact ⟨r, IsTree.subset_of_mem_of_card_le hTN (hPN r) hDN hxr hxD
                   (by rw [hP_card r]; exact hD2), hxr⟩
             rwa [hDeq]
           · exact IsTree.singleton_mem hTN (Finset.mem_univ x)
@@ -6464,7 +6605,7 @@ theorem zz25 {s : ℕ} (hs : 2 ≤ s)
     · intro M hM
       rw [mem_treesOn_iff] at hM
       let N := (M.image (fun E => E.biUnion P)) ∪ (Finset.univ : Finset (Fin (2 ^ (s - 1)))).image (fun x => {x})
-      have hexp := zz2d P hP_card hP_disj (s - 2) Finset.univ M hM
+      have hexp := expand_isTree P hP_card hP_disj (s - 2) Finset.univ M hM
       rw [hbiU, show (s - 2) + 1 = s - 1 by omega] at hexp
       refine ⟨N, Finset.mem_filter.mpr ⟨mem_treesOn_iff.mpr hexp.1, fun r => hexp.2 r (Finset.mem_univ r)⟩, ?_⟩
       ext E
@@ -6502,7 +6643,7 @@ theorem zz25 {s : ℕ} (hs : 2 ≤ s)
         · intro hr x hxr; exact Finset.mem_biUnion.mpr ⟨r, hr, hxr⟩
   have hodd_Gm : Odd (Gset m).card := by
     rw [hcard_Gm]
-    exact zz1p (s - 2) Finset.univ (by simp [m])
+    exact odd_card_treesOn (s - 2) Finset.univ (by simp [m])
   have hG0 : Gset 0 = goodTreesOn b (s - 1) Finset.univ := by
     ext N; simp [Gset]
   rw [Nat.odd_iff, ← hG0, hchain m le_rfl]
@@ -6521,7 +6662,7 @@ theorem exists_even_basis {s : ℕ} (hs : 2 ≤ s) (v : Fin (2 ^ (s - 1)) → �
   have heven : Even (Fintype.card (Fin (2 ^ (s - 1)))) := by
     rw [Fintype.card_fin, show s - 1 = (s - 2) + 1 by omega, pow_succ']
     exact even_two_mul _
-  rcases PartC.zz1l s heven v hv with ⟨φ, hφ⟩
+  rcases PartC.exists_even_basis_aux s heven v hv with ⟨φ, hφ⟩
   exact ⟨φ, hφ⟩
 
 /-- Bridge Theorem 2 (Proposition 5.1): for any `s ≥ 2` and any even-basis list of `2 ^ (s - 1)`
@@ -6529,7 +6670,7 @@ theorem exists_even_basis {s : ℕ} (hs : 2 ≤ s) (v : Fin (2 ^ (s - 1)) → �
 theorem odd_card_goodTreesOn {s : ℕ} (hs : 2 ≤ s)
     (d : Fin (2 ^ (s - 1)) → 𝔽₂ s) (hd : ∀ i, d i ≠ 0) (heven : IsEvenBasis d hd) :
     Odd (goodTreesOn (bClass (by omega : 1 ≤ s) d hd) (s - 1) Finset.univ).card :=
-  PartC.zz25 hs d hd heven
+  PartC.odd_card_goodTreesOn_aux hs d hd heven
 
 end OMA.BGS
 
@@ -6539,7 +6680,7 @@ namespace OMA.BGS
 for every `s ≥ 2` and every list `v : Fin (2^(s-1)) → 𝔽₂ s` of nonzero vectors summing to `0`,
 there exists a perfect matching `e : Fin (2^(s-1)) × Fin 2 ≃ 𝔽₂ s` with
 `e (i, 0) + e (i, 1) = v i` for all `i`. -/
-theorem zz1r (s : ℕ) (hs : 2 ≤ s)
+theorem balister_gyori_schelp_proof (s : ℕ) (hs : 2 ≤ s)
     (v : Fin (2 ^ (s - 1)) → 𝔽₂ s)
     (hv_nonzero : ∀ i, v i ≠ 0)
     (hv_sum : ∑ i, v i = 0) :
@@ -6552,7 +6693,7 @@ theorem zz1r (s : ℕ) (hs : 2 ≤ s)
   have hodd := odd_card_goodTreesOn hs d hd heven
   have hprop := fun S hne hnu => Lcoeff_proper_val2Ge hs d hd S hne hnu
   have huniv := Lcoeff_univ_val2Eq hs d hd hd_sum heven hodd
-  obtain ⟨e', he'⟩ := zz10 hs d hd hprop huniv
+  obtain ⟨e', he'⟩ := exists_realization_of_Lcoeff_valuation hs d hd hprop huniv
   refine ⟨e'.trans φ.symm.toEquiv, fun i => ?_⟩
   simp only [Equiv.trans_apply, LinearEquiv.coe_toEquiv]
   rw [← map_add, he' i]
@@ -6562,4 +6703,4 @@ end OMA.BGS
 
 theorem OMA.solution : type_of% @Arxiv.«2607.08630».balister_gyori_schelp_conjecture := by
   intro s hs v hv_nonzero hv_sum
-  exact OMA.BGS.zz1r s hs v hv_nonzero hv_sum
+  exact OMA.BGS.balister_gyori_schelp_proof s hs v hv_nonzero hv_sum

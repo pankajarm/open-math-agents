@@ -9,7 +9,7 @@ open OMA.S_oeis_a219431
 
 /-! ### Part 1: Overpartitions mod 4 via distinct part sizes -/
 
-lemma card_divisors_sq_odd (n : ℕ) (hn : 0 < n) : Odd (n ^ 2).divisors.card := by
+private lemma card_divisors_sq_odd (n : ℕ) (hn : 0 < n) : Odd (n ^ 2).divisors.card := by
   have hsq : IsSquare (n ^ 2) := ⟨n, sq n⟩
   rw [Nat.odd_iff]
   have h1 : Odd (Nat.divisors (n ^ 2)).card := by
@@ -20,12 +20,30 @@ lemma card_divisors_sq_odd (n : ℕ) (hn : 0 < n) : Odd (n ^ 2).divisors.card :=
     let S := (n ^ 2).divisors
     let A := S.filter (fun d => d < n)
     let B := S.filter (fun d => n < d)
-    have hns : n ∈ S := by aesop
-    have hun : S = insert n (A ∪ B) := by grind
-    have hn_not : n ∉ A ∪ B := by grind
+    have hns : n ∈ S := by
+      rw [Nat.mem_divisors]
+      exact ⟨⟨n, by ring⟩, by positivity⟩
+    have hun : S = insert n (A ∪ B) := by
+      ext d
+      simp only [Finset.mem_insert, Finset.mem_union, A, B, Finset.mem_filter]
+      constructor
+      · intro hd
+        rcases lt_trichotomy d n with hlt | rfl | hgt
+        · exact Or.inr (Or.inl ⟨hd, hlt⟩)
+        · exact Or.inl rfl
+        · exact Or.inr (Or.inr ⟨hd, hgt⟩)
+      · rintro (rfl | ⟨hd, _⟩ | ⟨hd, _⟩)
+        · exact hns
+        · exact hd
+        · exact hd
+    have hn_not : n ∉ A ∪ B := by
+      simp only [Finset.mem_union, A, B, Finset.mem_filter]
+      omega
     have hdisj : Disjoint A B := by
       rw [Finset.disjoint_left]
-      grind
+      intro d hA hB
+      simp only [A, B, Finset.mem_filter] at hA hB
+      omega
     have hcard_eq : A.card = B.card := by
       refine Finset.card_bij (fun d _ => n ^ 2 / d) ?_ ?_ ?_
       · intro d hd
@@ -40,7 +58,9 @@ lemma card_divisors_sq_odd (n : ℕ) (hn : 0 < n) : Odd (n ^ 2).divisors.card :=
         rw [Nat.mem_divisors] at hd1 hd2
         have h1 : d1 * (n ^ 2 / d1) = n ^ 2 := Nat.mul_div_cancel' hd1.1.1
         have h2 : d2 * (n ^ 2 / d2) = n ^ 2 := Nat.mul_div_cancel' hd2.1.1
-        have hpos : 0 < n ^ 2 / d1 := by grind
+        have hpos : 0 < n ^ 2 / d1 := by
+          have : d1 * (n ^ 2 / d1) = n ^ 2 := h1
+          nlinarith
         rw [h] at h1 hpos
         exact Nat.eq_of_mul_eq_mul_right hpos (h1.trans h2.symm)
       · intro d hd
@@ -53,10 +73,10 @@ lemma card_divisors_sq_odd (n : ℕ) (hn : 0 < n) : Odd (n ^ 2).divisors.card :=
           exact Nat.div_div_self hd.1.1 (by positivity)
     change Odd S.card
     rw [hun, Finset.card_insert_of_notMem hn_not, Finset.card_union_of_disjoint hdisj, ← hcard_eq]
-    simp
-  grind
+    exact ⟨A.card, by ring⟩
+  exact Nat.odd_iff.mp h1
 
-lemma overpartitionCount_mod4 (N : ℕ) (hN : 0 < N) :
+private lemma overpartitionCount_mod4 (N : ℕ) (hN : 0 < N) :
     (overpartitionCount N : ZMod 4) = 2 * ((N.divisors.card : ℕ) : ZMod 4) := by
   unfold overpartitionCount
   push_cast
@@ -68,13 +88,20 @@ lemma overpartitionCount_mod4 (N : ℕ) (hN : 0 < N) :
     have hne : p.parts ≠ 0 := by
       intro h0
       have hsum := p.parts_sum
-      grind
+      rw [h0, Multiset.sum_zero] at hsum
+      omega
     obtain ⟨a, ha⟩ := Multiset.exists_mem_of_ne_zero hne
     exact Finset.card_pos.mpr ⟨a, Multiset.mem_toFinset.mpr ha⟩
-  have hun : U = S1 ∪ S2 := by grind
+  have hun : U = S1 ∪ S2 := by
+    ext p
+    simp only [U, S1, S2, Finset.mem_univ, Finset.mem_union, Finset.mem_filter, true_and, true_iff]
+    have := hpos_card p
+    omega
   have hdisj : Disjoint S1 S2 := by
     rw [Finset.disjoint_left]
-    grind
+    intro p h1 h2
+    simp only [S1, S2, Finset.mem_filter] at h1 h2
+    omega
   change ∑ p ∈ U, ((2 : ZMod 4) ^ p.parts.toFinset.card) = _
   rw [hun, Finset.sum_union hdisj]
   have hS2 : ∑ p ∈ S2, ((2 : ZMod 4) ^ p.parts.toFinset.card) = 0 := by
@@ -82,7 +109,7 @@ lemma overpartitionCount_mod4 (N : ℕ) (hN : 0 < N) :
     intro p hp
     simp only [S2, Finset.mem_filter] at hp
     have hk : p.parts.toFinset.card = 2 + (p.parts.toFinset.card - 2) := by omega
-    grind
+    rw [hk, pow_add, show (2 : ZMod 4) ^ 2 = 0 by decide, zero_mul]
   have hS1 : ∑ p ∈ S1, ((2 : ZMod 4) ^ p.parts.toFinset.card) = 2 * (S1.card : ZMod 4) := by
     have hconst : ∑ p ∈ S1, ((2 : ZMod 4) ^ p.parts.toFinset.card) = ∑ _p ∈ S1, (2 : ZMod 4) := by
       refine Finset.sum_congr rfl fun p hp => ?_
@@ -101,13 +128,13 @@ lemma overpartitionCount_mod4 (N : ℕ) (hN : 0 < N) :
     have hall : ∀ x ∈ p.parts, x = d := by
       intro x hx
       have : x ∈ ({d} : Finset ℕ) := by rw [← hd_eq]; exact Multiset.mem_toFinset.mpr hx
-      grind
+      exact Finset.mem_singleton.mp this
     have hparts_eq : p.parts = Multiset.replicate p.parts.card d :=
       Multiset.eq_replicate.mpr ⟨rfl, hall⟩
     have hsum : p.parts.card * d = N := by
       have := p.parts_sum
       rw [hparts_eq, Multiset.sum_replicate, smul_eq_mul] at this
-      omega
+      exact this
     rw [Nat.mem_divisors]
     exact ⟨⟨p.parts.card, by linarith⟩, by omega⟩
   · intro p1 hp1 p2 hp2 hEq
@@ -127,7 +154,9 @@ lemma overpartitionCount_mod4 (N : ℕ) (hN : 0 < N) :
       have := p1.parts_sum; rw [heq1, Multiset.sum_replicate, smul_eq_mul] at this; exact this
     have hsum2 : p2.parts.card * d2 = N := by
       have := p2.parts_sum; rw [heq2, Multiset.sum_replicate, smul_eq_mul] at this; exact this
-    have hd1_pos : 0 < d1 := by grind
+    have hd1_pos : 0 < d1 := by
+      have : d1 ∈ p1.parts := Multiset.mem_toFinset.mp (by rw [hd1]; simp)
+      exact p1.parts_pos this
     have hcard_eq : p1.parts.card = p2.parts.card := by
       rw [← hEq] at hsum2
       exact Nat.eq_of_mul_eq_mul_right hd1_pos (hsum1.trans hsum2.symm)
@@ -143,18 +172,20 @@ lemma overpartitionCount_mod4 (N : ℕ) (hN : 0 < N) :
       { parts := Multiset.replicate m d
         parts_pos := fun hx => by
           rw [Multiset.mem_replicate] at hx
-          omega
+          rw [hx.2]; exact hdpos
         parts_sum := by rw [Multiset.sum_replicate, smul_eq_mul]; exact hmd }
     have htoFinset : p.parts.toFinset = {d} := by
       ext x
       simp only [p, Multiset.mem_toFinset, Multiset.mem_replicate, Finset.mem_singleton]
-      omega
-    have hpS1 : p ∈ S1 := by grind
+      exact ⟨fun h => h.2, fun h => ⟨by omega, h⟩⟩
+    have hpS1 : p ∈ S1 := by
+      simp only [S1, U, Finset.mem_filter, Finset.mem_univ, true_and, htoFinset,
+        Finset.card_singleton]
     refine ⟨p, hpS1, ?_⟩
     have hspec := (Finset.card_eq_one.mp (Finset.mem_filter.mp hpS1).2).choose_spec
     exact Finset.singleton_injective (hspec.symm.trans htoFinset)
 
-lemma overpartitionCount_sq_mod4 (n : ℕ) (hn : 0 < n) :
+private lemma overpartitionCount_sq_mod4 (n : ℕ) (hn : 0 < n) :
     (overpartitionCount (n ^ 2) : ZMod 4) = 2 := by
   rw [overpartitionCount_mod4 (n ^ 2) (by positivity)]
   obtain ⟨k, hk⟩ := card_divisors_sq_odd n hn
@@ -165,40 +196,74 @@ lemma overpartitionCount_sq_mod4 (n : ℕ) (hn : 0 < n) :
     _ = 0 * (k : ZMod 4) + 2 := by rw [show (4 : ZMod 4) = 0 by decide]
     _ = 2 := by ring
 
-lemma overpartitionCount_zero : overpartitionCount 0 = 1 := by tauto
+private lemma overpartitionCount_zero : overpartitionCount 0 = 1 := by
+  unfold overpartitionCount
+  have huniv : (Finset.univ : Finset (Nat.Partition 0)) = {Nat.Partition.indiscrete 0} := by
+    ext p
+    simp only [Finset.mem_univ, Finset.mem_singleton, true_iff]
+    ext x
+    have h0 : p.parts = 0 := by
+      by_contra hne
+      obtain ⟨a, ha⟩ := Multiset.exists_mem_of_ne_zero hne
+      have hpos : 0 < a := p.parts_pos ha
+      have hle : a ≤ p.parts.sum := Multiset.le_sum_of_mem ha
+      rw [p.parts_sum] at hle
+      omega
+    have h0' : (Nat.Partition.indiscrete 0).parts = 0 := by
+      by_contra hne
+      obtain ⟨a, ha⟩ := Multiset.exists_mem_of_ne_zero hne
+      have hpos : 0 < a := (Nat.Partition.indiscrete 0).parts_pos ha
+      have hle : a ≤ (Nat.Partition.indiscrete 0).parts.sum := Multiset.le_sum_of_mem ha
+      rw [(Nat.Partition.indiscrete 0).parts_sum] at hle
+      omega
+    rw [h0, h0']
+  rw [huniv, Finset.sum_singleton]
+  have h0' : (Nat.Partition.indiscrete 0).parts = 0 := by
+    by_contra hne
+    obtain ⟨a, ha⟩ := Multiset.exists_mem_of_ne_zero hne
+    have hpos : 0 < a := (Nat.Partition.indiscrete 0).parts_pos ha
+    have hle : a ≤ (Nat.Partition.indiscrete 0).parts.sum := Multiset.le_sum_of_mem ha
+    rw [(Nat.Partition.indiscrete 0).parts_sum] at hle
+    omega
+  rw [h0']; simp
 
 /-! ### Part 2: Power series logarithmic derivative mod 4 -/
 
-lemma four_eq_zero_ps : (4 : PowerSeries (ZMod 4)) = 0 := by
+private lemma four_eq_zero_ps : (4 : PowerSeries (ZMod 4)) = 0 := by
   change PowerSeries.C (4 : ZMod 4) = 0
   rw [show (4 : ZMod 4) = 0 by decide, map_zero]
 
-lemma map_derivative {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S)
+private lemma map_derivative {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S)
     (f : PowerSeries R) :
     PowerSeries.map φ (PowerSeries.derivative R f) = PowerSeries.derivative S (PowerSeries.map φ f) := by
   ext n
   rw [PowerSeries.coeff_map, PowerSeries.coeff_derivative, PowerSeries.coeff_derivative,
     PowerSeries.coeff_map, map_mul, map_add, map_natCast, map_one]
 
-lemma coeff_X_mul_eq {R : Type*} [CommRing R] (f : PowerSeries R) (n : ℕ) :
+private lemma coeff_X_mul_eq {R : Type*} [CommRing R] (f : PowerSeries R) (n : ℕ) :
     PowerSeries.coeff n (PowerSeries.X * f) =
       if 1 ≤ n then PowerSeries.coeff (n - 1) f else 0 := by
   rw [PowerSeries.coeff_mul]
   split_ifs with h1
   · rw [Finset.sum_eq_single (1, n - 1)]
-    · simp
+    · rw [PowerSeries.coeff_X, if_pos rfl, one_mul]
     · intro p hp hne
       rw [Finset.mem_antidiagonal] at hp
       have ha1 : p.1 ≠ 1 := fun h => hne (Prod.ext h (by omega))
       rw [PowerSeries.coeff_X, if_neg ha1, zero_mul]
-    · aesop
-  · aesop
+    · intro hnot
+      exfalso; apply hnot; rw [Finset.mem_antidiagonal]; omega
+  · apply Finset.sum_eq_zero
+    intro p hp
+    rw [Finset.mem_antidiagonal] at hp
+    rw [PowerSeries.coeff_X, if_neg (by omega), zero_mul]
 
-lemma int_mod4_eq_of_zmod4 {x : ℤ} {r : ℤ} (hr0 : 0 ≤ r) (hr4 : r < 4)
+private lemma int_mod4_eq_of_zmod4 {x : ℤ} {r : ℤ} (hr0 : 0 ≤ r) (hr4 : r < 4)
     (h : (x : ZMod 4) = (r : ZMod 4)) : x % 4 = r := by
   have hdvd : ((4 : ℕ) : ℤ) ∣ (x - r) := by
     rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
-    grind
+    push_cast
+    exact sub_eq_zero.mpr h
   obtain ⟨q, hq⟩ := hdvd
   push_cast at hq
   have hx : x = 4 * q + r := by linarith
@@ -214,7 +279,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a219431.main := by
   have hrel : Fm * Am = PowerSeries.X * PowerSeries.derivative (ZMod 4) Fm := by
     have hmap := congrArg (PowerSeries.map φ) hA
     rw [map_mul, map_mul, PowerSeries.map_X, OMA.P_oeis_a219431.map_derivative] at hmap
-    omega
+    exact hmap
   let U : PowerSeries (ZMod 4) := PowerSeries.mk fun k => if k = 0 then 0 else 1
   have hFm_eq : Fm = 1 + 2 * U := by
     ext k
@@ -242,7 +307,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a219431.main := by
       _ = (1 - 2 * U) * (Fm * Am) := by ring
       _ = (1 - 2 * U) * (PowerSeries.X * PowerSeries.derivative (ZMod 4) Fm) := by rw [hrel]
   have hAm_simp : Am = PowerSeries.X * PowerSeries.derivative (ZMod 4) (2 * U) := by
-    have hd : PowerSeries.derivative (ZMod 4) Fm = PowerSeries.derivative (ZMod 4) (2 * U) := by aesop
+    have hd : PowerSeries.derivative (ZMod 4) Fm = PowerSeries.derivative (ZMod 4) (2 * U) := by
+      rw [hFm_eq, map_add, PowerSeries.derivative_one, zero_add]
     have hd2 : PowerSeries.derivative (ZMod 4) (2 * U) = 2 * PowerSeries.derivative (ZMod 4) U := by
       ext k
       rw [PowerSeries.coeff_derivative,
@@ -259,7 +325,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a219431.main := by
       _ = PowerSeries.X * (2 * PowerSeries.derivative (ZMod 4) U) := by ring
   have hcoeff : ∀ k : ℕ, ((PowerSeries.coeff k A : ℤ) : ZMod 4) = 2 * (k : ZMod 4) := by
     intro k
-    have h1 : ((PowerSeries.coeff k A : ℤ) : ZMod 4) = PowerSeries.coeff k Am := by tauto
+    have h1 : ((PowerSeries.coeff k A : ℤ) : ZMod 4) = PowerSeries.coeff k Am := by
+      rw [PowerSeries.coeff_map]; rfl
     rw [h1, hAm_simp, OMA.P_oeis_a219431.coeff_X_mul_eq]
     cases k with
     | zero => simp

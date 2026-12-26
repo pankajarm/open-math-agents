@@ -1,7 +1,17 @@
 import OMAStatements.S_mo_357906
 import Mathlib
 
-theorem OMA.solution : type_of% @OMA.S_mo_357906.main := by
+namespace OMA.P_mo_357906
+
+theorem main : ∀ (A B C : Type) [CommRing A] [Ring B] [Ring C]
+    [Algebra A B] [Algebra A C] (pieces : ℕ → Submodule A B) [GradedAlgebra pieces]
+    (d : B →ₗ[A] B),
+    (∀ i x, x ∈ pieces i → d x ∈ pieces (i + 1)) →
+    ∀ f : pieces 0 →ₐ[A] C,
+    ∃! F : B →ₐ[A] C,
+      (∀ x : pieces 0, F x = f x) ∧
+      (∀ i > 0, ∀ x ∈ pieces i, F x = 0) ∧
+      (∀ x : B, F (d x) = 0) := by
   intro A B C _ _ _ _ _ pieces _ d hd f
   let π : B →ₐ[A] pieces 0 :=
     { toRingHom := GradedRing.projZeroRingHom' pieces
@@ -41,3 +51,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_357906.main := by
     · intro x y hx hy
       rw [map_add, map_add, hx, hy]
 
+end OMA.P_mo_357906
+
+theorem OMA.solution : type_of% @OMA.S_mo_357906.main := OMA.P_mo_357906.main

@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a090519
+
 /-!
 Bertrand's postulate at ⌊M/4⌋ produces a prime p between M/4 and M/2.
 Thus the quotient is either 2 or 3, for every integer M ≥ 4.
@@ -15,4 +16,5 @@ private theorem prime_quotient (M : ℕ) (hM : 4 ≤ M) :
 theorem OMA.solution : type_of% @OMA.S_oeis_a090519.main := by
   intro n hn
   apply prime_quotient
-  grind
+  have h : 10^1 ≤ 10^n := Nat.pow_le_pow_right (by decide) hn
+  omega

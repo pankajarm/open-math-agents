@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a322600
+import Mathlib.Tactic
 
 /-! At n = 16 the numerator contributes 7, but the published homogeneous
 recurrence forces the very same coefficient to vanish. This is a discrepancy

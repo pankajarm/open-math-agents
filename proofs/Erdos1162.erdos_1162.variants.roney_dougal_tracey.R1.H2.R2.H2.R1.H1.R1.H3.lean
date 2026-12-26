@@ -1,4 +1,5 @@
 import OMAReductions.R_Erdos1162_erdos_1162_variants_roney_dougal_tracey_R1_H2_R2_H2_R1_H1_R1
+import Mathlib
 
 -- Step Erdos1162.erdos_1162.variants.roney_dougal_tracey.R1.H2.R2.H2.R1.H1.R1.H3: hypothesis H3 of reduction Erdos1162.erdos_1162.variants.roney_dougal_tracey.R1.H2.R2.H2.R1.H1.R1
 -- Credit: @ignacio-rocco
@@ -8,7 +9,7 @@ namespace DixonBound
 
 open scoped Classical commutatorElement
 
-lemma pow_three_le_four_pow {p : ℕ} (hp : 1 ≤ p) : p ^ 3 ≤ 4 ^ p := by
+private lemma pow_three_le_four_pow {p : ℕ} (hp : 1 ≤ p) : p ^ 3 ≤ 4 ^ p := by
   induction p, hp using Nat.le_induction with
   | base => decide
   | succ k hk ih =>
@@ -21,7 +22,7 @@ lemma pow_three_le_four_pow {p : ℕ} (hp : 1 ≤ p) : p ^ 3 ≤ 4 ^ p := by
         _ ≤ 4 * 4 ^ k := Nat.mul_le_mul_left 4 ih
         _ = 4 ^ (k + 1) := by rw [pow_succ']
 
-lemma add_one_le_two_pow (d : ℕ) : d + 1 ≤ 2 ^ d := by
+private lemma add_one_le_two_pow (d : ℕ) : d + 1 ≤ 2 ^ d := by
   induction d with
   | zero => decide
   | succ k ih =>
@@ -29,17 +30,18 @@ lemma add_one_le_two_pow (d : ℕ) : d + 1 ≤ 2 ^ d := by
     rw [pow_succ']
     omega
 
-lemma sq_add_le_two_mul_two_pow_sub_one {d : ℕ} (hd : 2 ≤ d) :
+private lemma sq_add_le_two_mul_two_pow_sub_one {d : ℕ} (hd : 2 ≤ d) :
     d + d * d ≤ 2 * (2 ^ d - 1) := by
   induction d, hd using Nat.le_induction with
   | base => decide
   | succ k hk ih =>
     have h1 : 1 ≤ 2 ^ k := Nat.one_le_two_pow
     have h2 : k + 1 ≤ 2 ^ k := add_one_le_two_pow k
+    have hpow : 2 ^ (k + 1) = 2 * 2 ^ k := by rw [pow_succ']
     have hmul : (k + 1) * (k + 1) = k * k + 2 * k + 1 := by ring
     omega
 
-lemma mul_add_sq_le_three_mul_pow_sub_one {p d : ℕ} (hp : 3 ≤ p) (hd : 2 ≤ d) :
+private lemma mul_add_sq_le_three_mul_pow_sub_one {p d : ℕ} (hp : 3 ≤ p) (hd : 2 ≤ d) :
     p * (d + d * d) ≤ 3 * (p ^ d - 1) := by
   induction d, hd using Nat.le_induction with
   | base =>
@@ -51,14 +53,17 @@ lemma mul_add_sq_le_three_mul_pow_sub_one {p d : ℕ} (hp : 3 ≤ p) (hd : 2 ≤
     have hkd : k + 1 ≤ p ^ k :=
       (add_one_le_two_pow k).trans (Nat.pow_le_pow_left (by omega : 2 ≤ p) k)
     have h2p : 2 * p ≤ 3 * (p - 1) := by omega
-    have hstep : p * (2 * k + 2) ≤ 3 * (p - 1) * p ^ k := by nlinarith
+    have hstep : p * (2 * k + 2) ≤ 3 * (p - 1) * p ^ k := by
+      calc p * (2 * k + 2) = (2 * p) * (k + 1) := by ring
+        _ ≤ (3 * (p - 1)) * p ^ k := Nat.mul_le_mul h2p hkd
     have hdiff : 3 * (p ^ (k + 1) - 1) = 3 * (p ^ k - 1) + 3 * (p - 1) * p ^ k := by
       zify [hp1, show 1 ≤ p ^ (k + 1) from Nat.one_le_pow _ _ (by omega), show 1 ≤ p by omega]
+      rw [pow_succ']
       ring
     have hlhs : p * (k + 1 + (k + 1) * (k + 1)) = p * (k + k * k) + p * (2 * k + 2) := by ring
     omega
 
-lemma pow_add_sq_le_four_pow_sub_one {p d : ℕ} (hp : 2 ≤ p) (hd : 1 ≤ d) :
+private lemma pow_add_sq_le_four_pow_sub_one {p d : ℕ} (hp : 2 ≤ p) (hd : 1 ≤ d) :
     p ^ (d + d * d) ≤ 4 ^ (p ^ d - 1) := by
   rcases eq_or_lt_of_le hd with rfl | hd2
   · have h11 : 1 + 1 * 1 = 2 := rfl
@@ -90,14 +95,20 @@ lemma pow_add_sq_le_four_pow_sub_one {p d : ℕ} (hp : 2 ≤ p) (hd : 1 ≤ d) :
         Nat.pow_lt_pow_left hlt (by decide)
       omega
 
-lemma exists_normal_elem_abelian {G : Type*} [Group G] [Finite G]
+private lemma exists_normal_elem_abelian {G : Type*} [Group G] [Finite G]
     [Group.IsSolvable G] (hG : Nontrivial G) :
     ∃ (p : ℕ) (_ : Fact p.Prime) (N : Subgroup G),
       N.Normal ∧ N ≠ ⊥ ∧ (∀ x y : N, x * y = y * x) ∧ (∀ x : N, x ^ p = 1) := by
   have hex : ∃ m, derivedSeries G m = ⊥ := Group.IsSolvable.solvable
   let m := Nat.find hex
   have hm : derivedSeries G m = ⊥ := Nat.find_spec hex
-  have hm0 : m ≠ 0 := by aesop
+  have hm0 : m ≠ 0 := by
+    intro h0
+    rw [h0, derivedSeries_zero] at hm
+    obtain ⟨x, y, hxy⟩ := hG
+    have hx : x = 1 := (Subgroup.mem_bot.mp (hm ▸ Subgroup.mem_top x))
+    have hy : y = 1 := (Subgroup.mem_bot.mp (hm ▸ Subgroup.mem_top y))
+    exact hxy (hx.trans hy.symm)
   let k := m - 1
   have hkm : k + 1 = m := Nat.sub_add_cancel (Nat.pos_of_ne_zero hm0)
   let A : Subgroup G := derivedSeries G k
@@ -113,7 +124,9 @@ lemma exists_normal_elem_abelian {G : Type*} [Group G] [Finite G]
     calc x * y = (x * y * x⁻¹ * y⁻¹) * (y * x) := by group
       _ = 1 * (y * x) := by rw [hcomm]
       _ = y * x := one_mul _
-  have hA_nontriv : Nontrivial A := by grind [Subgroup.nontrivial_iff_ne_bot]
+  have hA_nontriv : Nontrivial A := by
+    rw [Subgroup.nontrivial_iff_ne_bot]
+    exact hA_ne
   let _ : Fintype A := Fintype.ofFinite A
   have hcardA : 1 < Fintype.card A := Fintype.one_lt_card
   obtain ⟨p, hp, hpdvd⟩ := Nat.exists_prime_and_dvd (Nat.ne_of_gt hcardA)
@@ -136,9 +149,9 @@ lemma exists_normal_elem_abelian {G : Type*} [Group G] [Finite G]
     intro hbot
     have haN : (a : G) ∈ N := by
       refine ⟨a.2, ?_⟩
-      have h1 : a ^ p = 1 := by aesop
+      have h1 : a ^ p = 1 := by rw [← ha_ord, pow_orderOf_eq_one]
       have h2 := congrArg Subtype.val h1
-      omega
+      simpa using h2
     rw [hbot, Subgroup.mem_bot] at haN
     have ha1 : a = 1 := Subtype.ext haN
     rw [ha1, orderOf_one] at ha_ord
@@ -149,7 +162,7 @@ lemma exists_normal_elem_abelian {G : Type*} [Group G] [Finite G]
   · intro x
     exact Subtype.ext x.2.2
 
-lemma card_solvable_perm_le_four_pow_sub_one :
+private lemma card_solvable_perm_le_four_pow_sub_one :
     ∀ (n : ℕ), 1 ≤ n → ∀ (α : Type*) [Fintype α], Fintype.card α = n →
       ∀ (D : Subgroup (Equiv.Perm α)), Group.IsSolvable D →
         Nat.card D ≤ 4 ^ (n - 1) := by
@@ -162,7 +175,8 @@ lemma card_solvable_perm_le_four_pow_sub_one :
     · have : Subsingleton α := Fintype.card_le_one_iff_subsingleton.mp (by omega)
       have hle : Nat.card D ≤ Nat.card (Equiv.Perm α) :=
         Nat.card_le_card_of_injective Subtype.val Subtype.val_injective
-      have hperm : Nat.card (Equiv.Perm α) = 1 := by simp
+      have hperm : Nat.card (Equiv.Perm α) = 1 := by
+        rw [Nat.card_eq_fintype_card, Fintype.card_perm, hcard]; decide
       omega
     let _ : MulAction D α := {
       smul := fun g x => (g : Equiv.Perm α) x
@@ -187,8 +201,18 @@ lemma card_solvable_perm_le_four_pow_sub_one :
         let actQ (g : D) : Equiv.Perm Q := {
           toFun := Quotient.map' (g : Equiv.Perm α) (hpermQ g)
           invFun := Quotient.map' ((g⁻¹ : D) : Equiv.Perm α) (hpermQ g⁻¹)
-          left_inv := fun q => Quotient.inductionOn' q fun x => by simp
-          right_inv := fun q => Quotient.inductionOn' q fun x => by simp
+          left_inv := fun q => Quotient.inductionOn' q fun x => by
+            change ⟦((g⁻¹ : D) : Equiv.Perm α) (((g : Equiv.Perm α) x))⟧ = ⟦x⟧
+            have : ((g⁻¹ : D) : Equiv.Perm α) ((g : Equiv.Perm α) x) = x := by
+              change ((g⁻¹ * g : D) : Equiv.Perm α) x = x
+              simp
+            rw [this]
+          right_inv := fun q => Quotient.inductionOn' q fun x => by
+            change ⟦((g : Equiv.Perm α) (((g⁻¹ : D) : Equiv.Perm α) x))⟧ = ⟦x⟧
+            have : ((g : Equiv.Perm α) (((g⁻¹ : D) : Equiv.Perm α) x)) = x := by
+              change ((g * g⁻¹ : D) : Equiv.Perm α) x = x
+              simp
+            rw [this]
         }
         let ψ : D →* Equiv.Perm Q := {
           toFun := actQ
@@ -215,6 +239,7 @@ lemma card_solvable_perm_le_four_pow_sub_one :
               have hz : s.r z.1 y := Quotient.exact z.2
               have hinv : ((g⁻¹ : D) : Equiv.Perm α) y = x₁ := by
                 rw [← hg']
+                change ((g⁻¹ * g : D) : Equiv.Perm α) x₁ = x₁
                 simp
               have : s.r (((g⁻¹ : D) : Equiv.Perm α) z.1) x₁ := hinv ▸ hpermQ g⁻¹ z.1 y hz
               exact Quotient.sound this⟩
@@ -239,7 +264,7 @@ lemma card_solvable_perm_le_four_pow_sub_one :
           have hc := Fintype.card_congr e
           rw [hcard, Fintype.card_sigma] at hc
           simp only [hB_card, Finset.sum_const, Finset.card_univ, smul_eq_mul] at hc
-          grind
+          exact hc.symm
         have ha_lt : a < n := by nlinarith
         have hb_lt : b < n := by nlinarith
         have hsolv_img : Group.IsSolvable ψ.range :=
@@ -289,7 +314,8 @@ lemma card_solvable_perm_le_four_pow_sub_one :
           have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup K
           have h2 : Nat.card (D ⧸ K) = Nat.card ψ.range :=
             Nat.card_congr (QuotientGroup.quotientKerEquivRange ψ).toEquiv
-          grind
+          rw [h2] at h1
+          exact h1
         rw [hcard_D]
         calc Nat.card ψ.range * Nat.card K
             ≤ 4 ^ (b - 1) * (4 ^ (a - 1)) ^ b := Nat.mul_le_mul hcard_img hcard_K
@@ -299,7 +325,7 @@ lemma card_solvable_perm_le_four_pow_sub_one :
             have : (b - 1) + (a - 1) * b = b * a - 1 := by
               zify [show 1 ≤ b by omega, show 1 ≤ a by omega, show 1 ≤ b * a by nlinarith]
               ring
-            omega
+            rw [this, hab]
       · have hprim : ∀ s : Setoid α,
             (∀ (g : D) (x y : α), s.r x y → s.r ((g : Equiv.Perm α) x) ((g : Equiv.Perm α) y)) →
             (∃ x y : α, x ≠ y ∧ s.r x y) →
@@ -369,6 +395,7 @@ lemma card_solvable_perm_le_four_pow_sub_one :
           have hhx₀ : ((h : D) : Equiv.Perm α) x₀ = x₀ := by
             change ((g₂⁻¹ : D) : Equiv.Perm α) (((g₁ : D) : Equiv.Perm α) x₀) = x₀
             rw [heq]
+            change (((g₂⁻¹ * g₂ : N) : D) : Equiv.Perm α) x₀ = x₀
             simp
           have hh1 : h = 1 := by
             apply Subtype.ext
@@ -380,7 +407,7 @@ lemma card_solvable_perm_le_four_pow_sub_one :
             rw [hN_comm h k]
             change ((k : D) : Equiv.Perm α) (((h : D) : Equiv.Perm α) x₀) =
               ((k : D) : Equiv.Perm α) x₀
-            grind
+            rw [hhx₀]
           exact (eq_of_inv_mul_eq_one hh1).symm
         have hcardN : Nat.card N = n := by
           rw [Nat.card_congr (Equiv.ofBijective _ hN_bij), Nat.card_eq_fintype_card, hcard]
@@ -412,7 +439,7 @@ lemma card_solvable_perm_le_four_pow_sub_one :
             conv_rhs => rw [hmod, add_nsmul, mul_comm p, mul_nsmul, hAtors, zero_add]
           zero_smul := fun x => by
             change (0 : ZMod p).val • x = 0
-            simp
+            rw [ZMod.val_zero, zero_nsmul]
         }
         let _ : Fintype N := Fintype.ofFinite N
         let _ : Fintype (Additive N) := Fintype.ofFinite (Additive N)
@@ -446,7 +473,10 @@ lemma card_solvable_perm_le_four_pow_sub_one :
               hN_norm.conj_mem (Additive.toMul x).1 (Additive.toMul x).2 h.1⟩
           map_add' := fun x y => by
             apply Additive.toMul.injective
-            simp
+            apply Subtype.ext
+            change h.1 * ((Additive.toMul x).1 * (Additive.toMul y).1) * h.1⁻¹ =
+              (h.1 * (Additive.toMul x).1 * h.1⁻¹) * (h.1 * (Additive.toMul y).1 * h.1⁻¹)
+            group
           map_smul' := fun c x => by
             dsimp
             let f : Additive N →+ Additive N := {
@@ -455,10 +485,15 @@ lemma card_solvable_perm_le_four_pow_sub_one :
                   hN_norm.conj_mem (Additive.toMul z).1 (Additive.toMul z).2 h.1⟩
               map_zero' := by
                 apply Additive.toMul.injective
-                simp
+                apply Subtype.ext
+                change h.1 * 1 * h.1⁻¹ = 1
+                group
               map_add' := fun a b => by
                 apply Additive.toMul.injective
-                simp
+                apply Subtype.ext
+                change h.1 * ((Additive.toMul a).1 * (Additive.toMul b).1) * h.1⁻¹ =
+                  (h.1 * (Additive.toMul a).1 * h.1⁻¹) * (h.1 * (Additive.toMul b).1 * h.1⁻¹)
+                group
             }
             exact f.map_nsmul c.val x
         }
@@ -506,6 +541,7 @@ lemma card_solvable_perm_le_four_pow_sub_one :
           _ ≤ 4 ^ (p ^ d - 1) := pow_add_sq_le_four_pow_sub_one hp.two_le hd1
     · obtain ⟨x₀⟩ := ‹Nonempty α›
       let O : Set α := MulAction.orbit D x₀
+      have hO_ne : O.Nonempty := ⟨x₀, MulAction.mem_orbit_self x₀⟩
       have hOc_ne : Oᶜ.Nonempty := by
         by_contra h
         rw [Set.not_nonempty_iff_eq_empty, Set.compl_empty_iff] at h
@@ -527,7 +563,7 @@ lemma card_solvable_perm_le_four_pow_sub_one :
         have e : α ≃ α₁ ⊕ α₂ := {
           toFun := fun x => if hx : x ∈ O then Sum.inl ⟨x, hx⟩ else Sum.inr ⟨x, hx⟩
           invFun := Sum.elim Subtype.val Subtype.val
-          left_inv := fun x => by grind
+          left_inv := fun x => by by_cases hx : x ∈ O <;> simp [hx]
           right_inv := fun s => by
             cases s with
             | inl z => simp [z.2]
@@ -546,7 +582,7 @@ lemma card_solvable_perm_le_four_pow_sub_one :
         have := hO_inv g⁻¹ _ hx
         have hcancel : (((g⁻¹ : D) : Equiv.Perm α) ((g : Equiv.Perm α) x)) = x := by
           change ((g⁻¹ * g : D) : Equiv.Perm α) x = x; simp
-        grind
+        rwa [hcancel] at this
       let ρ₁ : D →* Equiv.Perm α₁ := {
         toFun := fun g => {
           toFun := fun z => ⟨(g : Equiv.Perm α) z.1, hO_inv g z.1 z.2⟩
@@ -603,7 +639,11 @@ theorem OMA.solution : OMA.R_Erdos1162_erdos_1162_variants_roney_dougal_tracey_R
   intro n D hD
   have hnat : Nat.card D ≤ 4 ^ n := by
     rcases Nat.eq_zero_or_pos n with rfl | hn
-    · simp
+    · have hle : Nat.card D ≤ Nat.card (Equiv.Perm (Fin 0)) :=
+        Nat.card_le_card_of_injective Subtype.val Subtype.val_injective
+      have h0 : Nat.card (Equiv.Perm (Fin 0)) = 1 := by
+        rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]; decide
+      omega
     · exact (DixonBound.card_solvable_perm_le_four_pow_sub_one n hn (Fin n) (Fintype.card_fin n) D hD).trans
         (Nat.pow_le_pow_right (by omega) (Nat.sub_le n 1))
   have hreal : (Nat.card D : ℝ) ≤ ((4 ^ n : ℕ) : ℝ) := by exact_mod_cast hnat

@@ -14,12 +14,16 @@ theorem OMA.solution : type_of% @OMA.S_mo_417824.main := by
     (left f, right f, fun t => f.val.val ((left f).succAbove t))
   have hencode : Function.Injective encode := by
     intro f g h
-    simp only [encode, Prod.mk.injEq] at h
-    obtain ⟨hl, hr, ht⟩ := h
-    rw [← hl] at ht
+    have hl : left f = left g := congrArg Prod.fst h
+    have hr : right f = right g := congrArg (fun x => x.2.1) h
+    have ht (t : Fin k) : f.val.val ((left f).succAbove t) =
+        g.val.val ((left f).succAbove t) := by
+      have heq := congrFun (congrArg (fun x => x.2.2) h) t
+      change f.val.val ((left f).succAbove t) = g.val.val ((left g).succAbove t) at heq
+      rwa [← hl] at heq
     have hkeep (i : Fin (k + 1)) (hi : i ≠ left f) : f.val.val i = g.val.val i := by
       obtain ⟨t, rfl⟩ := Fin.exists_succAbove_eq hi
-      exact congrFun ht t
+      exact ht t
     apply Subtype.ext
     apply Subtype.ext
     funext i
@@ -38,4 +42,3 @@ theorem OMA.solution : type_of% @OMA.S_mo_417824.main := by
   change Fintype.card Bad ≤ _
   simpa only [Fintype.card_prod, Fintype.card_fin, Fintype.card_fun, Nat.mul_assoc] using
     Fintype.card_le_of_injective encode hencode
-

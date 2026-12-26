@@ -1,6 +1,8 @@
 import OMAStatements.S_mo_422945
 import Mathlib
 
+namespace OMA.P_mo_422945
+
 open OMA.S_mo_422945
 
 private theorem prodBound (s : Multiset ℝ) (hs : ∀ x ∈ s, 0 ≤ x) :
@@ -43,7 +45,10 @@ private theorem detNilpotent {n : ℕ} {A : Matrix (Fin n) (Fin n) ℚ}
   rw [Matrix.eval_charpoly] at h
   simpa [sub_neg_eq_add, add_comm] using h
 
-theorem OMA.solution : type_of% @OMA.S_mo_422945.main := by
+theorem main : ∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℚ),
+    A.trace = 0 → (shifted A).charpoly.Splits →
+    (∀ x ∈ (shifted A).charpoly.roots, 0 ≤ x) →
+    (A + 1).det ≤ 1 ∧ ((A + 1).det = 1 ↔ IsNilpotent A) := by
   intro n A htr hsp hNonneg
   let B := shifted A
   let roots := B.charpoly.roots
@@ -79,3 +84,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_422945.main := by
     refine ⟨n, ?_⟩
     ext i j
     exact (algebraMap ℚ ℝ).injective (congrArg (fun x => x i j) hh)
+
+end OMA.P_mo_422945
+
+theorem OMA.solution : type_of% @OMA.S_mo_422945.main := OMA.P_mo_422945.main
