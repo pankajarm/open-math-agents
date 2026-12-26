@@ -22,7 +22,12 @@ def S (m : ℕ) : ℤ := ∑ k ∈ range (m + 1), (-1 : ℤ) ^ (m + k) * (m.choo
 
 def U (m : ℕ) : ℤ := ∑ k ∈ range (m + 1), (-1 : ℤ) ^ (m + k) * (m.choose k : ℤ) * d (k + 1)
 
-theorem hd (k : ℕ) : d (k + 1) = (2 * (k : ℤ) + 3) * d k := by rfl
+theorem hd (k : ℕ) : d (k + 1) = (2 * (k : ℤ) + 3) * d k := by
+  unfold d
+  have e : 2 * (k + 1) + 1 = 2 * k + 1 + 2 := by ring
+  rw [e, Nat.doubleFactorial_add_two]
+  push_cast
+  ring
 
 theorem claim1 (m : ℕ) : S (m + 1) = U m - S m := by
   have hS1 : S (m + 1) = ∑ k ∈ range (m + 1),
@@ -43,7 +48,10 @@ theorem claim1 (m : ℕ) : S (m + 1) = U m - S m := by
     rw [← sum_add_distrib]
     apply sum_congr rfl
     intro k _
-    have hp : (-1 : ℤ) ^ (m + 1 + (k + 1)) = (-1) ^ (m + k) := by grind
+    have hp : (-1 : ℤ) ^ (m + 1 + (k + 1)) = (-1) ^ (m + k) := by
+      have e : m + 1 + (k + 1) = m + k + 2 := by ring
+      rw [e, pow_add]
+      norm_num
     rw [hp, Nat.choose_succ_succ']
     push_cast
     ring
@@ -53,10 +61,16 @@ theorem claim1 (m : ℕ) : S (m + 1) = U m - S m := by
     simp only [Nat.cast_zero, mul_zero, zero_mul, add_zero]
     apply sum_congr rfl
     intro k _
-    have hp : (-1 : ℤ) ^ (m + (k + 1)) = -(-1) ^ (m + k) := by grind
+    have hp : (-1 : ℤ) ^ (m + (k + 1)) = -(-1) ^ (m + k) := by
+      have e : m + (k + 1) = m + k + 1 := by ring
+      rw [e, pow_succ]
+      ring
     rw [hp]
     ring
-  have hp0 : (-1 : ℤ) ^ (m + 1 + 0) = -(-1) ^ (m + 0) := by grind
+  have hp0 : (-1 : ℤ) ^ (m + 1 + 0) = -(-1) ^ (m + 0) := by
+    have e : m + 1 + 0 = m + 0 + 1 := by ring
+    rw [e, pow_succ]
+    ring
   rw [hS1, hS, hU, h1, h2, hp0]
   simp only [Nat.choose_zero_right, Nat.cast_one]
   ring
@@ -94,7 +108,10 @@ theorem claim2 (m : ℕ) : U (m + 1) = 2 * ((m : ℤ) + 1) * U m + 3 * S (m + 1)
         rw [h]
       push_cast at hz
       linear_combination -hz
-    have hp : (-1 : ℤ) ^ (m + 1 + (k + 1)) = (-1) ^ (m + k) := by grind
+    have hp : (-1 : ℤ) ^ (m + 1 + (k + 1)) = (-1) ^ (m + k) := by
+      have e : m + 1 + (k + 1) = m + k + 2 := by ring
+      rw [e, pow_add]
+      norm_num
     rw [hp]
     push_cast
     linear_combination ((-1 : ℤ) ^ (m + k) * d (k + 1)) * hc
@@ -106,7 +123,7 @@ theorem Srec (m : ℕ) : S (m + 2) = (2 * (m : ℤ) + 4) * S (m + 1) + (2 * (m :
   have c1 : S (m + 2) = U (m + 1) - S (m + 1) := claim1 (m + 1)
   have c2 := claim2 m
   have c0 := claim1 m
-  grind
+  linear_combination c1 + c2 - 2 * ((m : ℤ) + 1) * c0
 
 theorem aS (j : ℕ) : a (j + 2) = S j := by
   have h : ¬ (j + 2 < 2) := by omega
@@ -116,13 +133,17 @@ theorem aS (j : ℕ) : a (j + 2) = S j := by
   rw [if_neg h, e1, e2]
   apply sum_congr rfl
   intro k _
-  have hp : (-1 : ℤ) ^ (j + 2 + k) = (-1) ^ (j + k) := by grind
+  have hp : (-1 : ℤ) ^ (j + 2 + k) = (-1) ^ (j + k) := by
+    have e : j + 2 + k = j + k + 2 := by ring
+    rw [e, pow_add]
+    norm_num
   rw [hp]
 
 theorem s0 : S 0 = 1 := by
   simp [S, d]
 
-theorem s1 : S 1 = 2 := by rfl
+theorem s1 : S 1 = 2 := by
+  simp [S, d, sum_range_succ, Nat.doubleFactorial]
 
 end A165968Aux
 

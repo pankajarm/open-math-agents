@@ -1,9 +1,23 @@
 import OMAStatements.S_mo_289174
 import Mathlib
 
-open MeasureTheory Set in
-open scoped BigOperators in
-theorem OMA.solution : type_of% @OMA.S_mo_289174.main := by
+open MeasureTheory Set
+open scoped BigOperators
+
+namespace Mo289174Proof
+
+theorem main :
+    (∀ (μ : Measure (Icc (0 : ℝ) 1)) [IsProbabilityMeasure μ]
+      (S : Set (Icc (0 : ℝ) 1)), MeasurableSet S →
+        (∫ x in S, (x : ℝ) ∂μ) ^ 2 / (μ S).toReal ≤ ∫ x, (x : ℝ) ^ 2 ∂μ) ∧
+    (∀ c : ℝ, 0 < c →
+      ∃ (n : ℕ) (w x : ℕ → ℝ),
+        (∀ i, 0 ≤ w i) ∧ (∀ i, x i ∈ Icc (0 : ℝ) 1) ∧
+        (∑ i ∈ Finset.range n, w i) = 1 ∧
+        0 < (∑ i ∈ Finset.range n, w i * x i ^ 2) ∧
+        ∀ S : Finset ℕ, S ⊆ Finset.range n →
+          (∑ i ∈ S, w i * x i) ^ 2 / (∑ i ∈ S, w i) <
+            c * (∑ i ∈ Finset.range n, w i * x i ^ 2)) := by
   constructor
   · intro μ _ S _
     let I := Icc (0 : ℝ) 1
@@ -41,7 +55,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_289174.main := by
     change (∫ x in S, v x ∂μ) ^ 2 / (μ S).toReal ≤ ∫ x, v x ^ 2 ∂μ
     by_cases hZero : (μ S).toReal = 0
     · rw [hZero, div_zero]
-      positivity
+      exact integral_nonneg (fun _ => sq_nonneg _)
     · have hPos : 0 < (μ S).toReal := lt_of_le_of_ne ENNReal.toReal_nonneg (Ne.symm hZero)
       exact ((div_le_iff₀ hPos).2 hSq).trans hRestrict
   · intro c hc
@@ -49,7 +63,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_289174.main := by
     let n : ℕ := k + 1
     have hn : 0 < n := Nat.succ_pos k
     let Z : ℝ := ∑ i ∈ Finset.range n, ((2 : ℝ) ^ i) ^ 2
-    have hZ : 0 < Z := by positivity
+    have hZ : 0 < Z := by
+      have h := Finset.single_le_sum (f := fun i : ℕ => ((2 : ℝ) ^ i) ^ 2)
+        (fun i _ => sq_nonneg _) (Finset.mem_range.mpr hn)
+      norm_num at h
+      exact zero_lt_one.trans_le h
     let w (i : ℕ) : ℝ := ((2 : ℝ) ^ i) ^ 2 / Z
     let x (i : ℕ) : ℝ := ((2 : ℝ) ^ i)⁻¹
     have hw (i : ℕ) : 0 ≤ w i := by dsimp [w]; positivity
@@ -59,7 +77,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_289174.main := by
       dsimp [x]
       rw [← one_div]
       exact (div_le_one (by positivity)).2 (one_le_pow₀ (by norm_num))
-    have hwx (i : ℕ) : w i * x i = (2 : ℝ) ^ i / Z := by grind
+    have hwx (i : ℕ) : w i * x i = (2 : ℝ) ^ i / Z := by
+      dsimp [w, x]
+      field_simp [hZ.ne', show (2 : ℝ) ^ i ≠ 0 by positivity]
     have hwx2 (i : ℕ) : w i * x i ^ 2 = 1 / Z := by
       dsimp [w, x]
       field_simp [hZ.ne', show (2 : ℝ) ^ i ≠ 0 by positivity]
@@ -72,7 +92,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_289174.main := by
         (4 : ℝ) / Z < c * ((n : ℝ) / Z) := by
       rw [← mul_div_assoc]
       apply div_lt_div_of_pos_right _ hZ
-      have hkn : (k : ℝ) ≤ (n : ℝ) := by grind
+      have hkn : (k : ℝ) ≤ (n : ℝ) := by exact_mod_cast Nat.le_succ k
       have h := (div_lt_iff₀ hc).mp (hk.trans_le hkn)
       simpa [mul_comm] using h
     refine ⟨n, w, x, hw, hx, hNorm, hMoment.symm ▸ div_pos (by exact_mod_cast hn) hZ, ?_⟩
@@ -104,4 +124,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_289174.main := by
           _ = (4 / Z) * (((2 : ℝ) ^ m) ^ 2 / Z) := by ring
           _ ≤ _ := mul_le_mul_of_nonneg_left hDen (by positivity)
       exact hLE.trans_lt hRatio
-    · simp_all
+    · rw [Finset.not_nonempty_iff_eq_empty.mp hS]
+      simpa using (show 0 < (4 : ℝ) / Z by positivity).trans hRatio
+
+end Mo289174Proof
+
+theorem OMA.solution : type_of% @OMA.S_mo_289174.main := Mo289174Proof.main

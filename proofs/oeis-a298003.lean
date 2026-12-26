@@ -30,20 +30,17 @@ lemma b_ge {b : ℕ → ℕ} (hb : StrictMono b) (h0 : b 0 = 3) (n : ℕ) : n + 
   | zero => omega
   | succ k ih => have h : b k < b (k + 1) := hb (by omega); omega
 
-variable {a b : ℕ → ℕ} (ha : StrictMono a) (hb : StrictMono b)
+theorem structure_b {a b : ℕ → ℕ} (ha : StrictMono a) (hb : StrictMono b)
     (hc : ∀ m : ℕ, 0 < m → (m ∈ Set.range a ↔ m ∉ Set.range b))
     (a1 : a 1 = 2) (b0 : b 0 = 3) (t : ℕ) (c d : ℤ) (hc2 : 2 ≤ c) (hd : -3 ≤ d)
-    (hr : ∀ m : ℕ, (a (m + 2) : ℤ) = 2 * b (m + t + 1) - b (m + t) + c * (m + 2) + d)
-    (θ L U : ℝ) (hθ0 : 0 < θ) (hθ : θ * (c + θ) = 1)
-include ha hb hc a1 b0 hc2 hd hr
-
-theorem structure_b :
+    (hr : ∀ m : ℕ, (a (m + 2) : ℤ) = 2 * b (m + t + 1) - b (m + t) + c * (m + 2) + d) :
     ∀ n, ∃ J, 1 ≤ J ∧ b n = n + J + 2 ∧ a J < b n ∧ b n < a (J + 1) ∧
       (∀ k, n = k + 1 → (b n = b k + 1 ∨ (b n = b k + 2 ∧ b n = a J + 1 ∧ 2 ≤ J))) := by
+  have hbg := b_ge hb b0
   have hlow : ∀ m : ℕ, (m : ℤ) + t + 5 + c * (m + 2) + d ≤ a (m + 2) := by
     intro m
     have h1 := hr m
-    have h2 := b_ge hb b0 (m + t + 1)
+    have h2 := hbg (m + t + 1)
     have h3 := hb (Nat.lt_succ_self (m + t))
     have h4 : b (m + t) < b (m + t + 1) := h3
     omega
@@ -107,7 +104,8 @@ theorem structure_b :
         · show b (n + 1) < a (m + 3)
           omega
         · intro k hk
-          obtain rfl : k = n := by omega
+          have : k = n := by omega
+          subst this
           right
           exact ⟨hnext, by omega, by omega⟩
       · have hne : ∀ i, a i ≠ b n + 1 := by
@@ -122,12 +120,15 @@ theorem structure_b :
         have hnext : b (n + 1) = b n + 1 :=
           next_b hb hk (by omega) fun j hj => by omega
         refine ⟨J, hJ1, by omega, by omega, by omega, fun k hk => ?_⟩
-        obtain rfl : k = n := by omega
+        have : k = n := by omega
+        subst this
         exact Or.inl hnext
 
-include hθ0 hθ
-
-theorem bounds 
+theorem bounds {a b : ℕ → ℕ} (ha : StrictMono a) (hb : StrictMono b)
+    (hc : ∀ m : ℕ, 0 < m → (m ∈ Set.range a ↔ m ∉ Set.range b))
+    (a1 : a 1 = 2) (b0 : b 0 = 3) (t : ℕ) (c d : ℤ) (hc2 : 2 ≤ c) (hd : -3 ≤ d)
+    (hr : ∀ m : ℕ, (a (m + 2) : ℤ) = 2 * b (m + t + 1) - b (m + t) + c * (m + 2) + d)
+    (θ L U : ℝ) (hθ0 : 0 < θ) (hθ : θ * (c + θ) = 1)
     (hA : t + 3 + d + θ * (t - L) ≤ U)
     (hB : L ≤ t + 2 + d + θ * (t + 1 - c - θ - U))
     (hC : t + 3 + d - 2 * θ ≤ U) (hD : L ≤ t + 3 + d - 2 * θ) :
@@ -149,17 +150,20 @@ theorem bounds
     have hg := hgap (m + t) rfl
     have hval : ∃ e : ℤ, 0 ≤ e ∧ e ≤ 1 ∧ (J = 1 → e = 0) ∧
         (a (m + 2) : ℤ) = (c + 1) * (m + 2) + t + 2 + d + J + e := by
-      have e3 : (c + 1) * ((m : ℤ) + 2) = c * (m + 2) + m + 2 := by ring
       rcases hg with h | ⟨h, -, hJ2⟩
       · refine ⟨0, le_rfl, by norm_num, fun _ => rfl, ?_⟩
+        have e3 : (c + 1) * ((m : ℤ) + 2) = c * (m + 2) + m + 2 := by ring
         rw [e3]; omega
       · refine ⟨1, by norm_num, le_rfl, fun h => by omega, ?_⟩
+        have e3 : (c + 1) * ((m : ℤ) + 2) = c * (m + 2) + m + 2 := by ring
         rw [e3]; omega
     obtain ⟨e, he0, he1, heJ, hval⟩ := hval
     have hvalR : (a (m + 2) : ℝ) = (c + 1) * (m + 2) + t + 2 + d + J + e := by exact_mod_cast hval
     have he0R : (0 : ℝ) ≤ e := by exact_mod_cast he0
     have he1R : (e : ℝ) ≤ 1 := by exact_mod_cast he1
-    have hidx (hJ2 : 2 ≤ J) : J + 1 < m + 2 := by
+    have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+    have hidx : 2 ≤ J → J + 1 < m + 2 := by
+      intro hJ2
       obtain ⟨q, rfl⟩ : ∃ q, J = q + 2 := ⟨J - 2, by omega⟩
       have hl := hlow q
       have hmul : 2 * ((q : ℤ) + 2) ≤ c * (q + 2) :=
@@ -183,7 +187,7 @@ theorem bounds
         push_cast at hu hbR
         have key : (m : ℝ) + 2 + t + 1 - c - θ - U ≤ (c + θ) * J := by nlinarith
         have key2 := mul_le_mul_of_nonneg_left key hθ0.le
-        rw [← mul_assoc, hθ, one_mul] at key2
+        have key3 : θ * ((c + θ) * J) = J := by rw [← mul_assoc, hθ, one_mul]
         rw [hvalR]
         nlinarith
     · by_cases hJ2 : 2 ≤ J
@@ -194,11 +198,11 @@ theorem bounds
         push_cast at hbR
         have key : (c + θ) * J ≤ (m : ℝ) + 2 + t - L := by nlinarith
         have key2 := mul_le_mul_of_nonneg_left key hθ0.le
-        rw [← mul_assoc, hθ, one_mul] at key2
+        have key3 : θ * ((c + θ) * J) = J := by rw [← mul_assoc, hθ, one_mul]
         rw [hvalR]
         nlinarith
       · have hJe : J = 1 := by omega
-        have he := heJ hJe
+        have he : e = 0 := heJ hJe
         subst hJe he
         rw [hvalR]
         push_cast
@@ -208,7 +212,11 @@ theorem bounds
 -- Conversion to b. With b n = n + J + 2 and a J < b n < a (J + 1), the upper bound on a (J + 1)
 -- and b n + 1 <= a (J + 1) give 1 - θ (U - 2) <= b n - (1 + θ) n; the lower bound on a J (J >= 2)
 -- and a J + 1 <= b n give b n - (1 + θ) n <= 2 + θ (1 - L), and J = 1 gives b n = n + 3.
-theorem b_bounds 
+theorem b_bounds {a b : ℕ → ℕ} (ha : StrictMono a) (hb : StrictMono b)
+    (hc : ∀ m : ℕ, 0 < m → (m ∈ Set.range a ↔ m ∉ Set.range b))
+    (a1 : a 1 = 2) (b0 : b 0 = 3) (t : ℕ) (c d : ℤ) (hc2 : 2 ≤ c) (hd : -3 ≤ d)
+    (hr : ∀ m : ℕ, (a (m + 2) : ℤ) = 2 * b (m + t + 1) - b (m + t) + c * (m + 2) + d)
+    (θ L U : ℝ) (hθ0 : 0 < θ) (hθ : θ * (c + θ) = 1)
     (hA : t + 3 + d + θ * (t - L) ≤ U)
     (hB : L ≤ t + 2 + d + θ * (t + 1 - c - θ - U))
     (hC : t + 3 + d - 2 * θ ≤ U) (hD : L ≤ t + 3 + d - 2 * θ) (hE : θ * (1 - L) < 1) :
@@ -228,7 +236,7 @@ theorem b_bounds
     push_cast at hu
     have key : (n : ℝ) + 2 - U ≤ (c + θ) * (J + 1) := by nlinarith
     have key2 := mul_le_mul_of_nonneg_left key hθ0.le
-    rw [← mul_assoc, hθ, one_mul] at key2
+    have key3 : θ * ((c + θ) * (J + 1)) = J + 1 := by rw [← mul_assoc, hθ, one_mul]
     rw [hbnR]
     nlinarith
   · by_cases hJ2 : 2 ≤ J
@@ -238,10 +246,11 @@ theorem b_bounds
         exact_mod_cast this
       have key : (c + θ) * J ≤ (n : ℝ) + 1 - L := by nlinarith
       have key2 := mul_le_mul_of_nonneg_left key hθ0.le
-      rw [← mul_assoc, hθ, one_mul] at key2
+      have key3 : θ * ((c + θ) * J) = J := by rw [← mul_assoc, hθ, one_mul]
       rw [hbnR]
       nlinarith
-    · obtain rfl : J = 1 := by omega
+    · have hJe : J = 1 := by omega
+      subst hJe
       rw [hbnR]
       push_cast
       nlinarith
@@ -252,9 +261,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a298003.main := by
   rintro a b ⟨a0, a1, b0, b1, hrec, ha, hb, hc'⟩ n hn
   have hc : ∀ m : ℕ, 0 < m → (m ∈ Set.range a ↔ m ∉ Set.range b) := fun m hm => by
     have := hc' m hm; tauto
-  have h0 := Real.sqrt_nonneg 2
+  have h0 : (0:ℝ) ≤ Real.sqrt 2 := Real.sqrt_nonneg 2
   have hs : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
-  have hl : 1.414 < Real.sqrt 2 := by nlinarith
+  have hl : (1.414:ℝ) < Real.sqrt 2 := by nlinarith
   have hu : Real.sqrt 2 < 1.415 := by nlinarith
   have hr : ∀ m : ℕ, (a (m + 2) : ℤ) = 2 * b (m + 0 + 1) - b (m + 0) + (2 : ℤ) * (m + 2) + (0 : ℤ) := by
     intro m

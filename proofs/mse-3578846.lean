@@ -21,7 +21,9 @@ open OMA.S_mse_3578846
 
 theorem OMA.solution : type_of% @OMA.S_mse_3578846.main := by
   constructor
-  · rintro ⟨μ, _, _⟩
+  · rintro ⟨μ, hprob, hinvariant⟩
+    letI : IsProbabilityMeasure μ := hprob
+    letI : μ.IsAddLeftInvariant := hinvariant
     letI : MeasurableAdd Paths :=
       { measurable_const_add := fun f => (continuous_const.add continuous_id).measurable
         measurable_add_const := fun f => (continuous_id.add continuous_const).measurable }
@@ -30,9 +32,12 @@ theorem OMA.solution : type_of% @OMA.S_mse_3578846.main := by
       { toFun := fun f => f zeroPoint
         map_add' := fun _ _ => rfl }
     have hevaluate : Measurable evaluate := (continuous_eval_const zeroPoint).measurable
+    have hsurjective : Function.Surjective evaluate := by
+      intro x
+      exact ⟨ContinuousMap.const Interval x, rfl⟩
     let ν : Measure ℝ := μ.map evaluate
     letI : IsProbabilityMeasure ν := Measure.isProbabilityMeasure_map hevaluate.aemeasurable
-    letI : ν.IsAddLeftInvariant := isAddLeftInvariant_map evaluate hevaluate (fun x => ⟨ContinuousMap.const Interval x, rfl⟩)
+    letI : ν.IsAddLeftInvariant := isAddLeftInvariant_map evaluate hevaluate hsurjective
     exact noInvariantProbabilityReal ν
   · letI : IsProbabilityMeasure uniform01 := by
       constructor

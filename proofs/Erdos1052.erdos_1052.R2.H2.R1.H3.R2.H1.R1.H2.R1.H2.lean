@@ -2,7 +2,13 @@ import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R1_H3_R2_H1_R1_H2_R1
 
 -- Step Erdos1052.erdos_1052.R2.H2.R1.H3.R2.H1.R1.H2.R1.H2: split suppliers at c; small suppliers contribute at most one each by double counting
 
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R1_H3_R2_H1_R1_H2_R1.H2 := by
+namespace OMA.P_Erdos1052_smallsplit
+
+theorem step : ∀ (V : Finset ℕ) (c : ℕ),
+    (∀ r ∈ V, (V.filter (fun p => r ∣ 1+p)).card ≤ 1) →
+    let L := V.filter (fun r => c < r)
+    (∑ p ∈ V, ((V.filter (fun r => r ∣ 1+p)).card - 1)) ≤
+      c + 1 + ∑ p ∈ V, ((L.filter (fun r => r ∣ 1+p)).card - 1) := by
   intro V c hV L
   have hsm : ∀ p, (V.filter (fun r => r ∣ 1 + p)).card ≤
       (L.filter (fun r => r ∣ 1 + p)).card +
@@ -48,3 +54,8 @@ theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R1_H3_R2_H1_R1_H2_R1.H2 
     _ ≤ c + 1 + ∑ p ∈ V, ((L.filter (fun r => r ∣ 1 + p)).card - 1) := by
         have h := hS
         omega
+
+end OMA.P_Erdos1052_smallsplit
+
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R1_H3_R2_H1_R1_H2_R1.H2 :=
+  OMA.P_Erdos1052_smallsplit.step

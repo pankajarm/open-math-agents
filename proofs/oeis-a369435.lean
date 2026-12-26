@@ -10,7 +10,11 @@ lemma ps_id (n : ℕ) :
     exp ℚ * (1 + (n : PowerSeries ℚ) - (n : PowerSeries ℚ) * exp ℚ)⁻¹ =
       1 + ((n : PowerSeries ℚ) + 1) *
         ((exp ℚ - 1) * (1 + (n : PowerSeries ℚ) - (n : PowerSeries ℚ) * exp ℚ)⁻¹) := by
-  linear_combination (PowerSeries.mul_inv_cancel (1 + (n : PowerSeries ℚ) - (n : PowerSeries ℚ) * exp ℚ) (by simp))
+  have h : (1 + (n : PowerSeries ℚ) - (n : PowerSeries ℚ) * exp ℚ) *
+      (1 + (n : PowerSeries ℚ) - (n : PowerSeries ℚ) * exp ℚ)⁻¹ = 1 := by
+    apply PowerSeries.mul_inv_cancel
+    simp
+  linear_combination h
 
 /-- Laurent series identity for the defining expression of A321189. -/
 lemma ls_id (n : ℕ) :
@@ -46,8 +50,10 @@ lemma ls_id (n : ℕ) :
     rw [this]
     field_simp
     ring
+  have hEq : (E : LaurentSeries ℚ) = (1 - (n : LaurentSeries ℚ) * (u : LaurentSeries ℚ))⁻¹ :=
+    eq_inv_of_mul_eq_one_right hL
   simp only [map_mul, map_sub, map_add, map_one, map_natCast]
-  rw [eq_inv_of_mul_eq_one_right hL]
+  rw [hEq]
   have hD2 : (n : LaurentSeries ℚ) * (u : LaurentSeries ℚ) - 1 ≠ 0 := by
     intro h0
     apply hD
@@ -64,7 +70,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a369435.main := by
   rw [OMA.P_oeis_a369435.ls_id, OMA.P_oeis_a369435.ps_id, LaurentSeries.coeff_coe_powerSeries]
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp
-  · have h2 : ((n : PowerSeries ℚ) + 1) = PowerSeries.C ((n : ℚ) + 1) := by simp
-    rw [map_add, map_add, show PowerSeries.coeff n (1 : PowerSeries ℚ) = 0 from by
-      rw [PowerSeries.coeff_one, if_neg hn.ne'], h2, PowerSeries.coeff_C_mul]
+  · have h1 : PowerSeries.coeff n (1 : PowerSeries ℚ) = 0 := by
+      rw [PowerSeries.coeff_one, if_neg hn.ne']
+    have h2 : ((n : PowerSeries ℚ) + 1) = PowerSeries.C ((n : ℚ) + 1) := by simp
+    rw [map_add, map_add, h1, h2, PowerSeries.coeff_C_mul]
     ring

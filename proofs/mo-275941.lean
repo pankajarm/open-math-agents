@@ -1,9 +1,14 @@
 import OMAStatements.S_mo_275941
+import Mathlib
 
+namespace OMA.P_mo_275941
 
 open OMA.S_mo_275941
 
-theorem OMA.solution : type_of% @OMA.S_mo_275941.main := by
+theorem main : ∀ (n k : ℕ) (x : Fin (k + 1) → Fin n → ℝ) (z : Fin n → ℝ),
+    LinearIndependent ℝ (Fin.snoc x z) →
+    ¬ ∃ S T : Set (Fin n → ℝ), IsOpen S ∧ z ∈ S ∧ IsOpen T ∧ combination x z ∈ T ∧
+      Set.SurjOn (combination x) S T := by
   intro n k x z hi
   have hdim : k + 1 < n := by
     simpa [Module.finrank_fin_fun] using hi.fintype_card_le_finrank
@@ -17,8 +22,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_275941.main := by
     unfold combination
     exact Submodule.sum_mem W fun j _ => W.smul_mem _ (Submodule.subset_span ⟨j, rfl⟩)
   rintro ⟨S, T, -, -, ho, hz, hs⟩
-  have hsub : T ⊆ W := by
+  have hsub : T ⊆ (W : Set (Fin n → ℝ)) := by
     intro t ht
     obtain ⟨u, -, rfl⟩ := hs ht
     exact hmem u
-  exact hproper (W.eq_top_of_nonempty_interior' ⟨combination x z, interior_mono hsub (by rwa [ho.interior_eq])⟩)
+  have hn : (interior (W : Set (Fin n → ℝ))).Nonempty :=
+    ⟨combination x z, interior_mono hsub (by rwa [ho.interior_eq])⟩
+  exact hproper (W.eq_top_of_nonempty_interior' hn)
+
+end OMA.P_mo_275941
+
+theorem OMA.solution : type_of% @OMA.S_mo_275941.main := OMA.P_mo_275941.main

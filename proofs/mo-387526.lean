@@ -1,20 +1,30 @@
 import OMAStatements.S_mo_387526
 
-open ZerothHomotopy
+namespace OMA.P_mo_387526
 
-theorem OMA.solution : type_of% @OMA.S_mo_387526.main := by
+open OMA.S_mo_387526
+
+theorem main :
+    ∀ (X : Type) [TopologicalSpace X] [CompactSpace X] [T0Space X],
+      (∀ x : X, IsPathConnected (connectedComponent x)) ↔
+        TotallyDisconnectedSpace (ZerothHomotopy X) := by
   intro X _ _ _
-  let q := mk (X := X)
-  have fiber (x : X) : q ⁻¹' {q x} = pathComponent x :=
-    preimage_singleton_eq_pathComponent x
-  have hf y : IsConnected (q ⁻¹' {y}) := by
-    obtain ⟨x, rfl⟩ := mk_surjective y
+  let q := ZerothHomotopy.mk (X := X)
+  have fiber (x : X) : q ⁻¹' {q x} = pathComponent x := by
+    ext y
+    change (@Quotient.mk X (pathSetoid X) y = Quotient.mk _ x) ↔ Joined x y
+    exact ⟨fun h => (Quotient.exact h : Joined y x).symm, fun h => Quotient.sound h.symm⟩
+  have hf : ∀ y, IsConnected (q ⁻¹' {y}) := by
+    intro y
+    obtain ⟨x, rfl⟩ := ZerothHomotopy.mk_surjective y
     rw [fiber]
     exact isPathConnected_pathComponent.isConnected
-  have hc := isQuotientMap_mk (X := X)
+  have hc := ZerothHomotopy.isQuotientMap_mk (X := X)
   constructor
-  · refine fun h => totallyDisconnectedSpace_iff_connectedComponent_singleton.mpr fun y => ?_
-    obtain ⟨x, rfl⟩ := mk_surjective y
+  · intro h
+    apply totallyDisconnectedSpace_iff_connectedComponent_singleton.mpr
+    intro y
+    obtain ⟨x, rfl⟩ := ZerothHomotopy.mk_surjective y
     change connectedComponent (q x) = {q x}
     rw [← hc.isCoinducing.image_connectedComponent hf, ← Set.image_preimage_eq ({q x} : Set (ZerothHomotopy X)) hc.surjective,
       fiber]
@@ -27,3 +37,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_387526.main := by
     rw [← e]
     exact isPathConnected_pathComponent
 
+end OMA.P_mo_387526
+
+theorem OMA.solution : type_of% @OMA.S_mo_387526.main := OMA.P_mo_387526.main

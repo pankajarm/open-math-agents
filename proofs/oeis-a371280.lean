@@ -12,9 +12,12 @@ private theorem eraseDups_loop_nodup (xs acc : List ℚ) (h : acc.Nodup) :
     rw [List.eraseDupsBy.loop]
     split
     · exact ih acc h
-    · apply ih
-      simp_all [List.nodup_cons]
-      aesop
+    · rename_i hnew
+      apply ih
+      refine List.nodup_cons.mpr ⟨fun hx => ?_, h⟩
+      have hs : acc.any (fun y => x == y) = true :=
+        List.any_eq_true.mpr ⟨x, hx, by simp⟩
+      simp [hs] at hnew
 
 private theorem eraseDups_of_nodup (xs : List ℚ) (h : xs.Nodup) :
     xs.eraseDups = xs := by
@@ -22,14 +25,22 @@ private theorem eraseDups_of_nodup (xs : List ℚ) (h : xs.Nodup) :
   | nil => rfl
   | cons x xs ih =>
     obtain ⟨hx, hxs⟩ := List.nodup_cons.mp h
-    simp only [List.eraseDups_cons, ← bne_eq, List.filter_bne_eq_self_of_not_mem hx, ih hxs]
+    have hf : (xs.filter fun y => !(y == x)) = xs := by
+      apply List.filter_eq_self.mpr
+      intro y hy
+      have hne : y ≠ x := fun e => hx (e ▸ hy)
+      simp [hne]
+    rw [List.eraseDups_cons, hf, ih hxs]
 
 private theorem cumulative_nodup (n : ℕ) : (cumulative n).Nodup := by
-  rcases n with _ | _ | n
-  · simp [cumulative]
-  · simp [cumulative]
-  · rw [cumulative]
-    exact eraseDups_loop_nodup _ [] List.nodup_nil
+  cases n with
+  | zero => simp [cumulative]
+  | succ n =>
+    cases n with
+    | zero => simp [cumulative]
+    | succ n =>
+      rw [cumulative]
+      exact eraseDups_loop_nodup _ [] List.nodup_nil
 
 private theorem cumulative_prefix_succ (n : ℕ) :
     cumulative n <+: cumulative (n + 1) := by
@@ -46,7 +57,7 @@ private theorem cumulative_prefix {n m : ℕ} (h : n ≤ m) :
   | step _ ih => exact ih.trans (cumulative_prefix_succ _)
 
 private theorem generated_one : ∃ n : ℕ, (1 : ℚ) ∈ cumulative n :=
-  ⟨1, by decide⟩
+  ⟨1, by simp [cumulative]⟩
 
 private theorem generated_div {x y : ℚ} (hx : ∃ n : ℕ, x ∈ cumulative n)
     (hy : ∃ n : ℕ, y ∈ cumulative n) :
@@ -66,7 +77,7 @@ private theorem generated_fraction (b a : ℕ) (ha : 0 < a) (hab : a ≤ b) :
   induction b using Nat.strong_induction_on generalizing a with
   | h b ih =>
     rcases eq_or_lt_of_le hab with rfl | hlt
-    · have haQ : (a : ℚ) ≠ 0 := by positivity
+    · have haQ : (a : ℚ) ≠ 0 := by exact_mod_cast (ne_of_gt ha)
       simpa only [div_self haQ] using generated_one
     have haQ : (0 : ℚ) < a := by exact_mod_cast ha
     have hbQ : (0 : ℚ) < b := by exact_mod_cast (ha.trans hlt)

@@ -6,7 +6,10 @@ is below delta x once log x > (log 4 + 1)/delta. -/
 
 open Filter
 
-theorem OMA.solution : OMA.R_Erdos968_erdos_968_variants_infinite_decreasingTriples_R1.H2 := by
+namespace OMA.P2b968
+
+theorem sol : OMA.R_Erdos968_erdos_968_variants_infinite_decreasingTriples_R1.H2 := by
+  unfold OMA.R_Erdos968_erdos_968_variants_infinite_decreasingTriples_R1.H2
   intro δ hδ
   have h := tendsto_natCast_atTop_atTop.eventually
     (Chebyshev.eventually_primeCounting_le (ε := 1) one_pos)
@@ -22,3 +25,7 @@ theorem OMA.solution : OMA.R_Erdos968_erdos_968_variants_infinite_decreasingTrip
     _ < δ * x := by
       rw [div_lt_iff₀ hlogpos]
       nlinarith
+
+end OMA.P2b968
+
+theorem OMA.solution : OMA.R_Erdos968_erdos_968_variants_infinite_decreasingTriples_R1.H2 := OMA.P2b968.sol

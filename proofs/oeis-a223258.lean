@@ -202,7 +202,14 @@ def succSum (r : Fin 12 × Fin 12 × Fin 12) (g : Fin 12 × Fin 12 × Fin 12 →
 
 lemma cond_split (r : Fin 12 × Fin 12 × Fin 12) (x y z : Fin 12) :
     (okB r (x, y, z) && hrowB (x, y, z)) = (gA r x && (gB r x y && gC r y z)) := by
-  simp [okB, hrowB, gA, gB, gC, Bool.and_assoc, Bool.and_left_comm, Bool.and_comm]
+  simp only [okB, hrowB, gA, gB, gC]
+  generalize adjB r.1 x = b0
+  generalize adjB r.2.1 y = b1
+  generalize adjB r.2.2 z = b2
+  generalize adjB x y = b3
+  generalize adjB y z = b4
+  revert b0 b1 b2 b3 b4
+  decide
 
 lemma succ_eq (r : Fin 12 × Fin 12 × Fin 12) (hr : hrowB r = true) (g : Fin 12 × Fin 12 × Fin 12 → ℕ)
     (hg : ∀ s, hrowB s = false → g s = 0) :
@@ -214,9 +221,23 @@ lemma succ_eq (r : Fin 12 × Fin 12 × Fin 12) (hr : hrowB r = true) (g : Fin 12
     · simp [hrow_iff, ok_iff, hr, hs]
     · have h0 : g s = 0 := hg s (by simpa using hs)
       simp [h0]
-  rw [Finset.sum_congr rfl (fun s _ => e1 s)]
-  simp only [Fintype.sum_prod_type, succSum, cond_split]
-  simp only [Bool.and_eq_true, ite_and, Finset.sum_ite_irrel, Finset.sum_const_zero]
+  rw [Finset.sum_congr rfl (fun s _ => e1 s), Fintype.sum_prod_type]
+  unfold succSum
+  refine Finset.sum_congr rfl (fun x _ => ?_)
+  rw [Fintype.sum_prod_type]
+  by_cases hA : gA r x = true
+  · rw [if_pos hA]
+    refine Finset.sum_congr rfl (fun y _ => ?_)
+    by_cases hB : gB r x y = true
+    · rw [if_pos hB]
+      refine Finset.sum_congr rfl (fun z _ => ?_)
+      simp [cond_split, hA, hB]
+    · rw [if_neg hB]
+      refine Finset.sum_eq_zero (fun z _ => ?_)
+      simp [cond_split, hA, hB]
+  · rw [if_neg hA]
+    refine Finset.sum_eq_zero (fun y _ => Finset.sum_eq_zero (fun z _ => ?_))
+    simp [cond_split, hA]
 
 /-- The number of rows allowed below a row: 0 for an invalid row, otherwise 41 when
 x(i,0) = x(i,2) and 32 otherwise. -/
@@ -291,10 +312,13 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) 
     (1 - 38 * X + 129 * X ^ 2) = 5 * X * (5 - 21 * X) := by
   set A := PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) with hA
   have e1 : A * (1 - 38 * X + 129 * X ^ 2) = A - A * X ^ 1 * C 38 + A * X ^ 2 * C 129 := by
-    simp only [map_ofNat]
+    rw [show (38 : ℚ⟦X⟧) = C 38 from (map_ofNat C 38).symm,
+      show (129 : ℚ⟦X⟧) = C 129 from (map_ofNat C 129).symm]
     ring
   have e2 : (5 : ℚ⟦X⟧) * X * (5 - 21 * X) = X ^ 1 * C 25 - X ^ 2 * C 105 := by
-    simp only [map_ofNat]
+    rw [show (5 : ℚ⟦X⟧) = C 5 from (map_ofNat C 5).symm,
+      show (21 : ℚ⟦X⟧) = C 21 from (map_ofNat C 21).symm, show (25 : ℚ) = 5 * 5 by norm_num,
+      show (105 : ℚ) = 5 * 21 by norm_num, map_mul, map_mul]
     ring
   rw [e1, e2]
   ext n
@@ -323,20 +347,20 @@ lemma Gf_rec (n : ℕ) : Gf (n + 2) = 38 * Gf (n + 1) - 129 * Gf n := by
     linear_combination 4 * s2
   have h2 : (19 + 2 * Real.sqrt 58) ^ 2 = 38 * (19 + 2 * Real.sqrt 58) - 129 := by
     linear_combination 4 * s2
-  have step (v : ℝ) (hv : v ^ 2 = 38 * v - 129) :
-      v ^ (n + 2) = 38 * v ^ (n + 1) - 129 * v ^ n := by
-    rw [pow_add v n 2, pow_succ v n, hv]
-    ring
-  rw [step _ h1, step _ h2]
+  rw [show (19 - 2 * Real.sqrt 58) ^ (n + 2) = (19 - 2 * Real.sqrt 58) ^ n * (19 - 2 * Real.sqrt 58) ^ 2 by ring,
+    show (19 + 2 * Real.sqrt 58) ^ (n + 2) = (19 + 2 * Real.sqrt 58) ^ n * (19 + 2 * Real.sqrt 58) ^ 2 by ring]
+  rw [h1, h2]
   ring
 
 lemma Gf_zero : Gf 0 = 14 * Real.sqrt 58 := by
-  simp only [Gf, pow_zero]
-  ring
+  have s2 : Real.sqrt 58 ^ 2 = 58 := Real.sq_sqrt (by norm_num)
+  unfold Gf
+  linear_combination (0) * s2
 
 lemma Gf_one : Gf 1 = 430 * Real.sqrt 58 := by
-  simp only [Gf, pow_one]
-  ring
+  have s2 : Real.sqrt 58 ^ 2 = 58 := Real.sq_sqrt (by norm_num)
+  unfold Gf
+  linear_combination (0) * s2
 
 lemma Gf_two : Gf 2 = 14534 * Real.sqrt 58 := by
   rw [show (2 : ℕ) = 0 + 2 from rfl, Gf_rec, Gf_one, Gf_zero]
@@ -366,7 +390,8 @@ theorem closed_form : ∀ n : ℕ, 1 ≤ n → (a n : ℝ) =
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
   have hk := (key k).1
   show (a (k + 1) : ℝ) = (5 * Gf (k + 1)) / (86 * Real.sqrt 58)
-  exact (eq_div_iff (by positivity)).2 hk
+  rw [eq_div_iff (by positivity)]
+  linear_combination hk
 
 /-- Both of Barker's conjectures. -/
 theorem conjecture :

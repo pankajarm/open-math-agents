@@ -56,7 +56,9 @@ lemma diag_rec (n : ℕ) : b (n + 1) =
   rw [hdiag, row_binomial, (Commute.one_right halfShift).add_pow,
     Fin.sum_univ_eq_sum_range
       (fun j => (n.choose j : ℚ) * (1 / 2 : ℚ) ^ j * b j) (n + 1)]
-  simp [halfShift_pow]
+  simp only [one_pow, mul_one, LinearMap.sum_apply, Finset.sum_apply,
+    Module.End.mul_apply, Module.End.natCast_apply, halfShift_pow,
+    nsmul_eq_mul, Pi.mul_apply, Pi.natCast_apply, zero_add]
   apply Finset.sum_congr rfl
   intro i hi
   ring
@@ -72,7 +74,8 @@ lemma odd_seq (n : ℕ) : Odd (a n) := by
   | zero => simp [a]
   | succ n ih =>
     rw [a, Fin.sum_univ_castSucc]
-    simp
+    simp only [Fin.val_castSucc, Fin.val_last, Nat.choose_self, one_mul,
+      Nat.sub_self, pow_zero, mul_one]
     refine Even.add_odd ?_ ih
     apply Finset.even_sum
     intro j _

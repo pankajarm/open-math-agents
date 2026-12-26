@@ -10,51 +10,51 @@ section IPSoundness
 
 variable {L : Type*} [PartialOrder L] {i n : L → L}
 
-private lemma q0 (hn : IsPseudoComp n) (x : L) : x ≤ n (n x) :=
+private lemma le_nn (hn : IsPseudoComp n) (x : L) : x ≤ n (n x) :=
   (hn x (n x)).mpr le_rfl
 
-private lemma q1 (hn : IsPseudoComp n) : Antitone n := by
+private lemma n_anti (hn : IsPseudoComp n) : Antitone n := by
   intro a b hab
-  exact (hn a (n b)).mp (le_trans hab (q0 hn b))
+  exact (hn a (n b)).mp (le_trans hab (le_nn hn b))
 
-private lemma q2 (hn : IsPseudoComp n) (x : L) : n (n (n x)) = n x :=
-  le_antisymm (q1 hn (q0 hn x)) (q0 hn (n x))
+private lemma nnn (hn : IsPseudoComp n) (x : L) : n (n (n x)) = n x :=
+  le_antisymm (n_anti hn (le_nn hn x)) (le_nn hn (n x))
 
-private lemma q3 (hn : IsPseudoComp n) : Monotone (fun x => n (n x)) :=
-  fun _ _ h => q1 hn (q1 hn h)
+private lemma nn_mono (hn : IsPseudoComp n) : Monotone (fun x => n (n x)) :=
+  fun _ _ h => n_anti hn (n_anti hn h)
 
-private lemma q4 (hi : IsInteriorOp i) (hn : IsPseudoComp n) (x : L) :
+private lemma nn_le_b (hi : IsInteriorOp i) (hn : IsPseudoComp n) (x : L) :
     n (n x) ≤ n (i (n x)) :=
-  q1 hn (hi.1 (n x))
+  n_anti hn (hi.1 (n x))
 
-private lemma q5 (hi : IsInteriorOp i) (hn : IsPseudoComp n) (x : L) :
+private lemma le_b (hi : IsInteriorOp i) (hn : IsPseudoComp n) (x : L) :
     x ≤ n (i (n x)) :=
-  le_trans (q0 hn x) (q4 hi hn x)
+  le_trans (le_nn hn x) (nn_le_b hi hn x)
 
-private lemma q6 (hi : IsInteriorOp i) (hn : IsPseudoComp n) :
+private lemma b_mono (hi : IsInteriorOp i) (hn : IsPseudoComp n) :
     Monotone (fun x => n (i (n x))) :=
-  fun _ _ h => q1 hn (hi.2.1 (q1 hn h))
+  fun _ _ h => n_anti hn (hi.2.1 (n_anti hn h))
 
-private lemma q7 (hi : IsInteriorOp i) (hn : IsPseudoComp n) (x : L) :
+private lemma bb (hi : IsInteriorOp i) (hn : IsPseudoComp n) (x : L) :
     n (i (n (n (i (n x))))) = n (i (n x)) := by
   apply le_antisymm
-  · apply q1 hn
+  · apply n_anti hn
     calc i (n x) = i (i (n x)) := (hi.2.2 (n x)).symm
-      _ ≤ i (n (n (i (n x)))) := hi.2.1 (q0 hn (i (n x)))
-  · exact q5 hi hn (n (i (n x)))
+      _ ≤ i (n (n (i (n x)))) := hi.2.1 (le_nn hn (i (n x)))
+  · exact le_b hi hn (n (i (n x)))
 
-private lemma q8 (hi : IsInteriorOp i) (hn : IsPseudoComp n) (x : L) :
+private lemma i_le_ibi (hi : IsInteriorOp i) (hn : IsPseudoComp n) (x : L) :
     i x ≤ i (n (i (n (i x)))) :=
   calc i x = i (i x) := (hi.2.2 x).symm
-    _ ≤ i (n (i (n (i x)))) := hi.2.1 (q5 hi hn (i x))
+    _ ≤ i (n (i (n (i x)))) := hi.2.1 (le_b hi hn (i x))
 
-private lemma q9 (hi : IsInteriorOp i) (hn : IsPseudoComp n) (x : L) :
+private lemma bib_le_b (hi : IsInteriorOp i) (hn : IsPseudoComp n) (x : L) :
     n (i (n (i (n (i (n x)))))) ≤ n (i (n x)) := by
   calc n (i (n (i (n (i (n x))))))
-      ≤ n (i (n (n (i (n x))))) := q6 hi hn (hi.1 _)
-    _ = n (i (n x)) := q7 hi hn x
+      ≤ n (i (n (n (i (n x))))) := b_mono hi hn (hi.1 _)
+    _ = n (i (n x)) := bb hi hn x
 
-private lemma q10 (hi : IsInteriorOp i) (hn : IsPseudoComp n)
+private lemma ipEdge_sound (hi : IsInteriorOp i) (hn : IsPseudoComp n)
     {u v : Fin 31} (huv : (u, v) ∈ ipHasseEdges) (x : L) :
     evalIPWord i n (ipOpWord u) x ≤ evalIPWord i n (ipOpWord v) x := by
   simp only [ipHasseEdges, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at huv
@@ -71,76 +71,76 @@ private lemma q10 (hi : IsInteriorOp i) (hn : IsPseudoComp n)
   all_goals dsimp only [evalIPWord, ipOpWord]
   -- 26 upper edges
   · calc i x = i (i x) := (hi.2.2 x).symm
-      _ ≤ i (n (n (i x))) := hi.2.1 (q0 hn (i x))
-  · exact hi.2.1 (q3 hn (hi.1 x))
-  · exact q0 hn _
-  · exact hi.2.1 (q4 hi hn (i x))
-  · exact hi.2.1 (q6 hi hn (hi.2.1 (q0 hn x)))
+      _ ≤ i (n (n (i x))) := hi.2.1 (le_nn hn (i x))
+  · exact hi.2.1 (nn_mono hn (hi.1 x))
+  · exact le_nn hn _
+  · exact hi.2.1 (nn_le_b hi hn (i x))
+  · exact hi.2.1 (b_mono hi hn (hi.2.1 (le_nn hn x)))
   · calc i (n (i (n (i (n (n x))))))
-        ≤ i (n (i (n (n (n x))))) := hi.2.1 (q6 hi hn (hi.1 _))
-      _ = i (n (i (n x))) := by rw [q2 hn]
-  · exact q0 hn _
-  · exact q4 hi hn _
-  · exact q9 hi hn x
+        ≤ i (n (i (n (n (n x))))) := hi.2.1 (b_mono hi hn (hi.1 _))
+      _ = i (n (i (n x))) := by rw [nnn hn]
+  · exact le_nn hn _
+  · exact nn_le_b hi hn _
+  · exact bib_le_b hi hn x
   · exact hi.1 _
-  · exact q3 hn (hi.2.1 (q0 hn x))
-  · exact q3 hn (q8 hi hn (n (n x)))
+  · exact nn_mono hn (hi.2.1 (le_nn hn x))
+  · exact nn_mono hn (i_le_ibi hi hn (n (n x)))
   · calc n (n (i (n (i (n (i (n (n x))))))))
-        ≤ n (n (i (n (i (n (n (n x))))))) := q3 hn (hi.2.1 (q6 hi hn (hi.1 _)))
-      _ = n (n (i (n (i (n x))))) := by rw [q2 hn]
-  · exact q0 hn _
-  · exact q3 hn (hi.2.1 (q6 hi hn (hi.2.1 (q0 hn x))))
-  · exact le_trans (q4 hi hn _) (q9 hi hn _)
-  · exact q6 hi hn (hi.2.1 (q4 hi hn x))
-  · exact q0 hn _
-  · exact le_trans (q4 hi hn _) (q9 hi hn _)
-  · exact q6 hi hn (hi.2.1 (q0 hn x))
-  · exact q8 hi hn (n (n x))
-  · exact q3 hn (q8 hi hn x)
+        ≤ n (n (i (n (i (n (n (n x))))))) := nn_mono hn (hi.2.1 (b_mono hi hn (hi.1 _)))
+      _ = n (n (i (n (i (n x))))) := by rw [nnn hn]
+  · exact le_nn hn _
+  · exact nn_mono hn (hi.2.1 (b_mono hi hn (hi.2.1 (le_nn hn x))))
+  · exact le_trans (nn_le_b hi hn _) (bib_le_b hi hn _)
+  · exact b_mono hi hn (hi.2.1 (nn_le_b hi hn x))
+  · exact le_nn hn _
+  · exact le_trans (nn_le_b hi hn _) (bib_le_b hi hn _)
+  · exact b_mono hi hn (hi.2.1 (le_nn hn x))
+  · exact i_le_ibi hi hn (n (n x))
+  · exact nn_mono hn (i_le_ibi hi hn x)
   · exact hi.1 x
-  · exact q0 hn x
-  · exact q4 hi hn x
-  · calc n (n (i (n (n x)))) ≤ n (n (n (n x))) := q3 hn (hi.1 (n (n x)))
-      _ = n (n x) := by rw [q2 hn]
+  · exact le_nn hn x
+  · exact nn_le_b hi hn x
+  · calc n (n (i (n (n x)))) ≤ n (n (n (n x))) := nn_mono hn (hi.1 (n (n x)))
+      _ = n (n x) := by rw [nnn hn]
   -- 20 lower edges
-  · exact q0 hn _
-  · calc n (n (i (n x))) ≤ n (n (n x)) := q3 hn (hi.1 (n x))
-      _ = n x := q2 hn x
-  · exact q5 hi hn (n x)
-  · exact q1 hn (hi.2.1 (q0 hn x))
-  · exact q1 hn (q9 hi hn x)
-  · exact q1 hn (q5 hi hn _)
-  · apply q1 hn
+  · exact le_nn hn _
+  · calc n (n (i (n x))) ≤ n (n (n x)) := nn_mono hn (hi.1 (n x))
+      _ = n x := nnn hn x
+  · exact le_b hi hn (n x)
+  · exact n_anti hn (hi.2.1 (le_nn hn x))
+  · exact n_anti hn (bib_le_b hi hn x)
+  · exact n_anti hn (le_b hi hn _)
+  · apply n_anti hn
     calc i (n (i (n (i (n (n x))))))
-        ≤ i (n (i (n (n (n x))))) := hi.2.1 (q6 hi hn (hi.1 _))
-      _ = i (n (i (n x))) := by rw [q2 hn]
-  · exact q9 hi hn (n x)
-  · exact q8 hi hn (n x)
-  · exact q0 hn _
-  · exact q1 hn (q6 hi hn (hi.2.1 (q4 hi hn x)))
-  · exact q1 hn (hi.1 _)
-  · exact q1 hn (hi.2.1 (q6 hi hn (hi.2.1 (q0 hn x))))
-  · exact q1 hn (q8 hi hn x)
-  · exact hi.2.1 (q6 hi hn (hi.1 (n x)))
-  · exact q0 hn _
-  · exact q1 hn (q6 hi hn (hi.2.1 (q0 hn x)))
-  · exact q1 hn (hi.1 _)
-  · exact hi.2.1 (q1 hn (hi.2.1 (q0 hn x)))
-  · exact q0 hn _
+        ≤ i (n (i (n (n (n x))))) := hi.2.1 (b_mono hi hn (hi.1 _))
+      _ = i (n (i (n x))) := by rw [nnn hn]
+  · exact bib_le_b hi hn (n x)
+  · exact i_le_ibi hi hn (n x)
+  · exact le_nn hn _
+  · exact n_anti hn (b_mono hi hn (hi.2.1 (nn_le_b hi hn x)))
+  · exact n_anti hn (hi.1 _)
+  · exact n_anti hn (hi.2.1 (b_mono hi hn (hi.2.1 (le_nn hn x))))
+  · exact n_anti hn (i_le_ibi hi hn x)
+  · exact hi.2.1 (b_mono hi hn (hi.1 (n x)))
+  · exact le_nn hn _
+  · exact n_anti hn (b_mono hi hn (hi.2.1 (le_nn hn x)))
+  · exact n_anti hn (hi.1 _)
+  · exact hi.2.1 (n_anti hn (hi.2.1 (le_nn hn x)))
+  · exact le_nn hn _
 
-private lemma q11 (hi : IsInteriorOp i) (hn : IsPseudoComp n)
+private lemma ipOpLE_sound (hi : IsInteriorOp i) (hn : IsPseudoComp n)
     {u v : Fin 31} (h : IPOpLE u v) (x : L) :
     evalIPWord i n (ipOpWord u) x ≤ evalIPWord i n (ipOpWord v) x := by
   induction h with
   | refl => exact le_rfl
-  | tail _ hstep ih => exact le_trans ih (q10 hi hn hstep x)
+  | tail _ hstep ih => exact le_trans ih (ipEdge_sound hi hn hstep x)
 
 end IPSoundness
 
 /-! ### Decidable transitive closure for `IPOpLE` and the 7 finite chain counterexamples -/
 
 -- Generic DAG reachability soundness via heights (zero bitwise OR in kernel reduction!)
-private lemma q12 {n : ℕ} (edges : List (Fin n × Fin n)) (leB : Fin n → Fin n → Bool)
+private lemma dag_le_sound {n : ℕ} (edges : List (Fin n × Fin n)) (leB : Fin n → Fin n → Bool)
     (ht : Fin n → ℕ) (M : ℕ)
     (hM : ∀ u : Fin n, ht u ≤ M)
     (hedge_ht : ∀ e ∈ edges, ht e.1 < ht e.2)
@@ -177,96 +177,96 @@ private lemma q12 {n : ℕ} (edges : List (Fin n × Fin n)) (leB : Fin n → Fin
       have htail := ih e.2 v (by omega) he_cond.2
       exact Relation.ReflTransGen.head (by rwa [← he_cond.1]) htail
 
-private def q13 : List ℕ :=
+private def ipTable : List ℕ :=
   [131071, 98302, 97124, 32680, 98000, 31520, 96832, 32384, 26880, 31232, 29696, 26624, 28672,
    24576, 16384, 114688, 81920, 2147352576, 2107375616, 1342701568, 2106589184, 2146435072,
    2134900736, 1954545664, 2097152000, 1778384896, 1946157056, 1744830464, 1342177280,
    1610612736, 1073741824]
 
-private def q14 : List ℕ :=
+private def ipHeights : List ℕ :=
   [0, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 6, 7, 1, 4, 0, 1, 2, 2, 1, 2, 3, 3, 3, 4, 4, 5, 5, 6]
 
-private def q15 (u v : Fin 31) : Bool := ((q13.getD u.val 0) >>> v.val) % 2 == 1
+private def ipLEBool (u v : Fin 31) : Bool := ((ipTable.getD u.val 0) >>> v.val) % 2 == 1
 
-private lemma q16 :
+private lemma ipLEBool_step_ok :
     (List.finRange 31).all (fun u =>
       (List.finRange 31).all (fun v =>
-        !q15 u v || (u == v) || ipHasseEdges.any (fun e => e.1 == u && q15 e.2 v))) = true := by
+        !ipLEBool u v || (u == v) || ipHasseEdges.any (fun e => e.1 == u && ipLEBool e.2 v))) = true := by
   decide
 
-private lemma q17 (u v : Fin 31) (h : q15 u v = true) : IPOpLE u v := by
-  have hht_le : ∀ x : Fin 31, q14.getD x.val 0 ≤ 7 := by
-    have h0 : (List.finRange 31).all (fun x => decide (q14.getD x.val 0 ≤ 7)) = true := by decide
+private lemma ipLEBool_sound (u v : Fin 31) (h : ipLEBool u v = true) : IPOpLE u v := by
+  have hht_le : ∀ x : Fin 31, ipHeights.getD x.val 0 ≤ 7 := by
+    have h0 : (List.finRange 31).all (fun x => decide (ipHeights.getD x.val 0 ≤ 7)) = true := by decide
     intro x; exact of_decide_eq_true (List.all_eq_true.mp h0 x (List.mem_finRange x))
-  have hht_edge : ∀ e ∈ ipHasseEdges, q14.getD e.1.val 0 < q14.getD e.2.val 0 := by
-    have h0 : ipHasseEdges.all (fun e => decide (q14.getD e.1.val 0 < q14.getD e.2.val 0)) = true := by decide
+  have hht_edge : ∀ e ∈ ipHasseEdges, ipHeights.getD e.1.val 0 < ipHeights.getD e.2.val 0 := by
+    have h0 : ipHasseEdges.all (fun e => decide (ipHeights.getD e.1.val 0 < ipHeights.getD e.2.val 0)) = true := by decide
     intro e he; exact of_decide_eq_true (List.all_eq_true.mp h0 e he)
-  refine q12 ipHasseEdges q15 (fun x => q14.getD x.val 0) 7
+  refine dag_le_sound ipHasseEdges ipLEBool (fun x => ipHeights.getD x.val 0) 7
     hht_le hht_edge (fun a b hab => ?_) u v h
-  have h1 := List.all_eq_true.mp (List.all_eq_true.mp q16 a (List.mem_finRange a)) b (List.mem_finRange b)
+  have h1 := List.all_eq_true.mp (List.all_eq_true.mp ipLEBool_step_ok a (List.mem_finRange a)) b (List.mem_finRange b)
   simp only [hab, Bool.not_true, Bool.false_or, Bool.or_eq_true, beq_iff_eq] at h1
   exact h1
 
 -- The 7 finite chain counterexamples (all on `Fin 2`, `Fin 3`, `Fin 4`)
-private def q18 : Fin 2 → Fin 2 := fun x => x
-private def q19 : Fin 2 → Fin 2 := fun x => if x = 0 then 1 else 0
+private def m0_i : Fin 2 → Fin 2 := fun x => x
+private def m0_n : Fin 2 → Fin 2 := fun x => if x = 0 then 1 else 0
 
-private def q20 : Fin 2 → Fin 2 := fun x => x
-private def q21 : Fin 2 → Fin 2 := fun _ => 1
+private def m1_i : Fin 2 → Fin 2 := fun x => x
+private def m1_n : Fin 2 → Fin 2 := fun _ => 1
 
-private def q22 : Fin 3 → Fin 3 := fun x => if x.val ≤ 1 then 0 else 2
-private def q23 : Fin 3 → Fin 3 := fun x => if x.val = 0 then 2 else 0
+private def m2_i : Fin 3 → Fin 3 := fun x => if x.val ≤ 1 then 0 else 2
+private def m2_n : Fin 3 → Fin 3 := fun x => if x.val = 0 then 2 else 0
 
-private def q24 : Fin 3 → Fin 3 := fun x => if x.val = 2 then 1 else x
-private def q25 : Fin 3 → Fin 3 := fun x => if x.val ≤ 1 then 2 else 1
+private def m3_i : Fin 3 → Fin 3 := fun x => if x.val = 2 then 1 else x
+private def m3_n : Fin 3 → Fin 3 := fun x => if x.val ≤ 1 then 2 else 1
 
-private def q26 : Fin 4 → Fin 4 := fun x => if x.val = 0 then 0 else 1
-private def q27 : Fin 4 → Fin 4 := fun x =>
+private def m4_i : Fin 4 → Fin 4 := fun x => if x.val = 0 then 0 else 1
+private def m4_n : Fin 4 → Fin 4 := fun x =>
   match x.val with | 0 => 3 | 1 => 2 | 2 => 2 | _ => 0
 
-private def q28 : Fin 4 → Fin 4 := fun x => if x.val = 1 then 0 else x
-private def q29 : Fin 4 → Fin 4 := fun x =>
+private def m5_i : Fin 4 → Fin 4 := fun x => if x.val = 1 then 0 else x
+private def m5_n : Fin 4 → Fin 4 := fun x =>
   match x.val with | 0 => 3 | 1 => 1 | _ => 0
 
-private def q30 : Fin 2 → Fin 2 := fun _ => 0
-private def q31 : Fin 2 → Fin 2 := fun _ => 1
+private def m6_i : Fin 2 → Fin 2 := fun _ => 0
+private def m6_n : Fin 2 → Fin 2 := fun _ => 1
 
-private lemma q32 : IsInteriorOp q18 ∧ IsPseudoComp q19 := by
+private lemma m0_valid : IsInteriorOp m0_i ∧ IsPseudoComp m0_n := by
   refine ⟨⟨by decide, fun a b h => h, by decide⟩, by unfold IsPseudoComp; decide⟩
 
-private lemma q33 : IsInteriorOp q20 ∧ IsPseudoComp q21 := by
+private lemma m1_valid : IsInteriorOp m1_i ∧ IsPseudoComp m1_n := by
   refine ⟨⟨by decide, fun a b h => h, by decide⟩, by unfold IsPseudoComp; decide⟩
 
-private lemma q34 : IsInteriorOp q22 ∧ IsPseudoComp q23 := by
+private lemma m2_valid : IsInteriorOp m2_i ∧ IsPseudoComp m2_n := by
   refine ⟨⟨by decide, fun a b h => by revert a b h; decide, by decide⟩, by unfold IsPseudoComp; decide⟩
 
-private lemma q35 : IsInteriorOp q24 ∧ IsPseudoComp q25 := by
+private lemma m3_valid : IsInteriorOp m3_i ∧ IsPseudoComp m3_n := by
   refine ⟨⟨by decide, fun a b h => by revert a b h; decide, by decide⟩, by unfold IsPseudoComp; decide⟩
 
-private lemma q36 : IsInteriorOp q26 ∧ IsPseudoComp q27 := by
+private lemma m4_valid : IsInteriorOp m4_i ∧ IsPseudoComp m4_n := by
   refine ⟨⟨by decide, fun a b h => by revert a b h; decide, by decide⟩, by unfold IsPseudoComp; decide⟩
 
-private lemma q37 : IsInteriorOp q28 ∧ IsPseudoComp q29 := by
+private lemma m5_valid : IsInteriorOp m5_i ∧ IsPseudoComp m5_n := by
   refine ⟨⟨by decide, fun a b h => by revert a b h; decide, by decide⟩, by unfold IsPseudoComp; decide⟩
 
-private lemma q38 : IsInteriorOp q30 ∧ IsPseudoComp q31 := by
+private lemma m6_valid : IsInteriorOp m6_i ∧ IsPseudoComp m6_n := by
   refine ⟨⟨by decide, fun a b h => by revert a b h; decide, by decide⟩, by unfold IsPseudoComp; decide⟩
 
-private def q39 (u v : Fin 31) : Bool :=
-  (List.finRange 2).any (fun x => !(evalIPWord q18 q19 (ipOpWord u) x ≤ evalIPWord q18 q19 (ipOpWord v) x)) ||
-  (List.finRange 2).any (fun x => !(evalIPWord q20 q21 (ipOpWord u) x ≤ evalIPWord q20 q21 (ipOpWord v) x)) ||
-  (List.finRange 3).any (fun x => !(evalIPWord q22 q23 (ipOpWord u) x ≤ evalIPWord q22 q23 (ipOpWord v) x)) ||
-  (List.finRange 3).any (fun x => !(evalIPWord q24 q25 (ipOpWord u) x ≤ evalIPWord q24 q25 (ipOpWord v) x)) ||
-  (List.finRange 4).any (fun x => !(evalIPWord q26 q27 (ipOpWord u) x ≤ evalIPWord q26 q27 (ipOpWord v) x)) ||
-  (List.finRange 4).any (fun x => !(evalIPWord q28 q29 (ipOpWord u) x ≤ evalIPWord q28 q29 (ipOpWord v) x)) ||
-  (List.finRange 2).any (fun x => !(evalIPWord q30 q31 (ipOpWord u) x ≤ evalIPWord q30 q31 (ipOpWord v) x))
+private def ipRefuted (u v : Fin 31) : Bool :=
+  (List.finRange 2).any (fun x => !(evalIPWord m0_i m0_n (ipOpWord u) x ≤ evalIPWord m0_i m0_n (ipOpWord v) x)) ||
+  (List.finRange 2).any (fun x => !(evalIPWord m1_i m1_n (ipOpWord u) x ≤ evalIPWord m1_i m1_n (ipOpWord v) x)) ||
+  (List.finRange 3).any (fun x => !(evalIPWord m2_i m2_n (ipOpWord u) x ≤ evalIPWord m2_i m2_n (ipOpWord v) x)) ||
+  (List.finRange 3).any (fun x => !(evalIPWord m3_i m3_n (ipOpWord u) x ≤ evalIPWord m3_i m3_n (ipOpWord v) x)) ||
+  (List.finRange 4).any (fun x => !(evalIPWord m4_i m4_n (ipOpWord u) x ≤ evalIPWord m4_i m4_n (ipOpWord v) x)) ||
+  (List.finRange 4).any (fun x => !(evalIPWord m5_i m5_n (ipOpWord u) x ≤ evalIPWord m5_i m5_n (ipOpWord v) x)) ||
+  (List.finRange 2).any (fun x => !(evalIPWord m6_i m6_n (ipOpWord u) x ≤ evalIPWord m6_i m6_n (ipOpWord v) x))
 
-private lemma q40 :
+private lemma ip_all_refuted :
     (List.finRange 31).all (fun u =>
-      (List.finRange 31).all (fun v => q15 u v || q39 u v)) = true := by
+      (List.finRange 31).all (fun v => ipLEBool u v || ipRefuted u v)) = true := by
   decide
 
-private lemma q41 :
+private lemma ip_part :
     ∀ u v : Fin 31,
       (∀ (L : Type) [PartialOrder L] (i n : L → L),
         IsInteriorOp i → IsPseudoComp n →
@@ -275,22 +275,22 @@ private lemma q41 :
   intro u v
   constructor
   · intro huniv
-    have hall := List.all_eq_true.mp (List.all_eq_true.mp q40 u (List.mem_finRange u)) v (List.mem_finRange v)
+    have hall := List.all_eq_true.mp (List.all_eq_true.mp ip_all_refuted u (List.mem_finRange u)) v (List.mem_finRange v)
     rcases Bool.or_eq_true_iff.mp hall with hle | href
-    · exact q17 u v hle
+    · exact ipLEBool_sound u v hle
     · exfalso
-      simp only [q39, Bool.or_eq_true, List.any_eq_true, List.mem_finRange, true_and,
+      simp only [ipRefuted, Bool.or_eq_true, List.any_eq_true, List.mem_finRange, true_and,
         Bool.not_eq_true', decide_eq_false_iff_not] at href
       rcases href with (((((⟨x, hx⟩ | ⟨x, hx⟩) | ⟨x, hx⟩) | ⟨x, hx⟩) | ⟨x, hx⟩) | ⟨x, hx⟩) | ⟨x, hx⟩
-      · exact hx (huniv (Fin 2) q18 q19 q32.1 q32.2 x)
-      · exact hx (huniv (Fin 2) q20 q21 q33.1 q33.2 x)
-      · exact hx (huniv (Fin 3) q22 q23 q34.1 q34.2 x)
-      · exact hx (huniv (Fin 3) q24 q25 q35.1 q35.2 x)
-      · exact hx (huniv (Fin 4) q26 q27 q36.1 q36.2 x)
-      · exact hx (huniv (Fin 4) q28 q29 q37.1 q37.2 x)
-      · exact hx (huniv (Fin 2) q30 q31 q38.1 q38.2 x)
+      · exact hx (huniv (Fin 2) m0_i m0_n m0_valid.1 m0_valid.2 x)
+      · exact hx (huniv (Fin 2) m1_i m1_n m1_valid.1 m1_valid.2 x)
+      · exact hx (huniv (Fin 3) m2_i m2_n m2_valid.1 m2_valid.2 x)
+      · exact hx (huniv (Fin 3) m3_i m3_n m3_valid.1 m3_valid.2 x)
+      · exact hx (huniv (Fin 4) m4_i m4_n m4_valid.1 m4_valid.2 x)
+      · exact hx (huniv (Fin 4) m5_i m5_n m5_valid.1 m5_valid.2 x)
+      · exact hx (huniv (Fin 2) m6_i m6_n m6_valid.1 m6_valid.2 x)
   · intro hle L _ i n hi hn x
-    exact q11 hi hn hle x
+    exact ipOpLE_sound hi hn hle x
 
 /-! ### Part 2: Localic closure--supplement monoid (`prop:locales` and `thm:localic`) -/
 
@@ -298,7 +298,7 @@ section LocalicSoundness
 
 variable {L : Type*} [Order.Frame L]
 
-private lemma q42 (a : L) (m : Nucleus L) :
+private lemma closedNucleus_le_iff (a : L) (m : Nucleus L) :
     closedNucleus a ≤ m ↔ a ≤ m ⊥ := by
   constructor
   · intro h
@@ -307,7 +307,7 @@ private lemma q42 (a : L) (m : Nucleus L) :
   · intro h x
     exact sup_le (le_trans h (m.monotone bot_le)) m.le_apply
 
-private lemma q43 (a : L) : (closedNucleus a)ᶜ = openNucleus a := by
+private lemma closedNucleus_compl (a : L) : (closedNucleus a)ᶜ = openNucleus a := by
   apply le_antisymm
   · intro x
     change (⨅ y ≥ x, (a ⊔ y) ⇨ y) ≤ a ⇨ x
@@ -323,7 +323,7 @@ private lemma q43 (a : L) : (closedNucleus a)ᶜ = openNucleus a := by
     rw [inf_sup_left, sup_le_iff]
     exact ⟨by rw [inf_comm]; exact inf_himp_le, inf_le_right⟩
 
-private lemma q44 (a : L) : (openNucleus a)ᶜ = closedNucleus a := by
+private lemma openNucleus_compl (a : L) : (openNucleus a)ᶜ = closedNucleus a := by
   apply le_antisymm
   · intro x
     change (⨅ y ≥ x, (a ⇨ y) ⇨ y) ≤ a ⊔ x
@@ -337,39 +337,39 @@ private lemma q44 (a : L) : (openNucleus a)ᶜ = closedNucleus a := by
     rw [inf_sup_right, sup_le_iff]
     exact ⟨inf_himp_le, inf_le_left⟩
 
-private lemma q45 : IsInteriorOp (sublocaleClosure (L := L)) := by
-  refine ⟨fun m => (q42 (m ⊥) m).mpr le_rfl, ?_, ?_⟩
+private lemma sublocaleClosure_isInterior : IsInteriorOp (sublocaleClosure (L := L)) := by
+  refine ⟨fun m => (closedNucleus_le_iff (m ⊥) m).mpr le_rfl, ?_, ?_⟩
   · intro m1 m2 h x
     exact sup_le_sup_right (h ⊥) x
   · intro m
     ext x
     simp [sublocaleClosure, closedNucleus]
 
-private lemma q46 : IsPseudoComp (fun m : Nucleus L => mᶜ) :=
+private lemma compl_isPseudoComp : IsPseudoComp (fun m : Nucleus L => mᶜ) :=
   fun _ _ => le_compl_iff_le_compl
 
-private lemma q47 (m : Nucleus L) :
+private lemma sublocaleClosure_compl_compl (m : Nucleus L) :
     (sublocaleClosure m)ᶜᶜ = sublocaleClosure m := by
-  simp [sublocaleClosure, q43, q44]
+  simp [sublocaleClosure, closedNucleus_compl, openNucleus_compl]
 
 /-- Bowron (arXiv:2504.14475), Proposition 3 (`prop:locales`):
 the interior operator `sublocaleInterior` equals `m ↦ (sublocaleClosure mᶜ)ᶜ`. -/
-private lemma q48 (m : Nucleus L) :
+private lemma sublocaleInterior_eq (m : Nucleus L) :
     sublocaleInterior m = (sublocaleClosure mᶜ)ᶜ := by
-  rw [sublocaleClosure, q43]
+  rw [sublocaleClosure, closedNucleus_compl]
   apply le_antisymm
   · refine iInf₂_le (mᶜ ⊥) ?_
-    rw [← q43]
-    exact le_compl_iff_le_compl.mp ((q42 (mᶜ ⊥) mᶜ).mpr le_rfl)
+    rw [← closedNucleus_compl]
+    exact le_compl_iff_le_compl.mp ((closedNucleus_le_iff (mᶜ ⊥) mᶜ).mpr le_rfl)
   · refine le_iInf₂ fun a ha => ?_
     have hca : closedNucleus a ≤ mᶜ := by
-      rw [← q44]
+      rw [← openNucleus_compl]
       exact compl_anti ha
-    have hal : a ≤ mᶜ ⊥ := (q42 a mᶜ).mp hca
+    have hal : a ≤ mᶜ ⊥ := (closedNucleus_le_iff a mᶜ).mp hca
     intro x
     exact himp_le_himp_right hal
 
-private lemma q49 : ∀ (w : List LocGen) (m : Nucleus L),
+private lemma evalLocWord_eq_ip : ∀ (w : List LocGen) (m : Nucleus L),
     evalLocWord w m =
       evalIPWord (sublocaleClosure (L := L)) (fun x => xᶜ)
         (w.flatMap fun g => match g with | .c => [false] | .i => [true, false, true] | .s => [true]) m := by
@@ -378,11 +378,11 @@ private lemma q49 : ∀ (w : List LocGen) (m : Nucleus L),
   | nil => intro m; rfl
   | cons g w ih =>
     intro m
-    cases g <;> simp [evalLocWord, evalIPWord, ih, q48]
+    cases g <;> simp [evalLocWord, evalIPWord, ih, sublocaleInterior_eq]
 
 -- Map each of the 21 localic operators to its equivalent operator in the 31-op IP monoid
 -- under the collapse `i = --i` (where `sublocaleClosure` plays `i` and `sublocaleInterior` plays `b`).
-private def q50 (k : Fin 21) : Fin 31 :=
+private def locToIP (k : Fin 21) : Fin 31 :=
   match k.val with
   | 0  => 14  -- i        -> b
   | 1  => 13  -- ici      -> bib
@@ -406,66 +406,66 @@ private def q50 (k : Fin 21) : Fin 31 :=
   | 19 => 21  -- -ici     -> ibi-
   | _  => 17  -- -i       -> i-
 
-private lemma q51 (u : Fin 21) (m : Nucleus L) :
-    evalLocWord (locOpWord u) m = evalIPWord (sublocaleClosure (L := L)) (fun x => xᶜ) (ipOpWord (q50 u)) m := by
-  have hc : ∀ x : Nucleus L, (sublocaleClosure x)ᶜᶜ = sublocaleClosure x := q47
-  fin_cases u <;> simp only [locOpWord, q50, ipOpWord, q49, List.flatMap_cons,
+private lemma evalLocOp_eq_ip (u : Fin 21) (m : Nucleus L) :
+    evalLocWord (locOpWord u) m = evalIPWord (sublocaleClosure (L := L)) (fun x => xᶜ) (ipOpWord (locToIP u)) m := by
+  have hc : ∀ x : Nucleus L, (sublocaleClosure x)ᶜᶜ = sublocaleClosure x := sublocaleClosure_compl_compl
+  fin_cases u <;> simp only [locOpWord, locToIP, ipOpWord, evalLocWord_eq_ip, List.flatMap_cons,
     List.flatMap_nil, List.cons_append, List.nil_append, evalIPWord]
   all_goals first
     | rfl
     | (simp only [hc]; rfl)
 
-private lemma q52 {u v : Fin 21} (huv : (u, v) ∈ locHasseEdges) (m : Nucleus L) :
+private lemma locEdge_sound {u v : Fin 21} (huv : (u, v) ∈ locHasseEdges) (m : Nucleus L) :
     evalLocWord (locOpWord v) m ≤ evalLocWord (locOpWord u) m := by
-  rw [q51 u m, q51 v m]
-  have hle : IPOpLE (q50 v) (q50 u) := by
-    have hall : locHasseEdges.all (fun e => q15 (q50 e.2) (q50 e.1)) = true := by decide
-    exact q17 _ _ (List.all_eq_true.mp hall (u, v) huv)
-  exact q11 q45 q46 hle m
+  rw [evalLocOp_eq_ip u m, evalLocOp_eq_ip v m]
+  have hle : IPOpLE (locToIP v) (locToIP u) := by
+    have hall : locHasseEdges.all (fun e => ipLEBool (locToIP e.2) (locToIP e.1)) = true := by decide
+    exact ipLEBool_sound _ _ (List.all_eq_true.mp hall (u, v) huv)
+  exact ipOpLE_sound sublocaleClosure_isInterior compl_isPseudoComp hle m
 
-private lemma q53 {u v : Fin 21} (h : LocOpLE u v) (m : Nucleus L) :
+private lemma locOpLE_sound {u v : Fin 21} (h : LocOpLE u v) (m : Nucleus L) :
     evalLocWord (locOpWord v) m ≤ evalLocWord (locOpWord u) m := by
   induction h with
   | refl => exact le_rfl
-  | tail _ hstep ih => exact le_trans (q52 hstep m) ih
+  | tail _ hstep ih => exact le_trans (locEdge_sound hstep m) ih
 
 end LocalicSoundness
 
 /-! ### Completeness of the 21-operator localic Hasse diagram via `(ω+1)^op` and `Opens ℝ` -/
 
-private def q54 : List ℕ :=
+private def locTable : List ℕ :=
   [2047, 510, 492, 328, 496, 480, 320, 384, 256, 1920, 1280, 2095104, 2052096, 2023424,
    1982464, 1867776, 1114112, 1703936, 1835008, 1572864, 1048576]
 
-private def q55 : List ℕ :=
+private def locHeights : List ℕ :=
   [0, 1, 2, 3, 2, 3, 4, 4, 5, 1, 2, 0, 1, 1, 2, 2, 2, 3, 3, 4, 5]
 
-private def q56 (u v : Fin 21) : Bool := ((q54.getD u.val 0) >>> v.val) % 2 == 1
+private def locLEBool (u v : Fin 21) : Bool := ((locTable.getD u.val 0) >>> v.val) % 2 == 1
 
-private lemma q57 :
+private lemma locLEBool_step_ok :
     (List.finRange 21).all (fun u =>
       (List.finRange 21).all (fun v =>
-        !q56 u v || (u == v) || locHasseEdges.any (fun e => e.1 == u && q56 e.2 v))) = true := by
+        !locLEBool u v || (u == v) || locHasseEdges.any (fun e => e.1 == u && locLEBool e.2 v))) = true := by
   decide
 
-private lemma q58 (u v : Fin 21) (h : q56 u v = true) : LocOpLE u v := by
-  have hht_le : ∀ x : Fin 21, q55.getD x.val 0 ≤ 5 := by
-    have h0 : (List.finRange 21).all (fun x => decide (q55.getD x.val 0 ≤ 5)) = true := by decide
+private lemma locLEBool_sound (u v : Fin 21) (h : locLEBool u v = true) : LocOpLE u v := by
+  have hht_le : ∀ x : Fin 21, locHeights.getD x.val 0 ≤ 5 := by
+    have h0 : (List.finRange 21).all (fun x => decide (locHeights.getD x.val 0 ≤ 5)) = true := by decide
     intro x; exact of_decide_eq_true (List.all_eq_true.mp h0 x (List.mem_finRange x))
-  have hht_edge : ∀ e ∈ locHasseEdges, q55.getD e.1.val 0 < q55.getD e.2.val 0 := by
-    have h0 : locHasseEdges.all (fun e => decide (q55.getD e.1.val 0 < q55.getD e.2.val 0)) = true := by decide
+  have hht_edge : ∀ e ∈ locHasseEdges, locHeights.getD e.1.val 0 < locHeights.getD e.2.val 0 := by
+    have h0 : locHasseEdges.all (fun e => decide (locHeights.getD e.1.val 0 < locHeights.getD e.2.val 0)) = true := by decide
     intro e he; exact of_decide_eq_true (List.all_eq_true.mp h0 e he)
-  refine q12 locHasseEdges q56 (fun x => q55.getD x.val 0) 5
+  refine dag_le_sound locHasseEdges locLEBool (fun x => locHeights.getD x.val 0) 5
     hht_le hht_edge (fun a b hab => ?_) u v h
-  have h1 := List.all_eq_true.mp (List.all_eq_true.mp q57 a (List.mem_finRange a)) b (List.mem_finRange b)
+  have h1 := List.all_eq_true.mp (List.all_eq_true.mp locLEBool_step_ok a (List.mem_finRange a)) b (List.mem_finRange b)
   simp only [hab, Bool.not_true, Bool.false_or, Bool.or_eq_true, beq_iff_eq] at h1
   exact h1
 
-/-! #### Witness Frame 1: `q59 = OrderDual (WithTop ℕ)` and its double-negation nucleus `X_{¬¬}` -/
+/-! #### Witness Frame 1: `L1 = OrderDual (WithTop ℕ)` and its double-negation nucleus `X_{¬¬}` -/
 
-private abbrev q59 := OrderDual (WithTop ℕ)
+private abbrev L1 := OrderDual (WithTop ℕ)
 
-private def q60 : Nucleus q59 where
+private def jNN : Nucleus L1 where
   toFun x := if x = ⊥ then ⊥ else ⊤
   map_inf' x y := by
     by_cases hx : x = ⊥ <;> by_cases hy : y = ⊥
@@ -487,48 +487,48 @@ private def q60 : Nucleus q59 where
     · simp [hx]
     · simp [hx]
 
-private lemma q61 : q60 ⊥ = ⊥ := by simp [q60]
+private lemma jNN_bot : jNN ⊥ = ⊥ := by simp [jNN]
 
-private lemma q62 : q60 ≠ ⊥ := by
+private lemma jNN_ne_bot : jNN ≠ ⊥ := by
   intro h
   have h1 := congrFun (congrArg DFunLike.coe h) (OrderDual.toDual (1 : WithTop ℕ))
-  have hne : (OrderDual.toDual (1 : WithTop ℕ) : q59) ≠ ⊥ := by
+  have hne : (OrderDual.toDual (1 : WithTop ℕ) : L1) ≠ ⊥ := by
     intro heq
     have : (1 : WithTop ℕ) = ⊤ := OrderDual.ofDual_inj.mp heq
     exact WithTop.coe_ne_top this
-  simp only [q60, Nucleus.coe_mk, InfHom.coe_mk, Nucleus.bot_apply, if_neg hne] at h1
+  simp only [jNN, Nucleus.coe_mk, InfHom.coe_mk, Nucleus.bot_apply, if_neg hne] at h1
   have : (0 : WithTop ℕ) = 1 := OrderDual.ofDual_inj.mp h1
   norm_cast at this
 
-private lemma q63 : q60 ≠ ⊤ := by
+private lemma jNN_ne_top : jNN ≠ ⊤ := by
   intro h
-  have h1 := congrFun (congrArg DFunLike.coe h) (⊥ : q59)
-  rw [q61, Nucleus.top_apply] at h1
+  have h1 := congrFun (congrArg DFunLike.coe h) (⊥ : L1)
+  rw [jNN_bot, Nucleus.top_apply] at h1
   have : (⊤ : WithTop ℕ) = 0 := OrderDual.ofDual_inj.mp h1
   exact WithTop.top_ne_coe this
 
-private lemma q64 : q60ᶜ = ⊥ := by
+private lemma jNN_compl : jNNᶜ = ⊥ := by
   apply le_antisymm _ bot_le
   intro x
-  change (⨅ y ≥ x, q60 y ⇨ y) ≤ x
+  change (⨅ y ≥ x, jNN y ⇨ y) ≤ x
   by_cases hx : x = ⊥
   · subst hx
-    -- Show `(⨅ y ≥ ⊥, q60 y ⇨ y) ≤ (n : WithTop ℕ)` in `OrderDual`, i.e., `n ≤ ofDual (...)` for all `n`!
-    change OrderDual.ofDual (⊥ : q59) ≤ OrderDual.ofDual (⨅ y ≥ (⊥ : q59), q60 y ⇨ y)
+    -- Show `(⨅ y ≥ ⊥, jNN y ⇨ y) ≤ (n : WithTop ℕ)` in `OrderDual`, i.e., `n ≤ ofDual (...)` for all `n`!
+    change OrderDual.ofDual (⊥ : L1) ≤ OrderDual.ofDual (⨅ y ≥ (⊥ : L1), jNN y ⇨ y)
     -- Equivalently, `ofDual (...) = ⊤` in `WithTop ℕ`!
-    rw [show OrderDual.ofDual (⊥ : q59) = (⊤ : WithTop ℕ) from rfl]
+    rw [show OrderDual.ofDual (⊥ : L1) = (⊤ : WithTop ℕ) from rfl]
     rw [top_le_iff]
-    cases hval : OrderDual.ofDual (⨅ y ≥ (⊥ : q59), q60 y ⇨ y) with
+    cases hval : OrderDual.ofDual (⨅ y ≥ (⊥ : L1), jNN y ⇨ y) with
     | top => rfl
     | coe n =>
       exfalso
-      let y0 : q59 := OrderDual.toDual ((n + 1 : ℕ) : WithTop ℕ)
+      let y0 : L1 := OrderDual.toDual ((n + 1 : ℕ) : WithTop ℕ)
       have hy0_ne : y0 ≠ ⊥ := by
         intro heq
         exact WithTop.coe_ne_top (OrderDual.ofDual_inj.mp heq)
-      have hle : (⨅ y ≥ (⊥ : q59), q60 y ⇨ y) ≤ y0 := by
+      have hle : (⨅ y ≥ (⊥ : L1), jNN y ⇨ y) ≤ y0 := by
         refine le_trans (iInf₂_le y0 bot_le) ?_
-        have hjy : q60 y0 = ⊤ := by simp [q60, hy0_ne]
+        have hjy : jNN y0 = ⊤ := by simp [jNN, hy0_ne]
         rw [hjy, top_himp]
       have hle' : ((n + 1 : ℕ) : WithTop ℕ) ≤ (n : WithTop ℕ) := by
         have := OrderDual.ofDual_le_ofDual.mpr hle
@@ -536,58 +536,58 @@ private lemma q64 : q60ᶜ = ⊥ := by
       have : n + 1 ≤ n := WithTop.coe_le_coe.mp hle'
       omega
   · refine le_trans (iInf₂_le x le_rfl) ?_
-    have hjx : q60 x = ⊤ := by simp [q60, hx]
+    have hjx : jNN x = ⊤ := by simp [jNN, hx]
     rw [hjx, top_himp]
 
-private def q65 : Fin 3 → Nucleus q59
+private def phiL1 : Fin 3 → Nucleus L1
   | 0 => ⊥
-  | 1 => q60
+  | 1 => jNN
   | 2 => ⊤
 
-private lemma q66 (a b : Fin 3) : q65 a ≤ q65 b ↔ a ≤ b := by
-  fin_cases a <;> fin_cases b <;> simp only [q65, le_refl, bot_le, le_top, true_iff]
+private lemma phiL1_le_iff (a b : Fin 3) : phiL1 a ≤ phiL1 b ↔ a ≤ b := by
+  fin_cases a <;> fin_cases b <;> simp only [phiL1, le_refl, bot_le, le_top, true_iff]
   · decide
   · decide
-  · exact ⟨fun h => absurd (le_antisymm h bot_le) q62, fun h => absurd h (by decide)⟩
+  · exact ⟨fun h => absurd (le_antisymm h bot_le) jNN_ne_bot, fun h => absurd h (by decide)⟩
   · decide
-  · exact ⟨fun h => absurd (le_antisymm h bot_le) (fun h0 => q63 (le_antisymm le_top (h0 ▸ bot_le))), fun h => absurd h (by decide)⟩
-  · exact ⟨fun h => absurd (le_antisymm le_top h) q63, fun h => absurd h (by decide)⟩
+  · exact ⟨fun h => absurd (le_antisymm h bot_le) (fun h0 => jNN_ne_top (le_antisymm le_top (h0 ▸ bot_le))), fun h => absurd h (by decide)⟩
+  · exact ⟨fun h => absurd (le_antisymm le_top h) jNN_ne_top, fun h => absurd h (by decide)⟩
 
-private def q67 : Fin 3 → Fin 3 := fun x => if x = 2 then 2 else 0
-private def q68 : Fin 3 → Fin 3 := fun x => if x = 0 then 2 else 0
-private def q69 : Fin 3 → Fin 3 := fun x => q68 (q67 (q68 x))
+private def mL1_c : Fin 3 → Fin 3 := fun x => if x = 2 then 2 else 0
+private def mL1_s : Fin 3 → Fin 3 := fun x => if x = 0 then 2 else 0
+private def mL1_i : Fin 3 → Fin 3 := fun x => mL1_s (mL1_c (mL1_s x))
 
-private lemma q70 (a : Fin 3) : sublocaleClosure (q65 a) = q65 (q67 a) := by
+private lemma phiL1_c (a : Fin 3) : sublocaleClosure (phiL1 a) = phiL1 (mL1_c a) := by
   fin_cases a
-  · ext x; simp [q65, q67, sublocaleClosure, closedNucleus]
-  · ext x; simp [q65, q67, sublocaleClosure, closedNucleus, q61]
-  · ext x; simp [q65, q67, sublocaleClosure, closedNucleus]
+  · ext x; simp [phiL1, mL1_c, sublocaleClosure, closedNucleus]
+  · ext x; simp [phiL1, mL1_c, sublocaleClosure, closedNucleus, jNN_bot]
+  · ext x; simp [phiL1, mL1_c, sublocaleClosure, closedNucleus]
 
-private lemma q71 (a : Fin 3) : (q65 a)ᶜ = q65 (q68 a) := by
+private lemma phiL1_s (a : Fin 3) : (phiL1 a)ᶜ = phiL1 (mL1_s a) := by
   fin_cases a
-  · simp [q65, q68]
-  · simp [q65, q68, q64]
-  · simp [q65, q68]
+  · simp [phiL1, mL1_s]
+  · simp [phiL1, mL1_s, jNN_compl]
+  · simp [phiL1, mL1_s]
 
-private lemma q72 (a : Fin 3) : sublocaleInterior (q65 a) = q65 (q69 a) := by
-  rw [q48, q71, q70, q71]; rfl
+private lemma phiL1_i (a : Fin 3) : sublocaleInterior (phiL1 a) = phiL1 (mL1_i a) := by
+  rw [sublocaleInterior_eq, phiL1_s, phiL1_c, phiL1_s]; rfl
 
-private def q73 {n : ℕ} (fc fi fs : Fin n → Fin n) : List LocGen → Fin n → Fin n
+private def evalFinLoc {n : ℕ} (fc fi fs : Fin n → Fin n) : List LocGen → Fin n → Fin n
   | [], x => x
-  | .c :: w, x => fc (q73 fc fi fs w x)
-  | .i :: w, x => fi (q73 fc fi fs w x)
-  | .s :: w, x => fs (q73 fc fi fs w x)
+  | .c :: w, x => fc (evalFinLoc fc fi fs w x)
+  | .i :: w, x => fi (evalFinLoc fc fi fs w x)
+  | .s :: w, x => fs (evalFinLoc fc fi fs w x)
 
-private lemma q74 (w : List LocGen) (a : Fin 3) :
-    evalLocWord w (q65 a) = q65 (q73 q67 q69 q68 w a) := by
+private lemma phiL1_eval (w : List LocGen) (a : Fin 3) :
+    evalLocWord w (phiL1 a) = phiL1 (evalFinLoc mL1_c mL1_i mL1_s w a) := by
   induction w with
   | nil => rfl
   | cons g w ih =>
-    cases g <;> simp [evalLocWord, q73, ih, q70, q72, q71]
+    cases g <;> simp [evalLocWord, evalFinLoc, ih, phiL1_c, phiL1_i, phiL1_s]
 
 /-! #### Witness Frame 2: `L2 = TopologicalSpace.Opens ℝ` and induced subspace nuclei -/
 
-private def q75 (Y : Set ℝ) : Nucleus (TopologicalSpace.Opens ℝ) where
+private def nucOfSet (Y : Set ℝ) : Nucleus (TopologicalSpace.Opens ℝ) where
   toFun U := ⟨interior (U.1 ∪ Yᶜ), isOpen_interior⟩
   map_inf' U V := by
     ext x
@@ -600,12 +600,12 @@ private def q75 (Y : Set ℝ) : Nucleus (TopologicalSpace.Opens ℝ) where
     change U.1 ⊆ interior (U.1 ∪ Yᶜ)
     exact interior_maximal Set.subset_union_left U.2
 
-private lemma q76 (Y Z : Set ℝ) : q75 Y ≤ q75 Z ↔ Z ⊆ Y := by
+private lemma nucOfSet_le_iff (Y Z : Set ℝ) : nucOfSet Y ≤ nucOfSet Z ↔ Z ⊆ Y := by
   constructor
   · intro h x hxZ
     by_contra hxY
     let U : TopologicalSpace.Opens ℝ := ⟨({x} : Set ℝ)ᶜ, isClosed_singleton.isOpen_compl⟩
-    have hmem : x ∈ (q75 Y U).1 := by
+    have hmem : x ∈ (nucOfSet Y U).1 := by
       change x ∈ interior (({x} : Set ℝ)ᶜ ∪ Yᶜ)
       have huniv : ({x} : Set ℝ)ᶜ ∪ Yᶜ = Set.univ := by
         ext y; simp only [Set.mem_union, Set.mem_compl_iff, Set.mem_singleton_iff, Set.mem_univ, iff_true]
@@ -613,7 +613,7 @@ private lemma q76 (Y Z : Set ℝ) : q75 Y ≤ q75 Z ↔ Z ⊆ Y := by
         · right; subst hy; exact hxY
         · left; exact hy
       rw [huniv, interior_univ]; trivial
-    have hmemZ : x ∈ (q75 Z U).1 := h U hmem
+    have hmemZ : x ∈ (nucOfSet Z U).1 := h U hmem
     have hsub := interior_subset hmemZ
     rcases hsub with h1 | h2
     · exact h1 rfl
@@ -621,20 +621,20 @@ private lemma q76 (Y Z : Set ℝ) : q75 Y ≤ q75 Z ↔ Z ⊆ Y := by
   · intro hZY U
     exact interior_mono (Set.union_subset_union_right U.1 (Set.compl_subset_compl.mpr hZY))
 
-private lemma q77 (Y : Set ℝ) :
-    sublocaleClosure (q75 Y) = q75 (closure Y) := by
+private lemma nucOfSet_closure (Y : Set ℝ) :
+    sublocaleClosure (nucOfSet Y) = nucOfSet (closure Y) := by
   ext U x
   change x ∈ (interior (∅ ∪ Yᶜ) ∪ U.1) ↔ x ∈ interior (U.1 ∪ (closure Y)ᶜ)
   rw [Set.empty_union, interior_compl, Set.union_comm]
   have hopen : IsOpen (U.1 ∪ (closure Y)ᶜ) := U.2.union isClosed_closure.isOpen_compl
   rw [hopen.interior_eq]
 
-private lemma q78 (Y : Set ℝ) : (q75 Y)ᶜ = q75 Yᶜ := by
+private lemma nucOfSet_compl (Y : Set ℝ) : (nucOfSet Y)ᶜ = nucOfSet Yᶜ := by
   apply le_antisymm
   · intro U x hx
-    change x ∈ (⨅ V ≥ U, q75 Y V ⇨ V).1 at hx
-    have hW : IsOpen (⨅ V ≥ U, q75 Y V ⇨ V).1 := (⨅ V ≥ U, q75 Y V ⇨ V).2
-    refine mem_interior.mpr ⟨(⨅ V ≥ U, q75 Y V ⇨ V).1, ?_, hW, hx⟩
+    change x ∈ (⨅ V ≥ U, nucOfSet Y V ⇨ V).1 at hx
+    have hW : IsOpen (⨅ V ≥ U, nucOfSet Y V ⇨ V).1 := (⨅ V ≥ U, nucOfSet Y V ⇨ V).2
+    refine mem_interior.mpr ⟨(⨅ V ≥ U, nucOfSet Y V ⇨ V).1, ?_, hW, hx⟩
     intro y hy
     by_cases hyU : y ∈ U.1
     · exact Or.inl hyU
@@ -643,11 +643,11 @@ private lemma q78 (Y : Set ℝ) : (q75 Y)ᶜ = q75 Yᶜ := by
       by_contra hyY
       let V : TopologicalSpace.Opens ℝ := ⟨({y} : Set ℝ)ᶜ, isClosed_singleton.isOpen_compl⟩
       have hUV : U ≤ V := fun z hz hzy => hyU (hzy ▸ hz)
-      have hyV : y ∈ (q75 Y V ⇨ V).1 := by
-        have hle : (⨅ W ≥ U, q75 Y W ⇨ W) ≤ q75 Y V ⇨ V := iInf₂_le V hUV
+      have hyV : y ∈ (nucOfSet Y V ⇨ V).1 := by
+        have hle : (⨅ W ≥ U, nucOfSet Y W ⇨ W) ≤ nucOfSet Y V ⇨ V := iInf₂_le V hUV
         exact hle hy
-      have htop : q75 Y V = ⊤ := by
-        ext z; simp only [q75, TopologicalSpace.Opens.coe_top, Set.mem_univ, iff_true]
+      have htop : nucOfSet Y V = ⊤ := by
+        ext z; simp only [nucOfSet, TopologicalSpace.Opens.coe_top, Set.mem_univ, iff_true]
         have huniv : ({y} : Set ℝ)ᶜ ∪ Yᶜ = Set.univ := by
           ext w; simp only [Set.mem_union, Set.mem_compl_iff, Set.mem_singleton_iff, Set.mem_univ, iff_true]
           by_cases hw : w = y
@@ -657,7 +657,7 @@ private lemma q78 (Y : Set ℝ) : (q75 Y)ᶜ = q75 Yᶜ := by
         rw [huniv, interior_univ]; trivial
       rw [htop, top_himp] at hyV
       exact hyV rfl
-  · rw [← himp_bot (q75 Y), le_himp_iff]
+  · rw [← himp_bot (nucOfSet Y), le_himp_iff]
     intro U x hx
     change x ∈ interior (U.1 ∪ (Yᶜ)ᶜ) ∩ interior (U.1 ∪ Yᶜ) at hx
     have h1 := interior_subset hx.1
@@ -669,18 +669,18 @@ private lemma q78 (Y : Set ℝ) : (q75 Y)ᶜ = q75 Yᶜ := by
       · exact hU
       · exact absurd hY hnY
 
-private lemma q79 (Y : Set ℝ) :
-    sublocaleInterior (q75 Y) = q75 (interior Y) := by
-  rw [q48, q78, q77, q78, closure_compl, compl_compl]
+private lemma nucOfSet_interior (Y : Set ℝ) :
+    sublocaleInterior (nucOfSet Y) = nucOfSet (interior Y) := by
+  rw [sublocaleInterior_eq, nucOfSet_compl, nucOfSet_closure, nucOfSet_compl, closure_compl, compl_compl]
 
 -- Finite Boolean subalgebras of `Set ℝ` for `ℚ`, `{0}`, and `(0, 1)`:
 -- 1. `Q`: bit 0 = `ℚ`, bit 1 = `ℚᶜ`
-private def q80 : Set ℝ := Set.range ((↑) : ℚ → ℝ)
+private def setQ : Set ℝ := Set.range ((↑) : ℚ → ℝ)
 
-private lemma q81 : closure q80 = Set.univ :=
+private lemma setQ_closure : closure setQ = Set.univ :=
   Rat.denseRange_cast.closure_eq
 
-private lemma q82 : closure q80ᶜ = Set.univ := by
+private lemma setQ_compl_closure : closure setQᶜ = Set.univ := by
   rw [Set.eq_univ_iff_forall]
   intro x
   rw [Metric.mem_closure_iff]
@@ -690,26 +690,26 @@ private lemma q82 : closure q80ᶜ = Set.univ := by
   · intro ⟨q, hq⟩; exact hy1 ⟨q, hq⟩
   · rw [Real.dist_eq, abs_of_neg (by linarith)]; linarith
 
-private def q83 (m : Fin 4) : Set ℝ :=
-  (if m.val % 2 = 1 then q80 else ∅) ∪ (if (m.val / 2) % 2 = 1 then q80ᶜ else ∅)
+private def decodeQ (m : Fin 4) : Set ℝ :=
+  (if m.val % 2 = 1 then setQ else ∅) ∪ (if (m.val / 2) % 2 = 1 then setQᶜ else ∅)
 
-private def q84 : Fin 4 → Fin 4 := fun m => if m.val = 0 then 0 else 3
-private def q85 : Fin 4 → Fin 4 := fun m => ⟨3 - m.val, by omega⟩
-private def q86 : Fin 4 → Fin 4 := fun m => q85 (q84 (q85 m))
+private def mQ_c : Fin 4 → Fin 4 := fun m => if m.val = 0 then 0 else 3
+private def mQ_s : Fin 4 → Fin 4 := fun m => ⟨3 - m.val, by omega⟩
+private def mQ_i : Fin 4 → Fin 4 := fun m => mQ_s (mQ_c (mQ_s m))
 
-private lemma q87 (m : Fin 4) : (q83 m)ᶜ = q83 (q85 m) := by
-  fin_cases m <;> simp [q83, q85]
+private lemma decodeQ_compl (m : Fin 4) : (decodeQ m)ᶜ = decodeQ (mQ_s m) := by
+  fin_cases m <;> simp [decodeQ, mQ_s]
 
-private lemma q88 (m : Fin 4) : closure (q83 m) = q83 (q84 m) := by
+private lemma decodeQ_closure (m : Fin 4) : closure (decodeQ m) = decodeQ (mQ_c m) := by
   fin_cases m
-  · simp [q83, q84]
-  · change closure (q80 ∪ ∅) = q80 ∪ q80ᶜ
-    rw [Set.union_empty, q81, Set.union_compl_self]
-  · change closure (∅ ∪ q80ᶜ) = q80 ∪ q80ᶜ
-    rw [Set.empty_union, q82, Set.union_compl_self]
-  · simp [q83, q84]
+  · simp [decodeQ, mQ_c]
+  · change closure (setQ ∪ ∅) = setQ ∪ setQᶜ
+    rw [Set.union_empty, setQ_closure, Set.union_compl_self]
+  · change closure (∅ ∪ setQᶜ) = setQ ∪ setQᶜ
+    rw [Set.empty_union, setQ_compl_closure, Set.union_compl_self]
+  · simp [decodeQ, mQ_c]
 
-private lemma q89 (S : Set ℝ) (hS : S.Nonempty) (hSc : Sᶜ.Nonempty) (a b : Fin 4) :
+private lemma decode2_subset_iff (S : Set ℝ) (hS : S.Nonempty) (hSc : Sᶜ.Nonempty) (a b : Fin 4) :
     ((if a.val % 2 = 1 then S else ∅) ∪ (if (a.val / 2) % 2 = 1 then Sᶜ else ∅)) ⊆
     ((if b.val % 2 = 1 then S else ∅) ∪ (if (b.val / 2) % 2 = 1 then Sᶜ else ∅)) ↔
     (a.val &&& b.val) = a.val := by
@@ -720,20 +720,20 @@ private lemma q89 (S : Set ℝ) (hS : S.Nonempty) (hSc : Sᶜ.Nonempty) (a b : F
     | (intro h; exact hxSc (by rw [h]; trivial))
     | (intro h; rw [h] at hxS; exact hxS)
 
-private lemma q90 (a b : Fin 4) : q83 a ⊆ q83 b ↔ (a.val &&& b.val) = a.val :=
-  q89 q80 ⟨0, ⟨0, by norm_num⟩⟩
+private lemma decodeQ_subset_iff (a b : Fin 4) : decodeQ a ⊆ decodeQ b ↔ (a.val &&& b.val) = a.val :=
+  decode2_subset_iff setQ ⟨0, ⟨0, by norm_num⟩⟩
     (by obtain ⟨y, hy⟩ := exists_irrational_btwn (show (0 : ℝ) < 1 by norm_num)
         exact ⟨y, fun ⟨q, hq⟩ => hy.1 ⟨q, hq⟩⟩) a b
 
 -- 2. `{0}`: bit 0 = `{0}`, bit 1 = `{0}ᶜ`
-private def q91 (m : Fin 4) : Set ℝ :=
+private def decodeP (m : Fin 4) : Set ℝ :=
   (if m.val % 2 = 1 then ({0} : Set ℝ) else ∅) ∪ (if (m.val / 2) % 2 = 1 then ({0} : Set ℝ)ᶜ else ∅)
 
-private def q92 : Fin 4 → Fin 4 := fun m => if (m.val / 2) % 2 = 1 then 3 else m
-private def q93 : Fin 4 → Fin 4 := fun m => ⟨3 - m.val, by omega⟩
-private def q94 : Fin 4 → Fin 4 := fun m => q93 (q92 (q93 m))
+private def mP_c : Fin 4 → Fin 4 := fun m => if (m.val / 2) % 2 = 1 then 3 else m
+private def mP_s : Fin 4 → Fin 4 := fun m => ⟨3 - m.val, by omega⟩
+private def mP_i : Fin 4 → Fin 4 := fun m => mP_s (mP_c (mP_s m))
 
-private lemma q95 : closure (({0} : Set ℝ)ᶜ) = Set.univ := by
+private lemma closure_zero_compl : closure (({0} : Set ℝ)ᶜ) = Set.univ := by
   rw [Set.eq_univ_iff_forall]
   intro x
   rw [Metric.mem_closure_iff]
@@ -743,117 +743,117 @@ private lemma q95 : closure (({0} : Set ℝ)ᶜ) = Set.univ := by
     rw [hx, Real.dist_eq, abs_of_neg (by linarith)]; linarith
   · exact ⟨x, hx, by simpa using hε⟩
 
-private lemma q96 (m : Fin 4) : (q91 m)ᶜ = q91 (q93 m) := by
-  fin_cases m <;> simp [q91, q93]
+private lemma decodeP_compl (m : Fin 4) : (decodeP m)ᶜ = decodeP (mP_s m) := by
+  fin_cases m <;> simp [decodeP, mP_s]
 
-private lemma q97 (m : Fin 4) : closure (q91 m) = q91 (q92 m) := by
+private lemma decodeP_closure (m : Fin 4) : closure (decodeP m) = decodeP (mP_c m) := by
   fin_cases m
-  · simp [q91, q92]
+  · simp [decodeP, mP_c]
   · change closure (({0} : Set ℝ) ∪ ∅) = ({0} : Set ℝ) ∪ ∅
     rw [Set.union_empty, isClosed_singleton.closure_eq]
   · change closure (∅ ∪ ({0} : Set ℝ)ᶜ) = ({0} : Set ℝ) ∪ ({0} : Set ℝ)ᶜ
-    rw [Set.empty_union, q95, Set.union_compl_self]
-  · simp [q91, q92]
+    rw [Set.empty_union, closure_zero_compl, Set.union_compl_self]
+  · simp [decodeP, mP_c]
 
-private lemma q98 (a b : Fin 4) : q91 a ⊆ q91 b ↔ (a.val &&& b.val) = a.val :=
-  q89 {0} ⟨0, rfl⟩ ⟨1, by norm_num⟩ a b
+private lemma decodeP_subset_iff (a b : Fin 4) : decodeP a ⊆ decodeP b ↔ (a.val &&& b.val) = a.val :=
+  decode2_subset_iff {0} ⟨0, rfl⟩ ⟨1, by norm_num⟩ a b
 
 -- 3. `(0, 1)`: 4 disjoint atoms `A0 = (-∞, 0) ∪ (1, ∞)`, `A1 = {0}`, `A2 = (0, 1)`, `A3 = {1}`
-private def q99 : Fin 4 → Set ℝ
+private def atomI : Fin 4 → Set ℝ
   | 0 => {x : ℝ | x < 0 ∨ 1 < x}
   | 1 => {0}
   | 2 => Set.Ioo 0 1
   | 3 => {1}
 
-private def q100 (m : Fin 16) : Set ℝ :=
-  (if (m.val >>> 0) % 2 = 1 then q99 0 else ∅) ∪
-  (if (m.val >>> 1) % 2 = 1 then q99 1 else ∅) ∪
-  (if (m.val >>> 2) % 2 = 1 then q99 2 else ∅) ∪
-  (if (m.val >>> 3) % 2 = 1 then q99 3 else ∅)
+private def decodeI (m : Fin 16) : Set ℝ :=
+  (if (m.val >>> 0) % 2 = 1 then atomI 0 else ∅) ∪
+  (if (m.val >>> 1) % 2 = 1 then atomI 1 else ∅) ∪
+  (if (m.val >>> 2) % 2 = 1 then atomI 2 else ∅) ∪
+  (if (m.val >>> 3) % 2 = 1 then atomI 3 else ∅)
 
-private def q101 (m : Fin 16) : Fin 16 :=
+private def mI_c (m : Fin 16) : Fin 16 :=
   ⟨if ((m.val >>> 0) % 2 = 1) ∨ ((m.val >>> 2) % 2 = 1) then m.val ||| 10 else m.val, by
     have := m.isLt; split_ifs
     · exact Nat.or_lt_two_pow (n := 4) this (by decide)
     · exact this⟩
 
-private def q102 (m : Fin 16) : Fin 16 := ⟨15 - m.val, by omega⟩
-private def q103 (m : Fin 16) : Fin 16 := q102 (q101 (q102 m))
+private def mI_s (m : Fin 16) : Fin 16 := ⟨15 - m.val, by omega⟩
+private def mI_i (m : Fin 16) : Fin 16 := mI_s (mI_c (mI_s m))
 
-private noncomputable def q104 : Fin 4 → ℝ
+private noncomputable def repI : Fin 4 → ℝ
   | 0 => -1
   | 1 => 0
   | 2 => 1 / 2
   | 3 => 1
 
-private lemma q105 (k j : Fin 4) : q104 k ∈ q99 j ↔ k = j := by
-  fin_cases k <;> fin_cases j <;> simp [q104, q99, Set.Ioo] <;> norm_num
+private lemma repI_mem (k j : Fin 4) : repI k ∈ atomI j ↔ k = j := by
+  fin_cases k <;> fin_cases j <;> simp [repI, atomI, Set.Ioo] <;> norm_num
 
-private lemma q106 (m : Fin 16) (k : Fin 4) :
-    q104 k ∈ q100 m ↔ (m.val >>> k.val) % 2 = 1 := by
-  have h1 : ∀ j : Fin 4, q104 k ∈ q99 j ↔ k = j := q105 k
-  simp only [q100, Set.mem_union, Set.mem_ite_empty_right, h1]
+private lemma mem_decodeI_repI (m : Fin 16) (k : Fin 4) :
+    repI k ∈ decodeI m ↔ (m.val >>> k.val) % 2 = 1 := by
+  have h1 : ∀ j : Fin 4, repI k ∈ atomI j ↔ k = j := repI_mem k
+  simp only [decodeI, Set.mem_union, Set.mem_ite_empty_right, h1]
   fin_cases k <;> simp
 
-private lemma q107 (x : ℝ) :
-    ∃ k : Fin 4, x ∈ q99 k ∧ ∀ j : Fin 4, x ∈ q99 j → j = k := by
+private lemma decodeI_part (x : ℝ) :
+    ∃ k : Fin 4, x ∈ atomI k ∧ ∀ j : Fin 4, x ∈ atomI j → j = k := by
   rcases lt_trichotomy x 0 with hlt0 | rfl | hgt0
   · refine ⟨0, Or.inl hlt0, fun j hj => ?_⟩
     fin_cases j
     · rfl
-    · simp [q99] at hj; linarith
-    · simp [q99, Set.Ioo] at hj; linarith
-    · simp [q99] at hj; linarith
+    · simp [atomI] at hj; linarith
+    · simp [atomI, Set.Ioo] at hj; linarith
+    · simp [atomI] at hj; linarith
   · refine ⟨1, rfl, fun j hj => ?_⟩
     fin_cases j
-    · simp [q99] at hj; linarith
+    · simp [atomI] at hj; linarith
     · rfl
-    · simp [q99, Set.Ioo] at hj
-    · simp [q99] at hj
+    · simp [atomI, Set.Ioo] at hj
+    · simp [atomI] at hj
   · rcases lt_trichotomy x 1 with hlt1 | rfl | hgt1
     · refine ⟨2, ⟨hgt0, hlt1⟩, fun j hj => ?_⟩
       fin_cases j
-      · simp [q99] at hj; rcases hj with hj | hj <;> linarith
-      · simp [q99] at hj; linarith
+      · simp [atomI] at hj; rcases hj with hj | hj <;> linarith
+      · simp [atomI] at hj; linarith
       · rfl
-      · simp [q99] at hj; linarith
+      · simp [atomI] at hj; linarith
     · refine ⟨3, rfl, fun j hj => ?_⟩
       fin_cases j
-      · simp [q99] at hj; linarith
-      · simp [q99] at hj
-      · simp [q99, Set.Ioo] at hj
+      · simp [atomI] at hj; linarith
+      · simp [atomI] at hj
+      · simp [atomI, Set.Ioo] at hj
       · rfl
     · refine ⟨0, Or.inr hgt1, fun j hj => ?_⟩
       fin_cases j
       · rfl
-      · simp [q99] at hj; linarith
-      · simp [q99, Set.Ioo] at hj; linarith
-      · simp [q99] at hj; linarith
+      · simp [atomI] at hj; linarith
+      · simp [atomI, Set.Ioo] at hj; linarith
+      · simp [atomI] at hj; linarith
 
-private lemma q108 (m : Fin 16) (x : ℝ) (k : Fin 4) (hx : x ∈ q99 k) :
-    x ∈ q100 m ↔ (m.val >>> k.val) % 2 = 1 := by
-  obtain ⟨k0, hk0, huniq⟩ := q107 x
+private lemma mem_decodeI_iff (m : Fin 16) (x : ℝ) (k : Fin 4) (hx : x ∈ atomI k) :
+    x ∈ decodeI m ↔ (m.val >>> k.val) % 2 = 1 := by
+  obtain ⟨k0, hk0, huniq⟩ := decodeI_part x
   have hkk : k = k0 := huniq k hx
   subst hkk
-  simp only [q100, Set.mem_union]
-  have hne : ∀ j : Fin 4, j ≠ k → x ∉ q99 j := fun j hjk hj => hjk (huniq j hj)
+  simp only [decodeI, Set.mem_union]
+  have hne : ∀ j : Fin 4, j ≠ k → x ∉ atomI j := fun j hjk hj => hjk (huniq j hj)
   fin_cases k
-  · change x ∈ q99 0 at hx; simp [hx, hne 1 (by decide), hne 2 (by decide), hne 3 (by decide)]
-  · change x ∈ q99 1 at hx; simp [hx, hne 0 (by decide), hne 2 (by decide), hne 3 (by decide)]
-  · change x ∈ q99 2 at hx; simp [hx, hne 0 (by decide), hne 1 (by decide), hne 3 (by decide)]
-  · change x ∈ q99 3 at hx; simp [hx, hne 0 (by decide), hne 1 (by decide), hne 2 (by decide)]
+  · change x ∈ atomI 0 at hx; simp [hx, hne 1 (by decide), hne 2 (by decide), hne 3 (by decide)]
+  · change x ∈ atomI 1 at hx; simp [hx, hne 0 (by decide), hne 2 (by decide), hne 3 (by decide)]
+  · change x ∈ atomI 2 at hx; simp [hx, hne 0 (by decide), hne 1 (by decide), hne 3 (by decide)]
+  · change x ∈ atomI 3 at hx; simp [hx, hne 0 (by decide), hne 1 (by decide), hne 2 (by decide)]
 
-private lemma q109 (m : Fin 16) : (q100 m)ᶜ = q100 (q102 m) := by
+private lemma decodeI_compl (m : Fin 16) : (decodeI m)ᶜ = decodeI (mI_s m) := by
   ext x
-  obtain ⟨k, hx, _⟩ := q107 x
-  simp only [Set.mem_compl_iff, q108 _ x k hx]
-  have : ∀ (a : Fin 16) (j : Fin 4), ¬ ((a.val >>> j.val) % 2 = 1) ↔ ((q102 a).val >>> j.val) % 2 = 1 := by
+  obtain ⟨k, hx, _⟩ := decodeI_part x
+  simp only [Set.mem_compl_iff, mem_decodeI_iff _ x k hx]
+  have : ∀ (a : Fin 16) (j : Fin 4), ¬ ((a.val >>> j.val) % 2 = 1) ↔ ((mI_s a).val >>> j.val) % 2 = 1 := by
     decide
   exact this m k
 
-private lemma q110 : closure (q99 0) = q99 0 ∪ q99 1 ∪ q99 3 := by
+private lemma closure_atomI0 : closure (atomI 0) = atomI 0 ∪ atomI 1 ∪ atomI 3 := by
   ext x
-  simp only [q99, Set.mem_union, Set.mem_ofPred_eq, Set.mem_singleton_iff]
+  simp only [atomI, Set.mem_union, Set.mem_ofPred_eq, Set.mem_singleton_iff]
   constructor
   · intro hx
     rw [Metric.mem_closure_iff] at hx
@@ -876,11 +876,11 @@ private lemma q110 : closure (q99 0) = q99 0 ∪ q99 1 ∪ q99 3 := by
     · rw [Metric.mem_closure_iff]; intro ε hε
       exact ⟨1 + ε / 2, Or.inr (by linarith), by rw [Real.dist_eq, abs_of_neg (by linarith)]; linarith⟩
 
-private lemma q111 : closure (q99 2) = q99 1 ∪ q99 2 ∪ q99 3 := by
-  have h2 : q99 2 = Set.Ioo 0 1 := rfl
+private lemma closure_atomI2 : closure (atomI 2) = atomI 1 ∪ atomI 2 ∪ atomI 3 := by
+  have h2 : atomI 2 = Set.Ioo 0 1 := rfl
   rw [h2, closure_Ioo (by norm_num : (0 : ℝ) ≠ 1)]
   ext x
-  simp only [q99, Set.mem_Icc, Set.mem_union, Set.mem_singleton_iff, Set.mem_Ioo]
+  simp only [atomI, Set.mem_Icc, Set.mem_union, Set.mem_singleton_iff, Set.mem_Ioo]
   constructor
   · rintro ⟨h0, h1⟩
     rcases eq_or_lt_of_le h0 with rfl | h0'
@@ -890,25 +890,25 @@ private lemma q111 : closure (q99 2) = q99 1 ∪ q99 2 ∪ q99 3 := by
       · exact Or.inl (Or.inr ⟨h0', h1'⟩)
   · rintro (((rfl | ⟨h0, h1⟩) | rfl)) <;> constructor <;> linarith
 
-private lemma q112 (m : Fin 16) : closure (q100 m) = q100 (q101 m) := by
-  have hcl : closure (q100 m) =
-      (if (m.val >>> 0) % 2 = 1 then q99 0 ∪ q99 1 ∪ q99 3 else ∅) ∪
-      (if (m.val >>> 1) % 2 = 1 then q99 1 else ∅) ∪
-      (if (m.val >>> 2) % 2 = 1 then q99 1 ∪ q99 2 ∪ q99 3 else ∅) ∪
-      (if (m.val >>> 3) % 2 = 1 then q99 3 else ∅) := by
-    simp only [q100, closure_union]
+private lemma decodeI_closure (m : Fin 16) : closure (decodeI m) = decodeI (mI_c m) := by
+  have hcl : closure (decodeI m) =
+      (if (m.val >>> 0) % 2 = 1 then atomI 0 ∪ atomI 1 ∪ atomI 3 else ∅) ∪
+      (if (m.val >>> 1) % 2 = 1 then atomI 1 else ∅) ∪
+      (if (m.val >>> 2) % 2 = 1 then atomI 1 ∪ atomI 2 ∪ atomI 3 else ∅) ∪
+      (if (m.val >>> 3) % 2 = 1 then atomI 3 else ∅) := by
+    simp only [decodeI, closure_union]
     congr 1; congr 1; congr 1
-    · split_ifs <;> simp [q110]
-    · split_ifs <;> simp [q99]
-    · split_ifs <;> simp [q111]
-    · split_ifs <;> simp [q99]
+    · split_ifs <;> simp [closure_atomI0]
+    · split_ifs <;> simp [atomI]
+    · split_ifs <;> simp [closure_atomI2]
+    · split_ifs <;> simp [atomI]
   rw [hcl]
   ext x
-  obtain ⟨k, hx, huniq⟩ := q107 x
-  rw [q108 (q101 m) x k hx]
-  have hne : ∀ j : Fin 4, j ≠ k → x ∉ q99 j := fun j hjk hj => hjk (huniq j hj)
+  obtain ⟨k, hx, huniq⟩ := decodeI_part x
+  rw [mem_decodeI_iff (mI_c m) x k hx]
+  have hne : ∀ j : Fin 4, j ≠ k → x ∉ atomI j := fun j hjk hj => hjk (huniq j hj)
   have hbit : ∀ (a : Fin 16) (j : Fin 4),
-      ((q101 a).val >>> j.val) % 2 = 1 ↔
+      ((mI_c a).val >>> j.val) % 2 = 1 ↔
         (if j.val = 0 then (a.val >>> 0) % 2 = 1
          else if j.val = 1 then (a.val >>> 0) % 2 = 1 ∨ (a.val >>> 1) % 2 = 1 ∨ (a.val >>> 2) % 2 = 1
          else if j.val = 2 then (a.val >>> 2) % 2 = 1
@@ -917,78 +917,78 @@ private lemma q112 (m : Fin 16) : closure (q100 m) = q100 (q101 m) := by
   rw [hbit m k]
   simp only [Set.mem_union, Set.mem_ite_empty_right]
   fin_cases k
-  · change x ∈ q99 0 at hx; simp [hx, hne 1 (by decide), hne 2 (by decide), hne 3 (by decide)]
-  · change x ∈ q99 1 at hx; simp [hx, hne 0 (by decide), hne 2 (by decide), hne 3 (by decide)]; tauto
-  · change x ∈ q99 2 at hx; simp [hx, hne 0 (by decide), hne 1 (by decide), hne 3 (by decide)]
-  · change x ∈ q99 3 at hx; simp [hx, hne 0 (by decide), hne 1 (by decide), hne 2 (by decide)]; tauto
+  · change x ∈ atomI 0 at hx; simp [hx, hne 1 (by decide), hne 2 (by decide), hne 3 (by decide)]
+  · change x ∈ atomI 1 at hx; simp [hx, hne 0 (by decide), hne 2 (by decide), hne 3 (by decide)]; tauto
+  · change x ∈ atomI 2 at hx; simp [hx, hne 0 (by decide), hne 1 (by decide), hne 3 (by decide)]
+  · change x ∈ atomI 3 at hx; simp [hx, hne 0 (by decide), hne 1 (by decide), hne 2 (by decide)]; tauto
 
-private lemma q113 (a b : Fin 16) : q100 a ⊆ q100 b ↔ (a.val &&& b.val) = a.val := by
+private lemma decodeI_subset_iff (a b : Fin 16) : decodeI a ⊆ decodeI b ↔ (a.val &&& b.val) = a.val := by
   have hbits : ∀ x y : Fin 16, (∀ k : Fin 4, (x.val >>> k.val) % 2 = 1 → (y.val >>> k.val) % 2 = 1) ↔
       (x.val &&& y.val) = x.val := by decide
   rw [← hbits a b]
   constructor
   · intro h k hk
-    exact (q106 b k).mp (h ((q106 a k).mpr hk))
+    exact (mem_decodeI_repI b k).mp (h ((mem_decodeI_repI a k).mpr hk))
   · intro h x hx
-    obtain ⟨k, hxk, _⟩ := q107 x
-    exact (q108 b x k hxk).mpr (h k ((q108 a x k hxk).mp hx))
+    obtain ⟨k, hxk, _⟩ := decodeI_part x
+    exact (mem_decodeI_iff b x k hxk).mpr (h k ((mem_decodeI_iff a x k hxk).mp hx))
 
 -- Lift finite evaluations to `Nucleus (Opens ℝ)`:
-private lemma q114 (w : List LocGen) (m : Fin 4) :
-    evalLocWord w (q75 (q83 m)) = q75 (q83 (q73 q84 q86 q85 w m)) := by
+private lemma nucQ_eval (w : List LocGen) (m : Fin 4) :
+    evalLocWord w (nucOfSet (decodeQ m)) = nucOfSet (decodeQ (evalFinLoc mQ_c mQ_i mQ_s w m)) := by
   induction w with
   | nil => rfl
   | cons g w ih =>
     cases g
-    · simp only [evalLocWord, q73, ih, q77, q88]
-    · simp only [evalLocWord, q73, ih, q48, q78, q87,
-        q77, q88]; rfl
-    · simp only [evalLocWord, q73, ih, q78, q87]
+    · simp only [evalLocWord, evalFinLoc, ih, nucOfSet_closure, decodeQ_closure]
+    · simp only [evalLocWord, evalFinLoc, ih, sublocaleInterior_eq, nucOfSet_compl, decodeQ_compl,
+        nucOfSet_closure, decodeQ_closure]; rfl
+    · simp only [evalLocWord, evalFinLoc, ih, nucOfSet_compl, decodeQ_compl]
 
-private lemma q115 (w : List LocGen) (m : Fin 4) :
-    evalLocWord w (q75 (q91 m)) = q75 (q91 (q73 q92 q94 q93 w m)) := by
+private lemma nucP_eval (w : List LocGen) (m : Fin 4) :
+    evalLocWord w (nucOfSet (decodeP m)) = nucOfSet (decodeP (evalFinLoc mP_c mP_i mP_s w m)) := by
   induction w with
   | nil => rfl
   | cons g w ih =>
     cases g
-    · simp only [evalLocWord, q73, ih, q77, q97]
-    · simp only [evalLocWord, q73, ih, q48, q78, q96,
-        q77, q97]; rfl
-    · simp only [evalLocWord, q73, ih, q78, q96]
+    · simp only [evalLocWord, evalFinLoc, ih, nucOfSet_closure, decodeP_closure]
+    · simp only [evalLocWord, evalFinLoc, ih, sublocaleInterior_eq, nucOfSet_compl, decodeP_compl,
+        nucOfSet_closure, decodeP_closure]; rfl
+    · simp only [evalLocWord, evalFinLoc, ih, nucOfSet_compl, decodeP_compl]
 
-private lemma q116 (w : List LocGen) (m : Fin 16) :
-    evalLocWord w (q75 (q100 m)) = q75 (q100 (q73 q101 q103 q102 w m)) := by
+private lemma nucI_eval (w : List LocGen) (m : Fin 16) :
+    evalLocWord w (nucOfSet (decodeI m)) = nucOfSet (decodeI (evalFinLoc mI_c mI_i mI_s w m)) := by
   induction w with
   | nil => rfl
   | cons g w ih =>
     cases g
-    · simp only [evalLocWord, q73, ih, q77, q112]
-    · simp only [evalLocWord, q73, ih, q48, q78, q109,
-        q77, q112]; rfl
-    · simp only [evalLocWord, q73, ih, q78, q109]
+    · simp only [evalLocWord, evalFinLoc, ih, nucOfSet_closure, decodeI_closure]
+    · simp only [evalLocWord, evalFinLoc, ih, sublocaleInterior_eq, nucOfSet_compl, decodeI_compl,
+        nucOfSet_closure, decodeI_closure]; rfl
+    · simp only [evalLocWord, evalFinLoc, ih, nucOfSet_compl, decodeI_compl]
 
-private def q117 (u v : Fin 21) : Bool :=
+private def locRefuted (u v : Fin 21) : Bool :=
   (List.finRange 3).any (fun x =>
-    !(q73 q67 q69 q68 (locOpWord v) x ≤ q73 q67 q69 q68 (locOpWord u) x)) ||
+    !(evalFinLoc mL1_c mL1_i mL1_s (locOpWord v) x ≤ evalFinLoc mL1_c mL1_i mL1_s (locOpWord u) x)) ||
   (List.finRange 4).any (fun x =>
-    let a := q73 q84 q86 q85 (locOpWord u) x
-    let b := q73 q84 q86 q85 (locOpWord v) x
+    let a := evalFinLoc mQ_c mQ_i mQ_s (locOpWord u) x
+    let b := evalFinLoc mQ_c mQ_i mQ_s (locOpWord v) x
     !(a.val &&& b.val == a.val)) ||
   (List.finRange 4).any (fun x =>
-    let a := q73 q92 q94 q93 (locOpWord u) x
-    let b := q73 q92 q94 q93 (locOpWord v) x
+    let a := evalFinLoc mP_c mP_i mP_s (locOpWord u) x
+    let b := evalFinLoc mP_c mP_i mP_s (locOpWord v) x
     !(a.val &&& b.val == a.val)) ||
   (List.finRange 16).any (fun x =>
-    let a := q73 q101 q103 q102 (locOpWord u) x
-    let b := q73 q101 q103 q102 (locOpWord v) x
+    let a := evalFinLoc mI_c mI_i mI_s (locOpWord u) x
+    let b := evalFinLoc mI_c mI_i mI_s (locOpWord v) x
     !(a.val &&& b.val == a.val))
 
-private lemma q118 :
+private lemma loc_all_refuted :
     (List.finRange 21).all (fun u =>
-      (List.finRange 21).all (fun v => q56 u v || q117 u v)) = true := by
+      (List.finRange 21).all (fun v => locLEBool u v || locRefuted u v)) = true := by
   decide
 
-private lemma q119 :
+private lemma loc_part :
     ∀ u v : Fin 21,
       (∀ (L : Type) [Order.Frame L] (m : Nucleus L),
         evalLocWord (locOpWord v) m ≤ evalLocWord (locOpWord u) m) ↔
@@ -996,32 +996,32 @@ private lemma q119 :
   intro u v
   constructor
   · intro huniv
-    have hall := List.all_eq_true.mp (List.all_eq_true.mp q118 u (List.mem_finRange u)) v (List.mem_finRange v)
+    have hall := List.all_eq_true.mp (List.all_eq_true.mp loc_all_refuted u (List.mem_finRange u)) v (List.mem_finRange v)
     rcases Bool.or_eq_true_iff.mp hall with hle | href
-    · exact q58 u v hle
+    · exact locLEBool_sound u v hle
     · exfalso
-      simp only [q117, Bool.or_eq_true, List.any_eq_true, List.mem_finRange, true_and,
+      simp only [locRefuted, Bool.or_eq_true, List.any_eq_true, List.mem_finRange, true_and,
         Bool.not_eq_true', decide_eq_false_iff_not, beq_eq_false_iff_ne] at href
       rcases href with ((⟨x, hx⟩ | ⟨x, hx⟩) | ⟨x, hx⟩) | ⟨x, hx⟩
-      · have h := huniv q59 (q65 x)
-        rw [q74, q74, q66] at h
+      · have h := huniv L1 (phiL1 x)
+        rw [phiL1_eval, phiL1_eval, phiL1_le_iff] at h
         exact hx h
-      · have h := huniv (TopologicalSpace.Opens ℝ) (q75 (q83 x))
-        rw [q114, q114, q76, q90] at h
+      · have h := huniv (TopologicalSpace.Opens ℝ) (nucOfSet (decodeQ x))
+        rw [nucQ_eval, nucQ_eval, nucOfSet_le_iff, decodeQ_subset_iff] at h
         exact hx h
-      · have h := huniv (TopologicalSpace.Opens ℝ) (q75 (q91 x))
-        rw [q115, q115, q76, q98] at h
+      · have h := huniv (TopologicalSpace.Opens ℝ) (nucOfSet (decodeP x))
+        rw [nucP_eval, nucP_eval, nucOfSet_le_iff, decodeP_subset_iff] at h
         exact hx h
-      · have h := huniv (TopologicalSpace.Opens ℝ) (q75 (q100 x))
-        rw [q116, q116, q76, q113] at h
+      · have h := huniv (TopologicalSpace.Opens ℝ) (nucOfSet (decodeI x))
+        rw [nucI_eval, nucI_eval, nucOfSet_le_iff, decodeI_subset_iff] at h
         exact hx h
   · intro hle L _ m
-    exact q53 hle m
+    exact locOpLE_sound hle m
 
-theorem q120 : type_of% @OMA.S_arxiv_2504_14475.main :=
-  ⟨q41, q119⟩
+theorem main_proof : type_of% @OMA.S_arxiv_2504_14475.main :=
+  ⟨ip_part, loc_part⟩
 
 end OMA.P_arxiv_2504_14475
 
 theorem OMA.solution : type_of% @OMA.S_arxiv_2504_14475.main :=
-  OMA.P_arxiv_2504_14475.q120
+  OMA.P_arxiv_2504_14475.main_proof

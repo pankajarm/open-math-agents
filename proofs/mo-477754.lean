@@ -13,7 +13,9 @@ verified by direct finite computation of the integer signed-comparison inner pro
 yet `G6` and `H6` are not isomorphic because `G6` is commutative and `H6` is not.
 -/
 
-def permFun : Fin 6 → Fin 6
+namespace OMA.P_mo_477754
+
+private def permFun : Fin 6 → Fin 6
   | ⟨0, _⟩ => ⟨5, by decide⟩
   | ⟨1, _⟩ => ⟨2, by decide⟩
   | ⟨2, _⟩ => ⟨4, by decide⟩
@@ -21,7 +23,7 @@ def permFun : Fin 6 → Fin 6
   | ⟨4, _⟩ => ⟨3, by decide⟩
   | ⟨5, _⟩ => ⟨1, by decide⟩
 
-def invPermFun : Fin 6 → Fin 6
+private def invPermFun : Fin 6 → Fin 6
   | ⟨0, _⟩ => ⟨3, by decide⟩
   | ⟨1, _⟩ => ⟨5, by decide⟩
   | ⟨2, _⟩ => ⟨1, by decide⟩
@@ -29,13 +31,13 @@ def invPermFun : Fin 6 → Fin 6
   | ⟨4, _⟩ => ⟨2, by decide⟩
   | ⟨5, _⟩ => ⟨0, by decide⟩
 
-def gMul (a b : Fin 6) : Fin 6 :=
+private def gMul (a b : Fin 6) : Fin 6 :=
   permFun ⟨((invPermFun a).val + (invPermFun b).val) % 6, Nat.mod_lt _ (by decide)⟩
 
-def gInv (a : Fin 6) : Fin 6 :=
+private def gInv (a : Fin 6) : Fin 6 :=
   permFun ⟨(6 - (invPermFun a).val) % 6, Nat.mod_lt _ (by decide)⟩
 
-def G6 : Group (Fin 6) where
+private def G6 : Group (Fin 6) where
   mul := gMul
   mul_assoc := by decide
   one := ⟨5, by decide⟩
@@ -54,7 +56,7 @@ def G6 : Group (Fin 6) where
   zpow_neg' := fun _ _ => rfl
   inv_mul_cancel := by decide
 
-def hMul (x y : Fin 6) : Fin 6 :=
+private def hMul (x y : Fin 6) : Fin 6 :=
   let a := x.val % 3
   let b := x.val / 3
   let c := y.val % 3
@@ -68,12 +70,12 @@ def hMul (x y : Fin 6) : Fin 6 :=
     have hs : s < 2 := Nat.mod_lt _ (by decide)
     omega⟩
 
-def hInv (x : Fin 6) : Fin 6 :=
+private def hInv (x : Fin 6) : Fin 6 :=
   let a := x.val % 3
   let b := x.val / 3
   if b = 0 then ⟨(3 - a) % 3, by have := Nat.mod_lt (3 - a) (by decide : 0 < 3); omega⟩ else x
 
-def H6 : Group (Fin 6) where
+private def H6 : Group (Fin 6) where
   mul := hMul
   mul_assoc := by decide
   one := ⟨0, by decide⟩
@@ -92,14 +94,14 @@ def H6 : Group (Fin 6) where
   zpow_neg' := fun _ _ => rfl
   inv_mul_cancel := by decide
 
-def intGram (G : Group (Fin 6)) (a b : Fin 6) : ℤ :=
+private def intGram (G : Group (Fin 6)) (a b : Fin 6) : ℤ :=
   ∑ i : Fin 6, ∑ j : Fin 6,
     OMA.S_mo_477754.comparison G a i j * OMA.S_mo_477754.comparison G b i j
 
-lemma intGram_eq : ∀ a b : Fin 6, intGram G6 a b = intGram H6 a b := by
+private lemma intGram_eq : ∀ a b : Fin 6, intGram G6 a b = intGram H6 a b := by
   decide
 
-lemma gram_eq_intGram (G : Group (Fin 6)) (a b : Fin 6) :
+private lemma gram_eq_intGram (G : Group (Fin 6)) (a b : Fin 6) :
     OMA.S_mo_477754.gram G a b =
       (intGram G a b : ℝ) * (1 / (Real.sqrt ((6 : ℝ) * (6 - 1)) * Real.sqrt ((6 : ℝ) * (6 - 1)))) := by
   unfold OMA.S_mo_477754.gram OMA.S_mo_477754.feature intGram
@@ -107,14 +109,14 @@ lemma gram_eq_intGram (G : Group (Fin 6)) (a b : Fin 6) :
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   rw [div_mul_div_comm, mul_one_div]
 
-lemma gram_eq (a b : Fin 6) :
+private lemma gram_eq (a b : Fin 6) :
     OMA.S_mo_477754.gram G6 a b = OMA.S_mo_477754.gram H6 a b := by
   rw [gram_eq_intGram G6, gram_eq_intGram H6, intGram_eq a b]
 
-lemma gMul_comm : ∀ a b : Fin 6, G6.mul a b = G6.mul b a := by
+private lemma gMul_comm : ∀ a b : Fin 6, G6.mul a b = G6.mul b a := by
   decide
 
-lemma not_iso : ¬ OMA.S_mo_477754.Isomorphic G6 H6 := by
+private lemma not_iso : ¬ OMA.S_mo_477754.Isomorphic G6 H6 := by
   rintro ⟨e, he⟩
   have hcomm : ∀ x y : Fin 6, H6.mul x y = H6.mul y x := by
     intro x y
@@ -127,9 +129,10 @@ lemma not_iso : ¬ OMA.S_mo_477754.Isomorphic G6 H6 := by
   revert hbad
   decide
 
+end OMA.P_mo_477754
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_477754.main) := by
   intro h
-  have hiso := h 6 G6 H6 (by decide)
-    ⟨Equiv.refl (Fin 6), fun a b => gram_eq a b⟩
-  exact not_iso hiso
+  have hiso := h 6 OMA.P_mo_477754.G6 OMA.P_mo_477754.H6 (by decide)
+    ⟨Equiv.refl (Fin 6), fun a b => OMA.P_mo_477754.gram_eq a b⟩
+  exact OMA.P_mo_477754.not_iso hiso

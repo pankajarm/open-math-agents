@@ -3,6 +3,8 @@ import Mathlib
 
 open scoped Matrix
 
+namespace OMA.P_mo_122662
+
 private theorem offDiag {n : ℕ} {B : Matrix (Fin n) (Fin n) ℝ} (hB : B.PosDef)
     {i j : Fin n} (hij : i ≠ j) : B i j < max (B i i) (B j j) := by
   let u : Fin n → ℝ := Pi.single i 1 - Pi.single j 1
@@ -19,7 +21,14 @@ private theorem offDiag {n : ℕ} {B : Matrix (Fin n) (Fin n) ℝ} (hB : B.PosDe
   have hj := le_max_right (B i i) (B j j)
   linarith
 
-theorem OMA.solution : type_of% @OMA.S_mo_122662.main := by
+theorem main : ∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ), A.PosDef →
+    (∀ i j, i ≠ j → A i j ≤ 0) →
+    (∀ i j, i ≠ j → A⁻¹ i j < max (A⁻¹ i i) (A⁻¹ j j)) ∧
+    (∀ k, ∃ A' : Matrix (Fin n) (Fin n) ℝ,
+      A'.PosDef ∧
+      (∀ i j, 0 < A' i j ↔ 0 < A i j) ∧
+      (∀ i j, A' i j < 0 ↔ A i j < 0) ∧
+      (∀ i j, (i, j) ≠ (k, k) → A'⁻¹ i j < A'⁻¹ k k)) := by
   intro n A hA _
   have hB := hA.inv
   refine ⟨fun _ _ hij => offDiag hB hij, ?_⟩
@@ -76,3 +85,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_122662.main := by
       · by_cases hj : j = k
         · simp [hj]
         · exact (hDiagLt j hj).le
+
+end OMA.P_mo_122662
+
+theorem OMA.solution : type_of% @OMA.S_mo_122662.main :=
+  OMA.P_mo_122662.main

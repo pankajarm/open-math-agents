@@ -11,4 +11,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a257379.main := by
   obtain ⟨p, hp, hq, hm⟩ := Nat.forall_exists_prime_gt_and_modEq (t - 1) (q := 2 * t) (by omega) ((h.coprime_dvd_right h2).mul_right h)
   obtain ⟨m, hm⟩ := hm.symm.dvd'
   refine ⟨2 * m + 1, odd_two_mul_add_one m, ?_⟩
-  grind
+  convert hq using 1
+  have : (2 * m + 1) * t = 2 * t * m + t := by ring
+  omega

@@ -24,17 +24,17 @@ section Grid
 
 variable {E : Type*} [AddCommGroup E]
 
-def ShattersGrid (C : Set E) (a b : Fin 3 → E) : Prop :=
+private def ShattersGrid (C : Set E) (a b : Fin 3 → E) : Prop :=
   ∀ S : Set (Fin 3 × Fin 3), ∃ t : E, ∀ i j : Fin 3, t + (a i + b j) ∈ C ↔ (i, j) ∈ S
 
-lemma ShattersGrid.swap {C : Set E} {a b : Fin 3 → E}
+private lemma ShattersGrid.swap {C : Set E} {a b : Fin 3 → E}
     (h : ShattersGrid C a b) : ShattersGrid C b a := by
   intro S
   obtain ⟨t, ht⟩ := h {p | (p.2, p.1) ∈ S}
   refine ⟨t, fun i j => ?_⟩
   simpa [add_comm] using ht j i
 
-lemma ShattersGrid.perm {C : Set E} {a b : Fin 3 → E}
+private lemma ShattersGrid.perm {C : Set E} {a b : Fin 3 → E}
     (h : ShattersGrid C a b) (πA πB : Equiv.Perm (Fin 3)) :
     ShattersGrid C (a ∘ πA) (b ∘ πB) := by
   intro S
@@ -48,7 +48,7 @@ section Abstract
 
 variable {E : Type*} [AddCommGroup E] [Module ℝ E]
 
-lemma no_opposite_sign_le_one {C : Set E} {a b : Fin 3 → E}
+private lemma no_opposite_sign_le_one {C : Set E} {a b : Fin 3 → E}
     (hC : Convex ℝ C) (hS : ShattersGrid C a b)
     {i₀ i₁ i₂ j₀ j₁ j₂ : Fin 3} (hi₁ : i₁ ≠ i₀) (hi₂ : i₂ ≠ i₀)
     {c l₁ l₂ μ₁ μ₂ : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1)
@@ -68,8 +68,8 @@ lemma no_opposite_sign_le_one {C : Set E} {a b : Fin 3 → E}
       calc l₁ • (t + (a i₁ + b j)) + l₂ • (t + (a i₂ + b j))
           = (l₁ + l₂) • t + abar + (l₁ + l₂) • b j := by
             simp only [abar]; module
-        _ = t + abar + b j := by simp_all
-    grind
+        _ = t + abar + b j := by rw [hl, one_smul, one_smul]
+    rwa [hcomb] at hmem
   have hbbar_mem : t + abar + bbar ∈ C := by
     have hmem := hC (hrow j₁) (hrow j₂) hμ₁ hμ₂ hμ
     have hcomb : μ₁ • (t + abar + b j₁) + μ₂ • (t + abar + b j₂) = t + abar + bbar := by
@@ -77,7 +77,7 @@ lemma no_opposite_sign_le_one {C : Set E} {a b : Fin 3 → E}
           = (μ₁ + μ₂) • (t + abar) + bbar := by
             simp only [bbar]; module
         _ = t + abar + bbar := by rw [hμ, one_smul]
-    grind
+    rwa [hcomb] at hmem
   have hfinal := hC (hrow j₀) hbbar_mem (sub_nonneg.mpr hc1) hc0 (sub_add_cancel 1 c)
   have hcomb : (1 - c) • (t + abar + b j₀) + c • (t + abar + bbar) = t + (a i₀ + b j₀) := by
     have ha0 : a i₀ = abar + c • (bbar - b j₀) := eq_add_of_sub_eq' heq
@@ -86,7 +86,7 @@ lemma no_opposite_sign_le_one {C : Set E} {a b : Fin 3 → E}
   rw [hcomb] at hfinal
   exact ((ht i₀ j₀).mp hfinal) rfl
 
-lemma no_opposite_sign {C : Set E} {a b : Fin 3 → E}
+private lemma no_opposite_sign {C : Set E} {a b : Fin 3 → E}
     (hC : Convex ℝ C) (hS : ShattersGrid C a b)
     {i₀ i₁ i₂ j₀ j₁ j₂ : Fin 3}
     (hi₁ : i₁ ≠ i₀) (hi₂ : i₂ ≠ i₀) (hj₁ : j₁ ≠ j₀) (hj₂ : j₂ ≠ j₀)
@@ -109,7 +109,7 @@ lemma no_opposite_sign {C : Set E} {a b : Fin 3 → E}
         _ = c⁻¹ • ((l₁ • a i₁ + l₂ • a i₂) - a i₀) := by module
     exact no_opposite_sign_le_one hC hS.swap hj₁ hj₂ hci0 hci1 hμ₁ hμ₂ hμ hl₁ hl₂ hl heq'
 
-lemma forbidden_cone_a {C : Set E} {a b : Fin 3 → E}
+private lemma forbidden_cone_a {C : Set E} {a b : Fin 3 → E}
     (hC : Convex ℝ C)
     {Sa Sb : Set (Fin 3 × Fin 3)} {ta tb : E}
     (hta : ∀ i j, ta + (a i + b j) ∈ C ↔ (i, j) ∈ Sa)
@@ -138,6 +138,7 @@ lemma forbidden_cone_a {C : Set E} {a b : Fin 3 → E}
     · have hsum_w : ∑ k : Fin 3, w k = α₁ / S + α₂ / S + α₃ / S := by
         simp [Fin.sum_univ_three, w]
       rw [hsum_w]
+      have hSne : S ≠ 0 := hSpos.ne'
       field_simp
       simp only [S]
     · fin_cases k
@@ -151,7 +152,8 @@ lemma forbidden_cone_a {C : Set E} {a b : Fin 3 → E}
   have htb_mem : tb + P0 ∈ C := (htb p0.1 p0.2).mpr hp0b
   have hcomb_mem : (S / (S + 1)) • qstar + (1 / (S + 1)) • (tb + P0) ∈ C := by
     refine hC hqstar_mem htb_mem (by positivity) (by positivity) ?_
-    grind
+    have hS1ne : S + 1 ≠ 0 := hS1pos.ne'
+    field_simp
   have hcomb_eq : (S / (S + 1)) • qstar + (1 / (S + 1)) • (tb + P0) = ta + P0 := by
     apply smul_right_injective E hS1pos.ne'
     dsimp only
@@ -162,14 +164,15 @@ lemma forbidden_cone_a {C : Set E} {a b : Fin 3 → E}
       simp only [smul_add, smul_smul, mul_div_cancel₀ _ hS1pos.ne', one_smul]
     have htb_eq : tb = ta + α₁ • (P0 - P1) + α₂ • (P0 - P2) + α₃ • (P0 - P3) := by
       have := eq_add_of_sub_eq' hw
-      grind
+      rw [this]
+      module
     rw [hstep, hq, htb_eq]
     simp only [S]
     module
   rw [hcomb_eq] at hcomb_mem
   exact hp0a ((hta p0.1 p0.2).mp hcomb_mem)
 
-lemma forbidden_cone_b {C : Set E} {a b : Fin 3 → E}
+private lemma forbidden_cone_b {C : Set E} {a b : Fin 3 → E}
     (hC : Convex ℝ C)
     {Sa Sb : Set (Fin 3 × Fin 3)} {ta tb : E}
     (hta : ∀ i j, ta + (a i + b j) ∈ C ↔ (i, j) ∈ Sa)
@@ -192,7 +195,7 @@ lemma forbidden_cone_b {C : Set E} {a b : Fin 3 → E}
       + α₂ • ((a p0.1 + b p0.2) - (a p2.1 + b p2.2))
       + α₃ • ((a p0.1 + b p0.2) - (a p3.1 + b p3.2)) := by module
 
-lemma three_reals_pos_case (γ : Fin 3 → ℝ) (π : Equiv.Perm (Fin 3))
+private lemma three_reals_pos_case (γ : Fin 3 → ℝ) (π : Equiv.Perm (Fin 3))
     (hsum : γ (π 0) + γ (π 1) + γ (π 2) = 0)
     (h0 : 0 < γ (π 0)) (h1 : γ (π 1) ≤ 0) (h2 : γ (π 2) ≤ 0) :
     ∃ (ε s θ₁ θ₂ : ℝ),
@@ -202,12 +205,13 @@ lemma three_reals_pos_case (γ : Fin 3 → ℝ) (π : Equiv.Perm (Fin 3))
   refine ⟨1, γ (π 0), -γ (π 1) / γ (π 0), -γ (π 2) / γ (π 0), Or.inl rfl, h0, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact div_nonneg (neg_nonneg.mpr h1) h0.le
   · exact div_nonneg (neg_nonneg.mpr h2) h0.le
-  · grind
+  · field_simp
+    linarith
   · ring
   · field_simp
   · field_simp
 
-lemma three_reals_neg_case (γ : Fin 3 → ℝ) (π : Equiv.Perm (Fin 3))
+private lemma three_reals_neg_case (γ : Fin 3 → ℝ) (π : Equiv.Perm (Fin 3))
     (hsum : γ (π 0) + γ (π 1) + γ (π 2) = 0)
     (h0 : γ (π 0) < 0) (h1 : 0 ≤ γ (π 1)) (h2 : 0 ≤ γ (π 2)) :
     ∃ (ε s θ₁ θ₂ : ℝ),
@@ -218,12 +222,13 @@ lemma three_reals_neg_case (γ : Fin 3 → ℝ) (π : Equiv.Perm (Fin 3))
   refine ⟨-1, -γ (π 0), γ (π 1) / (-γ (π 0)), γ (π 2) / (-γ (π 0)), Or.inr rfl, hs, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact div_nonneg h1 hs.le
   · exact div_nonneg h2 hs.le
-  · grind
+  · field_simp
+    linarith
   · ring
   · field_simp
   · field_simp
 
-lemma three_reals_sign_normal (γ : Fin 3 → ℝ)
+private lemma three_reals_sign_normal (γ : Fin 3 → ℝ)
     (hsum : γ 0 + γ 1 + γ 2 = 0)
     (hne : γ 0 ≠ 0 ∨ γ 1 ≠ 0 ∨ γ 2 ≠ 0) :
     ∃ (π : Equiv.Perm (Fin 3)) (ε s θ₁ θ₂ : ℝ),
@@ -258,9 +263,13 @@ lemma three_reals_sign_normal (γ : Fin 3 → ℝ)
     obtain ⟨ε, s, θ₁, θ₂, h⟩ := three_reals_pos_case γ (Equiv.swap 0 2)
       (by simp [h02_1]; linarith) (by simpa using h2) (by simpa [h02_1] using h1) (by simpa using h0)
     exact ⟨Equiv.swap 0 2, ε, s, θ₁, θ₂, h⟩
-  · grind
+  · push Not at h0 h1 h2
+    rcases hne with hne | hne | hne
+    · exact False.elim (hne (by linarith))
+    · exact False.elim (hne (by linarith))
+    · exact False.elim (hne (by linarith))
 
-lemma sign_normal_form (z : Fin 3 → E) {r₁ r₂ : ℝ}
+private lemma sign_normal_form (z : Fin 3 → E) {r₁ r₂ : ℝ}
     (hne : r₁ • (z 1 - z 0) + r₂ • (z 2 - z 0) ≠ 0) :
     ∃ (π : Equiv.Perm (Fin 3)) (ε s θ₁ θ₂ : ℝ),
       (ε = 1 ∨ ε = -1) ∧ 0 < s ∧ 0 ≤ θ₁ ∧ 0 ≤ θ₂ ∧ θ₁ + θ₂ = 1 ∧
@@ -270,7 +279,9 @@ lemma sign_normal_form (z : Fin 3 → E) {r₁ r₂ : ℝ}
   have hγ0_val : γ 0 = -(r₁ + r₂) := rfl
   have hγ1_val : γ 1 = r₁ := rfl
   have hγ2_val : γ 2 = r₂ := rfl
-  have hsum : γ 0 + γ 1 + γ 2 = 0 := by grind
+  have hsum : γ 0 + γ 1 + γ 2 = 0 := by
+    rw [hγ0_val, hγ1_val, hγ2_val]
+    ring
   have hγne : γ 0 ≠ 0 ∨ γ 1 ≠ 0 ∨ γ 2 ≠ 0 := by
     by_contra h
     push Not at h
@@ -289,15 +300,17 @@ lemma sign_normal_form (z : Fin 3 → E) {r₁ r₂ : ℝ}
         rw [hγ0_val, hγ1_val, hγ2_val]
         module
     _ = γ (π 0) • z (π 0) + γ (π 1) • z (π 1) + γ (π 2) • z (π 2) := hcomp
-    _ = (ε * s) • z (π 0) + (-(ε * s * θ₁)) • z (π 1) + (-(ε * s * θ₂)) • z (π 2) := by grind
+    _ = (ε * s) • z (π 0) + (-(ε * s * θ₁)) • z (π 1) + (-(ε * s * θ₂)) • z (π 2) := by
+        rw [hγ0, hγ1, hγ2]
     _ = (ε * s) • (z (π 0) - (θ₁ • z (π 1) + θ₂ • z (π 2))) := by module
 
-lemma linIndep_diffs {C : Set E} {a b : Fin 3 → E}
+private lemma linIndep_diffs {C : Set E} {a b : Fin 3 → E}
     (hC : Convex ℝ C) (hS : ShattersGrid C a b) :
     LinearIndependent ℝ ![a 1 - a 0, a 2 - a 0] := by
   rw [Fintype.linearIndependent_iff]
   intro g hg
-  have hg' : g 0 • (a 1 - a 0) + g 1 • (a 2 - a 0) = 0 := by aesop
+  have hg' : g 0 • (a 1 - a 0) + g 1 • (a 2 - a 0) = 0 := by
+    simpa [Fin.sum_univ_two] using hg
   by_contra hne
   push Not at hne
   obtain ⟨k, hk⟩ := hne
@@ -305,11 +318,13 @@ lemma linIndep_diffs {C : Set E} {a b : Fin 3 → E}
   have hγ0_val : γ 0 = -(g 0 + g 1) := rfl
   have hγ1_val : γ 1 = g 0 := rfl
   have hγ2_val : γ 2 = g 1 := rfl
-  have hsum : γ 0 + γ 1 + γ 2 = 0 := by grind
+  have hsum : γ 0 + γ 1 + γ 2 = 0 := by
+    rw [hγ0_val, hγ1_val, hγ2_val]
+    ring
   have hγne : γ 0 ≠ 0 ∨ γ 1 ≠ 0 ∨ γ 2 ≠ 0 := by
     fin_cases k
-    · grind
-    · grind
+    · exact Or.inr (Or.inl (by simpa [hγ1_val] using hk))
+    · exact Or.inr (Or.inr (by simpa [hγ2_val] using hk))
   obtain ⟨π, ε, s, θ₁, θ₂, hε, hs, hθ₁, hθ₂, hθ, hγ0, hγ1, hγ2⟩ :=
     three_reals_sign_normal γ hsum hγne
   have hcomp : ∑ j : Fin 3, γ j • a j = ∑ j : Fin 3, γ (π j) • a (π j) :=
@@ -319,13 +334,15 @@ lemma linIndep_diffs {C : Set E} {a b : Fin 3 → E}
     calc (ε * s) • (a (π 0) - (θ₁ • a (π 1) + θ₂ • a (π 2)))
         = (ε * s) • a (π 0) + (-(ε * s * θ₁)) • a (π 1) + (-(ε * s * θ₂)) • a (π 2) := by
           module
-      _ = γ (π 0) • a (π 0) + γ (π 1) • a (π 1) + γ (π 2) • a (π 2) := by grind
+      _ = γ (π 0) • a (π 0) + γ (π 1) • a (π 1) + γ (π 2) • a (π 2) := by
+          rw [hγ0, hγ1, hγ2]
       _ = γ 0 • a 0 + γ 1 • a 1 + γ 2 • a 2 := hcomp.symm
       _ = g 0 • (a 1 - a 0) + g 1 • (a 2 - a 0) := by
           rw [hγ0_val, hγ1_val, hγ2_val]
           module
       _ = 0 := hg'
-  have hεs : ε * s ≠ 0 := by grind
+  have hεs : ε * s ≠ 0 := by
+    rcases hε with rfl | rfl <;> positivity
   have hdiff : a (π 0) - (θ₁ • a (π 1) + θ₂ • a (π 2)) = 0 :=
     (smul_eq_zero.mp hzero).resolve_left hεs
   have hi₁ : π 1 ≠ π 0 := fun h => absurd (π.injective h) (by decide)
@@ -334,12 +351,15 @@ lemma linIndep_diffs {C : Set E} {a b : Fin 3 → E}
     hθ₁ hθ₂ hθ (μ₁ := 1) (μ₂ := 0) (by norm_num) (le_refl 0) (by norm_num)
     (j₀ := 0) (j₁ := 1) (j₂ := 2) (by simp [hdiff])
 
-lemma mem_span_range_pair {u v x : E} :
+private lemma mem_span_range_pair {u v x : E} :
     x ∈ Submodule.span ℝ (Set.range ![u, v]) ↔ ∃ r₁ r₂ : ℝ, r₁ • u + r₂ • v = x := by
-  have hrange : Set.range ![u, v] = {u, v} := by aesop
+  have hrange : Set.range ![u, v] = {u, v} := by
+    ext y
+    simp
+    tauto
   rw [hrange, Submodule.mem_span_pair]
 
-lemma span_ne_span {C : Set E} {a b : Fin 3 → E}
+private lemma span_ne_span {C : Set E} {a b : Fin 3 → E}
     (hC : Convex ℝ C) (hS : ShattersGrid C a b) :
     Submodule.span ℝ (Set.range ![a 1 - a 0, a 2 - a 0]) ≠
       Submodule.span ℝ (Set.range ![b 1 - b 0, b 2 - b 0]) := by
@@ -347,7 +367,7 @@ lemma span_ne_span {C : Set E} {a b : Fin 3 → E}
   have hliA := linIndep_diffs hC hS
   have hne : a 1 - a 0 ≠ 0 := by
     have := hliA.ne_zero (0 : Fin 2)
-    positivity
+    simpa using this
   have hmemA : a 1 - a 0 ∈ Submodule.span ℝ (Set.range ![a 1 - a 0, a 2 - a 0]) :=
     Submodule.subset_span ⟨0, rfl⟩
   rw [hEq, mem_span_range_pair] at hmemA
@@ -361,7 +381,8 @@ lemma span_ne_span {C : Set E} {a b : Fin 3 → E}
   · refine no_opposite_sign hC hS (i₀ := 0) (i₁ := 1) (i₂ := 2)
       (by decide) (by decide) hj₁ hj₂ hs
       (l₁ := 1) (l₂ := 0) (by norm_num) (le_refl 0) (by norm_num) hμ₁ hμ₂ hμ ?_
-    have hform' : a 1 - a 0 = s • (b (πB 0) - (μ₁ • b (πB 1) + μ₂ • b (πB 2))) := by grind
+    have hform' : a 1 - a 0 = s • (b (πB 0) - (μ₁ • b (πB 1) + μ₂ • b (πB 2))) := by
+      simpa using hform
     calc a 0 - ((1 : ℝ) • a 1 + (0 : ℝ) • a 2)
         = -(a 1 - a 0) := by module
       _ = -(s • (b (πB 0) - (μ₁ • b (πB 1) + μ₂ • b (πB 2)))) := by rw [hform']
@@ -376,7 +397,7 @@ lemma span_ne_span {C : Set E} {a b : Fin 3 → E}
 
 end Abstract
 
-lemma canonical_basis {C : Set (EuclideanSpace ℝ (Fin 3))}
+private lemma canonical_basis {C : Set (EuclideanSpace ℝ (Fin 3))}
     {a b : Fin 3 → EuclideanSpace ℝ (Fin 3)}
     (hC : Convex ℝ C) (hS : ShattersGrid C a b) :
     ∃ (πA πB : Equiv.Perm (Fin 3)) (c ρ σ : ℝ)
@@ -438,12 +459,22 @@ lemma canonical_basis {C : Set (EuclideanSpace ℝ (Fin 3))}
   have hε_eq : εA = εB := by
     by_contra hneε
     have hcpos : 0 < sB / sA := div_pos hsB hsA
-    have hεAne : εA * sA ≠ 0 := by grind
+    have hεAne : εA * sA ≠ 0 := by rcases hεA with rfl | rfl <;> positivity
     have hrel : a' 0 - (l₁ • a' 1 + l₂ • a' 2) =
         (sB / sA) • ((μ₁ • b' 1 + μ₂ • b' 2) - b' 0) := by
       have h1 := congr_arg ((εA * sA)⁻¹ • ·) hAB_eq
       simp only [inv_smul_smul₀ hεAne, smul_smul] at h1
-      have hcoeff : (εA * sA)⁻¹ * (εB * sB) = -(sB / sA) := by grind
+      have hcoeff : (εA * sA)⁻¹ * (εB * sB) = -(sB / sA) := by
+        have hεA0 : εA ≠ 0 := by rcases hεA with rfl | rfl <;> norm_num
+        have hsA0 : sA ≠ 0 := hsA.ne'
+        have hεB_eq : εB = -εA := by
+          rcases hεA with rfl | rfl <;> rcases hεB with rfl | rfl
+          · exact absurd rfl hneε
+          · norm_num
+          · norm_num
+          · exact absurd rfl hneε
+        rw [hεB_eq]
+        field_simp
       rw [hcoeff] at h1
       rw [h1]
       module
@@ -452,10 +483,15 @@ lemma canonical_basis {C : Set (EuclideanSpace ℝ (Fin 3))}
   set c : ℝ := sB / sA
   have hcpos : 0 < c := div_pos hsB hsA
   have hrel : a' 0 - (l₁ • a' 1 + l₂ • a' 2) = c • (b' 0 - (μ₁ • b' 1 + μ₂ • b' 2)) := by
-    have hεAne : εA * sA ≠ 0 := by grind
+    have hεAne : εA * sA ≠ 0 := by rcases hεA with rfl | rfl <;> positivity
     have h1 := congr_arg ((εA * sA)⁻¹ • ·) hAB_eq
     simp only [inv_smul_smul₀ hεAne, smul_smul] at h1
-    have hcoeff : (εA * sA)⁻¹ * (εB * sB) = c := by grind
+    have hcoeff : (εA * sA)⁻¹ * (εB * sB) = c := by
+      rw [← hε_eq]
+      have hεA0 : εA ≠ 0 := by rcases hεA with rfl | rfl <;> norm_num
+      have hsA0 : sA ≠ 0 := hsA.ne'
+      simp only [c]
+      field_simp
     rwa [hcoeff] at h1
   have hl₂pos : 0 < l₂ := by
     refine lt_of_le_of_ne hl₂ ?_
@@ -529,11 +565,15 @@ lemma canonical_basis {C : Set (EuclideanSpace ℝ (Fin 3))}
     dsimp only
     have hmul : l₂ * ρ = l₁ := mul_div_cancel₀ _ hl₂pos.ne'
     calc l₂ • a' 2
-        = (l₁ + l₂) • abar - l₁ • a' 1 := by simp [hl, abar]
+        = (l₁ + l₂) • abar - l₁ • a' 1 := by
+          rw [hl, one_smul]
+          simp only [abar]
+          module
       _ = l₂ • abar - (l₂ * ρ) • (a' 1 - abar) := by
           rw [hmul]
           module
-      _ = l₂ • (abar - ρ • e₂) := by simp [e₂, smul_sub, smul_smul]
+      _ = l₂ • (abar - ρ • e₂) := by
+          simp only [e₂, smul_sub, smul_smul]
   have hb0 : b' 0 = bbar + e₁ := by simp only [e₁]; module
   have hb1 : b' 1 = bbar + e₃ := by simp only [e₃]; module
   have hb2 : b' 2 = bbar - σ • e₃ := by
@@ -544,11 +584,12 @@ lemma canonical_basis {C : Set (EuclideanSpace ℝ (Fin 3))}
         = (μ₁ + μ₂) • bbar - μ₁ • b' 1 := by
           rw [hμ, one_smul]
           simp only [bbar]
-          simp
+          module
       _ = μ₂ • bbar - (μ₂ * σ) • (b' 1 - bbar) := by
           rw [hmul]
           module
-      _ = μ₂ • (bbar - σ • e₃) := by simp [e₃, smul_sub, smul_smul]
+      _ = μ₂ • (bbar - σ • e₃) := by
+          simp only [e₃, smul_sub, smul_smul]
   have hspan : Submodule.span ℝ ({e₁, e₂, e₃} : Set (EuclideanSpace ℝ (Fin 3))) = ⊤ := by
     set W := Submodule.span ℝ ({e₁, e₂, e₃} : Set (EuclideanSpace ℝ (Fin 3)))
     have he₁W : e₁ ∈ W := Submodule.subset_span (by simp)
@@ -587,7 +628,9 @@ lemma canonical_basis {C : Set (EuclideanSpace ℝ (Fin 3))}
       rintro x ⟨k, rfl⟩
       have hdiff : ∀ i : Fin 3, a i - a 0 ∈ W := by
         intro i
-        have h1 : a i - a 0 = (a' (πA.symm i) - abar) - (a' (πA.symm 0) - abar) := by grind
+        have h1 : a i - a 0 = (a' (πA.symm i) - abar) - (a' (πA.symm 0) - abar) := by
+          simp only [a', Function.comp_apply, Equiv.apply_symm_apply]
+          module
         rw [h1]
         exact W.sub_mem (haW _) (haW _)
       fin_cases k
@@ -598,7 +641,9 @@ lemma canonical_basis {C : Set (EuclideanSpace ℝ (Fin 3))}
       rintro x ⟨k, rfl⟩
       have hdiff : ∀ j : Fin 3, b j - b 0 ∈ W := by
         intro j
-        have h1 : b j - b 0 = (b' (πB.symm j) - bbar) - (b' (πB.symm 0) - bbar) := by grind
+        have h1 : b j - b 0 = (b' (πB.symm j) - bbar) - (b' (πB.symm 0) - bbar) := by
+          simp only [b', Function.comp_apply, Equiv.apply_symm_apply]
+          module
         rw [h1]
         exact W.sub_mem (hbW _) (hbW _)
       fin_cases k
@@ -608,7 +653,7 @@ lemma canonical_basis {C : Set (EuclideanSpace ℝ (Fin 3))}
   exact ⟨πA, πB, c, ρ, σ, abar, bbar, e₁, e₂, e₃, hcpos, hρpos, hσpos, hspan,
     ha0, ha1, ha2, hb0, hb1, hb2⟩
 
-lemma no_shatters_grid_r3 {C : Set (EuclideanSpace ℝ (Fin 3))}
+private lemma no_shatters_grid_r3 {C : Set (EuclideanSpace ℝ (Fin 3))}
     {a b : Fin 3 → EuclideanSpace ℝ (Fin 3)}
     (hC : Convex ℝ C) (hS : ShattersGrid C a b) : False := by
   obtain ⟨πA, πB, c, ρ, σ, abar, bbar, e₁, e₂, e₃, hc, hρ, hσ, hspan,
@@ -625,15 +670,19 @@ lemma no_shatters_grid_r3 {C : Set (EuclideanSpace ℝ (Fin 3))}
     intro hw0
     have hteq : tb = ta := sub_eq_zero.mp hw0
     have hin : ta + (a' 0 + b' 1) ∈ C := (hta 0 1).mpr (by simp [Sa])
-    grind
-  have hw_mem : w ∈ Submodule.span ℝ ({e₁, e₂, e₃} : Set (EuclideanSpace ℝ (Fin 3))) := by aesop
+    rw [← hteq] at hin
+    have hmem := (htb 0 1).mp hin
+    simp [Sb] at hmem
+  have hw_mem : w ∈ Submodule.span ℝ ({e₁, e₂, e₃} : Set (EuclideanSpace ℝ (Fin 3))) := by
+    rw [hspan]
+    trivial
   rw [Submodule.mem_span_insert] at hw_mem
   obtain ⟨wx, v, hv, hw_eq⟩ := hw_mem
   rw [Submodule.mem_span_pair] at hv
   obtain ⟨wy, wz, hv_eq⟩ := hv
   have hw_vec : w = wx • e₁ + wy • e₂ + wz • e₃ := by
     rw [hw_eq, ← hv_eq]
-    grind
+    module
   have hF1 : ∀ {α₁ α₂ α₃ : ℝ}, 0 ≤ α₁ → 0 ≤ α₂ → 0 ≤ α₃ →
       α₁ + α₂ - c * α₃ = wx → α₃ = wy → -α₁ + σ * α₂ = wz → False := by
     intro α₁ α₂ α₃ h1 h2 h3 hcx hcy hcz
@@ -643,9 +692,9 @@ lemma no_shatters_grid_r3 {C : Set (EuclideanSpace ℝ (Fin 3))}
       have hα1 : α₁ = 0 := by linarith
       have hα2 : α₂ = 0 := by linarith
       have hα3 : α₃ = 0 := by linarith
-      have hwx : wx = 0 := by grind
+      have hwx : wx = 0 := by rw [← hcx, hα1, hα2, hα3]; ring
       have hwy : wy = 0 := by rw [← hcy, hα3]
-      have hwz : wz = 0 := by grind
+      have hwz : wz = 0 := by rw [← hcz, hα1, hα2]; ring
       exact hw_ne (by rw [hw_vec, hwx, hwy, hwz]; simp)
     refine forbidden_cone_a hC hta htb (p0 := (1, 0)) (p1 := (1, 1)) (p2 := (1, 2)) (p3 := (0, 0))
       (by simp [Sb]) (by simp [Sa]) (by simp [Sa]) (by simp [Sa]) (by simp [Sa])
@@ -663,7 +712,10 @@ lemma no_shatters_grid_r3 {C : Set (EuclideanSpace ℝ (Fin 3))}
       have hα1 : α₁ = 0 := by linarith
       have hα2 : α₂ = 0 := by linarith
       have hα3 : α₃ = 0 := by linarith
-      grind
+      have hwx : wx = 0 := by rw [← hcx, hα1, hα2, hα3]; ring
+      have hwy : wy = 0 := by rw [← hcy, hα3]; ring
+      have hwz : wz = 0 := by rw [← hcz, hα1, hα2]; ring
+      exact hw_ne (by rw [hw_vec, hwx, hwy, hwz]; simp)
     refine forbidden_cone_a hC hta htb (p0 := (2, 0)) (p1 := (2, 1)) (p2 := (2, 2)) (p3 := (0, 0))
       (by simp [Sb]) (by simp [Sa]) (by simp [Sa]) (by simp [Sa]) (by simp [Sa])
       h1 h2 h3 hsum ?_
@@ -678,7 +730,12 @@ lemma no_shatters_grid_r3 {C : Set (EuclideanSpace ℝ (Fin 3))}
       by_contra hle
       push Not at hle
       have hα1 : α₁ = 0 := by linarith
-      grind
+      have hα2 : α₂ = 0 := by linarith
+      have hα3 : α₃ = 0 := by linarith
+      have hwx : wx = 0 := by rw [← hcx, hα1, hα2, hα3]; ring
+      have hwy : wy = 0 := by rw [← hcy, hα1, hα2]; ring
+      have hwz : wz = 0 := by rw [← hcz, hα3]; ring
+      exact hw_ne (by rw [hw_vec, hwx, hwy, hwz]; simp)
     refine forbidden_cone_b hC hta htb (p0 := (0, 1)) (p1 := (1, 1)) (p2 := (2, 1)) (p3 := (0, 0))
       (by simp [Sa]) (by simp [Sb]) (by simp [Sb]) (by simp [Sb]) (by simp [Sb])
       h1 h2 h3 hsum ?_
@@ -693,7 +750,12 @@ lemma no_shatters_grid_r3 {C : Set (EuclideanSpace ℝ (Fin 3))}
       by_contra hle
       push Not at hle
       have hα1 : α₁ = 0 := by linarith
-      grind
+      have hα2 : α₂ = 0 := by linarith
+      have hα3 : α₃ = 0 := by linarith
+      have hwx : wx = 0 := by rw [← hcx, hα1, hα2, hα3]; ring
+      have hwy : wy = 0 := by rw [← hcy, hα1, hα2]; ring
+      have hwz : wz = 0 := by rw [← hcz, hα3]; ring
+      exact hw_ne (by rw [hw_vec, hwx, hwy, hwz]; simp)
     refine forbidden_cone_b hC hta htb (p0 := (0, 2)) (p1 := (1, 2)) (p2 := (2, 2)) (p3 := (0, 0))
       (by simp [Sa]) (by simp [Sb]) (by simp [Sb]) (by simp [Sb]) (by simp [Sb])
       h1 h2 h3 hsum ?_
@@ -706,8 +768,10 @@ lemma no_shatters_grid_r3 {C : Set (EuclideanSpace ℝ (Fin 3))}
     refine hF1 (α₁ := (σ * (wx + c * wy) - wz) / (1 + σ))
       (α₂ := (wx + c * wy + wz) / (1 + σ)) (α₃ := wy)
       (div_nonneg h1 (by positivity)) (div_nonneg h2 (by positivity)) hwy ?_ rfl ?_
-    · grind
-    · grind
+    · have : 1 + σ ≠ 0 := by positivity
+      field_simp; ring
+    · have : 1 + σ ≠ 0 := by positivity
+      field_simp; ring
   have hF2_of : wy ≤ 0 → 0 ≤ σ * (ρ * wx - c * wy) - ρ * wz →
       0 ≤ ρ * wx - c * wy + ρ * wz → False := by
     intro hwy h1 h2
@@ -718,7 +782,8 @@ lemma no_shatters_grid_r3 {C : Set (EuclideanSpace ℝ (Fin 3))}
     · have hρ0 : ρ ≠ 0 := hρ.ne'
       have hσ1 : 1 + σ ≠ 0 := by positivity
       field_simp; ring
-    · grind
+    · have hρ0 : ρ ≠ 0 := hρ.ne'
+      field_simp
     · have hρ0 : ρ ≠ 0 := hρ.ne'
       have hσ1 : 1 + σ ≠ 0 := by positivity
       field_simp; ring
@@ -748,7 +813,8 @@ lemma no_shatters_grid_r3 {C : Set (EuclideanSpace ℝ (Fin 3))}
       have hσ0 : σ ≠ 0 := hσ.ne'
       have hρ1 : 1 + ρ ≠ 0 := by positivity
       field_simp; ring
-    · grind
+    · have hσ0 : σ ≠ 0 := hσ.ne'
+      field_simp
   rcases le_total 0 wy with hwy | hwy <;> rcases le_total 0 wz with hwz | hwz
   · rcases le_or_gt 0 (σ * (wx + c * wy) - wz) with h | h
     · refine hF1_of hwy h ?_

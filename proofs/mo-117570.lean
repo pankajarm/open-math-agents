@@ -1,4 +1,5 @@
 import OMAStatements.S_mo_117570
+import Mathlib
 
 -- Problem mo-117570: for every non-zero commutative ring R, the set T = {x | x^3 = x} carries a group structure.
 -- Upstream: statements/mo-117570.lean (declaration OMA.S_mo_117570.main)
@@ -10,8 +11,7 @@ import OMAStatements.S_mo_117570
 
 theorem OMA.solution : type_of% @OMA.S_mo_117570.main := by
   intro R _ _
-  let T := {x : R // x ^ 3 = x}
-  haveI : Nonempty T := ⟨⟨0, by simp⟩⟩
-  obtain ⟨r⟩ := nonempty_commRing T
+  haveI : Nonempty {x : R // x ^ 3 = x} := ⟨⟨0, by simp⟩⟩
+  obtain ⟨r⟩ := nonempty_commRing {x : R // x ^ 3 = x}
   letI := r
-  exact ⟨(Multiplicative.ofAdd : T ≃ Multiplicative T).group⟩
+  exact ⟨(Multiplicative.ofAdd : {x : R // x ^ 3 = x} ≃ Multiplicative {x : R // x ^ 3 = x}).group⟩

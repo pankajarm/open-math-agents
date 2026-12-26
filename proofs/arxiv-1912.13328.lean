@@ -8,6 +8,7 @@ latter because the graph is triangle-free), so the deleted pieces give a proper 
 graph with 2 |X| colours, whence chi ≤ 2 |X|.
 -/
 
+namespace OMA.P_arxiv_1912_13328
 
 open OMA.S_arxiv_1912_13328
 
@@ -98,7 +99,11 @@ theorem greedy {V : Type} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [Decid
                   simp only [hx1, hy1, hx2, hy2, if_false]
                   omega
 
-theorem OMA.solution : type_of% @OMA.S_arxiv_1912_13328.main := by
+theorem main_proof :
+    ∀ (V : Type) [Fintype V] (G : SimpleGraph V) (c : V → ℕ) (χ : ℕ),
+      G.CliqueFree 3 → (∀ u v, G.Adj u v → c u ≠ c v) → G.chromaticNumber = χ →
+      ∃ S : Finset V, G.IsIndepSet (S : Set V) ∧ Set.InjOn c (S : Set V) ∧
+        (χ + 1) / 2 ≤ S.card := by
   intro V _ G c χ h3 hc hχ
   classical
   obtain ⟨S, -, hind, hinj, f, hflt, hf⟩ := greedy G c h3 hc Finset.univ
@@ -111,3 +116,8 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_1912_13328.main := by
   rw [hχ] at hle
   have : χ ≤ 2 * S.card := by exact_mod_cast hle
   omega
+
+end OMA.P_arxiv_1912_13328
+
+theorem OMA.solution : type_of% @OMA.S_arxiv_1912_13328.main :=
+  OMA.P_arxiv_1912_13328.main_proof

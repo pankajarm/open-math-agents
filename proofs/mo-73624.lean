@@ -1,12 +1,4 @@
 import OMAStatements.S_mo_73624
-open Bool renaming not_false → 𝓌,false_eq_true → 𝓛,eq_false_iff → 𝓩,not_true → 𝔈,not_eq_true' → 𝔸,not_eq_false → 𝔹
-open Finset renaming mem_filter → 𝒦,mem_of_mem_erase → 𝒯,range → 𝒴,mem_range → 𝓅,mem_insert → 𝓈,card_le_card_of_injOn → 𝓫,card_insert_of_notMem → 𝓬,card_erase_of_mem → 𝓱,card_le_card → 𝓶,card_range → 𝓺,sum_congr → 𝓻,mem_erase → 𝓼,card_pos → 𝔁,sum_range_succ' → 𝔑,sum_le_sum → 𝔒,sum_filter → 𝔓,sum_comm → 𝔔,notMem_empty → 𝔖,mem_univ → 𝔗,mem_inter → 𝔘,mem_coe → 𝔙,mem_biUnion → 𝔚,disjoint_left → 𝔛,card_eq_sum_ones → 𝔜,card_biUnion → 𝔞
-open Function renaming update_of_ne → 𝓂,update_self → 𝓓,update → 𝓹,Injective → 𝔐
-open List renaming append_assoc → 𝒜,mem_cons → 𝒞,getElem_mem → 𝒢,filter_cons → 𝒥,mem_cons_of_mem → 𝒩,getElem_cons_zero → 𝒬,mem_cons_self → 𝒰,mem_append → 𝒱,getElem_cons_succ → 𝒲,nodup_append → 𝒶,filter_eq_nil_iff → 𝒷,idxOf_append_of_notMem → 𝒸,pairwise_cons → 𝒻,idxOf_cons_ne → 𝒽,map_cons → 𝒾,mem_flatten → 𝒿,getElem_append_right → 𝓁,isEmpty_iff → 𝓃,filter_append → 𝓆,idxOf_append_of_mem → 𝓇,getElem_of_mem → 𝓉,flatten_cons → 𝓊,flatten_append → 𝓋,flatten_singleton → 𝓍,reverse_cons → 𝓎,idxOf_cons_self → 𝓏,pairwise_iff_getElem → 𝓐,ext_getElem → 𝓔,mem_append_left → 𝓗,nodup_cons → 𝓘,mem_filter → 𝓙,mem_map → 𝓚,drop_eq_getElem_cons → 𝓜,length → 𝓠,getElem_take → 𝓢,cons_append → 𝓣,nil_append → 𝓥,pairwise_append → 𝓦,take_succ_cons → 𝓧,length_pos_iff → 𝓨,length_cons → 𝓪,idxOf_lt_length_of_mem → 𝓰,getElem_append_left → 𝓳,length_singleton → 𝓵,filter_eq_self → 𝓷,take_sublist → 𝓽,mem_toFinset → 𝓾,isEmpty_cons → 𝓿,getElem_drop → 𝔀,perm_middle → 𝔂,isEmpty_nil → 𝔃,getElem_map → 𝔄,foldl_cons → 𝔅,sum_cons → 𝔇,cons → 𝔍,toFinset_card_of_nodup → 𝔡,take_append_drop → 𝔢,reverseRecOn → 𝔣,perm_append_singleton → 𝔤,perm_append_comm → 𝔥,pairwise_singleton → 𝔦,nodup_finRange → 𝔧,mem_singleton_self → 𝔨,mem_finRange → 𝔩,map_take → 𝔪,length_flatten → 𝔫,length_filter_le → 𝔬,length_append → 𝔭,getElem_singleton → 𝔮,flatten_nil → 𝔯,finRange → 𝔰,exists_cons_of_ne_nil → 𝔱,eq_nil_of_length_eq_zero → 𝔲,drop_eq_nil_of_le → 𝔳,drop_append → 𝔴,dropLast_append_getLast → 𝔵,cons_ne_nil → 𝔶,append_nil → 𝔷
-open List.Perm renaming append_right → 𝒪,append_left → 𝒳,swap → 𝒹,cons → 𝓑,refl → 𝓸
-open List.Sublist renaming flatten → 𝓯
-open Nat renaming lt_of_lt_of_le → 𝒵,lt_of_succ_lt_succ → 𝓀,add_sub_cancel_left → 𝓒,zero_lt_succ → 𝓖,succ_lt_succ → 𝓭,le_of_not_lt → 𝓮,not_lt → 𝓲,sub_self → 𝓴,zero_add → 𝔉,zero_le → 𝔊
-
 
 namespace OMA.S_mo_73624_Proof
 
@@ -35,14 +27,14 @@ lemma wordKnuthStep_symm {w₁ w₂ : List ℕ} (h : WordKnuthStep w₁ w₂) : 
 lemma wordKnuthStep_append_left (p : List ℕ) {w₁ w₂ : List ℕ} (h : WordKnuthStep w₁ w₂) :
     WordKnuthStep (p ++ w₁) (p ++ w₂) := by
   rcases h with ⟨u, v, a, b, c, ⟨rfl, rfl, hbtw⟩ | ⟨rfl, rfl, hbtw⟩⟩
-  · exact ⟨p ++ u, v, a, b, c, Or.inl ⟨by simp [𝒜                ], by simp [𝒜                ], hbtw⟩⟩
-  · exact ⟨p ++ u, v, a, b, c, Or.inr ⟨by simp [𝒜                ], by simp [𝒜                ], hbtw⟩⟩
+  · exact ⟨p ++ u, v, a, b, c, Or.inl ⟨by simp [List.append_assoc], by simp [List.append_assoc], hbtw⟩⟩
+  · exact ⟨p ++ u, v, a, b, c, Or.inr ⟨by simp [List.append_assoc], by simp [List.append_assoc], hbtw⟩⟩
 
 lemma wordKnuthStep_append_right (q : List ℕ) {w₁ w₂ : List ℕ} (h : WordKnuthStep w₁ w₂) :
     WordKnuthStep (w₁ ++ q) (w₂ ++ q) := by
   rcases h with ⟨u, v, a, b, c, ⟨rfl, rfl, hbtw⟩ | ⟨rfl, rfl, hbtw⟩⟩
-  · exact ⟨u, v ++ q, a, b, c, Or.inl ⟨by simp [𝒜                ], by simp [𝒜                ], hbtw⟩⟩
-  · exact ⟨u, v ++ q, a, b, c, Or.inr ⟨by simp [𝒜                ], by simp [𝒜                ], hbtw⟩⟩
+  · exact ⟨u, v ++ q, a, b, c, Or.inl ⟨by simp [List.append_assoc], by simp [List.append_assoc], hbtw⟩⟩
+  · exact ⟨u, v ++ q, a, b, c, Or.inr ⟨by simp [List.append_assoc], by simp [List.append_assoc], hbtw⟩⟩
 
 lemma wordKnuthEq_append_left (p : List ℕ) {w₁ w₂ : List ℕ} (h : WordKnuthEq w₁ w₂) :
     WordKnuthEq (p ++ w₁) (p ++ w₂) := by
@@ -62,15 +54,15 @@ lemma wordKnuthEq_append_right (q : List ℕ) {w₁ w₂ : List ℕ} (h : WordKn
 
 lemma wordKnuthStep_perm {w₁ w₂ : List ℕ} (h : WordKnuthStep w₁ w₂) : w₁.Perm w₂ := by
   rcases h with ⟨u, v, a, b, c, ⟨rfl, rfl, _⟩ | ⟨rfl, rfl, _⟩⟩
-  · simp only [𝒜                ]
-    exact 𝒳                     u (𝒪                      v (𝓑              a (𝒹              c b [])))
-  · simp only [𝒜                ]
-    exact 𝒳                     u (𝒪                      v (𝒹              b a [c]))
+  · simp only [List.append_assoc]
+    exact List.Perm.append_left u (List.Perm.append_right v (List.Perm.cons a (List.Perm.swap c b [])))
+  · simp only [List.append_assoc]
+    exact List.Perm.append_left u (List.Perm.append_right v (List.Perm.swap b a [c]))
 
 lemma wordKnuthEq_perm {w₁ w₂ : List ℕ} (h : WordKnuthEq w₁ w₂) : w₁.Perm w₂ := by
   induction h with
   | rel _ _ hs => exact wordKnuthStep_perm hs
-  | refl _ => exact 𝓸              _
+  | refl _ => exact List.Perm.refl _
   | symm _ _ _ ih => exact ih.symm
   | trans _ _ _ _ _ ih1 ih2 => exact ih1.trans ih2
 
@@ -82,18 +74,18 @@ lemma wordKnuthStep_filter_lt (m : ℕ) {w₁ w₂ : List ℕ} (h : WordKnuthSte
     · have ha : a < m := by rcases hbtw with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> omega
       right
       refine ⟨u.filter (· < m), v.filter (· < m), a, b, c, Or.inl ⟨?_, ?_, hbtw⟩⟩ <;>
-        simp [𝓆                 , ha, hb, hc]
-    · left; by_cases ha : a < m <;> simp [𝓆                 , ha, hb, hc]
-    · left; by_cases ha : a < m <;> simp [𝓆                 , ha, hb, hc]
-    · left; by_cases ha : a < m <;> simp [𝓆                 , ha, hb, hc]
+        simp [List.filter_append, ha, hb, hc]
+    · left; by_cases ha : a < m <;> simp [List.filter_append, ha, hb, hc]
+    · left; by_cases ha : a < m <;> simp [List.filter_append, ha, hb, hc]
+    · left; by_cases ha : a < m <;> simp [List.filter_append, ha, hb, hc]
   · by_cases ha : a < m <;> by_cases hb : b < m
     · have hc : c < m := by rcases hbtw with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> omega
       right
       refine ⟨u.filter (· < m), v.filter (· < m), a, b, c, Or.inr ⟨?_, ?_, hbtw⟩⟩ <;>
-        simp [𝓆                 , ha, hb, hc]
-    · left; by_cases hc : c < m <;> simp [𝓆                 , ha, hb, hc]
-    · left; by_cases hc : c < m <;> simp [𝓆                 , ha, hb, hc]
-    · left; by_cases hc : c < m <;> simp [𝓆                 , ha, hb, hc]
+        simp [List.filter_append, ha, hb, hc]
+    · left; by_cases hc : c < m <;> simp [List.filter_append, ha, hb, hc]
+    · left; by_cases hc : c < m <;> simp [List.filter_append, ha, hb, hc]
+    · left; by_cases hc : c < m <;> simp [List.filter_append, ha, hb, hc]
 
 lemma wordKnuthEq_filter_lt (m : ℕ) {w₁ w₂ : List ℕ} (h : WordKnuthEq w₁ w₂) :
     WordKnuthEq (w₁.filter (· < m)) (w₂.filter (· < m)) := by
@@ -113,16 +105,16 @@ lemma idxOf_getElem_of_nodup {l : List ℕ} (hnd : l.Nodup) (i : ℕ) (hi : i < 
   induction l generalizing i with
   | nil => simp at hi
   | cons a as ih =>
-    rcases 𝓘.mp               hnd with ⟨ha, has⟩
+    rcases List.nodup_cons.mp hnd with ⟨ha, has⟩
     cases i with
     | zero => simp
     | succ i =>
-      have hi' : i < as.length := 𝓀                      hi
-      have hne : a ≠ as[i] := fun heq => ha (heq ▸ 𝒢                hi')
-      simp [𝒽                  _ hne, ih has i hi']
+      have hi' : i < as.length := Nat.lt_of_succ_lt_succ hi
+      have hne : a ≠ as[i] := fun heq => ha (heq ▸ List.getElem_mem hi')
+      simp [List.idxOf_cons_ne _ hne, ih has i hi']
 
 def toWord {n : ℕ} (π : Equiv.Perm (Fin n)) : List ℕ :=
-  (𝔰             n).map (fun i => (π i).val)
+  (List.finRange n).map (fun i => (π i).val)
 
 lemma toWord_length {n : ℕ} (π : Equiv.Perm (Fin n)) : (toWord π).length = n := by
   simp [toWord]
@@ -133,18 +125,18 @@ lemma toWord_getElem {n : ℕ} (π : Equiv.Perm (Fin n)) (i : ℕ) (hi : i < (to
 
 lemma toWord_nodup {n : ℕ} (π : Equiv.Perm (Fin n)) : (toWord π).Nodup := by
   unfold toWord
-  refine List.Nodup.map ?_ (𝔧                   n)
+  refine List.Nodup.map ?_ (List.nodup_finRange n)
   intro i j h
   exact π.injective (Fin.ext h)
 
 lemma mem_toWord {n : ℕ} (π : Equiv.Perm (Fin n)) (x : ℕ) : x ∈ toWord π ↔ x < n := by
   constructor
   · intro hx
-    simp only [toWord, 𝓚           ] at hx
+    simp only [toWord, List.mem_map] at hx
     rcases hx with ⟨i, _, rfl⟩
     exact (π i).isLt
   · intro hx
-    simp only [toWord, 𝓚           , 𝔩                , true_and]
+    simp only [toWord, List.mem_map, List.mem_finRange, true_and]
     exact ⟨π⁻¹ ⟨x, hx⟩, by simp⟩
 
 lemma idxOf_toWord {n : ℕ} (π : Equiv.Perm (Fin n)) (x : Fin n) :
@@ -158,22 +150,22 @@ lemma idxOf_toWord {n : ℕ} (π : Equiv.Perm (Fin n)) (x : Fin n) :
 
 lemma list_split_triple (l : List ℕ) (p : ℕ) (hp : p + 2 < l.length) :
     l = l.take p ++ [l[p], l[p + 1], l[p + 2]] ++ l.drop (p + 3) := by
-  have h1 : l = l.take p ++ l.drop p := (𝔢                     p l).symm
-  have h2 : l.drop p = l[p] :: l.drop (p + 1) := 𝓜                         (by omega)
-  have h3 : l.drop (p + 1) = l[p + 1] :: l.drop (p + 2) := 𝓜                         (by omega)
-  have h4 : l.drop (p + 2) = l[p + 2] :: l.drop (p + 3) := 𝓜                         hp
+  have h1 : l = l.take p ++ l.drop p := (List.take_append_drop p l).symm
+  have h2 : l.drop p = l[p] :: l.drop (p + 1) := List.drop_eq_getElem_cons (by omega)
+  have h3 : l.drop (p + 1) = l[p + 1] :: l.drop (p + 2) := List.drop_eq_getElem_cons (by omega)
+  have h4 : l.drop (p + 2) = l[p + 2] :: l.drop (p + 3) := List.drop_eq_getElem_cons hp
   rw [h4] at h3; rw [h3] at h2; rw [h2] at h1
-  simpa [𝒜                ] using h1
+  simpa [List.append_assoc] using h1
 
 lemma toWord_take_swap {n : ℕ} (π : Equiv.Perm (Fin n)) (x y : Fin n) (m : ℕ)
     (hx : m ≤ x.val) (hy : m ≤ y.val) :
     (toWord (π * Equiv.swap x y)).take m = (toWord π).take m := by
-  apply 𝓔               
+  apply List.ext_getElem
   · simp [toWord_length]
   · intro i hi1 hi2
     have him : i < m := by simp [toWord_length] at hi1; exact hi1.1
     have hin : i < n := by simp [toWord_length] at hi1; exact hi1.2
-    rw [𝓢                , 𝓢                , toWord_getElem, toWord_getElem]
+    rw [List.getElem_take, List.getElem_take, toWord_getElem, toWord_getElem]
     have hne_x : (⟨i, hin⟩ : Fin n) ≠ x := fun h => by
       have h' : i = x.val := congrArg Fin.val h; omega
     have hne_y : (⟨i, hin⟩ : Fin n) ≠ y := fun h => by
@@ -183,11 +175,11 @@ lemma toWord_take_swap {n : ℕ} (π : Equiv.Perm (Fin n)) (x y : Fin n) (m : �
 lemma toWord_drop_swap {n : ℕ} (π : Equiv.Perm (Fin n)) (x y : Fin n) (m : ℕ)
     (hx : x.val < m) (hy : y.val < m) :
     (toWord (π * Equiv.swap x y)).drop m = (toWord π).drop m := by
-  apply 𝓔               
+  apply List.ext_getElem
   · simp [toWord_length]
   · intro i hi1 hi2
     have hin : m + i < n := by simp [toWord_length] at hi1; omega
-    rw [𝔀                , 𝔀                , toWord_getElem, toWord_getElem]
+    rw [List.getElem_drop, List.getElem_drop, toWord_getElem, toWord_getElem]
     have hne_x : (⟨m + i, hin⟩ : Fin n) ≠ x := fun h => by
       have h' : m + i = x.val := congrArg Fin.val h; omega
     have hne_y : (⟨m + i, hin⟩ : Fin n) ≠ y := fun h => by
@@ -255,17 +247,17 @@ lemma exists_perm_of_perm_toWord {n : ℕ} (π : Equiv.Perm (Fin n)) (w : List �
   have hlen : w.length = n := by rw [hp.length_eq, toWord_length]
   have hlt : ∀ i : Fin n, w[i.val]'(by omega) < n := by
     intro i
-    have hmem : w[i.val]'(by omega) ∈ toWord π := hp.subset (𝒢                _)
+    have hmem : w[i.val]'(by omega) ∈ toWord π := hp.subset (List.getElem_mem _)
     exact (mem_toWord π _).mp hmem
   have hnd : w.Nodup := hp.nodup_iff.mpr (toWord_nodup π)
   let f : Fin n → Fin n := fun i => ⟨w[i.val]'(by omega), hlt i⟩
-  have hfinj : 𝔐                  f := by
+  have hfinj : Function.Injective f := by
     intro i j hij
     have hval : w[i.val]'(by omega) = w[j.val]'(by omega) := congrArg Fin.val hij
     exact Fin.ext ((List.Nodup.getElem_inj_iff hnd).mp hval)
   let ρ : Equiv.Perm (Fin n) := Equiv.ofBijective f (Finite.injective_iff_bijective.mp hfinj)
   refine ⟨ρ, ?_⟩
-  apply 𝓔               
+  apply List.ext_getElem
   · rw [toWord_length, hlen]
   · intro i hi1 hi2
     rw [toWord_getElem]
@@ -273,8 +265,8 @@ lemma exists_perm_of_perm_toWord {n : ℕ} (π : Equiv.Perm (Fin n)) (w : List �
 
 lemma drop_append_triple (u v : List ℕ) (a b c : ℕ) :
     (u ++ [a, b, c] ++ v).drop (u.length + 3) = v := by
-  rw [𝒜                , 𝔴               ]
-  have h1 : u.drop (u.length + 3) = [] := 𝔳                      (by omega)
+  rw [List.append_assoc, List.drop_append]
+  have h1 : u.drop (u.length + 3) = [] := List.drop_eq_nil_of_le (by omega)
   have h2 : u.length + 3 - u.length = 3 := by omega
   rw [h1, h2]; rfl
 
@@ -282,7 +274,7 @@ lemma wordKnuthStep_to_knuthStep {n : ℕ} {π σ : Equiv.Perm (Fin n)}
     (h : WordKnuthStep (toWord π) (toWord σ)) : KnuthStep π σ := by
   rcases h with ⟨u, v, a, b, c, ⟨h1, h2, hbtw⟩ | ⟨h1, h2, hbtw⟩⟩
   · have hlen : u.length + 3 + v.length = n := by
-      have := congrArg 𝓠           h1
+      have := congrArg List.length h1
       simp [toWord_length] at this; omega
     let k : Fin n := ⟨u.length, by omega⟩
     let i : Fin n := ⟨u.length + 1, by omega⟩
@@ -291,22 +283,22 @@ lemma wordKnuthStep_to_knuthStep {n : ℕ} {π σ : Equiv.Perm (Fin n)}
       have hget : (toWord π)[u.length]'(by rw [toWord_length]; omega) =
           (u ++ [a, b, c] ++ v)[u.length]'(by rw [← h1, toWord_length]; omega) := by congr 1
       rw [toWord_getElem] at hget
-      simp only [𝒜                , 𝓁                         (le_refl _), 𝓴           ,
-        𝒬                     ] at hget
+      simp only [List.append_assoc, List.getElem_append_right (le_refl _), Nat.sub_self,
+        List.getElem_cons_zero] at hget
       exact hget
     have hb : (π i).val = b := by
       have hget : (toWord π)[u.length + 1]'(by rw [toWord_length]; omega) =
           (u ++ [a, b, c] ++ v)[u.length + 1]'(by rw [← h1, toWord_length]; omega) := by congr 1
       rw [toWord_getElem] at hget
-      simp only [𝒜                , 𝓁                         (by omega : u.length ≤ u.length + 1),
-        𝓒                      , 𝒲                     , 𝒬                     ] at hget
+      simp only [List.append_assoc, List.getElem_append_right (by omega : u.length ≤ u.length + 1),
+        Nat.add_sub_cancel_left, List.getElem_cons_succ, List.getElem_cons_zero] at hget
       exact hget
     have hc : (π j).val = c := by
       have hget : (toWord π)[u.length + 2]'(by rw [toWord_length]; omega) =
           (u ++ [a, b, c] ++ v)[u.length + 2]'(by rw [← h1, toWord_length]; omega) := by congr 1
       rw [toWord_getElem] at hget
-      simp only [𝒜                , 𝓁                         (by omega : u.length ≤ u.length + 2),
-        𝓒                      , 𝒲                     , 𝒬                     ] at hget
+      simp only [List.append_assoc, List.getElem_append_right (by omega : u.length ≤ u.length + 2),
+        Nat.add_sub_cancel_left, List.getElem_cons_succ, List.getElem_cons_zero] at hget
       exact hget
     have htake : (toWord π).take k.val = u := by
       rw [h1]; simp [k]
@@ -319,7 +311,7 @@ lemma wordKnuthStep_to_knuthStep {n : ℕ} {π σ : Equiv.Perm (Fin n)}
     refine ⟨i, j, rfl, hσ, k, Or.inl rfl, ?_⟩
     rw [ha, hb, hc]; exact hbtw
   · have hlen : u.length + 3 + v.length = n := by
-      have := congrArg 𝓠           h1
+      have := congrArg List.length h1
       simp [toWord_length] at this; omega
     let i : Fin n := ⟨u.length, by omega⟩
     let j : Fin n := ⟨u.length + 1, by omega⟩
@@ -328,22 +320,22 @@ lemma wordKnuthStep_to_knuthStep {n : ℕ} {π σ : Equiv.Perm (Fin n)}
       have hget : (toWord π)[u.length]'(by rw [toWord_length]; omega) =
           (u ++ [a, b, c] ++ v)[u.length]'(by rw [← h1, toWord_length]; omega) := by congr 1
       rw [toWord_getElem] at hget
-      simp only [𝒜                , 𝓁                         (le_refl _), 𝓴           ,
-        𝒬                     ] at hget
+      simp only [List.append_assoc, List.getElem_append_right (le_refl _), Nat.sub_self,
+        List.getElem_cons_zero] at hget
       exact hget
     have hb : (π j).val = b := by
       have hget : (toWord π)[u.length + 1]'(by rw [toWord_length]; omega) =
           (u ++ [a, b, c] ++ v)[u.length + 1]'(by rw [← h1, toWord_length]; omega) := by congr 1
       rw [toWord_getElem] at hget
-      simp only [𝒜                , 𝓁                         (by omega : u.length ≤ u.length + 1),
-        𝓒                      , 𝒲                     , 𝒬                     ] at hget
+      simp only [List.append_assoc, List.getElem_append_right (by omega : u.length ≤ u.length + 1),
+        Nat.add_sub_cancel_left, List.getElem_cons_succ, List.getElem_cons_zero] at hget
       exact hget
     have hc : (π k).val = c := by
       have hget : (toWord π)[u.length + 2]'(by rw [toWord_length]; omega) =
           (u ++ [a, b, c] ++ v)[u.length + 2]'(by rw [← h1, toWord_length]; omega) := by congr 1
       rw [toWord_getElem] at hget
-      simp only [𝒜                , 𝓁                         (by omega : u.length ≤ u.length + 2),
-        𝓒                      , 𝒲                     , 𝒬                     ] at hget
+      simp only [List.append_assoc, List.getElem_append_right (by omega : u.length ≤ u.length + 2),
+        Nat.add_sub_cancel_left, List.getElem_cons_succ, List.getElem_cons_zero] at hget
       exact hget
     have htake : (toWord π).take i.val = u := by
       rw [h1]; simp [i]
@@ -387,19 +379,19 @@ structure ValidTab (T : List (List ℕ)) : Prop where
   row_inc : ∀ r ∈ T, r.Pairwise (· < ·)
   col_inc : ∀ i, (hi : i + 1 < T.length) →
     ∃ hle : T[i + 1].length ≤ T[i].length,
-    ∀ j (hj : j < T[i + 1].length), T[i][j]'(𝒵                  hj hle) < T[i + 1][j]
+    ∀ j (hj : j < T[i + 1].length), T[i][j]'(Nat.lt_of_lt_of_le hj hle) < T[i + 1][j]
   nodup : T.flatten.Nodup
 
 lemma ValidTab.tail {r : List ℕ} {rs : List (List ℕ)} (h : ValidTab (r :: rs)) : ValidTab rs where
-  nonempty s hs := h.nonempty s (𝒩                    r hs)
-  row_inc s hs := h.row_inc s (𝒩                    r hs)
-  col_inc i hi := h.col_inc (i + 1) (𝓭                hi)
-  nodup := (𝒶.mp                 (by simpa [𝓊                ] using h.nodup)).2.1
+  nonempty s hs := h.nonempty s (List.mem_cons_of_mem r hs)
+  row_inc s hs := h.row_inc s (List.mem_cons_of_mem r hs)
+  col_inc i hi := h.col_inc (i + 1) (Nat.succ_lt_succ hi)
+  nodup := (List.nodup_append.mp (by simpa [List.flatten_cons] using h.nodup)).2.1
 
 lemma ValidTab.col_inc_le {T : List (List ℕ)} (h : ValidTab T) {i₁ i₂ : ℕ}
     (h12 : i₁ < i₂) (hi₂ : i₂ < T.length) :
     ∃ hle : T[i₂].length ≤ T[i₁].length,
-    ∀ j (hj : j < T[i₂].length), T[i₁][j]'(𝒵                  hj hle) < T[i₂][j] := by
+    ∀ j (hj : j < T[i₂].length), T[i₁][j]'(Nat.lt_of_lt_of_le hj hle) < T[i₂][j] := by
   induction i₂ with
   | zero => omega
   | succ k ih =>
@@ -409,7 +401,7 @@ lemma ValidTab.col_inc_le {T : List (List ℕ)} (h : ValidTab T) {i₁ i₂ : �
     · have hik : i₁ < k := by omega
       rcases ih hik (by omega) with ⟨hprev1, hprev2⟩
       refine ⟨le_trans hstep1 hprev1, fun j hj => ?_⟩
-      exact lt_trans (hprev2 j (𝒵                  hj hstep1)) (hstep2 j hj)
+      exact lt_trans (hprev2 j (Nat.lt_of_lt_of_le hj hstep1)) (hstep2 j hj)
 
 def insertRow (x : ℕ) : List ℕ → List ℕ × Option ℕ
   | [] => ([x], none)
@@ -436,9 +428,9 @@ lemma readingWord_perm_flatten (T : List (List ℕ)) : (readingWord T).Perm T.fl
   induction T with
   | nil => simp [readingWord]
   | cons r rs ih =>
-    simp only [readingWord, 𝓎                , 𝓋                  , 𝓊                ,
-      𝔯               , 𝔷              ]
-    exact (𝒪                      r ih).trans 𝔥                    
+    simp only [readingWord, List.reverse_cons, List.flatten_append, List.flatten_cons,
+      List.flatten_nil, List.append_nil]
+    exact (List.Perm.append_right r ih).trans List.perm_append_comm
 
 lemma insertRow_none_spec {x : ℕ} {r r' : List ℕ}
     (hinc : r.Pairwise (· < ·)) (hnotmem : x ∉ r)
@@ -460,12 +452,12 @@ lemma insertRow_none_spec {x : ℕ} {r r' : List ℕ}
         exact Prod.ext rfl h2
       have h1 := congrArg Prod.fst h
       simp at h1
-      have hinc_as : as.Pairwise (· < ·) := (𝒻.mp                  hinc).2
-      have hnotmem_as : x ∉ as := fun hm => hnotmem (𝒩                    a hm)
+      have hinc_as : as.Pairwise (· < ·) := (List.pairwise_cons.mp hinc).2
+      have hnotmem_as : x ∉ as := fun hm => hnotmem (List.mem_cons_of_mem a hm)
       rcases ih hinc_as hnotmem_as hsub with ⟨hr', hall⟩
       refine ⟨by rw [← h1, hr']; rfl, ?_⟩
       intro y hy
-      rcases 𝒞.mp             hy with rfl | hyas
+      rcases List.mem_cons.mp hy with rfl | hyas
       · exact hax
       · exact hall y hyas
 
@@ -489,9 +481,9 @@ lemma insertRow_some_spec {x y : ℕ} {r r' : List ℕ}
     split_ifs at h with hlt
     · rcases Prod.mk.inj h with ⟨rfl, hy⟩
       injection hy with hy; subst hy
-      have hpair := 𝒻.mp                  hinc
-      refine ⟨rfl, 𝒻.mpr                  ⟨fun z hz => lt_trans hlt (hpair.1 z hz), hpair.2⟩,
-        hlt, 𝒰                  .., 𝒹              x a as, 0, 𝓖                _,
+      have hpair := List.pairwise_cons.mp hinc
+      refine ⟨rfl, List.pairwise_cons.mpr ⟨fun z hz => lt_trans hlt (hpair.1 z hz), hpair.2⟩,
+        hlt, List.mem_cons_self .., List.Perm.swap x a as, 0, Nat.zero_lt_succ _,
         rfl, rfl, fun j hj => by omega, ?_⟩
       intro j hj hne
       cases j with
@@ -501,28 +493,28 @@ lemma insertRow_some_spec {x y : ℕ} {r r' : List ℕ}
       have hax : a < x := by omega
       rcases Prod.mk.inj h with ⟨hr1, hr2⟩
       have hsub : insertRow x as = ((insertRow x as).1, some y) := Prod.ext rfl hr2
-      have hpair := 𝒻.mp                  hinc
-      have hnotmem_as : x ∉ as := fun hm => hnotmem (𝒩                    a hm)
+      have hpair := List.pairwise_cons.mp hinc
+      have hnotmem_as : x ∉ as := fun hm => hnotmem (List.mem_cons_of_mem a hm)
       rcases ih hpair.2 hnotmem_as hsub with ⟨hlen, hinc', hxy, hymem, hperm, p, hp, hrp, hr'p, hltp, hoth⟩
       subst hr1
-      refine ⟨by simp [hlen], ?_, hxy, 𝒩                    a hymem, ?_, p + 1,
-        𝓭                hp, hrp, hr'p, ?_, ?_⟩
-      · refine 𝒻.mpr                  ⟨?_, hinc'⟩
+      refine ⟨by simp [hlen], ?_, hxy, List.mem_cons_of_mem a hymem, ?_, p + 1,
+        Nat.succ_lt_succ hp, hrp, hr'p, ?_, ?_⟩
+      · refine List.pairwise_cons.mpr ⟨?_, hinc'⟩
         intro z hz
-        have hzmem : z ∈ x :: as := hperm.subset (𝒩                    y hz)
-        rcases 𝒞.mp             hzmem with rfl | hzas
+        have hzmem : z ∈ x :: as := hperm.subset (List.mem_cons_of_mem y hz)
+        rcases List.mem_cons.mp hzmem with rfl | hzas
         · exact hax
         · exact hpair.1 z hzas
-      · exact (𝒹              a y _).trans
-          ((𝓑              a hperm).trans (𝒹              x a as))
+      · exact (List.Perm.swap a y _).trans
+          ((List.Perm.cons a hperm).trans (List.Perm.swap x a as))
       · intro j hj
         cases j with
         | zero => exact hax
-        | succ j => exact hltp j (𝓀                      hj)
+        | succ j => exact hltp j (Nat.lt_of_succ_lt_succ hj)
       · intro j hj hne
         cases j with
         | zero => rfl
-        | succ j => exact hoth j (𝓀                      hj) (fun heq => hne (congrArg Nat.succ heq))
+        | succ j => exact hoth j (Nat.lt_of_succ_lt_succ hj) (fun heq => hne (congrArg Nat.succ heq))
 
 lemma insertTab_perm (x : ℕ) (T : List (List ℕ)) (hT : ValidTab T)
     (hnotmem : x ∉ T.flatten) : (insertTab x T).flatten.Perm (x :: T.flatten) := by
@@ -530,27 +522,27 @@ lemma insertTab_perm (x : ℕ) (T : List (List ℕ)) (hT : ValidTab T)
   | nil => simp [insertTab]
   | cons r rs ih =>
     simp only [insertTab]
-    have hr_inc : r.Pairwise (· < ·) := hT.row_inc r (𝒰                  ..)
-    have hnd_app := 𝒶.mp                 (by simpa [𝓊                ] using hT.nodup)
-    have hx_not_r : x ∉ r := fun hm => hnotmem (𝒿.mpr                ⟨r, 𝒰                  .., hm⟩)
+    have hr_inc : r.Pairwise (· < ·) := hT.row_inc r (List.mem_cons_self ..)
+    have hnd_app := List.nodup_append.mp (by simpa [List.flatten_cons] using hT.nodup)
+    have hx_not_r : x ∉ r := fun hm => hnotmem (List.mem_flatten.mpr ⟨r, List.mem_cons_self .., hm⟩)
     cases hres : insertRow x r with
     | mk r' opt =>
       cases opt with
       | none =>
         rcases insertRow_none_spec hr_inc hx_not_r hres with ⟨rfl, _⟩
-        simp only [𝓊                ]
-        simpa [𝒜                ] using 𝒪                      rs.flatten (𝔤                          x r)
+        simp only [List.flatten_cons]
+        simpa [List.append_assoc] using List.Perm.append_right rs.flatten (List.perm_append_singleton x r)
       | some y =>
         rcases insertRow_some_spec hr_inc hx_not_r hres with ⟨_, _, _, hymem, hperm, _⟩
         have hy_not_rs : y ∉ rs.flatten := fun hm => hnd_app.2.2 y hymem y hm rfl
         have hih := ih y hT.tail hy_not_rs
-        simp only [𝓊                ]
+        simp only [List.flatten_cons]
         have h1 : (r' ++ (insertTab y rs).flatten).Perm (r' ++ (y :: rs.flatten)) :=
-          𝒳                     r' hih
+          List.Perm.append_left r' hih
         have h2 : (r' ++ (y :: rs.flatten)).Perm ((y :: r') ++ rs.flatten) := by
-          simpa [𝓣               ] using 𝔂               
+          simpa [List.cons_append] using List.perm_middle
         have h3 : ((y :: r') ++ rs.flatten).Perm ((x :: r) ++ rs.flatten) :=
-          𝒪                      rs.flatten hperm
+          List.Perm.append_right rs.flatten hperm
         exact h1.trans (h2.trans h3)
 
 lemma insertTab_valid (x : ℕ) (T : List (List ℕ)) (hT : ValidTab T)
@@ -563,13 +555,13 @@ lemma insertTab_valid (x : ℕ) (T : List (List ℕ)) (hT : ValidTab T)
     · intro i hi; simp [insertTab] at hi
     · simp [insertTab]
   | cons r rs ih =>
-    have hr_inc : r.Pairwise (· < ·) := hT.row_inc r (𝒰                  ..)
-    have hr_ne : r ≠ [] := hT.nonempty r (𝒰                  ..)
-    have hnd_app := 𝒶.mp                 (by simpa [𝓊                ] using hT.nodup)
-    have hx_not_r : x ∉ r := fun hm => hnotmem (𝒿.mpr                ⟨r, 𝒰                  .., hm⟩)
+    have hr_inc : r.Pairwise (· < ·) := hT.row_inc r (List.mem_cons_self ..)
+    have hr_ne : r ≠ [] := hT.nonempty r (List.mem_cons_self ..)
+    have hnd_app := List.nodup_append.mp (by simpa [List.flatten_cons] using hT.nodup)
+    have hx_not_r : x ∉ r := fun hm => hnotmem (List.mem_flatten.mpr ⟨r, List.mem_cons_self .., hm⟩)
     have hperm_all := insertTab_perm x (r :: rs) hT hnotmem
     have hnodup_all : (insertTab x (r :: rs)).flatten.Nodup :=
-      hperm_all.nodup_iff.mpr (𝓘.mpr               ⟨hnotmem, hT.nodup⟩)
+      hperm_all.nodup_iff.mpr (List.nodup_cons.mpr ⟨hnotmem, hT.nodup⟩)
     simp only [insertTab] at hnodup_all ⊢
     cases hres : insertRow x r with
     | mk r' opt =>
@@ -579,22 +571,22 @@ lemma insertTab_valid (x : ℕ) (T : List (List ℕ)) (hT : ValidTab T)
         rcases insertRow_none_spec hr_inc hx_not_r hres with ⟨rfl, hall⟩
         refine ⟨?_, ?_, ?_, hnodup_all⟩
         · intro s hs
-          rcases 𝒞.mp             hs with rfl | hsrs
+          rcases List.mem_cons.mp hs with rfl | hsrs
           · simp
-          · exact hT.nonempty s (𝒩                    r hsrs)
+          · exact hT.nonempty s (List.mem_cons_of_mem r hsrs)
         · intro s hs
-          rcases 𝒞.mp             hs with rfl | hsrs
-          · exact 𝓦.mpr                    ⟨hr_inc, 𝔦                       _ _, fun a ha b hb => by
+          rcases List.mem_cons.mp hs with rfl | hsrs
+          · exact List.pairwise_append.mpr ⟨hr_inc, List.pairwise_singleton _ _, fun a ha b hb => by
               simp at hb; subst hb; exact hall a ha⟩
-          · exact hT.row_inc s (𝒩                    r hsrs)
+          · exact hT.row_inc s (List.mem_cons_of_mem r hsrs)
         · intro i hi
           cases i with
           | zero =>
             rcases hT.col_inc 0 (by simpa using hi) with ⟨h0_1, h0_2⟩
-            simp only [𝒬                     , 𝒲                     ] at h0_1 h0_2 ⊢
+            simp only [List.getElem_cons_zero, List.getElem_cons_succ] at h0_1 h0_2 ⊢
             refine ⟨by simp; omega, fun j hj => ?_⟩
-            have hjr : j < r.length := 𝒵                  hj h0_1
-            rw [𝓳                        hjr]
+            have hjr : j < r.length := Nat.lt_of_lt_of_le hj h0_1
+            rw [List.getElem_append_left hjr]
             exact h0_2 j hj
           | succ i =>
             exact hT.col_inc (i + 1) (by simpa using hi)
@@ -605,17 +597,17 @@ lemma insertTab_valid (x : ℕ) (T : List (List ℕ)) (hT : ValidTab T)
         have hrs_valid : ValidTab (insertTab y rs) := ih y hT.tail hy_not_rs
         refine ⟨?_, ?_, ?_, hnodup_all⟩
         · intro s hs
-          rcases 𝒞.mp             hs with rfl | hsrs
-          · intro hnil; rw [hnil] at hlen; simp at hlen; exact hr_ne (𝔲                             hlen.symm)
+          rcases List.mem_cons.mp hs with rfl | hsrs
+          · intro hnil; rw [hnil] at hlen; simp at hlen; exact hr_ne (List.eq_nil_of_length_eq_zero hlen.symm)
           · exact hrs_valid.nonempty s hsrs
         · intro s hs
-          rcases 𝒞.mp             hs with rfl | hsrs
+          rcases List.mem_cons.mp hs with rfl | hsrs
           · exact hinc'
           · exact hrs_valid.row_inc s hsrs
         · intro i hi
           cases i with
           | succ i =>
-            exact hrs_valid.col_inc i (𝓀                      hi)
+            exact hrs_valid.col_inc i (Nat.lt_of_succ_lt_succ hi)
           | zero =>
             have hle_r : ∀ j (hj : j < r.length), r'[j]'(by omega) ≤ r[j] := by
               intro j hj
@@ -627,23 +619,23 @@ lemma insertTab_valid (x : ℕ) (T : List (List ℕ)) (hT : ValidTab T)
               by_cases hjp : j = p
               · subst hjp; rw [hr'p]; exact hxy
               · rw [hoth j (by omega) hjp, ← hrp]
-                exact 𝓐.mp                         hr_inc j p (by omega) hp (by omega)
+                exact List.pairwise_iff_getElem.mp hr_inc j p (by omega) hp (by omega)
             cases rs with
             | nil =>
-              simp only [insertTab, 𝔉           , 𝒬                     , 𝒲                     ,
-                𝓵                    ]
+              simp only [insertTab, Nat.zero_add, List.getElem_cons_zero, List.getElem_cons_succ,
+                List.length_singleton]
               refine ⟨by omega, fun j hj => ?_⟩
               have hj0 : j = 0 := by omega
               subst hj0
-              exact hlt_p 0 (𝔊           p)
+              exact hlt_p 0 (Nat.zero_le p)
             | cons r₂ rs₂ =>
               have hr₂_inc : r₂.Pairwise (· < ·) := hT.row_inc r₂ (by simp)
-              have hy_not_r₂ : y ∉ r₂ := fun hm => hy_not_rs (𝒿.mpr                ⟨r₂, 𝒰                  .., hm⟩)
+              have hy_not_r₂ : y ∉ r₂ := fun hm => hy_not_rs (List.mem_flatten.mpr ⟨r₂, List.mem_cons_self .., hm⟩)
               rcases hT.col_inc 0 (by simp) with ⟨hcol0_1, hcol0_2⟩
-              simp only [𝒬                     , 𝒲                     ] at hcol0_1 hcol0_2
+              simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hcol0_1 hcol0_2
               have hres₂_eq : ∃ r₂' rs₂', insertTab y (r₂ :: rs₂) = r₂' :: rs₂' ∧
                   ∃ hle : r₂'.length ≤ r'.length,
-                    ∀ j (hj : j < r₂'.length), r'[j]'(𝒵                  hj hle) < r₂'[j] := by
+                    ∀ j (hj : j < r₂'.length), r'[j]'(Nat.lt_of_lt_of_le hj hle) < r₂'[j] := by
                 simp only [insertTab]
                 cases hres₂ : insertRow y r₂ with
                 | mk r₂' opt₂ =>
@@ -654,17 +646,17 @@ lemma insertTab_valid (x : ℕ) (T : List (List ℕ)) (hT : ValidTab T)
                       by_contra hlt
                       push_neg at hlt
                       have h1 : r[p] < r₂[p] := hcol0_2 p hlt
-                      have h2 : r₂[p] < y := hall₂ r₂[p] (𝒢                hlt)
+                      have h2 : r₂[p] < y := hall₂ r₂[p] (List.getElem_mem hlt)
                       omega
                     refine ⟨r₂ ++ [y], rs₂, rfl, by simp; omega, fun j hj => ?_⟩
-                    simp only [𝔭                 , 𝓵                    ] at hj
+                    simp only [List.length_append, List.length_singleton] at hj
                     by_cases hj₂ : j < r₂.length
-                    · rw [𝓳                        hj₂]
+                    · rw [List.getElem_append_left hj₂]
                       exact lt_of_le_of_lt (hle_r j (by omega)) (hcol0_2 j hj₂)
                     · have hjeq : j = r₂.length := by omega
                       subst hjeq
-                      simp only [𝓁                         (le_refl _), 𝓴           ,
-                        𝔮                     ]
+                      simp only [List.getElem_append_right (le_refl _), Nat.sub_self,
+                        List.getElem_singleton]
                       exact hlt_p r₂.length hp_ge
                   | some z =>
                     rcases insertRow_some_spec hr₂_inc hy_not_r₂ hres₂ with
@@ -683,40 +675,40 @@ lemma insertTab_valid (x : ℕ) (T : List (List ℕ)) (hT : ValidTab T)
                     · rw [hoth₂ j (by omega) hjq]
                       exact lt_of_le_of_lt (hle_r j (by omega)) (hcol0_2 j (by omega))
               rcases hres₂_eq with ⟨r₂', rs₂', heq_tab, hle, hlt_rows⟩
-              simp only [𝔉           , 𝒬                     , 𝒲                     , heq_tab]
+              simp only [Nat.zero_add, List.getElem_cons_zero, List.getElem_cons_succ, heq_tab]
               exact ⟨hle, hlt_rows⟩
 
 lemma bubble_left {a x : ℕ} {as : List ℕ}
     (hinc : (a :: as).Pairwise (· < ·)) (hxa : x < a) :
     WordKnuthEq ((a :: as) ++ [x]) (a :: x :: as) := by
-  induction as using 𝔣                 with
+  induction as using List.reverseRecOn with
   | nil => exact Relation.EqvGen.refl _
   | append_singleton bs b ih =>
     have hinc_bs : (a :: bs).Pairwise (· < ·) := by
       have h1 : (a :: bs) ++ [b] = a :: (bs ++ [b]) := rfl
       rw [← h1] at hinc
-      exact (𝓦.mp                    hinc).1
+      exact (List.pairwise_append.mp hinc).1
     have hlt_b : ∀ z ∈ a :: bs, z < b := by
       have h1 : (a :: bs) ++ [b] = a :: (bs ++ [b]) := rfl
       rw [← h1] at hinc
       intro z hz
-      exact (𝓦.mp                    hinc).2.2 z hz b (𝔨                       b)
+      exact (List.pairwise_append.mp hinc).2.2 z hz b (List.mem_singleton_self b)
     have hstep : WordKnuthStep ((a :: (bs ++ [b])) ++ [x]) (((a :: bs) ++ [x]) ++ [b]) := by
-      have hne : a :: bs ≠ [] := 𝔶                a bs
+      have hne : a :: bs ≠ [] := List.cons_ne_nil a bs
       let prev := (a :: bs).getLast hne
       let pref := (a :: bs).dropLast
-      have hprev : pref ++ [prev] = a :: bs := 𝔵                            hne
+      have hprev : pref ++ [prev] = a :: bs := List.dropLast_append_getLast hne
       have hprev_mem : prev ∈ a :: bs := by rw [← hprev]; simp
       have ha_le_prev : a ≤ prev := by
-        rcases 𝒞.mp             hprev_mem with hpa | hpm
+        rcases List.mem_cons.mp hprev_mem with hpa | hpm
         · rw [hpa]
-        · exact le_of_lt ((𝒻.mp                  hinc_bs).1 prev hpm)
+        · exact le_of_lt ((List.pairwise_cons.mp hinc_bs).1 prev hpm)
       have hprev_b : prev < b := hlt_b prev hprev_mem
       have hbtw : Btw b prev x := Or.inr ⟨lt_of_lt_of_le hxa ha_le_prev, hprev_b⟩
       refine ⟨pref, [], prev, b, x, Or.inl ⟨?_, ?_, hbtw⟩⟩
       · have : a :: (bs ++ [b]) = (a :: bs) ++ [b] := rfl
-        rw [this, ← hprev]; simp [𝒜                ]
-      · rw [← hprev]; simp [𝒜                ]
+        rw [this, ← hprev]; simp [List.append_assoc]
+      · rw [← hprev]; simp [List.append_assoc]
     have hih := wordKnuthEq_append_right [b] (ih hinc_bs)
     exact Relation.EqvGen.trans _ _ _ (Relation.EqvGen.rel _ _ hstep) hih
 
@@ -736,18 +728,18 @@ lemma insertRow_knuth {x y : ℕ} {r r' : List ℕ}
       have hax : a < x := by omega
       rcases Prod.mk.inj h with ⟨hr1, hr2⟩
       have hsub : insertRow x as = ((insertRow x as).1, some y) := Prod.ext rfl hr2
-      have hpair := 𝒻.mp                  hinc
-      have hnotmem_as : x ∉ as := fun hm => hnotmem (𝒩                    a hm)
+      have hpair := List.pairwise_cons.mp hinc
+      have hnotmem_as : x ∉ as := fun hm => hnotmem (List.mem_cons_of_mem a hm)
       have hih := ih hpair.2 hnotmem_as hsub
       subst hr1
       rcases insertRow_some_spec hpair.2 hnotmem_as hsub with
         ⟨hlen, hinc', hxy, hymem, hperm, p, hp, hrp, hr'p, hltp, hoth⟩
       have has'_ne : (insertRow x as).1 ≠ [] := by
         intro hnil; rw [hnil] at hlen; simp at hlen; omega
-      rcases 𝔱                          has'_ne with ⟨z, zs, hzs⟩
+      rcases List.exists_cons_of_ne_nil has'_ne with ⟨z, zs, hzs⟩
       have haz : a < z := by
         have hzmem : z ∈ x :: as := hperm.subset (by rw [hzs]; simp)
-        rcases 𝒞.mp             hzmem with rfl | hzas
+        rcases List.mem_cons.mp hzmem with rfl | hzas
         · exact hax
         · exact hpair.1 z hzas
       have hzy : z < y := by
@@ -756,7 +748,7 @@ lemma insertRow_knuth {x y : ℕ} {r r' : List ℕ}
         by_cases hp0 : p = 0
         · subst hp0; rw [← hz0, hr'p]; exact hxy
         · rw [← hz0, hoth 0 (by omega) (Ne.symm hp0), ← hrp]
-          exact 𝓐.mp                         hpair.2 0 p (by omega) hp (by omega)
+          exact List.pairwise_iff_getElem.mp hpair.2 0 p (by omega) hp (by omega)
       have hstep : WordKnuthStep (a :: y :: (insertRow x as).1) (y :: a :: (insertRow x as).1) := by
         rw [hzs]
         exact ⟨[], zs, a, y, z, Or.inr ⟨rfl, rfl, Or.inl ⟨haz, hzy⟩⟩⟩
@@ -770,17 +762,17 @@ lemma insertTab_knuth (x : ℕ) (T : List (List ℕ)) (hT : ValidTab T)
   induction T generalizing x with
   | nil => simp [insertTab, readingWord]; exact Relation.EqvGen.refl _
   | cons r rs ih =>
-    have hr_inc : r.Pairwise (· < ·) := hT.row_inc r (𝒰                  ..)
-    have hnd_app := 𝒶.mp                 (by simpa [𝓊                ] using hT.nodup)
-    have hx_not_r : x ∉ r := fun hm => hnotmem (𝒿.mpr                ⟨r, 𝒰                  .., hm⟩)
-    simp only [insertTab, readingWord, 𝓎                , 𝓋                  ,
-      𝓍                     ]
+    have hr_inc : r.Pairwise (· < ·) := hT.row_inc r (List.mem_cons_self ..)
+    have hnd_app := List.nodup_append.mp (by simpa [List.flatten_cons] using hT.nodup)
+    have hx_not_r : x ∉ r := fun hm => hnotmem (List.mem_flatten.mpr ⟨r, List.mem_cons_self .., hm⟩)
+    simp only [insertTab, readingWord, List.reverse_cons, List.flatten_append,
+      List.flatten_singleton]
     cases hres : insertRow x r with
     | mk r' opt =>
       cases opt with
       | none =>
         rcases insertRow_none_spec hr_inc hx_not_r hres with ⟨rfl, _⟩
-        simp only [𝓎                , 𝓋                  , 𝓍                     , 𝒜                ]
+        simp only [List.reverse_cons, List.flatten_append, List.flatten_singleton, List.append_assoc]
         exact Relation.EqvGen.refl _
       | some y =>
         rcases insertRow_some_spec hr_inc hx_not_r hres with ⟨_, _, _, hymem, _, _⟩
@@ -788,12 +780,12 @@ lemma insertTab_knuth (x : ℕ) (T : List (List ℕ)) (hT : ValidTab T)
         have hrow := insertRow_knuth hr_inc hx_not_r hres
         have hih := ih y hT.tail hy_not_rs
         simp only [readingWord] at hih
-        simp only [𝓎                , 𝓋                  , 𝓍                     ]
+        simp only [List.reverse_cons, List.flatten_append, List.flatten_singleton]
         have h1 : WordKnuthEq (rs.reverse.flatten ++ r ++ [x]) (rs.reverse.flatten ++ (y :: r')) := by
-          rw [𝒜                ]
+          rw [List.append_assoc]
           exact wordKnuthEq_append_left rs.reverse.flatten hrow
         have h2 : rs.reverse.flatten ++ (y :: r') = (rs.reverse.flatten ++ [y]) ++ r' := by
-          simp [𝒜                ]
+          simp [List.append_assoc]
         rw [h2] at h1
         exact Relation.EqvGen.trans _ _ _ h1 (wordKnuthEq_append_right r' hih)
 
@@ -804,27 +796,27 @@ lemma P_foldl_props (w : List ℕ) (T : List (List ℕ)) (hT : ValidTab T)
     WordKnuthEq (readingWord T ++ w) (readingWord T') := by
   induction w generalizing T with
   | nil =>
-    exact ⟨hT, 𝓸              _, by simp; exact Relation.EqvGen.refl _⟩
+    exact ⟨hT, List.Perm.refl _, by simp; exact Relation.EqvGen.refl _⟩
   | cons x xs ih =>
-    rcases 𝓘.mp               hw with ⟨hx_xs, hxs⟩
-    have hx_T : x ∉ T.flatten := hdisj x (𝒰                  ..)
+    rcases List.nodup_cons.mp hw with ⟨hx_xs, hxs⟩
+    have hx_T : x ∉ T.flatten := hdisj x (List.mem_cons_self ..)
     have hT1 : ValidTab (insertTab x T) := insertTab_valid x T hT hx_T
     have hperm1 : (insertTab x T).flatten.Perm (x :: T.flatten) := insertTab_perm x T hT hx_T
     have hdisj1 : ∀ y ∈ xs, y ∉ (insertTab x T).flatten := by
       intro y hy hm
       have hmem := hperm1.subset hm
-      rcases 𝒞.mp             hmem with rfl | hyT
+      rcases List.mem_cons.mp hmem with rfl | hyT
       · exact hx_xs hy
-      · exact hdisj y (𝒩                    x hy) hyT
+      · exact hdisj y (List.mem_cons_of_mem x hy) hyT
     rcases ih (insertTab x T) hT1 hxs hdisj1 with ⟨hv, hp, hk⟩
     refine ⟨hv, ?_, ?_⟩
     · have h1 : (xs ++ (insertTab x T).flatten).Perm (xs ++ (x :: T.flatten)) :=
-        𝒳                     xs hperm1
-      have h2 : (xs ++ (x :: T.flatten)).Perm (x :: (xs ++ T.flatten)) := 𝔂               
+        List.Perm.append_left xs hperm1
+      have h2 : (xs ++ (x :: T.flatten)).Perm (x :: (xs ++ T.flatten)) := List.perm_middle
       exact hp.trans (h1.trans h2)
     · have hstep := wordKnuthEq_append_right xs (insertTab_knuth x T hT hx_T)
       have heq : readingWord T ++ (x :: xs) = (readingWord T ++ [x]) ++ xs := by
-        simp [𝒜                ]
+        simp [List.append_assoc]
       rw [heq]
       exact Relation.EqvGen.trans _ _ _ hstep hk
 
@@ -848,14 +840,14 @@ lemma filter_lt_insertRow_ge {m x : ℕ} (hxm : m ≤ x) (r : List ℕ) (hinc : 
     ∀ y, (insertRow x r).2 = some y → m ≤ y := by
   induction r with
   | nil =>
-    simp [insertRow, 𝓲.mpr          hxm]
+    simp [insertRow, Nat.not_lt.mpr hxm]
   | cons a as ih =>
     simp only [insertRow]
     split_ifs with hlt
     · have ham : m ≤ a := by omega
-      simp [𝓲.mpr          hxm, 𝓲.mpr          ham, ham]
-    · have hih := ih (𝒻.mp                  hinc).2
-      simp only [𝒥               ]
+      simp [Nat.not_lt.mpr hxm, Nat.not_lt.mpr ham, ham]
+    · have hih := ih (List.pairwise_cons.mp hinc).2
+      simp only [List.filter_cons]
       exact ⟨by split_ifs <;> simp [hih.1], hih.2⟩
 
 lemma filter_lt_insertRow_lt {m x : ℕ} (hxm : x < m) (r : List ℕ) (hinc : r.Pairwise (· < ·)) :
@@ -868,17 +860,17 @@ lemma filter_lt_insertRow_lt {m x : ℕ} (hxm : x < m) (r : List ℕ) (hinc : r.
   | nil =>
     simp [insertRow, hxm]
   | cons a as ih =>
-    have hpair := 𝒻.mp                  hinc
+    have hpair := List.pairwise_cons.mp hinc
     simp only [insertRow]
     split_ifs with hlt
     · by_cases ham : a < m
-      · simp [𝒥               , ham, hxm, insertRow, hlt]
+      · simp [List.filter_cons, ham, hxm, insertRow, hlt]
       · have hall_ge : ∀ z ∈ as, ¬ (z < m) := fun z hz => by
           have := hpair.1 z hz; omega
         have hfilt_as : as.filter (· < m) = [] := by
-          rw [𝒷                     ]
+          rw [List.filter_eq_nil_iff]
           intro z hz; simpa using hall_ge z hz
-        simp [𝒥               , ham, hxm, hfilt_as, insertRow]
+        simp [List.filter_cons, ham, hxm, hfilt_as, insertRow]
     · have ham : a < m := by omega
       have hih := ih hpair.2
       cases hres : insertRow x as with
@@ -887,20 +879,20 @@ lemma filter_lt_insertRow_lt {m x : ℕ} (hxm : x < m) (r : List ℕ) (hinc : r.
         cases opt with
         | none =>
           dsimp only at hih
-          simp only [𝒥               , ham, decide_true, insertRow, hlt, ↓reduceIte]
+          simp only [List.filter_cons, ham, decide_true, insertRow, hlt, ↓reduceIte]
           rw [hih]
         | some y =>
           dsimp only at hih
-          simp only [𝒥               , ham, decide_true, insertRow, hlt, ↓reduceIte]
+          simp only [List.filter_cons, ham, decide_true, insertRow, hlt, ↓reduceIte]
           split_ifs at hih ⊢ <;> rw [hih]
 
 lemma tabFilterLt_insertTab_ge {m x : ℕ} (hxm : m ≤ x) (T : List (List ℕ)) (hT : ValidTab T) :
     tabFilterLt m (insertTab x T) = tabFilterLt m T := by
   induction T generalizing x with
   | nil =>
-    simp [insertTab, tabFilterLt, 𝓲.mpr          hxm]
+    simp [insertTab, tabFilterLt, Nat.not_lt.mpr hxm]
   | cons r rs ih =>
-    have hr_inc := hT.row_inc r (𝒰                  ..)
+    have hr_inc := hT.row_inc r (List.mem_cons_self ..)
     have hrow := filter_lt_insertRow_ge hxm r hr_inc
     simp only [insertTab]
     cases hres : insertRow x r with
@@ -908,39 +900,39 @@ lemma tabFilterLt_insertTab_ge {m x : ℕ} (hxm : m ≤ x) (T : List (List ℕ))
       rw [hres] at hrow
       cases opt with
       | none =>
-        simp only [tabFilterLt, 𝒾            , 𝒥               , hrow.1]
+        simp only [tabFilterLt, List.map_cons, List.filter_cons, hrow.1]
       | some y =>
         have hym : m ≤ y := hrow.2 y rfl
         have hih := ih hym hT.tail
-        simp only [tabFilterLt, 𝒾            , 𝒥               , hrow.1]
+        simp only [tabFilterLt, List.map_cons, List.filter_cons, hrow.1]
         simp only [tabFilterLt] at hih
         rw [hih]
 
 lemma ValidTab.filter_nil_tail {m : ℕ} {r : List ℕ} {rs : List (List ℕ)}
     (hT : ValidTab (r :: rs)) (hr : r.filter (· < m) = []) :
     tabFilterLt m rs = [] := by
-  rw [tabFilterLt, 𝒷                     ]
+  rw [tabFilterLt, List.filter_eq_nil_iff]
   intro s hs
-  rcases 𝓚.mp            hs with ⟨r₂, hr₂, rfl⟩
-  simp only [𝔸                , 𝔹                , 𝓃               ]
-  rw [𝒷                     ]
+  rcases List.mem_map.mp hs with ⟨r₂, hr₂, rfl⟩
+  simp only [Bool.not_eq_true', Bool.not_eq_false, List.isEmpty_iff]
+  rw [List.filter_eq_nil_iff]
   intro z hz
   simp only [decide_eq_true_eq, not_lt]
-  rcases 𝓉                   hr₂ with ⟨k, hk, rfl⟩
-  rcases hT.col_inc_le (𝓖                k) (𝓭                hk) with ⟨hcol1, hcol2⟩
-  have hne₂ : rs[k] ≠ [] := hT.nonempty _ (𝒩                    r (𝒢                hk))
-  have hpos₂ : 0 < rs[k].length := 𝓨.mpr                   hne₂
-  have hr0_lt : r[0]'(𝒵                  hpos₂ hcol1) < rs[k][0]'hpos₂ := hcol2 0 hpos₂
-  have hr0_ge : m ≤ r[0]'(𝒵                  hpos₂ hcol1) := by
-    have hmem := 𝒢                (𝒵                  hpos₂ hcol1)
-    have := 𝒷.mp                      hr _ hmem
+  rcases List.getElem_of_mem hr₂ with ⟨k, hk, rfl⟩
+  rcases hT.col_inc_le (Nat.zero_lt_succ k) (Nat.succ_lt_succ hk) with ⟨hcol1, hcol2⟩
+  have hne₂ : rs[k] ≠ [] := hT.nonempty _ (List.mem_cons_of_mem r (List.getElem_mem hk))
+  have hpos₂ : 0 < rs[k].length := List.length_pos_iff.mpr hne₂
+  have hr0_lt : r[0]'(Nat.lt_of_lt_of_le hpos₂ hcol1) < rs[k][0]'hpos₂ := hcol2 0 hpos₂
+  have hr0_ge : m ≤ r[0]'(Nat.lt_of_lt_of_le hpos₂ hcol1) := by
+    have hmem := List.getElem_mem (Nat.lt_of_lt_of_le hpos₂ hcol1)
+    have := List.filter_eq_nil_iff.mp hr _ hmem
     simpa using this
   have hle_z : rs[k][0]'hpos₂ ≤ z := by
-    rcases 𝓉                   hz with ⟨j, hj, rfl⟩
+    rcases List.getElem_of_mem hz with ⟨j, hj, rfl⟩
     by_cases hj0 : j = 0
     · subst hj0; exact le_refl _
-    · exact le_of_lt (𝓐.mp                        
-        (hT.row_inc _ (𝒩                    r (𝒢                hk))) 0 j hpos₂ hj (by omega))
+    · exact le_of_lt (List.pairwise_iff_getElem.mp
+        (hT.row_inc _ (List.mem_cons_of_mem r (List.getElem_mem hk))) 0 j hpos₂ hj (by omega))
   omega
 
 lemma tabFilterLt_insertTab_lt {m x : ℕ} (hxm : x < m) (T : List (List ℕ)) (hT : ValidTab T) :
@@ -949,7 +941,7 @@ lemma tabFilterLt_insertTab_lt {m x : ℕ} (hxm : x < m) (T : List (List ℕ)) (
   | nil =>
     simp [insertTab, tabFilterLt, hxm]
   | cons r rs ih =>
-    have hr_inc := hT.row_inc r (𝒰                  ..)
+    have hr_inc := hT.row_inc r (List.mem_cons_self ..)
     have hrow := filter_lt_insertRow_lt hxm r hr_inc
     simp only [insertTab]
     cases hres : insertRow x r with
@@ -958,8 +950,8 @@ lemma tabFilterLt_insertTab_lt {m x : ℕ} (hxm : x < m) (T : List (List ℕ)) (
       by_cases hrempty : r.filter (· < m) = []
       · have hrs_empty : tabFilterLt m rs = [] := hT.filter_nil_tail hrempty
         have htab_empty : tabFilterLt m (r :: rs) = [] := by
-          simp only [tabFilterLt, 𝒾            , 𝒥               , hrempty, 𝔃               ,
-            𝔈            , 𝓛                 , ↓reduceIte]
+          simp only [tabFilterLt, List.map_cons, List.filter_cons, hrempty, List.isEmpty_nil,
+            Bool.not_true, Bool.false_eq_true, ↓reduceIte]
           exact hrs_empty
         rw [htab_empty]
         cases opt with
@@ -968,9 +960,9 @@ lemma tabFilterLt_insertTab_lt {m x : ℕ} (hxm : x < m) (T : List (List ℕ)) (
           rw [hrempty] at hrow
           simp only [insertRow] at hrow
           have hr'_eq : r'.filter (· < m) = [x] := (Prod.mk.inj hrow).1.symm
-          simp only [tabFilterLt, 𝒾            , 𝒥               , hr'_eq, 𝓿                ,
-            𝓌             , ↓reduceIte, insertTab]
-          exact congrArg (𝔍         [x]) hrs_empty
+          simp only [tabFilterLt, List.map_cons, List.filter_cons, hr'_eq, List.isEmpty_cons,
+            Bool.not_false, ↓reduceIte, insertTab]
+          exact congrArg (List.cons [x]) hrs_empty
         | some y =>
           dsimp only at hrow
           rw [hrempty] at hrow
@@ -978,21 +970,21 @@ lemma tabFilterLt_insertTab_lt {m x : ℕ} (hxm : x < m) (T : List (List ℕ)) (
           · simp [insertRow] at hrow
           · simp only [insertRow] at hrow
             have hr'_eq : r'.filter (· < m) = [x] := (Prod.mk.inj hrow).1.symm
-            have hge := tabFilterLt_insertTab_ge (𝓮                hym) rs hT.tail
-            simp only [tabFilterLt, 𝒾            , 𝒥               , hr'_eq, 𝓿                ,
-              𝓌             , ↓reduceIte, insertTab]
+            have hge := tabFilterLt_insertTab_ge (Nat.le_of_not_lt hym) rs hT.tail
+            simp only [tabFilterLt, List.map_cons, List.filter_cons, hr'_eq, List.isEmpty_cons,
+              Bool.not_false, ↓reduceIte, insertTab]
             simp only [tabFilterLt] at hge hrs_empty
             rw [hge, hrs_empty]
       · have hr_ne : (r.filter (· < m)).isEmpty = false := by
-          simpa [𝓃               ] using hrempty
+          simpa [List.isEmpty_iff] using hrempty
         have htab_cons : tabFilterLt m (r :: rs) = r.filter (· < m) :: tabFilterLt m rs := by
-          simp only [tabFilterLt, 𝒾            , 𝒥               , hr_ne, 𝓌             , ↓reduceIte]
+          simp only [tabFilterLt, List.map_cons, List.filter_cons, hr_ne, Bool.not_false, ↓reduceIte]
         rw [htab_cons]
         cases opt with
         | none =>
           dsimp only at hrow
           have hr'_ne : (r'.filter (· < m)).isEmpty = false := by
-            rw [𝓩                , ne_eq, 𝓃               ]
+            rw [Bool.eq_false_iff, ne_eq, List.isEmpty_iff]
             intro hnil
             rw [hnil] at hrow
             cases hrf : r.filter (· < m) with
@@ -1000,13 +992,13 @@ lemma tabFilterLt_insertTab_lt {m x : ℕ} (hxm : x < m) (T : List (List ℕ)) (
             | cons a as =>
               rw [hrf] at hrow; simp only [insertRow] at hrow
               split_ifs at hrow <;> simp at hrow
-          simp only [tabFilterLt, 𝒾            , 𝒥               , hr'_ne, 𝓌             ,
+          simp only [tabFilterLt, List.map_cons, List.filter_cons, hr'_ne, Bool.not_false,
             ↓reduceIte, insertTab, hrow]
         | some y =>
           dsimp only at hrow
           split_ifs at hrow with hym
           · have hr'_ne : (r'.filter (· < m)).isEmpty = false := by
-              rw [𝓩                , ne_eq, 𝓃               ]
+              rw [Bool.eq_false_iff, ne_eq, List.isEmpty_iff]
               intro hnil
               rw [hnil] at hrow
               cases hrf : r.filter (· < m) with
@@ -1015,12 +1007,12 @@ lemma tabFilterLt_insertTab_lt {m x : ℕ} (hxm : x < m) (T : List (List ℕ)) (
                 rw [hrf] at hrow; simp only [insertRow] at hrow
                 split_ifs at hrow <;> simp at hrow
             have hih := ih hym hT.tail
-            simp only [tabFilterLt, 𝒾            , 𝒥               , hr'_ne, 𝓌             ,
+            simp only [tabFilterLt, List.map_cons, List.filter_cons, hr'_ne, Bool.not_false,
               ↓reduceIte, insertTab, hrow]
             simp only [tabFilterLt] at hih
             rw [hih]
           · have hr'_ne : (r'.filter (· < m)).isEmpty = false := by
-              rw [𝓩                , ne_eq, 𝓃               ]
+              rw [Bool.eq_false_iff, ne_eq, List.isEmpty_iff]
               intro hnil
               rw [hnil] at hrow
               cases hrf : r.filter (· < m) with
@@ -1028,8 +1020,8 @@ lemma tabFilterLt_insertTab_lt {m x : ℕ} (hxm : x < m) (T : List (List ℕ)) (
               | cons a as =>
                 rw [hrf] at hrow; simp only [insertRow] at hrow
                 split_ifs at hrow <;> simp at hrow
-            have hge := tabFilterLt_insertTab_ge (𝓮                hym) rs hT.tail
-            simp only [tabFilterLt, 𝒾            , 𝒥               , hr'_ne, 𝓌             ,
+            have hge := tabFilterLt_insertTab_ge (Nat.le_of_not_lt hym) rs hT.tail
+            simp only [tabFilterLt, List.map_cons, List.filter_cons, hr'_ne, Bool.not_false,
               ↓reduceIte, insertTab, hrow]
             simp only [tabFilterLt] at hge
             rw [hge]
@@ -1044,22 +1036,22 @@ lemma tabFilterLt_P (m : ℕ) {w : List ℕ} (hw : w.Nodup) :
     | nil => intro T _ _ _; rfl
     | cons x xs ih =>
       intro T hT hnd hdisj
-      rcases 𝓘.mp               hnd with ⟨hx_xs, hxs⟩
-      have hx_T : x ∉ T.flatten := hdisj x (𝒰                  ..)
+      rcases List.nodup_cons.mp hnd with ⟨hx_xs, hxs⟩
+      have hx_T : x ∉ T.flatten := hdisj x (List.mem_cons_self ..)
       have hT1 : ValidTab (insertTab x T) := insertTab_valid x T hT hx_T
       have hperm1 := insertTab_perm x T hT hx_T
       have hdisj1 : ∀ y ∈ xs, y ∉ (insertTab x T).flatten := by
         intro y hy hm
-        rcases 𝒞.mp             (hperm1.subset hm) with rfl | hyT
+        rcases List.mem_cons.mp (hperm1.subset hm) with rfl | hyT
         · exact hx_xs hy
-        · exact hdisj y (𝒩                    x hy) hyT
-      simp only [𝔅              , 𝒥               ]
+        · exact hdisj y (List.mem_cons_of_mem x hy) hyT
+      simp only [List.foldl_cons, List.filter_cons]
       rw [ih (insertTab x T) hT1 hxs hdisj1]
       by_cases hxm : x < m
-      · simp only [hxm, decide_true, ↓reduceIte, 𝔅              ]
+      · simp only [hxm, decide_true, ↓reduceIte, List.foldl_cons]
         rw [tabFilterLt_insertTab_lt hxm T hT]
-      · simp only [hxm, decide_false, 𝓛                 , ↓reduceIte]
-        rw [tabFilterLt_insertTab_ge (𝓮                hxm) T hT]
+      · simp only [hxm, decide_false, Bool.false_eq_true, ↓reduceIte]
+        rw [tabFilterLt_insertTab_ge (Nat.le_of_not_lt hxm) T hT]
   exact hgen w [] ⟨by simp, by simp, by intro i hi; simp at hi, by simp⟩ hw (by simp)
 
 lemma row_filter_succ {m : ℕ} {r : List ℕ} (hinc : r.Pairwise (· < ·)) :
@@ -1068,34 +1060,34 @@ lemma row_filter_succ {m : ℕ} {r : List ℕ} (hinc : r.Pairwise (· < ·)) :
   induction r with
   | nil => left; rfl
   | cons a as ih =>
-    have hpair := 𝒻.mp                  hinc
+    have hpair := List.pairwise_cons.mp hinc
     by_cases ham : a < m
     · have ham1 : a < m + 1 := by omega
-      simp only [𝒥               , ham, ham1, decide_true, ↓reduceIte]
+      simp only [List.filter_cons, ham, ham1, decide_true, ↓reduceIte]
       rcases ih hpair.2 with h1 | h2
       · left; rw [h1]
       · right; rw [h2]; rfl
     · by_cases haeq : a = m
       · subst haeq
         have hnil_m : as.filter (· < a) = [] := by
-          rw [𝒷                     ]
+          rw [List.filter_eq_nil_iff]
           intro z hz; simp only [decide_eq_true_eq, not_lt]; exact le_of_lt (hpair.1 z hz)
         have hnil_m1 : as.filter (· < a + 1) = [] := by
-          rw [𝒷                     ]
+          rw [List.filter_eq_nil_iff]
           intro z hz; simp only [decide_eq_true_eq, not_lt]; exact hpair.1 z hz
         right
-        simp only [𝒥               , lt_irrefl, decide_false, 𝓛                 , ↓reduceIte,
-          Nat.lt_succ_self, decide_true, hnil_m, hnil_m1, 𝓥              ]
+        simp only [List.filter_cons, lt_irrefl, decide_false, Bool.false_eq_true, ↓reduceIte,
+          Nat.lt_succ_self, decide_true, hnil_m, hnil_m1, List.nil_append]
       · have hnil_m : (a :: as).filter (· < m) = [] := by
-          rw [𝒷                     ]
+          rw [List.filter_eq_nil_iff]
           intro z hz
-          rcases 𝒞.mp             hz with rfl | hzas
+          rcases List.mem_cons.mp hz with rfl | hzas
           · simp; omega
           · have := hpair.1 z hzas; simp; omega
         have hnil_m1 : (a :: as).filter (· < m + 1) = [] := by
-          rw [𝒷                     ]
+          rw [List.filter_eq_nil_iff]
           intro z hz
-          rcases 𝒞.mp             hz with rfl | hzas
+          rcases List.mem_cons.mp hz with rfl | hzas
           · simp; omega
           · have := hpair.1 z hzas; simp; omega
         left; rw [hnil_m, hnil_m1]
@@ -1108,28 +1100,28 @@ lemma tabFilterLt_take_prefix (m : ℕ) (T : List (List ℕ)) (hT : ValidTab T) 
     by_cases hrempty : r.filter (· < m) = []
     · have hrs := hT.filter_nil_tail hrempty
       have htot : tabFilterLt m (r :: rs) = [] := by
-        simp only [tabFilterLt, 𝒾            , 𝒥               , hrempty, 𝔃               ,
-          𝔈            , 𝓛                 , ↓reduceIte]
+        simp only [tabFilterLt, List.map_cons, List.filter_cons, hrempty, List.isEmpty_nil,
+          Bool.not_true, Bool.false_eq_true, ↓reduceIte]
         exact hrs
       rw [htot]; simp
     · have hr_ne : (r.filter (· < m)).isEmpty = false := by
-        simpa [𝓃               ] using hrempty
+        simpa [List.isEmpty_iff] using hrempty
       have hcons : tabFilterLt m (r :: rs) = r.filter (· < m) :: tabFilterLt m rs := by
-        simp only [tabFilterLt, 𝒾            , 𝒥               , hr_ne, 𝓌             , ↓reduceIte]
-      rw [hcons, 𝓪               , 𝒾            , 𝓧                  ]
-      exact congrArg (𝔍         _) (ih hT.tail)
+        simp only [tabFilterLt, List.map_cons, List.filter_cons, hr_ne, Bool.not_false, ↓reduceIte]
+      rw [hcons, List.length_cons, List.map_cons, List.take_succ_cons]
+      exact congrArg (List.cons _) (ih hT.tail)
 
 lemma tabFilterLt_getElem (m : ℕ) (T : List (List ℕ)) (hT : ValidTab T)
     (i : ℕ) (hi : i < (tabFilterLt m T).length) :
     ∃ hiT : i < T.length, (tabFilterLt m T)[i] = (T[i]'hiT).filter (· < m) := by
   have hpref := tabFilterLt_take_prefix m T hT
   have hle : (tabFilterLt m T).length ≤ T.length := by
-    have := 𝔬                     (fun r : List ℕ => !r.isEmpty) (T.map (fun r => r.filter (· < m)))
+    have := List.length_filter_le (fun r : List ℕ => !r.isEmpty) (T.map (fun r => r.filter (· < m)))
     simpa [tabFilterLt] using this
-  refine ⟨𝒵                  hi hle, ?_⟩
+  refine ⟨Nat.lt_of_lt_of_le hi hle, ?_⟩
   have h1 : (tabFilterLt m T)[i] = ((T.map (fun r => r.filter (· < m))).take (tabFilterLt m T).length)[i]'(by rw [← hpref]; exact hi) := by
     congr 1
-  rw [h1, 𝓢                , 𝔄               ]
+  rw [h1, List.getElem_take, List.getElem_map]
 
 lemma tabFilterLt_ge_empty (m : ℕ) (T : List (List ℕ)) (hT : ValidTab T)
     (i : ℕ) (hiT : i < T.length) (hge : (tabFilterLt m T).length ≤ i) :
@@ -1142,20 +1134,20 @@ lemma tabFilterLt_ge_empty (m : ℕ) (T : List (List ℕ)) (hT : ValidTab T)
       | zero => exact hrempty
       | succ i =>
         have hrs := hT.filter_nil_tail hrempty
-        exact ih hT.tail i (𝓀                      hiT) (by rw [hrs]; exact 𝔊           _)
+        exact ih hT.tail i (Nat.lt_of_succ_lt_succ hiT) (by rw [hrs]; exact Nat.zero_le _)
     · have hr_ne : (r.filter (· < m)).isEmpty = false := by
-        simpa [𝓃               ] using hrempty
+        simpa [List.isEmpty_iff] using hrempty
       have hcons : tabFilterLt m (r :: rs) = r.filter (· < m) :: tabFilterLt m rs := by
-        simp only [tabFilterLt, 𝒾            , 𝒥               , hr_ne, 𝓌             , ↓reduceIte]
-      rw [hcons, 𝓪               ] at hge
+        simp only [tabFilterLt, List.map_cons, List.filter_cons, hr_ne, Bool.not_false, ↓reduceIte]
+      rw [hcons, List.length_cons] at hge
       cases i with
       | zero => omega
-      | succ i => exact ih hT.tail i (𝓀                      hiT) (by omega)
+      | succ i => exact ih hT.tail i (Nat.lt_of_succ_lt_succ hiT) (by omega)
 
 lemma validTab_eq_of_filter_shapes {n : ℕ} {T₁ T₂ : List (List ℕ)}
     (h1 : ValidTab T₁) (h2 : ValidTab T₂)
     (hbound1 : ∀ x ∈ T₁.flatten, x < n) (hbound2 : ∀ x ∈ T₂.flatten, x < n)
-    (hshapes : ∀ m, (tabFilterLt m T₁).map 𝓠           = (tabFilterLt m T₂).map 𝓠          ) :
+    (hshapes : ∀ m, (tabFilterLt m T₁).map List.length = (tabFilterLt m T₂).map List.length) :
     T₁ = T₂ := by
   have hstep : ∀ m, tabFilterLt m T₁ = tabFilterLt m T₂ := by
     intro m
@@ -1163,16 +1155,16 @@ lemma validTab_eq_of_filter_shapes {n : ℕ} {T₁ T₂ : List (List ℕ)}
     | zero =>
       have hnil : ∀ T : List (List ℕ), tabFilterLt 0 T = [] := by
         intro T
-        rw [tabFilterLt, 𝒷                     ]
+        rw [tabFilterLt, List.filter_eq_nil_iff]
         intro s hs
-        rcases 𝓚.mp            hs with ⟨r, _, rfl⟩
+        rcases List.mem_map.mp hs with ⟨r, _, rfl⟩
         simp
       rw [hnil, hnil]
     | succ m ih =>
       have hsh := hshapes (m + 1)
       have hlen : (tabFilterLt (m + 1) T₁).length = (tabFilterLt (m + 1) T₂).length := by
-        simpa using congrArg 𝓠           hsh
-      apply 𝓔                hlen
+        simpa using congrArg List.length hsh
+      apply List.ext_getElem hlen
       intro i hi1 hi2
       have hrowlen : (tabFilterLt (m + 1) T₁)[i].length = (tabFilterLt (m + 1) T₂)[i].length := by
         have := congrArg (fun l => l[i]?) hsh
@@ -1181,8 +1173,8 @@ lemma validTab_eq_of_filter_shapes {n : ℕ} {T₁ T₂ : List (List ℕ)}
       rcases tabFilterLt_getElem (m + 1) T₁ h1 i hi1 with ⟨hiT1, hget1⟩
       rcases tabFilterLt_getElem (m + 1) T₂ h2 i hi2 with ⟨hiT2, hget2⟩
       rw [hget1, hget2] at hrowlen ⊢
-      have hinc1 := h1.row_inc T₁[i] (𝒢                hiT1)
-      have hinc2 := h2.row_inc T₂[i] (𝒢                hiT2)
+      have hinc1 := h1.row_inc T₁[i] (List.getElem_mem hiT1)
+      have hinc2 := h2.row_inc T₂[i] (List.getElem_mem hiT2)
       by_cases him : i < (tabFilterLt m T₁).length
       · have him2 : i < (tabFilterLt m T₂).length := by rw [← ih]; exact him
         rcases tabFilterLt_getElem m T₁ h1 i him with ⟨_, hgm1⟩
@@ -1199,15 +1191,15 @@ lemma validTab_eq_of_filter_shapes {n : ℕ} {T₁ T₂ : List (List ℕ)}
         have he1 := tabFilterLt_ge_empty m T₁ h1 i hiT1 hge1
         have he2 := tabFilterLt_ge_empty m T₂ h2 i hiT2 hge2
         have hne1 : T₁[i].filter (· < m + 1) ≠ [] := by
-          have hmem : (tabFilterLt (m + 1) T₁)[i] ∈ tabFilterLt (m + 1) T₁ := 𝒢                hi1
+          have hmem : (tabFilterLt (m + 1) T₁)[i] ∈ tabFilterLt (m + 1) T₁ := List.getElem_mem hi1
           rw [hget1] at hmem
-          have := (𝓙.mp               hmem).2
-          simpa [𝓃               ] using this
+          have := (List.mem_filter.mp hmem).2
+          simpa [List.isEmpty_iff] using this
         have hne2 : T₂[i].filter (· < m + 1) ≠ [] := by
-          have hmem : (tabFilterLt (m + 1) T₂)[i] ∈ tabFilterLt (m + 1) T₂ := 𝒢                hi2
+          have hmem : (tabFilterLt (m + 1) T₂)[i] ∈ tabFilterLt (m + 1) T₂ := List.getElem_mem hi2
           rw [hget2] at hmem
-          have := (𝓙.mp               hmem).2
-          simpa [𝓃               ] using this
+          have := (List.mem_filter.mp hmem).2
+          simpa [List.isEmpty_iff] using this
         rcases row_filter_succ hinc1 with ha1 | ha1
         · rw [he1] at ha1; exact absurd ha1 hne1
         · rcases row_filter_succ hinc2 with ha2 | ha2
@@ -1217,14 +1209,14 @@ lemma validTab_eq_of_filter_shapes {n : ℕ} {T₁ T₂ : List (List ℕ)}
     intro T hT hbd
     unfold tabFilterLt
     have hmap : T.map (fun r => r.filter (· < n)) = T := by
-      apply 𝓔                (by simp)
+      apply List.ext_getElem (by simp)
       intro i hi1 hi2
-      rw [𝔄               , 𝓷                  ]
+      rw [List.getElem_map, List.filter_eq_self]
       intro x hx
-      simpa using hbd x (𝒿.mpr                ⟨T[i], 𝒢                hi2, hx⟩)
-    rw [hmap, 𝓷                  ]
+      simpa using hbd x (List.mem_flatten.mpr ⟨T[i], List.getElem_mem hi2, hx⟩)
+    rw [hmap, List.filter_eq_self]
     intro r hr
-    simpa [𝓃               ] using hT.nonempty r hr
+    simpa [List.isEmpty_iff] using hT.nonempty r hr
   rw [← hfull T₁ h1 hbound1, ← hfull T₂ h2 hbound2]
   exact hstep n
 
@@ -1238,7 +1230,7 @@ def HasIncColoring (w : List ℕ) (k m : ℕ) : Prop :=
   ∃ (S : Finset ℕ) (c : ℕ → Fin k), S.card = m ∧ IsIncColoring w k S c
 
 def sumFirstK (T : List (List ℕ)) (k : ℕ) : ℕ :=
-  ((T.map 𝓠          ).take k).sum
+  ((T.map List.length).take k).sum
 
 lemma list_eq_of_take_sum_eq {L₁ L₂ : List ℕ}
     (hpos1 : ∀ x ∈ L₁, 0 < x) (hpos2 : ∀ x ∈ L₂, 0 < x)
@@ -1250,14 +1242,14 @@ lemma list_eq_of_take_sum_eq {L₁ L₂ : List ℕ}
     | cons b bs =>
       have h1 := hsum 1
       simp at h1
-      have hb := hpos2 b (𝒰                  ..)
+      have hb := hpos2 b (List.mem_cons_self ..)
       omega
   | cons a as ih =>
     cases L₂ with
     | nil =>
       have h1 := hsum 1
       simp at h1
-      have ha := hpos1 a (𝒰                  ..)
+      have ha := hpos1 a (List.mem_cons_self ..)
       omega
     | cons b bs =>
       have hab : a = b := by
@@ -1265,10 +1257,10 @@ lemma list_eq_of_take_sum_eq {L₁ L₂ : List ℕ}
         simpa using h1
       subst hab
       congr 1
-      refine ih (fun x hx => hpos1 x (𝒩                    a hx))
-        (fun x hx => hpos2 x (𝒩                    a hx)) (fun k => ?_)
+      refine ih (fun x hx => hpos1 x (List.mem_cons_of_mem a hx))
+        (fun x hx => hpos2 x (List.mem_cons_of_mem a hx)) (fun k => ?_)
       have hk := hsum (k + 1)
-      simp only [𝓧                  , 𝔇            ] at hk
+      simp only [List.take_succ_cons, List.sum_cons] at hk
       omega
 
 lemma idxOf_filter_lt_iff {w : List ℕ} (hnd : w.Nodup) (m : ℕ) {x y : ℕ}
@@ -1277,20 +1269,20 @@ lemma idxOf_filter_lt_iff {w : List ℕ} (hnd : w.Nodup) (m : ℕ) {x y : ℕ}
   induction w with
   | nil => simp at hx
   | cons a as ih =>
-    rcases 𝓘.mp               hnd with ⟨ha_as, has⟩
+    rcases List.nodup_cons.mp hnd with ⟨ha_as, has⟩
     by_cases hax : a = x
     · subst hax
       by_cases hay : a = y
       · subst hay; simp
-      · simp [𝒥               , hxm, 𝓏                   , 𝒽                  _ hay]
+      · simp [List.filter_cons, hxm, List.idxOf_cons_self, List.idxOf_cons_ne _ hay]
     · by_cases hay : a = y
       · subst hay
-        simp [𝒥               , hym, 𝓏                   , 𝒽                  _ hax]
-      · have hxas : x ∈ as := (𝒞.mp             hx).resolve_left (Ne.symm hax)
-        have hyas : y ∈ as := (𝒞.mp             hy).resolve_left (Ne.symm hay)
-        simp only [𝒥               , 𝒽                  _ hax, 𝒽                  _ hay]
+        simp [List.filter_cons, hym, List.idxOf_cons_self, List.idxOf_cons_ne _ hax]
+      · have hxas : x ∈ as := (List.mem_cons.mp hx).resolve_left (Ne.symm hax)
+        have hyas : y ∈ as := (List.mem_cons.mp hy).resolve_left (Ne.symm hay)
+        simp only [List.filter_cons, List.idxOf_cons_ne _ hax, List.idxOf_cons_ne _ hay]
         by_cases ham : a < m
-        · simp [ham, 𝒽                  _ hax, 𝒽                  _ hay, ih has hxas hyas]
+        · simp [ham, List.idxOf_cons_ne _ hax, List.idxOf_cons_ne _ hay, ih has hxas hyas]
         · simp [ham, ih has hxas hyas]
 
 lemma weakLE_hasIncColoring {n : ℕ} {π τ : Equiv.Perm (Fin n)} (h : WeakLE π τ)
@@ -1300,11 +1292,11 @@ lemma weakLE_hasIncColoring {n : ℕ} {π τ : Equiv.Perm (Fin n)} (h : WeakLE �
   refine ⟨S, c, hcard, ?_, ?_⟩
   · intro x hx
     have hxt := hmem x hx
-    rw [𝓙              ] at hxt ⊢
+    rw [List.mem_filter] at hxt ⊢
     exact ⟨(mem_toWord π x).mpr ((mem_toWord τ x).mp hxt.1), hxt.2⟩
   · intro x hx y hy hceq hxy
-    have hxt := 𝓙.mp               (hmem x hx)
-    have hyt := 𝓙.mp               (hmem y hy)
+    have hxt := List.mem_filter.mp (hmem x hx)
+    have hyt := List.mem_filter.mp (hmem y hy)
     have hxlt : x < n := (mem_toWord τ x).mp hxt.1
     have hylt : y < n := (mem_toWord τ y).mp hyt.1
     have hxm : x < M := by simpa using hxt.2
@@ -1342,8 +1334,8 @@ lemma idxOf_triple_split {u v : List ℕ} {a b c : ℕ}
     (u ++ [a, b, c] ++ v).idxOf b = u.length + 1 ∧
     (u ++ [a, b, c] ++ v).idxOf c = u.length + 2 ∧
     (∀ x ∈ v, (u ++ [a, b, c] ++ v).idxOf x = u.length + 3 + v.idxOf x) := by
-  have h1 := 𝒶.mp                 hnd
-  have h2 := 𝒶.mp                 h1.1
+  have h1 := List.nodup_append.mp hnd
+  have h2 := List.nodup_append.mp h1.1
   have habc := h2.2.1
   have hab : a ≠ b := by simp at habc; exact habc.1.1
   have hac : a ≠ c := by simp at habc; exact habc.1.2
@@ -1353,18 +1345,18 @@ lemma idxOf_triple_split {u v : List ℕ} {a b c : ℕ}
   have hcu : c ∉ u := fun hm => h2.2.2 c hm c (by simp) rfl
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro x hx
-    rw [𝒜                , 𝓇                        hx]
-    exact ⟨rfl, 𝓰                           hx⟩
-  · rw [𝒜                , 𝒸                           hau]
-    simp only [𝓣               , 𝓥              , 𝓏                   , Nat.add_zero]
-  · rw [𝒜                , 𝒸                           hbu]
-    simp only [𝓣               , 𝓥              , 𝒽                  _ hab, 𝓏                   ]
-  · rw [𝒜                , 𝒸                           hcu]
-    simp only [𝓣               , 𝓥              , 𝒽                  _ hac, 𝒽                  _ hbc,
-      𝓏                   ]
+    rw [List.append_assoc, List.idxOf_append_of_mem hx]
+    exact ⟨rfl, List.idxOf_lt_length_of_mem hx⟩
+  · rw [List.append_assoc, List.idxOf_append_of_notMem hau]
+    simp only [List.cons_append, List.nil_append, List.idxOf_cons_self, Nat.add_zero]
+  · rw [List.append_assoc, List.idxOf_append_of_notMem hbu]
+    simp only [List.cons_append, List.nil_append, List.idxOf_cons_ne _ hab, List.idxOf_cons_self]
+  · rw [List.append_assoc, List.idxOf_append_of_notMem hcu]
+    simp only [List.cons_append, List.nil_append, List.idxOf_cons_ne _ hac, List.idxOf_cons_ne _ hbc,
+      List.idxOf_cons_self]
   · intro x hx
     have hnot : x ∉ u ++ [a, b, c] := fun hm => h1.2.2 x hm x hx rfl
-    rw [𝒸                           hnot]
+    rw [List.idxOf_append_of_notMem hnot]
     simp
 
 lemma idxOf_swap_bc_eq {u v : List ℕ} {a b c : ℕ}
@@ -1372,12 +1364,12 @@ lemma idxOf_swap_bc_eq {u v : List ℕ} {a b c : ℕ}
     (hxb : x ≠ b) (hxc : x ≠ c) :
     (u ++ [a, c, b] ++ v).idxOf x = (u ++ [a, b, c] ++ v).idxOf x := by
   have hperm : (u ++ [a, b, c] ++ v).Perm (u ++ [a, c, b] ++ v) := by
-    simp only [𝒜                ]
-    exact 𝒳                     u (𝒪                      v (𝓑              a (𝒹              c b [])))
+    simp only [List.append_assoc]
+    exact List.Perm.append_left u (List.Perm.append_right v (List.Perm.cons a (List.Perm.swap c b [])))
   have hi1 := idxOf_triple_split hnd
   have hi2 := idxOf_triple_split (hperm.nodup_iff.mp hnd)
   have hmem : x ∈ u ∨ x = a ∨ x = b ∨ x = c ∨ x ∈ v := by
-    simpa [𝒱              , 𝒞            ] using hx
+    simpa [List.mem_append, List.mem_cons] using hx
   rcases hmem with hxu | rfl | rfl | rfl | hxv
   · rw [(hi1.1 x hxu).1, (hi2.1 x hxu).1]
   · rw [hi1.2.1, hi2.2.1]
@@ -1392,8 +1384,8 @@ lemma idxOf_swap_bc_lt {u v : List ℕ} {a b c : ℕ}
     (u ++ [a, c, b] ++ v).idxOf x < (u ++ [a, c, b] ++ v).idxOf y ↔
     (u ++ [a, b, c] ++ v).idxOf x < (u ++ [a, b, c] ++ v).idxOf y := by
   have hperm : (u ++ [a, b, c] ++ v).Perm (u ++ [a, c, b] ++ v) := by
-    simp only [𝒜                ]
-    exact 𝒳                     u (𝒪                      v (𝓑              a (𝒹              c b [])))
+    simp only [List.append_assoc]
+    exact List.Perm.append_left u (List.Perm.append_right v (List.Perm.cons a (List.Perm.swap c b [])))
   have hi1 := idxOf_triple_split hnd
   have hi2 := idxOf_triple_split (hperm.nodup_iff.mp hnd)
   by_cases hxb : x = b
@@ -1403,7 +1395,7 @@ lemma idxOf_swap_bc_lt {u v : List ℕ} {a b c : ℕ}
     · subst y; simp
     · rw [idxOf_swap_bc_eq hnd hy hyb hyc, hi1.2.2.1, hi2.2.2.2.1]
       have hmem : y ∈ u ∨ y = a ∨ y = b ∨ y = c ∨ y ∈ v := by
-        simpa [𝒱              , 𝒞            ] using hy
+        simpa [List.mem_append, List.mem_cons] using hy
       rcases hmem with hyu | hya | hyb' | hyc' | hyv
       · rw [(hi1.1 y hyu).1]; have := (hi1.1 y hyu).2; omega
       · subst y; rw [hi1.2.1]; omega
@@ -1417,7 +1409,7 @@ lemma idxOf_swap_bc_lt {u v : List ℕ} {a b c : ℕ}
       · subst y; simp
       · rw [idxOf_swap_bc_eq hnd hy hyb hyc, hi1.2.2.2.1, hi2.2.2.1]
         have hmem : y ∈ u ∨ y = a ∨ y = b ∨ y = c ∨ y ∈ v := by
-          simpa [𝒱              , 𝒞            ] using hy
+          simpa [List.mem_append, List.mem_cons] using hy
         rcases hmem with hyu | hya | hyb' | hyc' | hyv
         · rw [(hi1.1 y hyu).1]; have := (hi1.1 y hyu).2; omega
         · subst y; rw [hi1.2.1]; omega
@@ -1429,7 +1421,7 @@ lemma idxOf_swap_bc_lt {u v : List ℕ} {a b c : ℕ}
       · subst y
         rw [hi1.2.2.1, hi2.2.2.2.1]
         have hmem : x ∈ u ∨ x = a ∨ x = b ∨ x = c ∨ x ∈ v := by
-          simpa [𝒱              , 𝒞            ] using hx
+          simpa [List.mem_append, List.mem_cons] using hx
         rcases hmem with hxu | hxa | hxb' | hxc' | hxv
         · rw [(hi1.1 x hxu).1]; have := (hi1.1 x hxu).2; omega
         · subst x; rw [hi1.2.1]; omega
@@ -1440,7 +1432,7 @@ lemma idxOf_swap_bc_lt {u v : List ℕ} {a b c : ℕ}
         · subst y
           rw [hi1.2.2.2.1, hi2.2.2.1]
           have hmem : x ∈ u ∨ x = a ∨ x = b ∨ x = c ∨ x ∈ v := by
-            simpa [𝒱              , 𝒞            ] using hx
+            simpa [List.mem_append, List.mem_cons] using hx
           rcases hmem with hxu | hxa | hxb' | hxc' | hxv
           · rw [(hi1.1 x hxu).1]; have := (hi1.1 x hxu).2; omega
           · subst x; rw [hi1.2.1]; omega
@@ -1454,12 +1446,12 @@ lemma idxOf_swap_ab_eq {u v : List ℕ} {a b c : ℕ}
     (hxa : x ≠ a) (hxb : x ≠ b) :
     (u ++ [b, a, c] ++ v).idxOf x = (u ++ [a, b, c] ++ v).idxOf x := by
   have hperm : (u ++ [a, b, c] ++ v).Perm (u ++ [b, a, c] ++ v) := by
-    simp only [𝒜                ]
-    exact 𝒳                     u (𝒪                      v (𝒹              b a [c]))
+    simp only [List.append_assoc]
+    exact List.Perm.append_left u (List.Perm.append_right v (List.Perm.swap b a [c]))
   have hi1 := idxOf_triple_split hnd
   have hi2 := idxOf_triple_split (hperm.nodup_iff.mp hnd)
   have hmem : x ∈ u ∨ x = a ∨ x = b ∨ x = c ∨ x ∈ v := by
-    simpa [𝒱              , 𝒞            ] using hx
+    simpa [List.mem_append, List.mem_cons] using hx
   rcases hmem with hxu | rfl | rfl | rfl | hxv
   · rw [(hi1.1 x hxu).1, (hi2.1 x hxu).1]
   · exact absurd rfl hxa
@@ -1474,8 +1466,8 @@ lemma idxOf_swap_ab_lt {u v : List ℕ} {a b c : ℕ}
     (u ++ [b, a, c] ++ v).idxOf x < (u ++ [b, a, c] ++ v).idxOf y ↔
     (u ++ [a, b, c] ++ v).idxOf x < (u ++ [a, b, c] ++ v).idxOf y := by
   have hperm : (u ++ [a, b, c] ++ v).Perm (u ++ [b, a, c] ++ v) := by
-    simp only [𝒜                ]
-    exact 𝒳                     u (𝒪                      v (𝒹              b a [c]))
+    simp only [List.append_assoc]
+    exact List.Perm.append_left u (List.Perm.append_right v (List.Perm.swap b a [c]))
   have hi1 := idxOf_triple_split hnd
   have hi2 := idxOf_triple_split (hperm.nodup_iff.mp hnd)
   by_cases hxa : x = a
@@ -1485,7 +1477,7 @@ lemma idxOf_swap_ab_lt {u v : List ℕ} {a b c : ℕ}
     · subst y; simp
     · rw [idxOf_swap_ab_eq hnd hy hya hyb, hi1.2.1, hi2.2.2.1]
       have hmem : y ∈ u ∨ y = a ∨ y = b ∨ y = c ∨ y ∈ v := by
-        simpa [𝒱              , 𝒞            ] using hy
+        simpa [List.mem_append, List.mem_cons] using hy
       rcases hmem with hyu | hya' | hyb' | hyc | hyv
       · rw [(hi1.1 y hyu).1]; have := (hi1.1 y hyu).2; omega
       · exact absurd hya' hya
@@ -1499,7 +1491,7 @@ lemma idxOf_swap_ab_lt {u v : List ℕ} {a b c : ℕ}
       · subst y; simp
       · rw [idxOf_swap_ab_eq hnd hy hya hyb, hi1.2.2.1, hi2.2.1]
         have hmem : y ∈ u ∨ y = a ∨ y = b ∨ y = c ∨ y ∈ v := by
-          simpa [𝒱              , 𝒞            ] using hy
+          simpa [List.mem_append, List.mem_cons] using hy
         rcases hmem with hyu | hya' | hyb' | hyc | hyv
         · rw [(hi1.1 y hyu).1]; have := (hi1.1 y hyu).2; omega
         · exact absurd hya' hya
@@ -1511,7 +1503,7 @@ lemma idxOf_swap_ab_lt {u v : List ℕ} {a b c : ℕ}
       · subst y
         rw [hi1.2.1, hi2.2.2.1]
         have hmem : x ∈ u ∨ x = a ∨ x = b ∨ x = c ∨ x ∈ v := by
-          simpa [𝒱              , 𝒞            ] using hx
+          simpa [List.mem_append, List.mem_cons] using hx
         rcases hmem with hxu | hxa' | hxb' | hxc | hxv
         · rw [(hi1.1 x hxu).1]; have := (hi1.1 x hxu).2; omega
         · exact absurd hxa' hxa
@@ -1522,7 +1514,7 @@ lemma idxOf_swap_ab_lt {u v : List ℕ} {a b c : ℕ}
         · subst y
           rw [hi1.2.2.1, hi2.2.1]
           have hmem : x ∈ u ∨ x = a ∨ x = b ∨ x = c ∨ x ∈ v := by
-            simpa [𝒱              , 𝒞            ] using hx
+            simpa [List.mem_append, List.mem_cons] using hx
           rcases hmem with hxu | hxa' | hxb' | hxc | hxv
           · rw [(hi1.1 x hxu).1]; have := (hi1.1 x hxu).2; omega
           · exact absurd hxa' hxa
@@ -1536,13 +1528,13 @@ lemma knuth_left_hasIncColoring {u v : List ℕ} {a b c : ℕ} {k m : ℕ}
     (hc : HasIncColoring (u ++ [a, b, c] ++ v) k m) :
     HasIncColoring (u ++ [a, c, b] ++ v) k m := by
   have hperm : (u ++ [a, b, c] ++ v).Perm (u ++ [a, c, b] ++ v) := by
-    simp only [𝒜                ]
-    exact 𝒳                     u (𝒪                      v (𝓑              a (𝒹              c b [])))
+    simp only [List.append_assoc]
+    exact List.Perm.append_left u (List.Perm.append_right v (List.Perm.cons a (List.Perm.swap c b [])))
   have hnd2 : (u ++ [a, c, b] ++ v).Nodup := hperm.nodup_iff.mp hnd
   have hi1 := idxOf_triple_split hnd
   have hi2 := idxOf_triple_split hnd2
-  have hparts := 𝒶.mp                 hnd
-  have hparts2 := 𝒶.mp                 hparts.1
+  have hparts := List.nodup_append.mp hnd
+  have hparts2 := List.nodup_append.mp hparts.1
   rcases hc with ⟨S, col, hcard, hmem, hinc⟩
   by_cases hbc_same : b ∈ S ∧ c ∈ S ∧ col b = col c
   · rcases hbc_same with ⟨hbS, hcS, hcolbc⟩
@@ -1563,9 +1555,9 @@ lemma knuth_left_hasIncColoring {u v : List ℕ} {a b c : ℕ} {k m : ℕ}
         ⟨fun h => hparts2.2.2 z hz a (by simp) h,
          fun h => hparts2.2.2 z hz b (by simp) h,
          fun h => hparts2.2.2 z hz c (by simp) h,
-         fun h => hparts.2.2 z (𝓗                    _ hz) z h rfl⟩
+         fun h => hparts.2.2 z (List.mem_append_left _ hz) z h rfl⟩
       have hdisj_v : ∀ z ∈ v, z ∉ u ∧ z ≠ a ∧ z ≠ b ∧ z ≠ c := fun z hz =>
-        ⟨fun h => hparts.2.2 z (𝓗                    _ h) z hz rfl,
+        ⟨fun h => hparts.2.2 z (List.mem_append_left _ h) z hz rfl,
          fun h => hparts.2.2 a (by simp) z hz h.symm,
          fun h => hparts.2.2 b (by simp) z hz h.symm,
          fun h => hparts.2.2 c (by simp) z hz h.symm⟩
@@ -1597,9 +1589,9 @@ lemma knuth_left_hasIncColoring {u v : List ℕ} {a b c : ℕ} {k m : ℕ}
         · rfl
       intro x hx y hy hceq hxy
       have hx_mem : x ∈ u ∨ x = a ∨ x = b ∨ x = c ∨ x ∈ v := by
-        simpa [𝒱              , 𝒞            ] using hmem x hx
+        simpa [List.mem_append, List.mem_cons] using hmem x hx
       have hy_mem : y ∈ u ∨ y = a ∨ y = b ∨ y = c ∨ y ∈ v := by
-        simpa [𝒱              , 𝒞            ] using hmem y hy
+        simpa [List.mem_append, List.mem_cons] using hmem y hy
       rcases hx_mem with hxu | hxa | hxb | hxc | hxv
       · rcases hy_mem with hyu | hya | hyb | hyc | hyv
         · have hcol_eq : col x = col y := by
@@ -1675,48 +1667,48 @@ lemma knuth_left_hasIncColoring {u v : List ℕ} {a b c : ℕ} {k m : ℕ}
           rw [hi2.2.2.2.2 x hxv, hi2.2.2.2.2 y hyv]; omega
     · -- Subcase 1: a ∉ S
       let S' := insert a (S.erase b)
-      let col' := 𝓹               col a r
-      have ha_not_erase : a ∉ S.erase b := fun hm => haS (𝒯                       hm)
+      let col' := Function.update col a r
+      have ha_not_erase : a ∉ S.erase b := fun hm => haS (Finset.mem_of_mem_erase hm)
       have hcard' : S'.card = m := by
-        rw [𝓬                            ha_not_erase, 𝓱                        hbS]
-        have hpos : 0 < S.card := 𝔁.mpr               ⟨b, hbS⟩
+        rw [Finset.card_insert_of_notMem ha_not_erase, Finset.card_erase_of_mem hbS]
+        have hpos : 0 < S.card := Finset.card_pos.mpr ⟨b, hbS⟩
         omega
       refine ⟨S', col', hcard', ?_, ?_⟩
       · intro x hx
-        rcases 𝓈.mp                 hx with rfl | hx'
+        rcases Finset.mem_insert.mp hx with rfl | hx'
         · simp
-        · exact hperm.subset (hmem x (𝒯                       hx'))
+        · exact hperm.subset (hmem x (Finset.mem_of_mem_erase hx'))
       · intro x hx y hy hceq hxy
         have hxa_ne : ∀ z ∈ S.erase b, z ≠ a := fun z hz heq => ha_not_erase (heq ▸ hz)
-        have hxb_ne : ∀ z ∈ S.erase b, z ≠ b := fun z hz => (𝓼.mp                hz).1
-        rcases 𝓈.mp                 hx with hxa_eq | hx'
+        have hxb_ne : ∀ z ∈ S.erase b, z ≠ b := fun z hz => (Finset.mem_erase.mp hz).1
+        rcases Finset.mem_insert.mp hx with hxa_eq | hx'
         · subst x
-          rcases 𝓈.mp                 hy with hya_eq | hy'
+          rcases Finset.mem_insert.mp hy with hya_eq | hy'
           · subst y; omega
           · have hya := hxa_ne y hy'; have hyb := hxb_ne y hy'
-            have hyS := 𝒯                       hy'
-            simp only [col', 𝓓                   , 𝓂                     hya] at hceq
+            have hyS := Finset.mem_of_mem_erase hy'
+            simp only [col', Function.update_self, Function.update_of_ne hya] at hceq
             have hlt := hinc b hbS y hyS hceq (lt_trans hba hxy)
             rw [idxOf_swap_bc_lt hnd (by simp) (hmem y hyS)
               (fun h => ne_of_gt hba h.1) (fun h => hyb h.2)]
             have hy_mem : y ∈ u ∨ y = a ∨ y = b ∨ y = c ∨ y ∈ v := by
-              simpa [𝒱              , 𝒞            ] using hmem y hyS
+              simpa [List.mem_append, List.mem_cons] using hmem y hyS
             rcases hy_mem with hyu | hya' | hyb' | hyc' | hyv
             · rw [hi1.2.2.1, (hi1.1 y hyu).1] at hlt; have := (hi1.1 y hyu).2; omega
             · exact absurd hya' hya
             · exact absurd hyb' hyb
             · subst y; rw [hi1.2.1, hi1.2.2.2.1]; omega
             · rw [hi1.2.1, hi1.2.2.2.2 y hyv]; omega
-        · rcases 𝓈.mp                 hy with hya_eq | hy'
+        · rcases Finset.mem_insert.mp hy with hya_eq | hy'
           · subst y
             have hxa := hxa_ne x hx'; have hxb := hxb_ne x hx'
-            have hxS := 𝒯                       hx'
-            simp only [col', 𝓓                   , 𝓂                     hxa] at hceq
+            have hxS := Finset.mem_of_mem_erase hx'
+            simp only [col', Function.update_self, Function.update_of_ne hxa] at hceq
             have hlt := hinc x hxS c hcS (hceq.trans hcolbc) (lt_trans hxy hac)
             rw [idxOf_swap_bc_lt hnd (hmem x hxS) (by simp)
               (fun h => hxb h.1) (fun h => ne_of_gt hba h.2)]
             have hx_mem : x ∈ u ∨ x = a ∨ x = b ∨ x = c ∨ x ∈ v := by
-              simpa [𝒱              , 𝒞            ] using hmem x hxS
+              simpa [List.mem_append, List.mem_cons] using hmem x hxS
             rcases hx_mem with hxu | hxa' | hxb' | hxc' | hxv
             · rw [(hi1.1 x hxu).1, hi1.2.1]; exact (hi1.1 x hxu).2
             · exact absurd hxa' hxa
@@ -1725,8 +1717,8 @@ lemma knuth_left_hasIncColoring {u v : List ℕ} {a b c : ℕ} {k m : ℕ}
             · rw [hi1.2.2.2.2 x hxv, hi1.2.2.2.1] at hlt; omega
           · have hxa := hxa_ne x hx'; have hya := hxa_ne y hy'
             have hxb := hxb_ne x hx'; have hyb := hxb_ne y hy'
-            have hxS := 𝒯                       hx'; have hyS := 𝒯                       hy'
-            simp only [col', 𝓂                     hxa, 𝓂                     hya] at hceq
+            have hxS := Finset.mem_of_mem_erase hx'; have hyS := Finset.mem_of_mem_erase hy'
+            simp only [col', Function.update_of_ne hxa, Function.update_of_ne hya] at hceq
             rw [idxOf_swap_bc_lt hnd (hmem x hxS) (hmem y hyS)
               (fun h => hxb h.1) (fun h => hyb h.2)]
             exact hinc x hxS y hyS hceq hxy
@@ -1742,13 +1734,13 @@ lemma knuth_right_hasIncColoring {u v : List ℕ} {a b c : ℕ} {k m : ℕ}
     (hc : HasIncColoring (u ++ [a, b, c] ++ v) k m) :
     HasIncColoring (u ++ [b, a, c] ++ v) k m := by
   have hperm : (u ++ [a, b, c] ++ v).Perm (u ++ [b, a, c] ++ v) := by
-    simp only [𝒜                ]
-    exact 𝒳                     u (𝒪                      v (𝒹              b a [c]))
+    simp only [List.append_assoc]
+    exact List.Perm.append_left u (List.Perm.append_right v (List.Perm.swap b a [c]))
   have hnd2 : (u ++ [b, a, c] ++ v).Nodup := hperm.nodup_iff.mp hnd
   have hi1 := idxOf_triple_split hnd
   have hi2 := idxOf_triple_split hnd2
-  have hparts := 𝒶.mp                 hnd
-  have hparts2 := 𝒶.mp                 hparts.1
+  have hparts := List.nodup_append.mp hnd
+  have hparts2 := List.nodup_append.mp hparts.1
   rcases hc with ⟨S, col, hcard, hmem, hinc⟩
   by_cases hab_same : a ∈ S ∧ b ∈ S ∧ col a = col b
   · rcases hab_same with ⟨haS, hbS, hcolab⟩
@@ -1766,12 +1758,12 @@ lemma knuth_right_hasIncColoring {u v : List ℕ} {a b c : ℕ} {k m : ℕ}
         else col x
       refine ⟨S, col', hcard, fun x hx => hperm.subset (hmem x hx), ?_⟩
       have hdisj_u : ∀ z ∈ u, z ∉ v ∧ z ≠ a ∧ z ≠ b ∧ z ≠ c := fun z hz =>
-        ⟨fun h => hparts.2.2 z (𝓗                    _ hz) z h rfl,
+        ⟨fun h => hparts.2.2 z (List.mem_append_left _ hz) z h rfl,
          fun h => hparts2.2.2 z hz a (by simp) h,
          fun h => hparts2.2.2 z hz b (by simp) h,
          fun h => hparts2.2.2 z hz c (by simp) h⟩
       have hdisj_v : ∀ z ∈ v, z ∉ u ∧ z ≠ a ∧ z ≠ b ∧ z ≠ c := fun z hz =>
-        ⟨fun h => hparts.2.2 z (𝓗                    _ h) z hz rfl,
+        ⟨fun h => hparts.2.2 z (List.mem_append_left _ h) z hz rfl,
          fun h => hparts.2.2 a (by simp) z hz h.symm,
          fun h => hparts.2.2 b (by simp) z hz h.symm,
          fun h => hparts.2.2 c (by simp) z hz h.symm⟩
@@ -1803,9 +1795,9 @@ lemma knuth_right_hasIncColoring {u v : List ℕ} {a b c : ℕ} {k m : ℕ}
         · rfl
       intro x hx y hy hceq hxy
       have hx_mem : x ∈ u ∨ x = a ∨ x = b ∨ x = c ∨ x ∈ v := by
-        simpa [𝒱              , 𝒞            ] using hmem x hx
+        simpa [List.mem_append, List.mem_cons] using hmem x hx
       have hy_mem : y ∈ u ∨ y = a ∨ y = b ∨ y = c ∨ y ∈ v := by
-        simpa [𝒱              , 𝒞            ] using hmem y hy
+        simpa [List.mem_append, List.mem_cons] using hmem y hy
       rcases hx_mem with hxu | hxa | hxb | hxc | hxv
       · rw [hcol'u x hxu] at hceq
         rcases hy_mem with hyu | hya | hyb | hyc | hyv
@@ -1884,48 +1876,48 @@ lemma knuth_right_hasIncColoring {u v : List ℕ} {a b c : ℕ} {k m : ℕ}
           rw [hi2.2.2.2.2 x hxv, hi2.2.2.2.2 y hyv]; omega
     · -- Subcase 1: c ∉ S
       let S' := insert c (S.erase b)
-      let col' := 𝓹               col c r
-      have hc_not_erase : c ∉ S.erase b := fun hm => hcS (𝒯                       hm)
+      let col' := Function.update col c r
+      have hc_not_erase : c ∉ S.erase b := fun hm => hcS (Finset.mem_of_mem_erase hm)
       have hcard' : S'.card = m := by
-        rw [𝓬                            hc_not_erase, 𝓱                        hbS]
-        have hpos : 0 < S.card := 𝔁.mpr               ⟨b, hbS⟩
+        rw [Finset.card_insert_of_notMem hc_not_erase, Finset.card_erase_of_mem hbS]
+        have hpos : 0 < S.card := Finset.card_pos.mpr ⟨b, hbS⟩
         omega
       refine ⟨S', col', hcard', ?_, ?_⟩
       · intro x hx
-        rcases 𝓈.mp                 hx with rfl | hx'
+        rcases Finset.mem_insert.mp hx with rfl | hx'
         · simp
-        · exact hperm.subset (hmem x (𝒯                       hx'))
+        · exact hperm.subset (hmem x (Finset.mem_of_mem_erase hx'))
       · intro x hx y hy hceq hxy
         have hxc_ne : ∀ z ∈ S.erase b, z ≠ c := fun z hz heq => hc_not_erase (heq ▸ hz)
-        have hxb_ne : ∀ z ∈ S.erase b, z ≠ b := fun z hz => (𝓼.mp                hz).1
-        rcases 𝓈.mp                 hx with hxc_eq | hx'
+        have hxb_ne : ∀ z ∈ S.erase b, z ≠ b := fun z hz => (Finset.mem_erase.mp hz).1
+        rcases Finset.mem_insert.mp hx with hxc_eq | hx'
         · subst x
-          rcases 𝓈.mp                 hy with hyc_eq | hy'
+          rcases Finset.mem_insert.mp hy with hyc_eq | hy'
           · subst y; omega
           · have hyc := hxc_ne y hy'; have hyb := hxb_ne y hy'
-            have hyS := 𝒯                       hy'
-            simp only [col', 𝓓                   , 𝓂                     hyc] at hceq
+            have hyS := Finset.mem_of_mem_erase hy'
+            simp only [col', Function.update_self, Function.update_of_ne hyc] at hceq
             have hlt := hinc a haS y hyS hceq (lt_trans hac hxy)
             rw [idxOf_swap_ab_lt hnd (by simp) (hmem y hyS)
               (fun h => hyb h.2) (fun h => ne_of_lt hcb h.1)]
             have hy_mem : y ∈ u ∨ y = a ∨ y = b ∨ y = c ∨ y ∈ v := by
-              simpa [𝒱              , 𝒞            ] using hmem y hyS
+              simpa [List.mem_append, List.mem_cons] using hmem y hyS
             rcases hy_mem with hyu | hya' | hyb' | hyc' | hyv
             · rw [hi1.2.1, (hi1.1 y hyu).1] at hlt; have := (hi1.1 y hyu).2; omega
             · subst y; omega
             · exact absurd hyb' hyb
             · exact absurd hyc' hyc
             · rw [hi1.2.2.2.1, hi1.2.2.2.2 y hyv]; omega
-        · rcases 𝓈.mp                 hy with hyc_eq | hy'
+        · rcases Finset.mem_insert.mp hy with hyc_eq | hy'
           · subst y
             have hxc := hxc_ne x hx'; have hxb := hxb_ne x hx'
-            have hxS := 𝒯                       hx'
-            simp only [col', 𝓓                   , 𝓂                     hxc] at hceq
+            have hxS := Finset.mem_of_mem_erase hx'
+            simp only [col', Function.update_self, Function.update_of_ne hxc] at hceq
             have hlt := hinc x hxS b hbS (hceq.trans hcolab) (lt_trans hxy hcb)
             rw [idxOf_swap_ab_lt hnd (hmem x hxS) (by simp)
               (fun h => ne_of_lt hcb h.2) (fun h => hxb h.1)]
             have hx_mem : x ∈ u ∨ x = a ∨ x = b ∨ x = c ∨ x ∈ v := by
-              simpa [𝒱              , 𝒞            ] using hmem x hxS
+              simpa [List.mem_append, List.mem_cons] using hmem x hxS
             rcases hx_mem with hxu | hxa' | hxb' | hxc' | hxv
             · rw [(hi1.1 x hxu).1, hi1.2.2.2.1]; have := (hi1.1 x hxu).2; omega
             · subst x; rw [hi1.2.1, hi1.2.2.2.1]; omega
@@ -1934,8 +1926,8 @@ lemma knuth_right_hasIncColoring {u v : List ℕ} {a b c : ℕ} {k m : ℕ}
             · rw [hi1.2.2.2.2 x hxv, hi1.2.2.1] at hlt; omega
           · have hxc := hxc_ne x hx'; have hyc := hxc_ne y hy'
             have hxb := hxb_ne x hx'; have hyb := hxb_ne y hy'
-            have hxS := 𝒯                       hx'; have hyS := 𝒯                       hy'
-            simp only [col', 𝓂                     hxc, 𝓂                     hyc] at hceq
+            have hxS := Finset.mem_of_mem_erase hx'; have hyS := Finset.mem_of_mem_erase hy'
+            simp only [col', Function.update_of_ne hxc, Function.update_of_ne hyc] at hceq
             rw [idxOf_swap_ab_lt hnd (hmem x hxS) (hmem y hyS)
               (fun h => hyb h.2) (fun h => hxb h.1)]
             exact hinc x hxS y hyS hceq hxy
@@ -1953,8 +1945,8 @@ lemma wordKnuthStep_hasIncColoring {w₁ w₂ : List ℕ} {k m : ℕ}
   · rcases hbtw with ⟨hba, hac⟩ | ⟨hca, hab⟩
     · exact knuth_left_hasIncColoring hnd hba hac hc
     · have hperm : (u ++ [a, b, c] ++ v).Perm (u ++ [a, c, b] ++ v) := by
-        simp only [𝒜                ]
-        exact 𝒳                     u (𝒪                      v (𝓑              a (𝒹              c b [])))
+        simp only [List.append_assoc]
+        exact List.Perm.append_left u (List.Perm.append_right v (List.Perm.cons a (List.Perm.swap c b [])))
       have hi1 := idxOf_triple_split hnd
       rcases hc with ⟨S, col, hcard, hmem, hinc⟩
       refine ⟨S, col, hcard, fun x hx => hperm.subset (hmem x hx), ?_⟩
@@ -1968,8 +1960,8 @@ lemma wordKnuthStep_hasIncColoring {w₁ w₂ : List ℕ} {k m : ℕ}
   · rcases hbtw with ⟨hac, hcb⟩ | ⟨hbc, hca⟩
     · exact knuth_right_hasIncColoring hnd hac hcb hc
     · have hperm : (u ++ [a, b, c] ++ v).Perm (u ++ [b, a, c] ++ v) := by
-        simp only [𝒜                ]
-        exact 𝒳                     u (𝒪                      v (𝒹              b a [c]))
+        simp only [List.append_assoc]
+        exact List.Perm.append_left u (List.Perm.append_right v (List.Perm.swap b a [c]))
       have hi1 := idxOf_triple_split hnd
       rcases hc with ⟨S, col, hcard, hmem, hinc⟩
       refine ⟨S, col, hcard, fun x hx => hperm.subset (hmem x hx), ?_⟩
@@ -2008,28 +2000,28 @@ lemma idxOf_readingWord_same_row {T : List (List ℕ)} (hT : ValidTab T)
   | cons r rs ih =>
     have hnd_rw : (readingWord (r :: rs)).Nodup :=
       (readingWord_perm_flatten (r :: rs)).nodup_iff.mpr hT.nodup
-    simp only [readingWord, 𝓎                , 𝓋                  , 𝓍                     ] at hnd_rw ⊢
-    have hnd_app := 𝒶.mp                 hnd_rw
+    simp only [readingWord, List.reverse_cons, List.flatten_append, List.flatten_singleton] at hnd_rw ⊢
+    have hnd_app := List.nodup_append.mp hnd_rw
     cases i with
     | zero =>
-      simp only [𝒬                     ] at hj₁ hj₂ ⊢
+      simp only [List.getElem_cons_zero] at hj₁ hj₂ ⊢
       have hm1 : r[j₁] ∉ rs.reverse.flatten := fun hm =>
-        hnd_app.2.2 _ hm _ (𝒢                hj₁) rfl
+        hnd_app.2.2 _ hm _ (List.getElem_mem hj₁) rfl
       have hm2 : r[j₂] ∉ rs.reverse.flatten := fun hm =>
-        hnd_app.2.2 _ hm _ (𝒢                hj₂) rfl
-      rw [𝒸                           hm1, 𝒸                           hm2]
+        hnd_app.2.2 _ hm _ (List.getElem_mem hj₂) rfl
+      rw [List.idxOf_append_of_notMem hm1, List.idxOf_append_of_notMem hm2]
       rw [idxOf_getElem_of_nodup hnd_app.2.1 j₁ hj₁, idxOf_getElem_of_nodup hnd_app.2.1 j₂ hj₂]
       omega
     | succ i =>
-      have hi' : i < rs.length := 𝓀                      hi
-      simp only [𝒲                     ] at hj₁ hj₂ ⊢
+      have hi' : i < rs.length := Nat.lt_of_succ_lt_succ hi
+      simp only [List.getElem_cons_succ] at hj₁ hj₂ ⊢
       have hm1 : (rs[i]'hi')[j₁] ∈ rs.reverse.flatten :=
         (readingWord_perm_flatten rs).symm.subset
-          (𝒿.mpr                ⟨rs[i]'hi', 𝒢                hi', 𝒢                hj₁⟩)
+          (List.mem_flatten.mpr ⟨rs[i]'hi', List.getElem_mem hi', List.getElem_mem hj₁⟩)
       have hm2 : (rs[i]'hi')[j₂] ∈ rs.reverse.flatten :=
         (readingWord_perm_flatten rs).symm.subset
-          (𝒿.mpr                ⟨rs[i]'hi', 𝒢                hi', 𝒢                hj₂⟩)
-      rw [𝓇                        hm1, 𝓇                        hm2]
+          (List.mem_flatten.mpr ⟨rs[i]'hi', List.getElem_mem hi', List.getElem_mem hj₂⟩)
+      rw [List.idxOf_append_of_mem hm1, List.idxOf_append_of_mem hm2]
       exact ih hT.tail hi' hj₁ hj₂
 
 lemma idxOf_readingWord_diff_row {T : List (List ℕ)} (hT : ValidTab T)
@@ -2041,34 +2033,34 @@ lemma idxOf_readingWord_diff_row {T : List (List ℕ)} (hT : ValidTab T)
   | cons r rs ih =>
     have hnd_rw : (readingWord (r :: rs)).Nodup :=
       (readingWord_perm_flatten (r :: rs)).nodup_iff.mpr hT.nodup
-    simp only [readingWord, 𝓎                , 𝓋                  , 𝓍                     ] at hnd_rw ⊢
-    have hnd_app := 𝒶.mp                 hnd_rw
+    simp only [readingWord, List.reverse_cons, List.flatten_append, List.flatten_singleton] at hnd_rw ⊢
+    have hnd_app := List.nodup_append.mp hnd_rw
     cases i₂ with
     | zero => omega
     | succ i₂ =>
-      have hi₂' : i₂ < rs.length := 𝓀                      hi₂
-      simp only [𝒲                     ] at hy
+      have hi₂' : i₂ < rs.length := Nat.lt_of_succ_lt_succ hi₂
+      simp only [List.getElem_cons_succ] at hy
       have hym : y ∈ rs.reverse.flatten :=
         (readingWord_perm_flatten rs).symm.subset
-          (𝒿.mpr                ⟨rs[i₂]'hi₂', 𝒢                hi₂', hy⟩)
+          (List.mem_flatten.mpr ⟨rs[i₂]'hi₂', List.getElem_mem hi₂', hy⟩)
       cases i₁ with
       | zero =>
-        simp only [𝒬                     ] at hx
+        simp only [List.getElem_cons_zero] at hx
         have hxm : x ∉ rs.reverse.flatten := fun hm => hnd_app.2.2 x hm x hx rfl
-        rw [𝓇                        hym, 𝒸                           hxm]
-        have := 𝓰                           hym
+        rw [List.idxOf_append_of_mem hym, List.idxOf_append_of_notMem hxm]
+        have := List.idxOf_lt_length_of_mem hym
         omega
       | succ i₁ =>
         have hi₁' : i₁ < rs.length := by omega
-        simp only [𝒲                     ] at hx
+        simp only [List.getElem_cons_succ] at hx
         have hxm : x ∈ rs.reverse.flatten :=
           (readingWord_perm_flatten rs).symm.subset
-            (𝒿.mpr                ⟨rs[i₁]'hi₁', 𝒢                hi₁', hx⟩)
-        rw [𝓇                        hym, 𝓇                        hxm]
+            (List.mem_flatten.mpr ⟨rs[i₁]'hi₁', List.getElem_mem hi₁', hx⟩)
+        rw [List.idxOf_append_of_mem hym, List.idxOf_append_of_mem hxm]
         exact ih hT.tail (by omega) hi₂' hx hy
 
 lemma sum_range_row_length (T : List (List ℕ)) (k : ℕ) :
-    ∑ i ∈ 𝒴            (min k T.length), (if h : i < T.length then T[i].length else 0) =
+    ∑ i ∈ Finset.range (min k T.length), (if h : i < T.length then T[i].length else 0) =
     sumFirstK T k := by
   induction T generalizing k with
   | nil => simp [sumFirstK]
@@ -2078,10 +2070,10 @@ lemma sum_range_row_length (T : List (List ℕ)) (k : ℕ) :
     | succ k =>
       have hmin : min (k + 1) (r :: rs).length = min k rs.length + 1 := by
         simp [Nat.succ_min_succ]
-      rw [hmin, 𝔑                     ]
-      simp only [𝓖               , 𝓪               , ↓reduceDIte, 𝒬                     ,
-        𝒲                     , Nat.succ_lt_succ_iff, sumFirstK, 𝒾            ,
-        𝓧                  , 𝔇            ]
+      rw [hmin, Finset.sum_range_succ']
+      simp only [Nat.zero_lt_succ, List.length_cons, ↓reduceDIte, List.getElem_cons_zero,
+        List.getElem_cons_succ, Nat.succ_lt_succ_iff, sumFirstK, List.map_cons,
+        List.take_succ_cons, List.sum_cons]
       rw [ih k, add_comm]
       rfl
 
@@ -2090,26 +2082,26 @@ lemma readingWord_lower_bound {T : List (List ℕ)} (hT : ValidTab T) {k : ℕ} 
     let S : Finset ℕ := ((T.take k).flatten).toFinset
     have hnd_take : (T.take k).flatten.Nodup := by
       have hsub : (T.take k).flatten.Sublist T.flatten :=
-        𝓯                    (𝓽                 k T)
+        List.Sublist.flatten (List.take_sublist k T)
       exact hsub.nodup hT.nodup
     have hcard : S.card = sumFirstK T k := by
-      rw [𝔡                           hnd_take, 𝔫                  , sumFirstK, 𝔪            ]
+      rw [List.toFinset_card_of_nodup hnd_take, List.length_flatten, sumFirstK, List.map_take]
     have hrow_ex : ∀ x, x ∈ S → ∃ i : Fin k, ∃ hi : i.val < T.length, x ∈ T[i.val] := by
       intro x hx
-      have hmem : x ∈ (T.take k).flatten := 𝓾.mp                 hx
-      rcases 𝒿.mp                hmem with ⟨r, hr, hxr⟩
-      rcases 𝓉                   hr with ⟨i, hi, rfl⟩
+      have hmem : x ∈ (T.take k).flatten := List.mem_toFinset.mp hx
+      rcases List.mem_flatten.mp hmem with ⟨r, hr, hxr⟩
+      rcases List.getElem_of_mem hr with ⟨i, hi, rfl⟩
       have hik : i < k := by simp at hi; exact hi.1
       have hiT : i < T.length := by simp at hi; exact hi.2
       refine ⟨⟨i, hik⟩, hiT, ?_⟩
-      simpa [𝓢                ] using hxr
+      simpa [List.getElem_take] using hxr
     classical
     let c : ℕ → Fin k := fun x =>
       if hx : x ∈ S then (hrow_ex x hx).choose else ⟨0, hkpos⟩
     refine ⟨S, c, hcard, ?_, ?_⟩
     · intro x hx
       have hmem : x ∈ T.flatten :=
-        (𝓯                    (𝓽                 k T)).subset (𝓾.mp                 hx)
+        (List.Sublist.flatten (List.take_sublist k T)).subset (List.mem_toFinset.mp hx)
       exact (readingWord_perm_flatten T).symm.subset hmem
     · intro x hx y hy hceq hxy
       have hcx : c x = (hrow_ex x hx).choose := dif_pos hx
@@ -2121,13 +2113,13 @@ lemma readingWord_lower_bound {T : List (List ℕ)} (hT : ValidTab T) {k : ℕ} 
       have hyTi' : y ∈ T[i.val]'hiT := by
         generalize hiy : (hrow_ex y hy).choose = j at hi_eq hiTy hyTi
         subst hi_eq; exact hyTi
-      rcases 𝓉                   hxTi with ⟨j₁, hj₁, hj₁_eq⟩
-      rcases 𝓉                   hyTi' with ⟨j₂, hj₂, hj₂_eq⟩
+      rcases List.getElem_of_mem hxTi with ⟨j₁, hj₁, hj₁_eq⟩
+      rcases List.getElem_of_mem hyTi' with ⟨j₂, hj₂, hj₂_eq⟩
       have h12 : j₁ < j₂ := by
         by_contra hge; push_neg at hge
         rcases eq_or_lt_of_le hge with rfl | h21
         · rw [← hj₁_eq, ← hj₂_eq] at hxy; exact lt_irrefl _ hxy
-        · have hlt := 𝓐.mp                         (hT.row_inc T[i.val] (𝒢                hiT)) j₂ j₁ hj₂ hj₁ h21
+        · have hlt := List.pairwise_iff_getElem.mp (hT.row_inc T[i.val] (List.getElem_mem hiT)) j₂ j₁ hj₂ hj₁ h21
           rw [hj₁_eq, hj₂_eq] at hlt; omega
       rw [← hj₁_eq, ← hj₂_eq]
       exact idxOf_readingWord_same_row hT hiT hj₁ hj₂ h12
@@ -2144,7 +2136,7 @@ lemma readingWord_upper_bound {T : List (List ℕ)} (hT : ValidTab T) (k m : ℕ
   cases T with
   | nil =>
     have hS : S = ∅ := by
-      ext x; simp only [𝔖                  , iff_false]
+      ext x; simp only [Finset.notMem_empty, iff_false]
       intro hx; have := hmem x hx; simp [readingWord] at this
     subst hS; simp [sumFirstK]
   | cons r₀ rs =>
@@ -2154,9 +2146,9 @@ lemma readingWord_upper_bound {T : List (List ℕ)} (hT : ValidTab T) (k m : ℕ
         (r₀ :: rs)[p.1][p.2] = x := by
       intro x hx
       have hfl : x ∈ (r₀ :: rs).flatten := (readingWord_perm_flatten _).subset (hmem x hx)
-      rcases 𝒿.mp                hfl with ⟨r, hr, hxr⟩
-      rcases 𝓉                   hr with ⟨i, hi, rfl⟩
-      rcases 𝓉                   hxr with ⟨j, hj, rfl⟩
+      rcases List.mem_flatten.mp hfl with ⟨r, hr, hxr⟩
+      rcases List.getElem_of_mem hr with ⟨i, hi, rfl⟩
+      rcases List.getElem_of_mem hxr with ⟨j, hj, rfl⟩
       exact ⟨(i, j), hi, hj, rfl⟩
     classical
     let colOf : ℕ → ℕ := fun x => if hx : x ∈ S then (hcell x hx).choose.2 else 0
@@ -2168,29 +2160,29 @@ lemma readingWord_upper_bound {T : List (List ℕ)} (hT : ValidTab T) (k m : ℕ
       cases r_idx with
       | zero => exact hj
       | succ i =>
-        rcases hT.col_inc_le (𝓖                i) hi with ⟨hle, _⟩
-        exact 𝒵                  hj hle
-    have hpart : S.card = ∑ j ∈ 𝒴            W, (S.filter (fun x => colOf x = j)).card := by
-      rw [← 𝔞                  ]
+        rcases hT.col_inc_le (Nat.zero_lt_succ i) hi with ⟨hle, _⟩
+        exact Nat.lt_of_lt_of_le hj hle
+    have hpart : S.card = ∑ j ∈ Finset.range W, (S.filter (fun x => colOf x = j)).card := by
+      rw [← Finset.card_biUnion]
       · congr 1; ext x
-        simp only [𝔚                 , 𝓅               , 𝒦                ]
+        simp only [Finset.mem_biUnion, Finset.mem_range, Finset.mem_filter]
         exact ⟨fun hx => ⟨colOf x, hcol_lt x hx, hx, rfl⟩, fun ⟨_, _, hx, _⟩ => hx⟩
       · intro j₁ _ j₂ _ hne
         change Disjoint _ _
-        rw [𝔛                   ]
+        rw [Finset.disjoint_left]
         intro x h1 h2
-        exact hne ((𝒦.mp                 h1).2.symm.trans (𝒦.mp                 h2).2)
+        exact hne ((Finset.mem_filter.mp h1).2.symm.trans (Finset.mem_filter.mp h2).2)
     let colHeight (j : ℕ) : ℕ :=
-      ((𝒴            (r₀ :: rs).length).filter (fun i =>
+      ((Finset.range (r₀ :: rs).length).filter (fun i =>
         ∃ hi : i < (r₀ :: rs).length, j < (r₀ :: rs)[i].length)).card
-    have hcol_le_k : ∀ j ∈ 𝒴            W, (S.filter (fun x => colOf x = j)).card ≤ k := by
+    have hcol_le_k : ∀ j ∈ Finset.range W, (S.filter (fun x => colOf x = j)).card ≤ k := by
       intro j _
       have hinj : Set.InjOn c ↑(S.filter (fun x => colOf x = j)) := by
         intro x hx y hy hceq
-        have hxS := (𝒦.mp                 hx).1
-        have hyS := (𝒦.mp                 hy).1
-        have hxj := (𝒦.mp                 hx).2
-        have hyj := (𝒦.mp                 hy).2
+        have hxS := (Finset.mem_filter.mp hx).1
+        have hyS := (Finset.mem_filter.mp hy).1
+        have hxj := (Finset.mem_filter.mp hx).2
+        have hyj := (Finset.mem_filter.mp hy).2
         simp only [colOf, hxS, hyS, ↓reduceDIte] at hxj hyj
         rcases (hcell x hxS).choose_spec with ⟨hix, hjx, hvalx⟩
         rcases (hcell y hyS).choose_spec with ⟨hiy, hjy, hvaly⟩
@@ -2209,7 +2201,7 @@ lemma readingWord_upper_bound {T : List (List ℕ)} (hT : ValidTab T) (k m : ℕ
             exact (getElem_getElem_congr rfl heqj).trans_lt h2
           have hidx1 := hinc x hxS y hyS hceq hval_lt
           have hidx2 := idxOf_readingWord_diff_row hT hlt hiy
-            (hvalx ▸ 𝒢                hjx) (hvaly ▸ 𝒢                hjy)
+            (hvalx ▸ List.getElem_mem hjx) (hvaly ▸ List.getElem_mem hjy)
           omega
         · have hval_lt : y < x := by
             rw [← hvalx, ← hvaly]
@@ -2219,102 +2211,102 @@ lemma readingWord_upper_bound {T : List (List ℕ)} (hT : ValidTab T) (k m : ℕ
             exact (getElem_getElem_congr rfl heqj).trans_lt h2
           have hidx1 := hinc y hyS x hxS hceq.symm hval_lt
           have hidx2 := idxOf_readingWord_diff_row hT hlt hix
-            (hvaly ▸ 𝒢                hjy) (hvalx ▸ 𝒢                hjx)
+            (hvaly ▸ List.getElem_mem hjy) (hvalx ▸ List.getElem_mem hjx)
           omega
-      have := 𝓫                            c (fun _ _ => 𝔗               _) hinj
+      have := Finset.card_le_card_of_injOn c (fun _ _ => Finset.mem_univ _) hinj
       simpa using this
-    have hcol_le_h : ∀ j ∈ 𝒴            W, (S.filter (fun x => colOf x = j)).card ≤ colHeight j := by
+    have hcol_le_h : ∀ j ∈ Finset.range W, (S.filter (fun x => colOf x = j)).card ≤ colHeight j := by
       intro j _
       let rowOf : ℕ → ℕ := fun x => if hx : x ∈ S then (hcell x hx).choose.1 else 0
-      refine 𝓫                            rowOf ?_ ?_
+      refine Finset.card_le_card_of_injOn rowOf ?_ ?_
       · intro x hx
-        have hxS := (𝒦.mp                 hx).1
-        have hxj := (𝒦.mp                 hx).2
+        have hxS := (Finset.mem_filter.mp hx).1
+        have hxj := (Finset.mem_filter.mp hx).2
         simp only [colOf, hxS, ↓reduceDIte] at hxj
         rcases (hcell x hxS).choose_spec with ⟨hix, hjx, _⟩
-        simp only [𝔙             , 𝒦                , 𝓅               , rowOf, hxS, ↓reduceDIte]
+        simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_range, rowOf, hxS, ↓reduceDIte]
         exact ⟨hix, hix, hxj ▸ hjx⟩
       · intro x hx y hy hreq
-        have hxS := (𝒦.mp                 hx).1
-        have hyS := (𝒦.mp                 hy).1
-        have hxj := (𝒦.mp                 hx).2
-        have hyj := (𝒦.mp                 hy).2
+        have hxS := (Finset.mem_filter.mp hx).1
+        have hyS := (Finset.mem_filter.mp hy).1
+        have hxj := (Finset.mem_filter.mp hx).2
+        have hyj := (Finset.mem_filter.mp hy).2
         simp only [colOf, rowOf, hxS, hyS, ↓reduceDIte] at hxj hyj hreq
         rcases (hcell x hxS).choose_spec with ⟨_, _, hvalx⟩
         rcases (hcell y hyS).choose_spec with ⟨_, _, hvaly⟩
         rw [← hvalx, ← hvaly]
         exact getElem_getElem_congr hreq (hxj.trans hyj.symm)
-    have hdouble : ∑ j ∈ 𝒴            W, min k (colHeight j) = sumFirstK (r₀ :: rs) k := by
-      have hmin_eq : ∀ j ∈ 𝒴            W,
+    have hdouble : ∑ j ∈ Finset.range W, min k (colHeight j) = sumFirstK (r₀ :: rs) k := by
+      have hmin_eq : ∀ j ∈ Finset.range W,
           min k (colHeight j) =
-          ((𝒴            (min k (r₀ :: rs).length)).filter (fun i =>
+          ((Finset.range (min k (r₀ :: rs).length)).filter (fun i =>
             ∃ hi : i < (r₀ :: rs).length, j < (r₀ :: rs)[i].length)).card := by
         intro j _
         have hinit : ∀ i₁ i₂, i₁ < i₂ → ∀ hi₂ : i₂ < (r₀ :: rs).length,
             j < (r₀ :: rs)[i₂].length → ∃ hi₁ : i₁ < (r₀ :: rs).length, j < (r₀ :: rs)[i₁].length := by
           intro i₁ i₂ h12 hi₂ hj₂
           rcases hT.col_inc_le h12 hi₂ with ⟨hle, _⟩
-          exact ⟨by omega, 𝒵                  hj₂ hle⟩
-        let A := (𝒴            (r₀ :: rs).length).filter (fun i =>
+          exact ⟨by omega, Nat.lt_of_lt_of_le hj₂ hle⟩
+        let A := (Finset.range (r₀ :: rs).length).filter (fun i =>
           ∃ hi : i < (r₀ :: rs).length, j < (r₀ :: rs)[i].length)
-        have hA_eq : A = 𝒴            A.card := by
+        have hA_eq : A = Finset.range A.card := by
           have hdown : ∀ a b, a < b → b ∈ A → a ∈ A := by
             intro a b hab hb
-            rcases 𝒦.mp                 hb with ⟨hb_r, hib, hjb⟩
-            exact 𝒦.mpr                 ⟨𝓅.mpr                (by omega), hinit a b hab hib hjb⟩
+            rcases Finset.mem_filter.mp hb with ⟨hb_r, hib, hjb⟩
+            exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), hinit a b hab hib hjb⟩
           ext x
-          simp only [𝓅               ]
+          simp only [Finset.mem_range]
           constructor
           · intro hx
-            have hsub : 𝒴            (x + 1) ⊆ A := by
+            have hsub : Finset.range (x + 1) ⊆ A := by
               intro y hy
-              have hyx : y ≤ x := Nat.lt_succ_iff.mp (𝓅.mp                hy)
+              have hyx : y ≤ x := Nat.lt_succ_iff.mp (Finset.mem_range.mp hy)
               rcases eq_or_lt_of_le hyx with rfl | hlt
               · exact hx
               · exact hdown y x hlt hx
-            have := 𝓶                   hsub
+            have := Finset.card_le_card hsub
             simp at this; omega
           · intro hlt
             by_contra hx
-            have hsub : A ⊆ 𝒴            x := by
+            have hsub : A ⊆ Finset.range x := by
               intro y hy
-              rw [𝓅               ]
+              rw [Finset.mem_range]
               by_contra hge; push_neg at hge
               rcases eq_or_lt_of_le hge with rfl | hxy
               · exact hx hy
               · exact hx (hdown x y hxy hy)
-            have := 𝓶                   hsub
+            have := Finset.card_le_card hsub
             simp at this; omega
-        have hB_eq : (𝒴            (min k (r₀ :: rs).length)).filter (fun i =>
+        have hB_eq : (Finset.range (min k (r₀ :: rs).length)).filter (fun i =>
             ∃ hi : i < (r₀ :: rs).length, j < (r₀ :: rs)[i].length) =
-            𝒴            k ∩ A := by
+            Finset.range k ∩ A := by
           ext x
-          simp only [𝒦                , 𝓅               , 𝔘               , A, lt_min_iff]
+          simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_inter, A, lt_min_iff]
           tauto
         rw [hB_eq, hA_eq]
-        have hinter : 𝒴            k ∩ 𝒴            A.card = 𝒴            (min k A.card) := by
+        have hinter : Finset.range k ∩ Finset.range A.card = Finset.range (min k A.card) := by
           ext x; simp [lt_min_iff]
-        rw [hinter, 𝓺                ]
-      rw [𝓻                rfl hmin_eq]
-      trans (∑ i ∈ 𝒴            (min k (r₀ :: rs).length),
-        ((𝒴            W).filter (fun j => ∃ hi : i < (r₀ :: rs).length, j < (r₀ :: rs)[i].length)).card)
-      · simp_rw [𝔜                      , 𝔓                ]
-        rw [𝔔              ]
+        rw [hinter, Finset.card_range]
+      rw [Finset.sum_congr rfl hmin_eq]
+      trans (∑ i ∈ Finset.range (min k (r₀ :: rs).length),
+        ((Finset.range W).filter (fun j => ∃ hi : i < (r₀ :: rs).length, j < (r₀ :: rs)[i].length)).card)
+      · simp_rw [Finset.card_eq_sum_ones, Finset.sum_filter]
+        rw [Finset.sum_comm]
       · rw [← sum_range_row_length (r₀ :: rs) k]
-        refine 𝓻                rfl fun i hi => ?_
-        have hiT : i < (r₀ :: rs).length := by have := 𝓅.mp                hi; omega
+        refine Finset.sum_congr rfl fun i hi => ?_
+        have hiT : i < (r₀ :: rs).length := by have := Finset.mem_range.mp hi; omega
         have hleW : (r₀ :: rs)[i].length ≤ W := by
           cases i with
           | zero => exact le_refl _
-          | succ i => rcases hT.col_inc_le (𝓖                i) hiT with ⟨hle, _⟩; exact hle
-        have hfilt : (𝒴            W).filter (fun j => ∃ hi' : i < (r₀ :: rs).length, j < (r₀ :: rs)[i].length) =
-            𝒴            (r₀ :: rs)[i].length := by
+          | succ i => rcases hT.col_inc_le (Nat.zero_lt_succ i) hiT with ⟨hle, _⟩; exact hle
+        have hfilt : (Finset.range W).filter (fun j => ∃ hi' : i < (r₀ :: rs).length, j < (r₀ :: rs)[i].length) =
+            Finset.range (r₀ :: rs)[i].length := by
           ext j
-          simp only [𝒦                , 𝓅               ]
-          exact ⟨fun ⟨_, _, hj⟩ => hj, fun hj => ⟨𝒵                  hj hleW, hiT, hj⟩⟩
-        rw [hfilt, 𝓺                , dif_pos hiT]
+          simp only [Finset.mem_filter, Finset.mem_range]
+          exact ⟨fun ⟨_, _, hj⟩ => hj, fun hj => ⟨Nat.lt_of_lt_of_le hj hleW, hiT, hj⟩⟩
+        rw [hfilt, Finset.card_range, dif_pos hiT]
     rw [hpart, ← hdouble]
-    exact 𝔒                 fun j hj => le_min (hcol_le_k j hj) (hcol_le_h j hj)
+    exact Finset.sum_le_sum fun j hj => le_min (hcol_le_k j hj) (hcol_le_h j hj)
 
 /-! ### Part 6: Main Theorem -/
 
@@ -2339,11 +2331,11 @@ lemma main_proof : ∀ (n : ℕ) (π σ τ : Equiv.Perm (Fin n)),
     have hVσ : ValidTab (P wσ) := P_valid hndσ
     refine list_eq_of_take_sum_eq
       (fun l hl => by
-        rcases 𝓚.mp            hl with ⟨r, hr, rfl⟩
-        exact 𝓨.mpr                   (hVπ.nonempty r hr))
+        rcases List.mem_map.mp hl with ⟨r, hr, rfl⟩
+        exact List.length_pos_iff.mpr (hVπ.nonempty r hr))
       (fun l hl => by
-        rcases 𝓚.mp            hl with ⟨r, hr, rfl⟩
-        exact 𝓨.mpr                   (hVτ.nonempty r hr)) ?_
+        rcases List.mem_map.mp hl with ⟨r, hr, rfl⟩
+        exact List.length_pos_iff.mpr (hVτ.nonempty r hr)) ?_
     intro k
     change sumFirstK (P wπ) k = sumFirstK (P wτ) k
     cases k with
