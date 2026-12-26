@@ -3,7 +3,6 @@ import { NextResponse } from "next/server";
 import { verifyWorkflowToken } from "@/lib/ghoidc";
 import { json } from "@/lib/desk";
 import { normalizeEntry, readLedger, upsertLedger, type LedgerEntry } from "@/lib/ledger";
-import { readCapped } from "@/lib/deskthrottle";
 
 /**
  * The credit ledger (lib/ledger.ts): one entry per pull request merged into main that added one file under proofs/,
@@ -23,8 +22,7 @@ function maintainer(req: Request) {
 }
 
 export async function POST(req: Request) {
-  // One byte over the limit is enough to answer 413: the rest of the body is never read.
-  const text = await readCapped(req, MAX_BYTES + 1).catch(() => "");
+  const text = await req.text().catch(() => "");
   if (text.length > MAX_BYTES) return json({ error: "too_large", max_bytes: MAX_BYTES }, 413);
   let b: { oidc?: unknown; entries?: unknown } | null = null;
   try {

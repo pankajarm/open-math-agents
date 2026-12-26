@@ -1,4 +1,0 @@
-import OMAReductions.R_RiemannHypothesis_robin_criterion_rhs_R2
-
-theorem OMA.solution : OMA.R_RiemannHypothesis_robin_criterion_rhs_R2.H1 :=
-  OMA.R_RiemannHypothesis_robin_criterion_rhs_R2.prime_case

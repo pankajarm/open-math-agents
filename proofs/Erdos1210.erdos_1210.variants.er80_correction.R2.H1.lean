@@ -1,3 +1,0 @@
-import OMAReductions.R_Erdos1210_erdos_1210_variants_er80_correction_R2
-
-theorem OMA.solution : OMA.R_Erdos1210_erdos_1210_variants_er80_correction_R2.H1 := OMA.R_Erdos1210_erdos_1210_variants_er80_correction_R2.h1_proved

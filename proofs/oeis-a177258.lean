@@ -10,7 +10,7 @@ namespace OMA.Proof_oeis_a177258
 open OMA.S_oeis_a177258
 open scoped BigOperators
 
-lemma q9 (n s : ℕ) :
+private lemma choose_sub_succ_eq (n s : ℕ) :
     (n + 1 - s).choose (s + 1) = (n - s).choose (s + 1) + (n - s).choose s := by
   by_cases h : s ≤ n
   · rw [show n + 1 - s = (n - s) + 1 by omega, Nat.choose_succ_succ, add_comm]
@@ -18,7 +18,7 @@ lemma q9 (n s : ℕ) :
     rw [Nat.choose_eq_zero_of_lt (by omega), Nat.choose_eq_zero_of_lt (by omega),
       Nat.choose_eq_zero_of_lt (by omega)]
 
-lemma qO (a t : ℕ) :
+private lemma mul_sub_choose (a t : ℕ) :
     (a + 1 - t) * (a + 1).choose t = (a + 1) * a.choose t := by
   by_cases ht0 : t = 0
   · subst ht0; simp
@@ -32,7 +32,7 @@ lemma qO (a t : ℕ) :
         have hsub : a + 1 - t = (a - t) + 1 := by omega
         rw [hsub, Nat.mul_comm, Nat.add_one_mul_choose_eq a (a - t), Nat.mul_comm]
 
-lemma qJ (n s : ℕ) :
+private lemma succ_mul_choose_sub (n s : ℕ) :
     (s + 1) * (n + 1 - s).choose (s + 1) = (n + 1 - s) * (n - s).choose s := by
   by_cases h : s ≤ n
   · rw [show n + 1 - s = (n - s) + 1 by omega, Nat.mul_comm (s + 1),
@@ -41,10 +41,10 @@ lemma qJ (n s : ℕ) :
     rw [Nat.choose_eq_zero_of_lt (by omega), Nat.choose_eq_zero_of_lt (by omega)]
     ring
 
-def w (n : ℕ) : ℤ :=
+private def w (n : ℕ) : ℤ :=
   ∑ t ∈ Finset.range (n + 1), (-1 : ℤ) ^ t * ((n - t).choose t : ℤ)
 
-lemma w_add_two (n : ℕ) : w (n + 2) = w (n + 1) - w n := by
+private lemma w_add_two (n : ℕ) : w (n + 2) = w (n + 1) - w n := by
   unfold w
   rw [Finset.sum_range_succ' (fun t => (-1 : ℤ) ^ t * ((n + 2 - t).choose t : ℤ)) (n + 2)]
   simp only [Nat.sub_zero, Nat.choose_zero_right, Nat.cast_one, pow_zero, mul_one]
@@ -53,7 +53,7 @@ lemma w_add_two (n : ℕ) : w (n + 2) = w (n + 1) - w n := by
         (-((-1 : ℤ) ^ s * ((n - s).choose (s + 1) : ℤ))) +
         (-((-1 : ℤ) ^ s * ((n - s).choose s : ℤ))) := by
     intro s _
-    rw [show n + 2 - (s + 1) = n + 1 - s by omega, q9 n s,
+    rw [show n + 2 - (s + 1) = n + 1 - s by omega, choose_sub_succ_eq n s,
       pow_succ', Nat.cast_add]
     ring
   rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib]
@@ -80,13 +80,13 @@ lemma w_add_two (n : ℕ) : w (n + 2) = w (n + 1) - w n := by
   rw [hw1]
   ring
 
-def u (n : ℕ) : ℤ := (-1 : ℤ) ^ n * w n
+private def u (n : ℕ) : ℤ := (-1 : ℤ) ^ n * w n
 
-lemma qN (n : ℕ) : u (n + 2) + u (n + 1) + u n = 0 := by
+private lemma u_add_two (n : ℕ) : u (n + 2) + u (n + 1) + u n = 0 := by
   simp only [u, w_add_two, pow_add]
   ring
 
-lemma u_eq_sum (n : ℕ) :
+private lemma u_eq_sum (n : ℕ) :
     u n = ∑ t ∈ Finset.range (n + 1),
       (-1 : ℤ) ^ t * (((n - t).choose t : ℤ) * (-1 : ℤ) ^ (n - 2 * t)) := by
   unfold u w
@@ -103,15 +103,15 @@ lemma u_eq_sum (n : ℕ) :
     rw [Nat.choose_eq_zero_of_lt hlt, Nat.cast_zero]
     ring
 
-def b (n : ℕ) : ℤ :=
+private def b (n : ℕ) : ℤ :=
   ∑ t ∈ Finset.range (n + 1),
     (-1 : ℤ) ^ t * (((n - t).choose t : ℤ) * (numDerangements (n - 2 * t) : ℤ))
 
-def R (n : ℕ) : ℤ :=
+private def R (n : ℕ) : ℤ :=
   ∑ t ∈ Finset.range (n + 1),
     (-1 : ℤ) ^ t * (t : ℤ) * (((n - 1 - t).choose t : ℤ) * (numDerangements (n - 1 - 2 * t) : ℤ))
 
-lemma qS (n : ℕ) : b (n + 1) = (n + 1 : ℤ) * b n - R (n + 1) + u (n + 1) := by
+private lemma b_succ (n : ℕ) : b (n + 1) = (n + 1 : ℤ) * b n - R (n + 1) + u (n + 1) := by
   unfold b R
   rw [u_eq_sum (n + 1)]
   have hbn : (∑ t ∈ Finset.range (n + 2), (-1 : ℤ) ^ t * (((n - t).choose t : ℤ) * (numDerangements (n - 2 * t) : ℤ))) =
@@ -140,7 +140,7 @@ lemma qS (n : ℕ) : b (n + 1) = (n + 1 : ℤ) * b n - R (n + 1) + u (n + 1) := 
       have htn : t ≤ n := by omega
       have hsub1 : n + 1 - 2 * t = (n - 2 * t) + 1 := by omega
       rw [hsub1, numDerangements_succ (n - 2 * t)]
-      have hch := qO (n - t) t
+      have hch := mul_sub_choose (n - t) t
       rw [show n - t + 1 = n + 1 - t by omega, show n + 1 - t - t = n - 2 * t + 1 by omega] at hch
       have hchZ : ((n - 2 * t + 1 : ℕ) : ℤ) * ((n + 1 - t).choose t : ℤ) =
           ((n + 1 - t : ℕ) : ℤ) * ((n - t).choose t : ℤ) := by exact_mod_cast hch
@@ -149,7 +149,7 @@ lemma qS (n : ℕ) : b (n + 1) = (n + 1 : ℤ) * b n - R (n + 1) + u (n + 1) := 
       rw [pow_succ']
       linear_combination (numDerangements (n - 2 * t) : ℤ) * (-1 : ℤ) ^ t * hchZ
 
-lemma qR (n : ℕ) : R (n + 3) = - (n + 1 : ℤ) * b n + R (n + 1) := by
+private lemma R_add_three (n : ℕ) : R (n + 3) = - (n + 1 : ℤ) * b n + R (n + 1) := by
   unfold R b
   rw [Finset.sum_range_succ' (fun t => (-1 : ℤ) ^ t * (t : ℤ) *
     (((n + 3 - 1 - t).choose t : ℤ) * (numDerangements (n + 3 - 1 - 2 * t) : ℤ))) (n + 3)]
@@ -177,7 +177,7 @@ lemma qR (n : ℕ) : R (n + 3) = - (n + 1 : ℤ) * b n + R (n + 1) := by
     simp only [Nat.choose_eq_zero_of_lt h1, show n + 1 - 1 - s = n - s by omega,
       Nat.choose_eq_zero_of_lt h2, Nat.cast_zero, zero_mul, mul_zero, add_zero]
   · have hle : s ≤ n + 1 := by omega
-    have hch := qJ n s
+    have hch := succ_mul_choose_sub n s
     have hchZ : ((s + 1 : ℕ) : ℤ) * ((n + 1 - s).choose (s + 1) : ℤ) =
         ((n + 1 - s : ℕ) : ℤ) * ((n - s).choose s : ℤ) := by exact_mod_cast hch
     rw [show n + 3 - 1 - (s + 1) = n + 1 - s by omega,
@@ -187,49 +187,49 @@ lemma qR (n : ℕ) : R (n + 3) = - (n + 1 : ℤ) * b n + R (n + 1) := by
     zify [hle] at hchZ ⊢
     linear_combination -((-1 : ℤ) ^ s * (numDerangements (n - 2 * s) : ℤ) * hchZ)
 
-lemma qG (n : ℕ) :
+private lemma b_add_two (n : ℕ) :
     b (n + 2) = (n + 2 : ℤ) * b (n + 1) + b n + u (n + 2) - u n := by
   rcases n with _ | k
   · simp only [b, u, w, Finset.sum_range_succ, Finset.sum_range_zero, numDerangements_zero,
       numDerangements_add_two]
     decide
-  · have h1 := qS (k + 2)
-    have h2 := qS k
-    have h3 := qR k
+  · have h1 := b_succ (k + 2)
+    have h2 := b_succ k
+    have h3 := R_add_three k
     push_cast at h1 h2 h3 ⊢
     linarith
 
-lemma qT (n : ℕ) :
+private lemma b_add_four (n : ℕ) :
     b (n + 4) = (n + 3 : ℤ) * (b (n + 3) + b (n + 2) + b (n + 1)) + b n := by
-  have h4 := qG (n + 2)
-  have h3 := qG (n + 1)
-  have h2 := qG n
-  have hu2 := qN (n + 2)
-  have hu0 := qN n
+  have h4 := b_add_two (n + 2)
+  have h3 := b_add_two (n + 1)
+  have h2 := b_add_two n
+  have hu2 := u_add_two (n + 2)
+  have hu0 := u_add_two n
   push_cast at h4 h3 h2 hu2 hu0 ⊢
   linarith
 
 -- Combinatorial part: (a n : ℤ) = b n
 
-def q6 {n : ℕ} (σ : Equiv.Perm (Fin n)) (e : Fin (n - 1)) : Prop :=
+private def adjSwap {n : ℕ} (σ : Equiv.Perm (Fin n)) (e : Fin (n - 1)) : Prop :=
   σ ⟨e.val, by omega⟩ = ⟨e.val + 1, by omega⟩ ∧ σ ⟨e.val + 1, by omega⟩ = ⟨e.val, by omega⟩
 
-def q2 (n : ℕ) (M : Finset (Fin (n - 1))) : Prop :=
+private def ValidM (n : ℕ) (M : Finset (Fin (n - 1))) : Prop :=
   ∀ e₁ ∈ M, ∀ e₂ ∈ M, e₁.val + 1 ≠ e₂.val
 
-def q4 {n : ℕ} (M : Finset (Fin (n - 1))) : Finset (Fin n) :=
+private def covered {n : ℕ} (M : Finset (Fin (n - 1))) : Finset (Fin n) :=
   M.biUnion fun e => {⟨e.val, by omega⟩, ⟨e.val + 1, by omega⟩}
 
-lemma q7 {n : ℕ} (M : Finset (Fin (n - 1))) (x : Fin n) :
-    x ∈ q4 M ↔ ∃ e ∈ M, x.val = e.val ∨ x.val = e.val + 1 := by
-  simp only [q4, Finset.mem_biUnion, Finset.mem_insert, Finset.mem_singleton, Fin.ext_iff]
+private lemma mem_covered_iff {n : ℕ} (M : Finset (Fin (n - 1))) (x : Fin n) :
+    x ∈ covered M ↔ ∃ e ∈ M, x.val = e.val ∨ x.val = e.val + 1 := by
+  simp only [covered, Finset.mem_biUnion, Finset.mem_insert, Finset.mem_singleton, Fin.ext_iff]
 
-lemma qQ {n : ℕ} {M : Finset (Fin (n - 1))} (hM : q2 n M) :
-    (q4 M).card = 2 * M.card := by
+private lemma card_covered {n : ℕ} {M : Finset (Fin (n - 1))} (hM : ValidM n M) :
+    (covered M).card = 2 * M.card := by
   have hpair : ∀ e : Fin (n - 1),
       ({(⟨e.val, by omega⟩ : Fin n), ⟨e.val + 1, by omega⟩} : Finset (Fin n)).card = 2 :=
     fun e => Finset.card_pair (Fin.ne_of_val_ne (by simp))
-  unfold q4
+  unfold covered
   rw [Finset.card_biUnion]
   · simp only [hpair, Finset.sum_const, smul_eq_mul, mul_comm]
   · intro e₁ he₁ e₂ he₂ hne
@@ -245,206 +245,206 @@ lemma qQ {n : ℕ} {M : Finset (Fin (n - 1))} (hM : q2 n M) :
     · exact h1 hxy
     · exact hne (Fin.ext (by omega))
 
-noncomputable def q1 (n : ℕ) (M : Finset (Fin (n - 1))) (x : Fin n) : Fin n := by
+private noncomputable def swapFun (n : ℕ) (M : Finset (Fin (n - 1))) (x : Fin n) : Fin n := by
   classical
   exact if h1 : ∃ e ∈ M, x.val = e.val then ⟨x.val + 1, by obtain ⟨e, _, he⟩ := h1; omega⟩
   else if h2 : ∃ e ∈ M, x.val = e.val + 1 then ⟨x.val - 1, by omega⟩
   else x
 
-lemma qE {n : ℕ} {M : Finset (Fin (n - 1))} {x : Fin n}
+private lemma swapFun_eq_add {n : ℕ} {M : Finset (Fin (n - 1))} {x : Fin n}
     (h1 : ∃ e ∈ M, x.val = e.val) :
-    q1 n M x = ⟨x.val + 1, by obtain ⟨e, _, he⟩ := h1; omega⟩ := by
+    swapFun n M x = ⟨x.val + 1, by obtain ⟨e, _, he⟩ := h1; omega⟩ := by
   classical
-  unfold q1
+  unfold swapFun
   exact dif_pos h1
 
-lemma qF {n : ℕ} {M : Finset (Fin (n - 1))} {x : Fin n}
+private lemma swapFun_eq_sub {n : ℕ} {M : Finset (Fin (n - 1))} {x : Fin n}
     (h1 : ¬ ∃ e ∈ M, x.val = e.val) (h2 : ∃ e ∈ M, x.val = e.val + 1) :
-    q1 n M x = ⟨x.val - 1, by omega⟩ := by
+    swapFun n M x = ⟨x.val - 1, by omega⟩ := by
   classical
-  unfold q1
+  unfold swapFun
   rw [dif_neg h1, dif_pos h2]
 
-lemma qD {n : ℕ} {M : Finset (Fin (n - 1))} {x : Fin n}
+private lemma swapFun_eq_self {n : ℕ} {M : Finset (Fin (n - 1))} {x : Fin n}
     (h1 : ¬ ∃ e ∈ M, x.val = e.val) (h2 : ¬ ∃ e ∈ M, x.val = e.val + 1) :
-    q1 n M x = x := by
+    swapFun n M x = x := by
   classical
-  unfold q1
+  unfold swapFun
   rw [dif_neg h1, dif_neg h2]
 
-lemma qA {n : ℕ} {M : Finset (Fin (n - 1))} (hM : q2 n M) :
-    Function.Involutive (q1 n M) := by
+private lemma swapFun_involutive {n : ℕ} {M : Finset (Fin (n - 1))} (hM : ValidM n M) :
+    Function.Involutive (swapFun n M) := by
   intro x
   by_cases h1 : ∃ e ∈ M, x.val = e.val
   · obtain ⟨e, he, hxe⟩ := h1
-    rw [qE ⟨e, he, hxe⟩]
+    rw [swapFun_eq_add ⟨e, he, hxe⟩]
     have hnot : ¬ ∃ e' ∈ M, (⟨x.val + 1, by omega⟩ : Fin n).val = e'.val := by
       rintro ⟨e', he', heq⟩
       exact hM e he e' he' (by simp only at heq; omega)
     have hyes : ∃ e' ∈ M, (⟨x.val + 1, by omega⟩ : Fin n).val = e'.val + 1 :=
       ⟨e, he, by simp only; omega⟩
-    rw [qF hnot hyes]
+    rw [swapFun_eq_sub hnot hyes]
     exact Fin.ext (by simp)
   · by_cases h2 : ∃ e ∈ M, x.val = e.val + 1
     · obtain ⟨e, he, hxe⟩ := h2
-      rw [qF h1 ⟨e, he, hxe⟩]
+      rw [swapFun_eq_sub h1 ⟨e, he, hxe⟩]
       have hyes : ∃ e' ∈ M, (⟨x.val - 1, by omega⟩ : Fin n).val = e'.val :=
         ⟨e, he, by simp only; omega⟩
-      rw [qE hyes]
+      rw [swapFun_eq_add hyes]
       exact Fin.ext (by simp only; omega)
-    · rw [qD h1 h2, qD h1 h2]
+    · rw [swapFun_eq_self h1 h2, swapFun_eq_self h1 h2]
 
-noncomputable def q3 {n : ℕ} {M : Finset (Fin (n - 1))} (hM : q2 n M) :
+private noncomputable def swapPerm {n : ℕ} {M : Finset (Fin (n - 1))} (hM : ValidM n M) :
     Equiv.Perm (Fin n) :=
-  ⟨q1 n M, q1 n M, qA hM, qA hM⟩
+  ⟨swapFun n M, swapFun n M, swapFun_involutive hM, swapFun_involutive hM⟩
 
-lemma q8 {n : ℕ} {M : Finset (Fin (n - 1))} (hM : q2 n M) (x : Fin n) :
-    q3 hM (q3 hM x) = x :=
-  qA hM x
+private lemma swapPerm_invol {n : ℕ} {M : Finset (Fin (n - 1))} (hM : ValidM n M) (x : Fin n) :
+    swapPerm hM (swapPerm hM x) = x :=
+  swapFun_involutive hM x
 
-lemma swapPerm_mul_self {n : ℕ} {M : Finset (Fin (n - 1))} (hM : q2 n M) :
-    q3 hM * q3 hM = 1 :=
-  Equiv.Perm.ext fun x => q8 hM x
+private lemma swapPerm_mul_self {n : ℕ} {M : Finset (Fin (n - 1))} (hM : ValidM n M) :
+    swapPerm hM * swapPerm hM = 1 :=
+  Equiv.Perm.ext fun x => swapPerm_invol hM x
 
-lemma q5 {n : ℕ} {M : Finset (Fin (n - 1))} (hM : q2 n M)
-    {e : Fin (n - 1)} (he : e ∈ M) : q6 (q3 hM) e := by
+private lemma swapPerm_adjSwap {n : ℕ} {M : Finset (Fin (n - 1))} (hM : ValidM n M)
+    {e : Fin (n - 1)} (he : e ∈ M) : adjSwap (swapPerm hM) e := by
   classical
   constructor
-  · change q1 n M ⟨e.val, by omega⟩ = ⟨e.val + 1, by omega⟩
-    unfold q1
+  · change swapFun n M ⟨e.val, by omega⟩ = ⟨e.val + 1, by omega⟩
+    unfold swapFun
     rw [dif_pos ⟨e, he, rfl⟩]
-  · change q1 n M ⟨e.val + 1, by omega⟩ = ⟨e.val, by omega⟩
-    unfold q1
+  · change swapFun n M ⟨e.val + 1, by omega⟩ = ⟨e.val, by omega⟩
+    unfold swapFun
     have hnot : ¬ ∃ e' ∈ M, (⟨e.val + 1, by omega⟩ : Fin n).val = e'.val := by
       rintro ⟨e', he', heq⟩
       exact hM e he e' he' (by simp only at heq; omega)
     rw [dif_neg hnot, dif_pos ⟨e, he, rfl⟩]
     exact Fin.ext (by simp)
 
-lemma qL {n : ℕ} {M : Finset (Fin (n - 1))} (hM : q2 n M)
-    {x : Fin n} (hx : x ∈ q4 M) : q3 hM x ≠ x := by
+private lemma swapPerm_ne_of_mem {n : ℕ} {M : Finset (Fin (n - 1))} (hM : ValidM n M)
+    {x : Fin n} (hx : x ∈ covered M) : swapPerm hM x ≠ x := by
   classical
-  rw [q7] at hx
+  rw [mem_covered_iff] at hx
   rcases hx with ⟨e, he, hxe | hxe⟩
-  · change q1 n M x ≠ x
-    unfold q1
+  · change swapFun n M x ≠ x
+    unfold swapFun
     rw [dif_pos ⟨e, he, hxe⟩]
     exact Fin.ne_of_val_ne (by simp)
   · have hnot : ¬ ∃ e' ∈ M, x.val = e'.val := by
       rintro ⟨e', he', heq⟩
       exact hM e he e' he' (by omega)
-    change q1 n M x ≠ x
-    unfold q1
+    change swapFun n M x ≠ x
+    unfold swapFun
     rw [dif_neg hnot, dif_pos ⟨e, he, hxe⟩]
     exact Fin.ne_of_val_ne (by simp only; omega)
 
-lemma qC {n : ℕ} {M : Finset (Fin (n - 1))} (hM : q2 n M)
-    {x : Fin n} (hx : x ∉ q4 M) : q3 hM x = x := by
+private lemma swapPerm_eq_of_notMem {n : ℕ} {M : Finset (Fin (n - 1))} (hM : ValidM n M)
+    {x : Fin n} (hx : x ∉ covered M) : swapPerm hM x = x := by
   classical
-  rw [q7] at hx
+  rw [mem_covered_iff] at hx
   have h1 : ¬ ∃ e ∈ M, x.val = e.val := fun ⟨e, he, h⟩ => hx ⟨e, he, Or.inl h⟩
   have h2 : ¬ ∃ e ∈ M, x.val = e.val + 1 := fun ⟨e, he, h⟩ => hx ⟨e, he, Or.inr h⟩
-  change q1 n M x = x
-  unfold q1
+  change swapFun n M x = x
+  unfold swapFun
   rw [dif_neg h1, dif_neg h2]
 
-lemma qI {n : ℕ} {M : Finset (Fin (n - 1))} (hM : q2 n M)
-    {x : Fin n} (hx : x ∈ q4 M) : q3 hM x ∈ q4 M := by
-  rw [q7] at hx ⊢
+private lemma swapPerm_mem_covered {n : ℕ} {M : Finset (Fin (n - 1))} (hM : ValidM n M)
+    {x : Fin n} (hx : x ∈ covered M) : swapPerm hM x ∈ covered M := by
+  rw [mem_covered_iff] at hx ⊢
   rcases hx with ⟨e, he, hxe | hxe⟩
-  · have h := (q5 hM he).1
+  · have h := (swapPerm_adjSwap hM he).1
     have hx' : x = ⟨e.val, by omega⟩ := Fin.ext hxe
     rw [hx', h]
     exact ⟨e, he, Or.inr rfl⟩
-  · have h := (q5 hM he).2
+  · have h := (swapPerm_adjSwap hM he).2
     have hx' : x = ⟨e.val + 1, by omega⟩ := Fin.ext hxe
     rw [hx', h]
     exact ⟨e, he, Or.inl rfl⟩
 
-lemma qB {n : ℕ} {M : Finset (Fin (n - 1))} (hM : q2 n M)
-    {σ : Equiv.Perm (Fin n)} (hσ : ∀ e ∈ M, q6 σ e)
-    {x : Fin n} (hx : x ∈ q4 M) : σ x = q3 hM x := by
-  rw [q7] at hx
+private lemma eq_swapPerm_of_adjSwap {n : ℕ} {M : Finset (Fin (n - 1))} (hM : ValidM n M)
+    {σ : Equiv.Perm (Fin n)} (hσ : ∀ e ∈ M, adjSwap σ e)
+    {x : Fin n} (hx : x ∈ covered M) : σ x = swapPerm hM x := by
+  rw [mem_covered_iff] at hx
   rcases hx with ⟨e, he, hxe | hxe⟩
   · have hx' : x = ⟨e.val, by omega⟩ := Fin.ext hxe
-    rw [hx', (hσ e he).1, (q5 hM he).1]
+    rw [hx', (hσ e he).1, (swapPerm_adjSwap hM he).1]
   · have hx' : x = ⟨e.val + 1, by omega⟩ := Fin.ext hxe
-    rw [hx', (hσ e he).2, (q5 hM he).2]
+    rw [hx', (hσ e he).2, (swapPerm_adjSwap hM he).2]
 
-noncomputable def qM {n : ℕ} {M : Finset (Fin (n - 1))} (hM : q2 n M) :
-    { σ : derangements (Fin n) // ∀ e ∈ M, q6 σ.1 e } ≃
-      derangements { x : Fin n // x ∉ q4 M } := by
+private noncomputable def permRestrictEquiv {n : ℕ} {M : Finset (Fin (n - 1))} (hM : ValidM n M) :
+    { σ : derangements (Fin n) // ∀ e ∈ M, adjSwap σ.1 e } ≃
+      derangements { x : Fin n // x ∉ covered M } := by
   classical
-  refine Equiv.trans ?_ (derangements.subtypeEquiv (fun x : Fin n => x ∉ q4 M)).symm
+  refine Equiv.trans ?_ (derangements.subtypeEquiv (fun x : Fin n => x ∉ covered M)).symm
   refine
-    { toFun := fun ⟨σ, hσ⟩ => ⟨q3 hM * σ.1, ?_⟩
-      invFun := fun ⟨f, hf⟩ => ⟨⟨q3 hM * f, ?_⟩, ?_⟩
+    { toFun := fun ⟨σ, hσ⟩ => ⟨swapPerm hM * σ.1, ?_⟩
+      invFun := fun ⟨f, hf⟩ => ⟨⟨swapPerm hM * f, ?_⟩, ?_⟩
       left_inv := fun ⟨σ, hσ⟩ => Subtype.ext (Subtype.ext (Equiv.Perm.ext fun x => by
-        change q3 hM ((q3 hM * σ.1) x) = σ.1 x
-        rw [Equiv.Perm.mul_apply, q8 hM]))
+        change swapPerm hM ((swapPerm hM * σ.1) x) = σ.1 x
+        rw [Equiv.Perm.mul_apply, swapPerm_invol hM]))
       right_inv := fun ⟨f, hf⟩ => Subtype.ext (Equiv.Perm.ext fun x => by
-        change q3 hM ((q3 hM * f) x) = f x
-        rw [Equiv.Perm.mul_apply, q8 hM]) }
+        change swapPerm hM ((swapPerm hM * f) x) = f x
+        rw [Equiv.Perm.mul_apply, swapPerm_invol hM]) }
   · intro a
     simp only [not_not, Function.mem_fixedPoints_iff, Equiv.Perm.mul_apply]
     constructor
     · intro ha
-      rw [qB hM hσ ha]
-      exact q8 hM a
+      rw [eq_swapPerm_of_adjSwap hM hσ ha]
+      exact swapPerm_invol hM a
     · intro ha
       by_contra hnot
-      have hcov : σ.1 a ∉ q4 M := by
+      have hcov : σ.1 a ∉ covered M := by
         intro hmem
-        have hpre := qI hM hmem
-        have hEq := qB hM hσ hpre
-        rw [q8 hM] at hEq
+        have hpre := swapPerm_mem_covered hM hmem
+        have hEq := eq_swapPerm_of_adjSwap hM hσ hpre
+        rw [swapPerm_invol hM] at hEq
         have hinj := σ.1.injective (hEq.symm)
         rw [← hinj] at hpre
         exact hnot hpre
-      rw [qC hM hcov] at ha
+      rw [swapPerm_eq_of_notMem hM hcov] at ha
       exact σ.2 a ha
   · intro a
     simp only [Equiv.Perm.mul_apply]
-    by_cases ha : a ∈ q4 M
+    by_cases ha : a ∈ covered M
     · have hfa : f a = a := (hf a).mp (not_not.mpr ha)
       rw [hfa]
-      exact qL hM ha
+      exact swapPerm_ne_of_mem hM ha
     · have hfne : f a ≠ a := by
         intro heq
         exact ha (not_not.mp ((hf a).mpr heq))
-      have hcov : f a ∉ q4 M := by
+      have hcov : f a ∉ covered M := by
         intro hmem
         have hfix : f (f a) = f a := (hf (f a)).mp (not_not.mpr hmem)
         exact hfne (f.injective hfix)
-      rw [qC hM hcov]
+      rw [swapPerm_eq_of_notMem hM hcov]
       exact hfne
   · intro e he
-    have he1 : (⟨e.val, by omega⟩ : Fin n) ∈ q4 M :=
-      (q7 M _).mpr ⟨e, he, Or.inl rfl⟩
-    have he2 : (⟨e.val + 1, by omega⟩ : Fin n) ∈ q4 M :=
-      (q7 M _).mpr ⟨e, he, Or.inr rfl⟩
+    have he1 : (⟨e.val, by omega⟩ : Fin n) ∈ covered M :=
+      (mem_covered_iff M _).mpr ⟨e, he, Or.inl rfl⟩
+    have he2 : (⟨e.val + 1, by omega⟩ : Fin n) ∈ covered M :=
+      (mem_covered_iff M _).mpr ⟨e, he, Or.inr rfl⟩
     have hf1 : f ⟨e.val, by omega⟩ = ⟨e.val, by omega⟩ := (hf _).mp (not_not.mpr he1)
     have hf2 : f ⟨e.val + 1, by omega⟩ = ⟨e.val + 1, by omega⟩ := (hf _).mp (not_not.mpr he2)
     constructor
     · simp only [Equiv.Perm.mul_apply, hf1]
-      exact (q5 hM he).1
+      exact (swapPerm_adjSwap hM he).1
     · simp only [Equiv.Perm.mul_apply, hf2]
-      exact (q5 hM he).2
+      exact (swapPerm_adjSwap hM he).2
 
 open Classical in
-lemma qK {n : ℕ} (M : Finset (Fin (n - 1))) :
-    ((Finset.univ : Finset (↥(derangements (Fin n)))).filter (fun σ => ∀ e ∈ M, q6 σ.1 e)).card =
-      if q2 n M then numDerangements (n - 2 * M.card) else 0 := by
+private lemma card_filter_adjSwap {n : ℕ} (M : Finset (Fin (n - 1))) :
+    ((Finset.univ : Finset (↥(derangements (Fin n)))).filter (fun σ => ∀ e ∈ M, adjSwap σ.1 e)).card =
+      if ValidM n M then numDerangements (n - 2 * M.card) else 0 := by
   classical
-  by_cases hM : q2 n M
+  by_cases hM : ValidM n M
   · rw [if_pos hM]
     have h1 : ((Finset.univ : Finset (↥(derangements (Fin n)))).filter
-          (fun σ => ∀ e ∈ M, q6 σ.1 e)).card =
-        Fintype.card { σ : derangements (Fin n) // ∀ e ∈ M, q6 σ.1 e } := by
+          (fun σ => ∀ e ∈ M, adjSwap σ.1 e)).card =
+        Fintype.card { σ : derangements (Fin n) // ∀ e ∈ M, adjSwap σ.1 e } := by
       rw [Fintype.card_subtype]
-    rw [h1, Fintype.card_congr (qM hM), card_derangements_eq_numDerangements]
-    have hcard : Fintype.card { x : Fin n // x ∉ q4 M } = n - 2 * M.card := by
-      rw [Fintype.card_subtype_compl, Fintype.card_fin, Fintype.card_coe, qQ hM]
+    rw [h1, Fintype.card_congr (permRestrictEquiv hM), card_derangements_eq_numDerangements]
+    have hcard : Fintype.card { x : Fin n // x ∉ covered M } = n - 2 * M.card := by
+      rw [Fintype.card_subtype_compl, Fintype.card_fin, Fintype.card_coe, card_covered hM]
     rw [hcard]
   · rw [if_neg hM, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     intro σ _ hσ
@@ -458,37 +458,37 @@ lemma qK {n : ℕ} (M : Finset (Fin (n - 1))) :
     simp only at hval
     omega
 
-noncomputable def q0 (n t : ℕ) : Finset (Finset (Fin (n - 1))) := by
+private noncomputable def validSets (n t : ℕ) : Finset (Finset (Fin (n - 1))) := by
   classical
-  exact Finset.univ.filter fun M => q2 n M ∧ M.card = t
+  exact Finset.univ.filter fun M => ValidM n M ∧ M.card = t
 
-lemma qP (n t : ℕ) : (q0 n t).card = (n - t).choose t := by
+private lemma validSets_card (n t : ℕ) : (validSets n t).card = (n - t).choose t := by
   classical
   induction n using Nat.strong_induction_on generalizing t with
   | _ n ih =>
     rcases n with _ | _ | _ | m
     · rcases t with _ | t
-      · have : q0 0 0 = {∅} := by
-          ext M; simp [q0, q2, Finset.eq_empty_of_isEmpty]
+      · have : validSets 0 0 = {∅} := by
+          ext M; simp [validSets, ValidM, Finset.eq_empty_of_isEmpty]
         rw [this]; simp
-      · have : q0 0 (t + 1) = ∅ := by
-          ext M; simp [q0, Finset.eq_empty_of_isEmpty]
+      · have : validSets 0 (t + 1) = ∅ := by
+          ext M; simp [validSets, Finset.eq_empty_of_isEmpty]
         rw [this, Finset.card_empty, Nat.choose_eq_zero_of_lt (by omega)]
     · rcases t with _ | t
-      · have : q0 1 0 = {∅} := by
-          ext M; simp [q0, q2, Finset.eq_empty_of_isEmpty]
+      · have : validSets 1 0 = {∅} := by
+          ext M; simp [validSets, ValidM, Finset.eq_empty_of_isEmpty]
         rw [this]; simp
-      · have : q0 1 (t + 1) = ∅ := by
-          ext M; simp [q0, Finset.eq_empty_of_isEmpty]
+      · have : validSets 1 (t + 1) = ∅ := by
+          ext M; simp [validSets, Finset.eq_empty_of_isEmpty]
         rw [this, Finset.card_empty, Nat.choose_eq_zero_of_lt (by omega)]
     · rcases t with _ | _ | t
-      · have : q0 2 0 = {∅} := by
-          ext M; simp only [q0, Finset.mem_filter, Finset.mem_univ, true_and,
+      · have : validSets 2 0 = {∅} := by
+          ext M; simp only [validSets, Finset.mem_filter, Finset.mem_univ, true_and,
             Finset.mem_singleton, Finset.card_eq_zero]
           exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨fun e he => by rw [h] at he; simp at he, h⟩⟩
         rw [this]; simp
-      · have : q0 2 1 = {Finset.univ} := by
-          ext M; simp only [q0, Finset.mem_filter, Finset.mem_univ, true_and,
+      · have : validSets 2 1 = {Finset.univ} := by
+          ext M; simp only [validSets, Finset.mem_filter, Finset.mem_univ, true_and,
             Finset.mem_singleton]
           constructor
           · rintro ⟨_, hc⟩
@@ -497,8 +497,8 @@ lemma qP (n t : ℕ) : (q0 n t).card = (n - t).choose t := by
           · intro hM; rw [hM]; refine ⟨?_, by simp⟩
             intro e₁ _ e₂ _; omega
         rw [this]; simp
-      · have : q0 2 (t + 2) = ∅ := by
-          ext M; simp only [q0, Finset.mem_filter, Finset.mem_univ, true_and,
+      · have : validSets 2 (t + 2) = ∅ := by
+          ext M; simp only [validSets, Finset.mem_filter, Finset.mem_univ, true_and,
             Finset.notMem_empty, iff_false]
           rintro ⟨_, hc⟩
           have hle := Finset.card_le_univ M
@@ -506,23 +506,23 @@ lemma qP (n t : ℕ) : (q0 n t).card = (n - t).choose t := by
           omega
         rw [this, Finset.card_empty, Nat.choose_eq_zero_of_lt (by omega)]
     · rcases t with _ | t
-      · have : q0 (m + 3) 0 = {∅} := by
-          ext M; simp only [q0, Finset.mem_filter, Finset.mem_univ, true_and,
+      · have : validSets (m + 3) 0 = {∅} := by
+          ext M; simp only [validSets, Finset.mem_filter, Finset.mem_univ, true_and,
             Finset.mem_singleton, Finset.card_eq_zero]
           exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨fun e he => by rw [h] at he; simp at he, h⟩⟩
         rw [this]; simp
       · let last : Fin (m + 3 - 1) := ⟨m + 1, by omega⟩
-        have hsplit : (q0 (m + 3) (t + 1)).card =
-            ((q0 (m + 3) (t + 1)).filter (fun M => last ∉ M)).card +
-            ((q0 (m + 3) (t + 1)).filter (fun M => last ∈ M)).card := by
+        have hsplit : (validSets (m + 3) (t + 1)).card =
+            ((validSets (m + 3) (t + 1)).filter (fun M => last ∉ M)).card +
+            ((validSets (m + 3) (t + 1)).filter (fun M => last ∈ M)).card := by
           have hs := (Finset.card_filter_add_card_filter_not (fun M : Finset (Fin (m + 3 - 1)) => last ∈ M)
-            (s := q0 (m + 3) (t + 1))).symm
+            (s := validSets (m + 3) (t + 1))).symm
           omega
-        have hs0 : ((q0 (m + 3) (t + 1)).filter (fun M => last ∉ M)).card =
-            (q0 (m + 2) (t + 1)).card := by
+        have hs0 : ((validSets (m + 3) (t + 1)).filter (fun M => last ∉ M)).card =
+            (validSets (m + 2) (t + 1)).card := by
           refine Finset.card_bij (fun M _ => M.preimage Fin.castSucc (Fin.castSucc_injective _).injOn) ?_ ?_ ?_
           · intro M hM
-            simp only [Finset.mem_filter, q0, Finset.mem_univ, true_and] at hM ⊢
+            simp only [Finset.mem_filter, validSets, Finset.mem_univ, true_and] at hM ⊢
             rcases hM with ⟨⟨hV, hc⟩, hnl⟩
             have himg : (M.preimage Fin.castSucc (Fin.castSucc_injective _).injOn).image Fin.castSucc = M := by
               ext e; simp only [Finset.mem_image, Finset.mem_preimage]
@@ -554,9 +554,9 @@ lemma qP (n t : ℕ) : (q0 n t).card = (n - t).choose t := by
             · have he_last : e = last := Fin.ext (by simp only [last]; omega)
               rw [he_last]; simp [hM₁.2, hM₂.2]
           · intro M' hM'
-            simp only [q0, Finset.mem_filter, Finset.mem_univ, true_and] at hM'
+            simp only [validSets, Finset.mem_filter, Finset.mem_univ, true_and] at hM'
             refine ⟨M'.image Fin.castSucc, ?_, ?_⟩
-            · simp only [Finset.mem_filter, q0, Finset.mem_univ, true_and]
+            · simp only [Finset.mem_filter, validSets, Finset.mem_univ, true_and]
               refine ⟨⟨?_, ?_⟩, ?_⟩
               · intro e₁ he₁ e₂ he₂
                 simp only [Finset.mem_image] at he₁ he₂
@@ -569,13 +569,13 @@ lemma qP (n t : ℕ) : (q0 n t).card = (n - t).choose t := by
                 simp only [Fin.val_castSucc, last] at this
                 omega
             · ext x; simp [Finset.mem_preimage, Finset.mem_image]
-        have hs1 : ((q0 (m + 3) (t + 1)).filter (fun M => last ∈ M)).card =
-            (q0 (m + 1) t).card := by
+        have hs1 : ((validSets (m + 3) (t + 1)).filter (fun M => last ∈ M)).card =
+            (validSets (m + 1) t).card := by
           let emb : Fin m → Fin (m + 2) := fun e => ⟨e.val, by omega⟩
           have hemb_inj : Function.Injective emb := fun a b h => Fin.ext (by simpa [emb] using congrArg Fin.val h)
           refine Finset.card_bij (fun M _ => M.preimage emb hemb_inj.injOn) ?_ ?_ ?_
           · intro M hM
-            simp only [Finset.mem_filter, q0, Finset.mem_univ, true_and] at hM ⊢
+            simp only [Finset.mem_filter, validSets, Finset.mem_univ, true_and] at hM ⊢
             rcases hM with ⟨⟨hV, hc⟩, hlast⟩
             have hno_prev : (⟨m, by omega⟩ : Fin (m + 2)) ∉ M := fun hprev =>
               hV _ hprev _ hlast (by simp [last])
@@ -604,7 +604,7 @@ lemma qP (n t : ℕ) : (q0 n t).card = (n - t).choose t := by
               rw [Finset.card_insert_of_notMem hnl, Finset.card_image_of_injective _ hemb_inj, hc] at hcard
               omega
           · intro M₁ hM₁ M₂ hM₂ heq
-            simp only [Finset.mem_filter, q0, Finset.mem_univ, true_and] at hM₁ hM₂
+            simp only [Finset.mem_filter, validSets, Finset.mem_univ, true_and] at hM₁ hM₂
             have h1_no : (⟨m, by omega⟩ : Fin (m + 2)) ∉ M₁ := fun hp =>
               hM₁.1.1 _ hp _ hM₁.2 (by simp [last])
             have h2_no : (⟨m, by omega⟩ : Fin (m + 2)) ∉ M₂ := fun hp =>
@@ -622,13 +622,13 @@ lemma qP (n t : ℕ) : (q0 n t).card = (n - t).choose t := by
               · have he' : e = last := Fin.ext (by simp only [last]; omega)
                 rw [he']; simp [hM₁.2, hM₂.2]
           · intro M' hM'
-            simp only [q0, Finset.mem_filter, Finset.mem_univ, true_and] at hM'
+            simp only [validSets, Finset.mem_filter, Finset.mem_univ, true_and] at hM'
             refine ⟨insert last (M'.image emb), ?_, ?_⟩
             · have hnl : last ∉ M'.image emb := by
                 simp only [Finset.mem_image]; rintro ⟨a, _, ha⟩
                 have := congrArg Fin.val ha
                 simp only [emb, last] at this; omega
-              simp only [Finset.mem_filter, q0, Finset.mem_univ, true_and, Finset.mem_insert,
+              simp only [Finset.mem_filter, validSets, Finset.mem_univ, true_and, Finset.mem_insert,
                 true_or, and_true]
               refine ⟨?_, ?_⟩
               · intro e₁ he₁ e₂ he₂
@@ -647,17 +647,17 @@ lemma qP (n t : ℕ) : (q0 n t).card = (n - t).choose t := by
                 · rwa [← hemb_inj hab]
               · intro ha; exact Or.inr ⟨a, ha, rfl⟩
         rw [hsplit, hs0, hs1, ih (m + 2) (by omega) (t + 1), ih (m + 1) (by omega) t]
-        have hstep := q9 (m + 2) t
+        have hstep := choose_sub_succ_eq (m + 2) t
         rw [show m + 2 - (t + 1) = m + 1 - t by omega, show m + 1 - t = m + 1 - t by rfl,
           show m + 3 - (t + 1) = m + 2 - t by omega] at *
         have hch : (m + 2 - t).choose (t + 1) = (m + 1 - t).choose (t + 1) + (m + 1 - t).choose t := by
-          simpa only [show m + 1 + 1 - t = m + 2 - t by omega] using q9 (m + 1) t
+          simpa only [show m + 1 + 1 - t = m + 2 - t by omega] using choose_sub_succ_eq (m + 1) t
         omega
 
-lemma qH (n : ℕ) : (a n : ℤ) = b n := by
+private lemma a_eq_b (n : ℕ) : (a n : ℤ) = b n := by
   classical
   have ha1 : a n = ((Finset.univ : Finset (derangements (Fin n))).filter
-      (fun σ => ∀ e : Fin (n - 1), ¬ q6 σ.1 e)).card := by
+      (fun σ => ∀ e : Fin (n - 1), ¬ adjSwap σ.1 e)).card := by
     unfold a
     refine Finset.card_bij (fun σ hσ => ⟨σ, (Finset.mem_filter.mp hσ).2.1⟩) ?_ ?_ ?_
     · intro σ hσ
@@ -675,10 +675,10 @@ lemma qH (n : ℕ) : (a n : ℤ) = b n := by
       have h_j : j = ⟨i.val + 1, by omega⟩ := Fin.ext hij
       exact hσ.2 ⟨i.val, hi⟩ ⟨by rwa [← h_i, ← h_j], by rwa [← h_i, ← h_j]⟩
   have ha2 : (a n : ℤ) = ∑ σ : derangements (Fin n),
-      ∏ e : Fin (n - 1), (1 - if q6 σ.1 e then (1 : ℤ) else 0) := by
+      ∏ e : Fin (n - 1), (1 - if adjSwap σ.1 e then (1 : ℤ) else 0) := by
     rw [ha1, Finset.card_filter, Nat.cast_sum]
     refine Finset.sum_congr rfl fun σ _ => ?_
-    by_cases h : ∀ e : Fin (n - 1), ¬ q6 σ.1 e
+    by_cases h : ∀ e : Fin (n - 1), ¬ adjSwap σ.1 e
     · rw [if_pos h, Finset.prod_eq_one]
       · simp
       · intro e _; rw [if_neg (h e), sub_zero]
@@ -690,57 +690,57 @@ lemma qH (n : ℕ) : (a n : ℤ) = b n := by
       · rw [if_pos he, sub_self]
   rw [ha2]
   have hprod : ∀ σ : derangements (Fin n),
-      (∏ e : Fin (n - 1), (1 - if q6 σ.1 e then (1 : ℤ) else 0)) =
+      (∏ e : Fin (n - 1), (1 - if adjSwap σ.1 e then (1 : ℤ) else 0)) =
         ∑ M : Finset (Fin (n - 1)), (-1 : ℤ) ^ M.card *
-          if ∀ e ∈ M, q6 σ.1 e then 1 else 0 := by
+          if ∀ e ∈ M, adjSwap σ.1 e then 1 else 0 := by
     intro σ
-    rw [Finset.prod_sub (fun _ => (1 : ℤ)) (fun e => if q6 σ.1 e then (1 : ℤ) else 0) Finset.univ]
+    rw [Finset.prod_sub (fun _ => (1 : ℤ)) (fun e => if adjSwap σ.1 e then (1 : ℤ) else 0) Finset.univ]
     rw [Finset.powerset_univ]
     refine Finset.sum_congr rfl fun M _ => ?_
     rw [Finset.prod_const_one, mul_one]
     congr 1
-    by_cases hM : ∀ e ∈ M, q6 σ.1 e
+    by_cases hM : ∀ e ∈ M, adjSwap σ.1 e
     · rw [if_pos hM, Finset.prod_eq_one]
       intro e he; rw [if_pos (hM e he)]
     · rw [if_neg hM]
       push Not at hM
       obtain ⟨e, he, hne⟩ := hM
-      have hz : (∏ x ∈ M, if q6 σ.1 x then (1 : ℤ) else 0) = 0 :=
+      have hz : (∏ x ∈ M, if adjSwap σ.1 x then (1 : ℤ) else 0) = 0 :=
         Finset.prod_eq_zero he (if_neg hne)
       exact hz
   simp_rw [hprod]
   rw [Finset.sum_comm]
   have hswap : (∑ M : Finset (Fin (n - 1)), ∑ σ : ↥(derangements (Fin n)),
-        (-1 : ℤ) ^ M.card * if ∀ e ∈ M, q6 σ.1 e then 1 else 0) =
+        (-1 : ℤ) ^ M.card * if ∀ e ∈ M, adjSwap σ.1 e then 1 else 0) =
       ∑ M : Finset (Fin (n - 1)), (-1 : ℤ) ^ M.card *
-        if q2 n M then (numDerangements (n - 2 * M.card) : ℤ) else 0 := by
+        if ValidM n M then (numDerangements (n - 2 * M.card) : ℤ) else 0 := by
     refine Finset.sum_congr rfl fun M _ => ?_
     rw [← Finset.mul_sum, ← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_one]
     have hc : (((Finset.univ : Finset (↥(derangements (Fin n)))).filter
-          (fun σ => ∀ e ∈ M, q6 σ.1 e)).card : ℤ) =
-        if q2 n M then (numDerangements (n - 2 * M.card) : ℤ) else 0 := by
-      have hc0 := qK M
-      by_cases hM : q2 n M
+          (fun σ => ∀ e ∈ M, adjSwap σ.1 e)).card : ℤ) =
+        if ValidM n M then (numDerangements (n - 2 * M.card) : ℤ) else 0 := by
+      have hc0 := card_filter_adjSwap M
+      by_cases hM : ValidM n M
       · rw [if_pos hM] at hc0 ⊢; exact_mod_cast hc0
       · rw [if_neg hM] at hc0 ⊢; exact_mod_cast hc0
     rw [hc]
   rw [hswap]
   unfold b
   have hgroup : (∑ M : Finset (Fin (n - 1)), (-1 : ℤ) ^ M.card *
-        if q2 n M then (numDerangements (n - 2 * M.card) : ℤ) else 0) =
-      ∑ t ∈ Finset.range (n + 1), ∑ M ∈ q0 n t,
+        if ValidM n M then (numDerangements (n - 2 * M.card) : ℤ) else 0) =
+      ∑ t ∈ Finset.range (n + 1), ∑ M ∈ validSets n t,
         (-1 : ℤ) ^ t * (numDerangements (n - 2 * t) : ℤ) := by
     rw [← Finset.sum_fiberwise_of_maps_to (g := fun M : Finset (Fin (n - 1)) => M.card)
       (f := fun M : Finset (Fin (n - 1)) => (-1 : ℤ) ^ M.card *
-        if q2 n M then (numDerangements (n - 2 * M.card) : ℤ) else 0)
+        if ValidM n M then (numDerangements (n - 2 * M.card) : ℤ) else 0)
       (s := Finset.univ) (t := Finset.range (n + 1))]
     · refine Finset.sum_congr rfl fun t _ => ?_
       have hsub : ((Finset.univ : Finset (Finset (Fin (n - 1)))).filter (fun M => M.card = t)).filter
-            (fun M => q2 n M) = q0 n t := by
-        ext M; simp [q0, and_comm]
-      have hrhs : (∑ M ∈ q0 n t, (-1 : ℤ) ^ t * (numDerangements (n - 2 * t) : ℤ)) =
+            (fun M => ValidM n M) = validSets n t := by
+        ext M; simp [validSets, and_comm]
+      have hrhs : (∑ M ∈ validSets n t, (-1 : ℤ) ^ t * (numDerangements (n - 2 * t) : ℤ)) =
           ∑ M ∈ (Finset.univ : Finset (Finset (Fin (n - 1)))).filter (fun M => M.card = t),
-            if q2 n M then (-1 : ℤ) ^ t * (numDerangements (n - 2 * t) : ℤ) else 0 := by
+            if ValidM n M then (-1 : ℤ) ^ t * (numDerangements (n - 2 * t) : ℤ) else 0 := by
         rw [← hsub, Finset.sum_filter]
       rw [hrhs]
       refine Finset.sum_congr rfl fun M hM => ?_
@@ -754,7 +754,7 @@ lemma qH (n : ℕ) : (a n : ℤ) = b n := by
       omega
   rw [hgroup]
   refine Finset.sum_congr rfl fun t _ => ?_
-  rw [Finset.sum_const, nsmul_eq_mul, qP n t]
+  rw [Finset.sum_const, nsmul_eq_mul, validSets_card n t]
   ring
 
 end OMA.Proof_oeis_a177258
@@ -762,12 +762,12 @@ end OMA.Proof_oeis_a177258
 theorem OMA.solution : type_of% @OMA.S_oeis_a177258.main := by
   intro n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
-  have hb := OMA.Proof_oeis_a177258.qT m
-  rw [← OMA.Proof_oeis_a177258.qH (m + 4),
-    ← OMA.Proof_oeis_a177258.qH (m + 3),
-    ← OMA.Proof_oeis_a177258.qH (m + 2),
-    ← OMA.Proof_oeis_a177258.qH (m + 1),
-    ← OMA.Proof_oeis_a177258.qH m] at hb
+  have hb := OMA.Proof_oeis_a177258.b_add_four m
+  rw [← OMA.Proof_oeis_a177258.a_eq_b (m + 4),
+    ← OMA.Proof_oeis_a177258.a_eq_b (m + 3),
+    ← OMA.Proof_oeis_a177258.a_eq_b (m + 2),
+    ← OMA.Proof_oeis_a177258.a_eq_b (m + 1),
+    ← OMA.Proof_oeis_a177258.a_eq_b m] at hb
   simp only [show m + 4 - 1 = m + 3 by omega, show m + 4 - 2 = m + 2 by omega,
     show m + 4 - 3 = m + 1 by omega, show m + 4 - 4 = m by omega]
   zify

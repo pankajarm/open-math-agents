@@ -1,7 +1,6 @@
 import OMAStatements.S_oeis_a007953
 import Mathlib
 
-open Nat Finset List Function
 /-!
 # Rank of ten times n among the single digit insertions (OEIS A007953)
 
@@ -22,13 +21,13 @@ open OMA.S_oeis_a007953
 
 theorem decimalValue_cons (d : ℕ) (ds : List ℕ) :
     decimalValue (d :: ds) = decimalValue ds + 10 ^ ds.length * d := by
-  simp only [decimalValue, reverse_cons, ofDigits_append, length_reverse,
-    ofDigits_singleton]
+  simp only [decimalValue, List.reverse_cons, Nat.ofDigits_append, List.length_reverse,
+    Nat.ofDigits_singleton]
 
 theorem decimalValue_lt (ds : List ℕ) (h : ∀ x ∈ ds, x < 10) :
     decimalValue ds < 10 ^ ds.length := by
-  have := ofDigits_lt_base_pow_length (b := 10) (l := ds.reverse) (by norm_num)
-    (fun x hx => h x (mem_reverse.mp hx))
+  have := Nat.ofDigits_lt_base_pow_length (b := 10) (l := ds.reverse) (by norm_num)
+    (fun x hx => h x (List.mem_reverse.mp hx))
   simpa [decimalValue] using this
 
 theorem mem_front (d : ℕ) (hd : d < 10) (ds : List ℕ) :
@@ -38,7 +37,7 @@ theorem mem_front (d : ℕ) (hd : d < 10) (ds : List ℕ) :
   | cons e es =>
     simp only [insertedValues]
     apply Finset.mem_union_left
-    exact mem_image.mpr ⟨d, Finset.mem_range.mpr hd, by simp⟩
+    exact Finset.mem_image.mpr ⟨d, Finset.mem_range.mpr hd, by simp⟩
 
 theorem step_aux (S : Finset ℕ) (d k P w M v : ℕ) (hk : k ≤ d) (hd : d < 10) (hwP : w < P)
     (hM : M = P * 10) (hv : v = w + P * d) (hmem : ∀ x, x < 10 → x * P + w ∈ S) :
@@ -76,29 +75,33 @@ theorem step_aux (S : Finset ℕ) (d k P w M v : ℕ) (hk : k ≤ d) (hd : d < 1
         exact ⟨z, ⟨hz, by nlinarith⟩, rfl⟩
     · rintro (⟨x, ⟨hkx, hxd⟩, rfl⟩ | ⟨z, ⟨hz, hzw⟩, rfl⟩)
       · refine ⟨Or.inl ⟨x, by omega, rfl⟩, ?_, ?_⟩
-        · exact le_trans (Nat.mul_le_mul hkx le_rfl) (le_add_right _ _)
+        · have h3 : k * (P * 10) ≤ x * (P * 10) := Nat.mul_le_mul hkx le_rfl
+          exact le_trans h3 (Nat.le_add_right _ _)
         · have h3 : (x + 1) * (P * 10) ≤ d * (P * 10) := Nat.mul_le_mul (by omega) le_rfl
           nlinarith
       · refine ⟨Or.inr ⟨z, hz, rfl⟩, ?_, ?_⟩
-        · exact le_trans (Nat.mul_le_mul hk le_rfl) (le_add_right _ _)
+        · have h3 : k * (P * 10) ≤ d * (P * 10) := Nat.mul_le_mul hk le_rfl
+          exact le_trans h3 (Nat.le_add_right _ _)
         · nlinarith
-  have hinj1 : Injective (fun x : ℕ => x * (P * 10) + (w + P * d)) := by
+  have hinj1 : Function.Injective (fun x : ℕ => x * (P * 10) + (w + P * d)) := by
     intro a b hab
-    exact eq_of_mul_eq_mul_right (by omega) (add_right_cancel hab)
-  have hinj2 : Injective (fun y : ℕ => d * (P * 10) + y) := by
+    have hab' : a * (P * 10) + (w + P * d) = b * (P * 10) + (w + P * d) := hab
+    exact Nat.eq_of_mul_eq_mul_right (by omega) (Nat.add_right_cancel hab')
+  have hinj2 : Function.Injective (fun y : ℕ => d * (P * 10) + y) := by
     intro a b hab
-    exact add_left_cancel hab
+    have hab' : d * (P * 10) + a = d * (P * 10) + b := hab
+    exact Nat.add_left_cancel hab'
   have hdisj : Disjoint ((Finset.Ico k d).image (fun x => x * (P * 10) + (w + P * d)))
       ((S.filter (fun y => y ≤ 10 * w)).image (fun y => d * (P * 10) + y)) := by
     rw [Finset.disjoint_left]
     intro y hy1 hy2
-    simp only [mem_image, mem_Ico, mem_filter] at hy1 hy2
+    simp only [Finset.mem_image, Finset.mem_Ico, Finset.mem_filter] at hy1 hy2
     obtain ⟨x, ⟨_, hxd⟩, rfl⟩ := hy1
     obtain ⟨z, _, hz⟩ := hy2
     have h3 : (x + 1) * (P * 10) ≤ d * (P * 10) := Nat.mul_le_mul (by omega) le_rfl
     nlinarith
-  rw [hset, card_union_of_disjoint hdisj, card_image_of_injective _ hinj1,
-    card_image_of_injective _ hinj2, card_Ico]
+  rw [hset, Finset.card_union_of_disjoint hdisj, Finset.card_image_of_injective _ hinj1,
+    Finset.card_image_of_injective _ hinj2, Nat.card_Ico]
 
 theorem step (d : ℕ) (ds : List ℕ) (k : ℕ) (hk : k ≤ d) (hd : d < 10)
     (hds : ∀ x ∈ ds, x < 10) :
@@ -120,8 +123,8 @@ theorem count_le (L : List ℕ) (hL : ∀ x ∈ L, x < 10) :
     have hcongr : (insertedValues (d :: ds)).filter (fun y => y ≤ 10 * decimalValue (d :: ds)) =
         (insertedValues (d :: ds)).filter
           (fun y => 0 * 10 ^ (ds.length + 1) ≤ y ∧ y ≤ 10 * decimalValue (d :: ds)) :=
-      filter_congr (fun y _ => by simp)
-    rw [hcongr, step d ds 0 (zero_le d) hd hds, ih hds, List.sum_cons]
+      Finset.filter_congr (fun y _ => by simp)
+    rw [hcongr, step d ds 0 (Nat.zero_le d) hd hds, ih hds, List.sum_cons]
     omega
 
 theorem pos_count (d : ℕ) (ds : List ℕ) (hd0 : 1 ≤ d) (hL : ∀ x ∈ d :: ds, x < 10) :
@@ -146,18 +149,18 @@ theorem final_aux (L : List ℕ) (n : ℕ) (hn : 0 < n) (hlt : ∀ x ∈ L, x < 
     have hd0 : 1 ≤ d := by
       rcases Nat.eq_zero_or_pos d with h0 | h0
       · subst h0
-        rw [decimalValue_cons, length_cons, pow_succ] at hpow
+        rw [decimalValue_cons, List.length_cons, pow_succ] at hpow
         nlinarith
       · exact h0
-    rw [length_cons]
+    rw [List.length_cons]
     exact (pos_count d ds hd0 hlt).symm
 
-theorem final (n : ℕ) (hn : 0 < n) : (digits 10 n).sum = position n := by
-  have h := final_aux (digits 10 n).reverse n hn
-    (fun x hx => digits_lt_base (by norm_num) (mem_reverse.mp hx))
-    (by simp only [decimalValue, reverse_reverse, ofDigits_digits])
-    (by rw [length_reverse]; exact base_pow_length_digits_le 10 n (by norm_num) hn.ne')
-  rw [sum_reverse, length_reverse] at h
+theorem final (n : ℕ) (hn : 0 < n) : (Nat.digits 10 n).sum = position n := by
+  have h := final_aux (Nat.digits 10 n).reverse n hn
+    (fun x hx => Nat.digits_lt_base (by norm_num) (List.mem_reverse.mp hx))
+    (by simp only [decimalValue, List.reverse_reverse, Nat.ofDigits_digits])
+    (by rw [List.length_reverse]; exact Nat.base_pow_length_digits_le 10 n (by norm_num) hn.ne')
+  rw [List.sum_reverse, List.length_reverse] at h
   unfold position insertions
   rw [Finset.filter_filter]
   exact h

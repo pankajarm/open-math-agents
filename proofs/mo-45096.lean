@@ -1,5 +1,7 @@
 import OMAStatements.S_mo_45096
+import Mathlib
 
+open OMA.S_mo_45096
 
 namespace OMA.Aux45096
 

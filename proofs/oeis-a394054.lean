@@ -31,7 +31,14 @@ private theorem adjacent_bounds {ds : List ℕ} (hs : ds.Pairwise (· ≤ ·))
           have hx := List.pairwise_cons.mp hs
           change (a, b) ∈ (x, y) :: (y :: ys).zip ys at hp
           rcases List.mem_cons.mp hp with h | h
-          · simp_all
+          · cases h
+            refine ⟨by simp, ?_⟩
+            intro z hz
+            rcases List.mem_cons.mp hz with rfl | hz
+            · exact Or.inl le_rfl
+            · rcases List.mem_cons.mp hz with rfl | hz
+              · exact Or.inr le_rfl
+              · exact Or.inr (List.rel_of_pairwise_cons hx.2 hz)
           · obtain ⟨hb, bounds⟩ := ih hx.2 h
             refine ⟨List.mem_cons_of_mem _ hb, ?_⟩
             intro z hz
@@ -58,7 +65,7 @@ private theorem gap_iff_odd_upper {m a b : ℕ} (hm : m ≠ 0)
     have hmem : b / 2 ∈ sortedDivisors m := by
       simpa only [sortedDivisors, Finset.mem_sort] using
         Nat.mem_divisors.mpr ⟨dvd_trans hhalf (Nat.dvd_of_mem_divisors hbmem), hm⟩
-    grind
+    rcases bounds (b / 2) hmem with h | h <;> omega
   · rintro ⟨hodd, hle⟩
     omega
 

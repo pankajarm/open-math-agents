@@ -14,7 +14,9 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2610_16723.main := by
     intro i _
     rw [hentry]
     ring
-  have hv : v ᵥ* K = w := by grind
+  have hv : v ᵥ* K = w := by
+    rw [hCK]
+    simp_rw [← pow_two, hn, one_mul]
   have hv' : Kᵀ *ᵥ v = w := by
     simpa only [Matrix.mulVec_transpose] using hv
   have hzK (j : Fin n) : (z ᵥ* K) j = lam j * w j :=
@@ -22,7 +24,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2610_16723.main := by
   have hprod (i j : Fin n) : (x i - y j) * K i j = v i * w j := by
     rw [hentry]
     change (x i - y j) * (v i * (x i - y j)⁻¹ * w j) = _
-    grind
+    field_simp [sub_ne_zero.mpr (hxy i j)]
   let X := diagonal x
   let Y := diagonal y
   have hshift : X * K = K * Y + vecMulVec v w := by
@@ -42,8 +44,13 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2610_16723.main := by
   have hdisp : X * A - A * X = vecMulVec v z - vecMulVec z v ↔
       X * (A * K) - (A * K) * Y = vecMulVec v (z ᵥ* K) := by
     constructor
-    · grind
-    · grind
+    · intro h
+      have he := congrArg (fun B => B * K) h
+      rw [hleft, hright] at he
+      exact sub_left_inj.mp he
+    · intro h
+      apply back
+      rw [hleft, hright, h]
   have hdiag : X * (A * K) - (A * K) * Y = vecMulVec v (z ᵥ* K) ↔
       A * K = K * diagonal lam := by
     simp only [← Matrix.ext_iff]
@@ -51,9 +58,17 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2610_16723.main := by
       Matrix.vecMulVec_apply, hzK]
     constructor <;> intro h i j
     · apply mul_left_cancel₀ (sub_ne_zero.mpr (hxy i j))
-      grind
+      calc
+        (x i - y j) * (A * K) i j = v i * (lam j * w j) := by
+          simpa only [sub_mul, mul_comm (y j)] using h i j
+        _ = (v i * w j) * lam j := by ring
+        _ = ((x i - y j) * K i j) * lam j := congrArg (· * lam j) (hprod i j).symm
+        _ = (x i - y j) * (K i j * lam j) := mul_assoc _ _ _
     · rw [h]
-      grind
+      calc
+        x i * (K i j * lam j) - K i j * lam j * y j =
+            ((x i - y j) * K i j) * lam j := by ring
+        _ = v i * (lam j * w j) := by rw [hprod]; ring
   have hμ (μ : Fin n → ℂ) (h : A = K * diagonal μ * Kᵀ) : μ = lam := by
     have hvec : z = K *ᵥ (fun i => μ i * w i) := by
       change A *ᵥ v = _

@@ -7,8 +7,11 @@ import Mathlib
 
 theorem OMA.solution : OMA.R_Erdos651_erdos_651_R1.H2 := by
   intro F hF ⟨c, hc, hlow⟩
-  have hε : 0 < Real.logb 2 (1 + c) := Real.logb_pos (by norm_num) (by linarith)
+  have hc1 : (1 : ℝ) < 1 + c := by linarith
+  have hε : 0 < Real.logb 2 (1 + c) := Real.logb_pos (by norm_num) hc1
   obtain ⟨n, hn1, hn2⟩ := ((hF _ hε).and hlow).exists
-  rw [Real.rpow_mul (by norm_num), Real.rpow_logb (by norm_num) (by norm_num) (by linarith),
-    Real.rpow_natCast] at hn1
+  have hpow : (2 : ℝ) ^ (Real.logb 2 (1 + c) * (n : ℝ)) = (1 + c) ^ n := by
+    rw [Real.rpow_mul (by norm_num), Real.rpow_logb (by norm_num) (by norm_num) (by linarith),
+      Real.rpow_natCast]
+  rw [hpow] at hn1
   linarith

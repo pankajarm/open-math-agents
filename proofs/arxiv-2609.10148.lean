@@ -1,4 +1,5 @@
 import OMAStatements.S_arxiv_2609_10148
+import Mathlib
 
 /-!
 # arXiv 2609.10148: extremal restricted sumsets need not be arithmetic progressions
@@ -9,9 +10,14 @@ The restricted sumset `{a + b : a ∈ A, b ∈ B, a ≠ b}` is `{1, …, 7}`, wh
 But `A` is not an arithmetic progression modulo `11` (a finite check over all first terms and
 differences).
 -/
+
+open OMA.S_arxiv_2609_10148 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_2609_10148.main) := by
   intro h
-  have pair := h 11 (by decide) {0, 1, 2, 4} {0, 1, 2, 3, 4}
-  revert pair
-  unfold OMA.S_arxiv_2609_10148.IsArithProg
-  decide +kernel
+  have key := h 11 (by norm_num) ({0, 1, 2, 4} : Finset (ZMod 11))
+    ({0, 1, 2, 3, 4} : Finset (ZMod 11)) (by decide) (by decide) (by decide) (by decide)
+    (by decide +kernel)
+  have hA : ¬ IsArithProg ({0, 1, 2, 4} : Finset (ZMod 11)) := by
+    unfold IsArithProg
+    decide +kernel
+  exact hA key.1

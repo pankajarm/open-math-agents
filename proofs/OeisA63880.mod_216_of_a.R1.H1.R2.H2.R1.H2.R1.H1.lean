@@ -17,7 +17,11 @@ theorem OMA.solution : OMA.R_OeisA63880_mod_216_of_a_R1_H1_R2_H2_R1_H2_R1.H1 := 
   -- τ(d) is odd
   have hτ : d.divisors.card % 2 = 1 := by
     rw [Nat.card_divisors hd0, Finset.prod_nat_mod]
-    have : ∀ p ∈ d.primeFactors, (d.factorization p + 1) % 2 = 1 := by grind
+    have : ∀ p ∈ d.primeFactors, (d.factorization p + 1) % 2 = 1 := by
+      intro p hp
+      have := heven p (Nat.prime_of_mem_primeFactors hp) (Nat.dvd_of_mem_primeFactors hp)
+      obtain ⟨k, hk⟩ := this
+      omega
     rw [Finset.prod_congr rfl this]
     simp
   -- σ(d) ≡ τ(d) mod 2
@@ -27,7 +31,7 @@ theorem OMA.solution : OMA.R_OeisA63880_mod_216_of_a_R1_H1_R2_H2_R1_H2_R1.H1 := 
       intro x hx
       have hxd := Nat.dvd_of_mem_divisors hx
       have : Odd x := Odd.of_dvd_nat hodd hxd
-      grind
+      exact Nat.odd_iff.mp this
     rw [Finset.sum_congr rfl this]
     simp [hτ]
   omega

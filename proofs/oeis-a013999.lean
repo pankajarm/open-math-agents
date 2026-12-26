@@ -21,13 +21,17 @@ lemma outputs_congr {X Y A B : Type} [Fintype A] [Fintype B] (f : X → A) (g : 
     (hs : ∀ y, ∃ x, g (h x) = g y) : (outputs f).card = (outputs g).card := by
   classical
   apply card_bij (fun a ha => g (h (mem_outputs.mp ha).choose))
-  · simp
-  · grind
+  · intro a ha
+    exact mem_outputs.mpr ⟨_, rfl⟩
+  · intro a ha b hb hab
+    exact (mem_outputs.mp ha).choose_spec.symm.trans
+      (((hk _ _).mpr hab).trans (mem_outputs.mp hb).choose_spec)
   · intro b hb
     obtain ⟨y,rfl⟩ := mem_outputs.mp hb
     obtain ⟨x,hx⟩ := hs y
     refine ⟨f x, mem_outputs.mpr ⟨x,rfl⟩, ?_⟩
-    grind
+    exact ((hk _ _).mp (mem_outputs.mp (show f x ∈ outputs f from
+      mem_outputs.mpr ⟨x,rfl⟩)).choose_spec).trans hx
 
 lemma split_outputs {X A : Type} [Fintype A] (g : X → A) (b : X → Bool) :
     (outputs (fun x => (g x, b x))).card = (outputs g).card +
@@ -82,7 +86,7 @@ def near {V : Type} [DecidableEq V] (f : Rank V) (u v : V) (b : Bool) : Rank V w
   toFun x := if x = u then 2 * f v + (if b then 1 else -1) else 2 * f x
   inj' := by
     intro x y h
-    grind
+    cases b <;> by_cases hx : x = u <;> by_cases hy : y = u <;> simp [hx,hy] at h <;> first | exact hx.trans hy.symm | exact f.injective (by omega) | omega
 
 lemma near_other {V : Type} [DecidableEq V] (f : Rank V) {u v x : V} (b)
     (hx : x ≠ u) : near f u v b x = 2 * f x := by change (if x = u then _ else _) = _; simp [hx]
@@ -142,8 +146,11 @@ lemma recurrence {m p : ℕ} (s : Finset (Fin m)) (u v : Fin m)
     intro f h
     simp only [id_eq,g,pat_eq]
     constructor
-    · grind
-    · simp_all
+    · intro ht x y he
+      obtain ⟨hxy,hx,hy⟩ := keep x y he
+      simpa only [move _ _ _ _ hxy, hx, hy] using ht x y hxy
+    · intro ht x y he
+      simpa only [move _ _ _ _ he] using ht (d x) (d y) (drop x y he)
   have both : (outputs g).filter (fun a => (∃ f, g f = a ∧ b f = true) ∧
       (∃ f, g f = a ∧ b f = false)) = outputs (fun f => g (near f u v false)) := by
     ext a
@@ -153,17 +160,36 @@ lemma recurrence {m p : ℕ} (s : Finset (Fin m)) (u v : Fin m)
       obtain ⟨j,hj,hb⟩ := h
       have agree := pat_eq.mp hj
       have hf' : f u < f v := by simpa [b] using hf
-      have hj' : j v < j u := by grind
+      have hj' : j v < j u := by
+        have := j.injective.ne uv
+        simp [b] at hb
+        omega
       refine ⟨f,pat_eq.mpr ?_⟩
       intro x y he
       rw [move _ _ _ _ he]
-      have twin (z : Fin m) (hz : Edge s (p+2) u z) : f v < f z ↔ f u < f z := by grind
+      have twin (z : Fin m) (hz : Edge s (p+2) u z) : f v < f z ↔ f u < f z := by
+        have ez : Edge s (p+2) v z := by
+          simp only [Edge] at hz ⊢
+          grind
+        have h₁ := agree u z hz
+        have h₂ := agree v z ez
+        omega
       have symmE (i k) : Edge s (p+2) i k → Edge s (p+2) k i := by
         simp only [Edge]
         grind
       by_cases hx : x = u
-      · grind
-      · grind
+      · subst x
+        have hy := he.2.2.1.symm
+        simpa [d,hy] using twin y he
+      · by_cases hy : y = u
+        · subst y
+          have hh := twin x (symmE _ _ he)
+          have h₁ := f.injective.ne hx
+          have h₂ : x ≠ v := by have := avoid _ _ he; grind
+          have h₃ := f.injective.ne h₂
+          simp [d,hx]
+          omega
+        · simp [d,hx,hy]
     · rintro ⟨f,rfl⟩
       refine ⟨⟨_,rfl⟩, ⟨_,rfl,(cmp f).1⟩, near f u v true, ?_, (cmp f).2⟩
       exact pat_eq.mpr fun x y he => (move _ _ x y he).trans (move _ _ x y he).symm
@@ -180,7 +206,7 @@ def fromEquiv {m} (s : Finset (Fin m)) (e : s ≃ Fin s.card) : Rank (Fin m) whe
     dsimp only at h
     split_ifs at h with hx hy hy
     · have he : e ⟨x,hx⟩ = e ⟨y,hy⟩ := Fin.ext (by omega)
-      simp_all
+      exact congrArg Subtype.val (e.injective he)
     · omega
     · omega
     · exact Fin.ext (by omega)
@@ -296,7 +322,12 @@ lemma count_eq (m : ℕ) : (acyclicOrientations m : ℤ) = count (m := m) univ m
         have := f.injective.ne h.ne
         rw [hh,hh]
         grind [SimpleGraph.Adj.symm]
-      · grind
+      · intro x y h
+        have := ((hh _ _).mp h).2
+        cases hb : pat univ m f y x
+        · rfl
+        · have := ((hh _ _).mp hb).2
+          omega
       · intro x hc
         have transLt : ∀ a b, Relation.TransGen (fun i j => pat univ m f i j = true) a b →
             f a < f b := by
@@ -304,7 +335,7 @@ lemma count_eq (m : ℕ) : (acyclicOrientations m : ℤ) = count (m := m) univ m
           induction h with
           | single h => exact ((hh _ _).mp h).2
           | tail _ h ih => exact ih.trans ((hh _ _).mp h).2
-        grind
+        exact lt_irrefl _ (transLt _ _ hc)
   have card := Nat.card_congr (Equiv.subtypeEquivRight eqs)
   simpa only [acyclicOrientations,count,Nat.card_eq_fintype_card,Fintype.card_coe] using congrArg (fun k : ℕ => (k : ℤ)) card
 

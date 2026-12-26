@@ -1,5 +1,7 @@
 import OMAStatements.S_mo_357378
+import Mathlib
 
+open OMA.S_mo_357378
 
 theorem OMA.solution : type_of% @OMA.S_mo_357378.main := by
   refine ⟨?_, ?_⟩

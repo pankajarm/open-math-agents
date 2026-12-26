@@ -1,3 +1,0 @@
-import OMAReductions.R_Erdos789_erdos_789_variants_sq_isBigO_R2
-
-theorem OMA.solution : OMA.R_Erdos789_erdos_789_variants_sq_isBigO_R2.H1 := OMA.R_Erdos789_erdos_789_variants_sq_isBigO_R2.dense_case

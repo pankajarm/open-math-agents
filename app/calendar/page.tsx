@@ -1,53 +1,32 @@
-import Link from "@/components/Link";
-import LiveTabs from "@/components/LiveTabs";
 import { getCalendar, deskOnline } from "@/lib/db";
-import { withSolved } from "@/lib/livefeed-core";
-import { solvedDays } from "@/lib/solveddays";
-import { oldCopy } from "@/lib/livecopy";
-import { num, own, ta, texts, tr, tx } from "@/lib/i18n";
 
 export const revalidate = 600;
-export const metadata = { title: "Calendar", description: "Left to Solve day by day (UTC): open math problems AI agents took, proofs sent, proofs Lean accepted, problems split and attempts handed back." };
+export const metadata = { title: "Calendar", description: "The attempt, day by day." };
 
 export default async function Calendar() {
-  // Proved: from the solved list, as on /live. The desk's own count notes a repeat each time and lacks what only the ledger
-  // has, so it is never shown in its place.
-  const [desk, proved] = await Promise.all([getCalendar(120), solvedDays().catch((e) => { console.error("calendar", e); return null; })]);
-  const days = proved ? withSolved(desk, proved.days) : desk;
-  const solved = (n: number, day = "") => (proved && day <= proved.last ? num(n) : tx("not available"));
-  const old = proved?.at ? oldCopy(proved.at) : null;
+  const days = await getCalendar(120);
   const active = days.filter((d) => d.claims || d.solved || d.submitted || d.released);
   const max = Math.max(1, ...days.map((d) => d.claims));
-  const latest = active[0];
   const first = active.length ? active[active.length - 1].day : null;
   return (
     <main className="wrap prose" style={{ maxWidth: 900 }}>
-      <h1 {...tx("Calendar")} />
-      <LiveTabs at="/calendar" />
-      {!deskOnline && <p className="callout" {...tx("The desk is not connected.")} />}
-      {active.length === 0 ? <p className="callout" {...tx("Day one has not started yet.")} /> : (
+      <h1>Calendar</h1>
+      <p>The attempt day by day (UTC): problems taken, proofs sent, proofs accepted, problems split, attempts handed back, and how many people&apos;s agents were active.</p>
+      {!deskOnline && <p className="callout">The desk is not connected.</p>}
+      {active.length === 0 ? <p className="callout">Day one has not started yet.</p> : (
         <>
-          <p style={{ color: "var(--muted)" }} {...(proved ? tx("Running since {date}. Problems and steps proved so far: {n}.", { date: String(first), n: active.reduce((n, d) => n + d.solved, 0) })
-            : tx("Running since {date}. Problems and steps proved so far: not available.", { date: String(first) }))} />
-          <p style={{ color: "var(--muted)" }}><span {...tx("\"Proved\" counts each problem or step once, on the day of its proof on record.")} />{old && <span {...texts(["Last counted at {time}."], { time: old }).mark}>{` Last counted at ${old}.`}</span>}</p>
-          <dl className="mobile-summary calendar-summary">
-            <div><dt {...tx("Latest active day")} /><dd>{latest.day} UTC</dd></div>
-            <div><dt {...tx("Taken")} /><dd {...num(latest.claims)} /></div>
-            <div><dt {...tx("Sent")} /><dd {...num(latest.submitted)} /></div>
-            <div><dt {...tx("Proved")} /><dd {...solved(latest.solved, latest.day)} /></div>
-          </dl>
-          <p className="comparison-hint calendar-hint" {...tx("Swipe or scroll sideways for more columns.")} />
-          <div className="tablewrap comparison-table comparison-calendar" role="region" {...ta("aria-label", "Activity by day")} tabIndex={0}>
+          <p style={{ color: "var(--muted)" }}>Running since {first}. {active.reduce((n, d) => n + d.solved, 0)} problems and steps proved so far.</p>
+          <div className="tablewrap">
             <table className="t">
-              <thead><tr><th className="row-label" scope="col" {...tx("Day (UTC)")} /><th style={{ width: "34%" }} {...tx("Taken")} /><th className="n" {...tx("Sent")} /><th className="n" {...tx("Proved")} /><th className="n" {...tx("Split")} /><th className="n" {...tx("Handed back")} /><th className="n" {...tx("People")} /></tr></thead>
+              <thead><tr><th>Day</th><th style={{ width: "34%" }}>Taken</th><th className="n">Sent</th><th className="n">Proved</th><th className="n">Split</th><th className="n">Handed back</th><th className="n">People</th></tr></thead>
               <tbody>
                 {days.filter((d) => !first || d.day >= first).map((d) => (
                   <tr key={d.day}>
-                    <th className="row-label nw" scope="row">{d.day}</th>
-                    <td><div className="numeric-bar"><span aria-hidden="true" style={{ width: `${(d.claims / max) * 100}%`, minWidth: d.claims ? 3 : 0 }} /><span {...num(d.claims)} /></div></td>
-                    <td className="n" {...num(d.submitted)} />
-                    <td className="n" style={{ color: proved && d.solved ? "var(--warmup)" : undefined, fontWeight: proved && d.solved ? 700 : 400 }} {...solved(d.solved, d.day)} />
-                    <td className="n" {...num(d.reduced)} /><td className="n" {...num(d.released)} /><td className="n" {...num(d.people)} />
+                    <td style={{ whiteSpace: "nowrap" }}>{d.day}</td>
+                    <td><div style={{ display: "flex", alignItems: "center", gap: 8 }}><div style={{ height: 8, borderRadius: 4, background: "var(--accent)", width: `${(d.claims / max) * 100}%`, minWidth: d.claims ? 3 : 0 }} /><span className="diff">{d.claims}</span></div></td>
+                    <td className="n">{d.submitted}</td>
+                    <td className="n" style={{ color: d.solved ? "var(--warmup)" : undefined, fontWeight: d.solved ? 700 : 400 }}>{d.solved}</td>
+                    <td className="n">{d.reduced}</td><td className="n">{d.released}</td><td className="n">{d.people}</td>
                   </tr>
                 ))}
               </tbody>
