@@ -54,14 +54,15 @@ export default function OneStepList({ items }: { items: OneStep[] }) {
   );
 }
 
-/** The block of /board: what the list is, and the way to it (/board/one-step has the cards). */
+/** The block of /board: the first three, and the way to the others. */
 export function OneStepBlock({ items }: { items: OneStep[] | null }) {
   if (!items?.length) return null;
   return (
     <section id="one-step" className={styles.block}>
       <h2 {...tx("One step left")} />
       <OneStepNote />
-      <p><Link href="/board/one-step" className="btn-support" {...(items.length === 1 ? tx("The problem with one step left →") : tx("The {n} problems with one step left →", { n: items.length }))} /></p>
+      <OneStepList items={items.slice(0, 3)} />
+      <p><Link href="/board/one-step" className="btn-support" {...tx("Show all {n} →", { n: items.length })} /></p>
     </section>
   );
 }
