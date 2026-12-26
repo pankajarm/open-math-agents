@@ -1,5 +1,6 @@
 import OMAStatements.S_mo_495886
 
+namespace OMA.P_mo_495886
 
 open Finset Filter OMA.S_mo_495886
 
@@ -45,7 +46,9 @@ lemma mem_T (B : Finset ℕ) (s : Multiset ℕ) :
     rw [add_comm]
     exact mem_image₂_of_mem ht (hB x (Multiset.mem_cons_self x t))
 
-theorem OMA.solution : type_of% @OMA.S_mo_495886.main := by
+theorem solution_main : ∀ (a h : ℕ → ℕ), (∀ i, h i ≤ a i) →
+    (∀ k : ℕ, ∀ᶠ i in Filter.atTop, i ^ k ≤ h i) →
+    ¬ IsBasisFiniteOrder (insert 1 (Set.range a)) := by
   classical
   intro a h hle hsup ⟨k, hk⟩
   obtain ⟨n0, hn0⟩ := eventually_atTop.1 hk
@@ -111,3 +114,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_495886.main := by
   generalize c * P = R at hcount hbig
   omega
 
+end OMA.P_mo_495886
+
+theorem OMA.solution : type_of% @OMA.S_mo_495886.main := OMA.P_mo_495886.solution_main

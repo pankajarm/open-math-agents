@@ -9,10 +9,11 @@ import OMAReductions.R_Erdos686_erdos_686_variants_square_R1
 -/
 
 theorem OMA.solution : OMA.R_Erdos686_erdos_686_variants_square_R1.H1 := by
-  rintro N _ _ ⟨s, rfl⟩
+  intro N _ _ hN
+  obtain ⟨s, rfl⟩ := hN
   refine ⟨2, le_refl _, s, 4 * s ^ 2 + 12 * s + 7, by nlinarith, ?_⟩
   simp only [Finset.prod_Icc_succ_top (by norm_num : 1 ≤ 2), Finset.Icc_self,
     Finset.prod_singleton]
-  field_simp
+  rw [eq_div_iff (by positivity)]
   push_cast
   ring

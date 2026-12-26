@@ -4,20 +4,27 @@ namespace Scratch42120H1
 
 open EuclideanGeometry OMA.R_Erdos101_erdos_101_R1
 open scoped Classical Finset
-lemma min_degree_core {S : Finset ℝ²} {A : Finset (AffineSubspace ℝ ℝ²)}
+private lemma min_degree_core {S : Finset ℝ²} {A : Finset (AffineSubspace ℝ ℝ²)}
     {δ : ℝ} (hδ : 0 < δ) (hAcard : δ * (S.card : ℝ) ^ 2 ≤ A.card) :
     ∃ S' ⊆ S, ∃ A' ⊆ A,
       (δ / 2) * (S.card : ℝ) ^ 2 ≤ A'.card ∧
       (∀ L ∈ A', S.filter (fun p => p ∈ L) ⊆ S') ∧
       (∀ p ∈ S', (δ / 2) * (S.card : ℝ) ≤ (A'.filter (fun L => p ∈ L)).card) := by
   let η : ℝ := δ / 2
-  have hη : 0 < η := by grind
+  have hη : 0 < η := by dsimp [η]; positivity
   let Aind (X : Finset ℝ²) : Finset (AffineSubspace ℝ ℝ²) :=
     A.filter (fun L => S.filter (fun p => p ∈ L) ⊆ X)
   let valid (X : Finset ℝ²) : Prop :=
     η * (S.card : ℝ) ^ 2 ≤ (Aind X).card - η * (S.card : ℝ) * (X.card : ℝ)
-  have hAindS : Aind S = A := by aesop
-  have hvalidS : valid S := by grind
+  have hAindS : Aind S = A := by
+    ext L
+    simp only [Aind, Finset.mem_filter, and_iff_left_iff_imp]
+    intro _
+    exact Finset.filter_subset _ S
+  have hvalidS : valid S := by
+    dsimp [valid, η]
+    rw [hAindS]
+    nlinarith
   let C := S.powerset.filter valid
   have hCne : C.Nonempty := ⟨S, Finset.mem_filter.mpr ⟨Finset.mem_powerset_self S, hvalidS⟩⟩
   obtain ⟨S', hS'C, hS'min⟩ := Finset.exists_min_image C Finset.card hCne
@@ -27,7 +34,8 @@ lemma min_degree_core {S : Finset ℝ²} {A : Finset (AffineSubspace ℝ ℝ²)}
   · have hnn : 0 ≤ η * (S.card : ℝ) * (S'.card : ℝ) := by positivity
     dsimp [valid, η] at hS'valid hnn ⊢
     linarith
-  · aesop
+  · intro L hL
+    exact (Finset.mem_filter.mp hL).2
   · intro p hpS'
     by_contra hlt
     push Not at hlt
@@ -41,7 +49,7 @@ lemma min_degree_core {S : Finset ℝ²} {A : Finset (AffineSubspace ℝ ℝ²)}
     have hsubA : Aind S' ⊆ Aind X ∪ (Aind S').filter (fun L => p ∈ L) := by
       intro L hL
       by_cases hpL : p ∈ L
-      · aesop
+      · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hL, hpL⟩)
       · refine Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hL).1, ?_⟩)
         intro q hq
         have hqS' : q ∈ S' := (Finset.mem_filter.mp hL).2 hq
@@ -60,7 +68,7 @@ lemma min_degree_core {S : Finset ℝ²} {A : Finset (AffineSubspace ℝ ℝ²)}
     have hle : S'.card ≤ X.card := hS'min X hXC
     omega
 
-lemma chebyshev_pairs {U : Finset ℝ²} {D : ℕ} (hD : 0 < D)
+private lemma chebyshev_pairs {U : Finset ℝ²} {D : ℕ} (hD : 0 < D)
     {I : Finset (AffineSubspace ℝ ℝ²)}
     (pair : AffineSubspace ℝ ℝ² → Finset ℝ²)
     (hsub : ∀ L ∈ I, pair L ⊆ U)
@@ -83,7 +91,8 @@ lemma chebyshev_pairs {U : Finset ℝ²} {D : ℕ} (hD : 0 < D)
       funext y
       have hy := Finset.mem_sdiff.mp y.2
       have hx := congr_fun h ⟨y.1, hy.1⟩
-      grind
+      simp only [ι, dif_neg hy.2] at hx
+      exact hx
     have himg : Finset.univ.image ι = Finset.univ.filter (fun f : Ω => R ⊆ B f) := by
       ext f
       simp only [Finset.mem_image, Finset.mem_univ, true_and, Finset.mem_filter]
@@ -101,15 +110,19 @@ lemma chebyshev_pairs {U : Finset ℝ²} {D : ℕ} (hD : 0 < D)
         · simp only [ι, dif_neg hxR]
     have hcard_f : (Finset.univ.filter (fun f : Ω => R ⊆ B f)).card = D ^ (U \ R).card := by
       rw [← himg, Finset.card_image_of_injective _ hinj, Finset.card_univ]
-      simp
-    have hadd : R.card + (U \ R).card = U.card := by grind [add_comm, Finset.card_sdiff_add_card_eq_card]
+      simp [Fintype.card_fin]
+    have hadd : R.card + (U \ R).card = U.card := by
+      rw [add_comm]
+      exact Finset.card_sdiff_add_card_eq_card hRU
     rw [hcard_f, ← pow_add, hadd]
     simp [Ω, Fintype.card_fin]
   have hDpos : (0 : ℝ) < D := by exact_mod_cast hD
   have hD2pos : (0 : ℝ) < (D : ℝ) ^ 2 := by positivity
   let ind (L : AffineSubspace ℝ ℝ²) (f : Ω) : ℝ := if pair L ⊆ B f then 1 else 0
   let X (f : Ω) : ℝ := ∑ L ∈ I, ind L f
-  have hX_eq : ∀ f : Ω, X f = ((I.filter (fun L => pair L ⊆ B f)).card : ℝ) := by aesop
+  have hX_eq : ∀ f : Ω, X f = ((I.filter (fun L => pair L ⊆ B f)).card : ℝ) := by
+    intro f
+    simp only [X, ind, Finset.sum_boole]
   have hsum_ind : ∀ L ∈ I, ∑ f : Ω, ind L f = (Fintype.card Ω : ℝ) / (D : ℝ) ^ 2 := by
     intro L hL
     have hc := hB_cnt (pair L) (hsub L hL)
@@ -124,12 +137,16 @@ lemma chebyshev_pairs {U : Finset ℝ²} {D : ℕ} (hD : 0 < D)
     intro L₁ hL₁ L₂ hL₂ hne
     have hU12 : pair L₁ ∪ pair L₂ ⊆ U := Finset.union_subset (hsub L₁ hL₁) (hsub L₂ hL₂)
     have hd12 : Disjoint (pair L₁) (pair L₂) := hdisj hL₁ hL₂ hne
-    have hc4 : (pair L₁ ∪ pair L₂).card = 4 := by aesop
+    have hc4 : (pair L₁ ∪ pair L₂).card = 4 := by
+      rw [Finset.card_union_of_disjoint hd12, hcard L₁ hL₁, hcard L₂ hL₂]
     have hc := hB_cnt (pair L₁ ∪ pair L₂) hU12
     rw [hc4] at hc
     have hcR : (D : ℝ) ^ 4 * ((Finset.univ.filter (fun f : Ω => pair L₁ ∪ pair L₂ ⊆ B f)).card : ℝ) =
         (Fintype.card Ω : ℝ) := by exact_mod_cast hc
-    have hprod_eq : ∀ f : Ω, ind L₁ f * ind L₂ f = if pair L₁ ∪ pair L₂ ⊆ B f then (1 : ℝ) else 0 := by grind
+    have hprod_eq : ∀ f : Ω, ind L₁ f * ind L₂ f = if pair L₁ ∪ pair L₂ ⊆ B f then (1 : ℝ) else 0 := by
+      intro f
+      simp only [ind, Finset.union_subset_iff]
+      split_ifs <;> simp_all
     simp_rw [hprod_eq]
     simp only [Finset.sum_boole]
     field_simp [hDpos.ne']
@@ -159,7 +176,8 @@ lemma chebyshev_pairs {U : Finset ℝ²} {D : ℕ} (hD : 0 < D)
       intro L₁ hL₁
       rw [← Finset.add_sum_erase _ _ hL₁]
       have hdiag : ∑ f : Ω, ind L₁ f * ind L₁ f = (Fintype.card Ω : ℝ) / (D : ℝ) ^ 2 := by
-        have hsq : ∀ f : Ω, ind L₁ f * ind L₁ f = ind L₁ f := by grind
+        have hsq : ∀ f : Ω, ind L₁ f * ind L₁ f = ind L₁ f := by
+          intro f; dsimp only [ind]; split_ifs <;> ring
         simp_rw [hsq]
         exact hsum_ind L₁ hL₁
       have hoff : ∑ L₂ ∈ I.erase L₁, ∑ f : Ω, ind L₁ f * ind L₂ f =
@@ -168,7 +186,8 @@ lemma chebyshev_pairs {U : Finset ℝ²} {D : ℕ} (hD : 0 < D)
           hsum_pair L₁ hL₁ L₂ (Finset.mem_of_mem_erase hL₂) (Finset.ne_of_mem_erase hL₂).symm]
         simp
       rw [hdiag, hoff]
-      have hle_card : ((I.erase L₁).card : ℝ) ≤ (I.card : ℝ) := by simp_all
+      have hle_card : ((I.erase L₁).card : ℝ) ≤ (I.card : ℝ) := by
+        exact_mod_cast Finset.card_le_card (Finset.erase_subset L₁ I)
       have hnn : 0 ≤ (Fintype.card Ω : ℝ) / (D : ℝ) ^ 4 := by positivity
       nlinarith
     calc ∑ L₁ ∈ I, ∑ L₂ ∈ I, ∑ f : Ω, ind L₁ f * ind L₂ f
@@ -183,7 +202,7 @@ lemma chebyshev_pairs {U : Finset ℝ²} {D : ℕ} (hD : 0 < D)
     have hMR : 64 * (D : ℝ) ^ 2 ≤ (I.card : ℝ) := by exact_mod_cast hM
     dsimp only [μ]
     rw [le_div_iff₀ hD2pos]
-    omega
+    exact hMR
   have hvar : ∑ f : Ω, (X f - μ) ^ 2 ≤ (Fintype.card Ω : ℝ) * μ := by
     have hexp : ∑ f : Ω, (X f - μ) ^ 2 =
         (∑ f : Ω, (X f) ^ 2) - 2 * μ * (∑ f : Ω, X f) + (Fintype.card Ω : ℝ) * μ ^ 2 := by
@@ -210,16 +229,26 @@ lemma chebyshev_pairs {U : Finset ℝ²} {D : ℕ} (hD : 0 < D)
           apply Finset.sum_le_sum
           intro f hf
           have hlt2 : (I.filter (fun L => pair L ⊆ B f)).card < 2 := (Finset.mem_filter.mp hf).2
-          have hle1 : X f ≤ 1 := by simp_all
+          have hle1 : X f ≤ 1 := by
+            rw [hX_eq f]
+            have : (I.filter (fun L => pair L ⊆ B f)).card ≤ 1 := by omega
+            exact_mod_cast this
           nlinarith
       _ ≤ ∑ f : Ω, (X f - μ) ^ 2 :=
           Finset.sum_le_univ_sum_of_nonneg fun f => sq_nonneg _
   have h32 : 32 * (Bad.card : ℝ) ≤ (Fintype.card Ω : ℝ) := by
     have hquad : 32 * μ ≤ (μ - 1) ^ 2 := by nlinarith
+    have h0 : (0 : ℝ) ≤ Bad.card := Nat.cast_nonneg _
+    have hμpos : 0 < μ := by linarith
+    have hmul : 32 * (Bad.card : ℝ) * μ ≤ (Fintype.card Ω : ℝ) * μ := by
+      calc 32 * (Bad.card : ℝ) * μ
+          = (Bad.card : ℝ) * (32 * μ) := by ring
+        _ ≤ (Bad.card : ℝ) * (μ - 1) ^ 2 := mul_le_mul_of_nonneg_left hquad h0
+        _ ≤ (Fintype.card Ω : ℝ) * μ := hbad_sum.trans hvar
     nlinarith
   exact_mod_cast h32
 
-lemma markov_sample_size {U : Finset ℝ²} {D n : ℕ} (hDpos : 0 < D) (hn_pos : 0 < n)
+private lemma markov_sample_size {U : Finset ℝ²} {D n : ℕ} (hDpos : 0 < D) (hn_pos : 0 < n)
     (hUn : U.card ≤ n) :
     let Ω := ↥U → Fin D
     let B (f : Ω) : Finset ℝ² := U.filter (fun u => ∃ h : u ∈ U, f ⟨u, h⟩ = ⟨0, hDpos⟩)
@@ -236,31 +265,39 @@ lemma markov_sample_size {U : Finset ℝ²} {D n : ℕ} (hDpos : 0 < D) (hn_pos 
         funext y
         have hy := Finset.mem_erase.mp y.2
         have hx := congr_fun h ⟨y.1, hy.2⟩
-        grind
+        simp only [ι, dif_neg hy.1] at hx
+        exact hx
       have himg : Finset.univ.image ι = Finset.univ.filter (fun f : Ω => u ∈ B f) := by
         ext f
         simp only [Finset.mem_image, Finset.mem_univ, true_and, Finset.mem_filter]
         constructor
-        · aesop
+        · rintro ⟨g, rfl⟩
+          refine Finset.mem_filter.mpr ⟨huU, huU, ?_⟩
+          simp only [ι, dif_pos rfl]
         · intro huB
           refine ⟨fun y => f ⟨y.1, (Finset.mem_erase.mp y.2).2⟩, ?_⟩
           funext x
           by_cases hxu : (x : ℝ²) = u
-          · aesop
+          · simp only [ι, dif_pos hxu]
+            have hmem := Finset.mem_filter.mp huB
+            have hx_eq : x = ⟨u, huU⟩ := Subtype.ext hxu
+            rw [hx_eq]
+            exact hmem.2.2.symm
           · simp only [ι, dif_neg hxu]
       have hc : (Finset.univ.filter (fun f : Ω => u ∈ B f)).card = D ^ (U.erase u).card := by
         rw [← himg, Finset.card_image_of_injective _ hinj, Finset.card_univ]
-        simp
+        simp [Fintype.card_fin]
       have hadd : 1 + (U.erase u).card = U.card := by
         have hpos : 0 < U.card := Finset.card_pos.mpr ⟨u, huU⟩
         rw [Finset.card_erase_of_mem huU]
         omega
       rw [hc, show D * D ^ (U.erase u).card = D ^ (1 + (U.erase u).card) by rw [pow_add, pow_one], hadd]
-      simp [Ω]
+      simp [Ω, Fintype.card_fin]
     have hbip : (∑ u ∈ U, (Finset.univ.filter (fun f : Ω => u ∈ B f)).card) =
         ∑ f : Ω, (U.filter (fun u => u ∈ B f)).card :=
       Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow (fun u f => u ∈ B f)
-    have hfltB : ∀ f : Ω, U.filter (fun u => u ∈ B f) = B f := fun f => by grind
+    have hfltB : ∀ f : Ω, U.filter (fun u => u ∈ B f) = B f := fun f => by
+      ext u; simp only [Finset.mem_filter, B]; tauto
     calc ∑ f : Ω, (B f).card * D
         = D * ∑ f : Ω, (B f).card := by rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun _ _ => mul_comm _ _
       _ = D * ∑ f : Ω, (U.filter (fun u => u ∈ B f)).card := by simp_rw [hfltB]
@@ -279,11 +316,14 @@ lemma markov_sample_size {U : Finset ℝ²} {D n : ℕ} (hDpos : 0 < D) (hn_pos 
           omega
   have h2 : ∑ f ∈ Big, (B f).card * D ≤ ∑ f : Ω, (B f).card * D :=
     Finset.sum_le_univ_sum_of_nonneg fun _ => Nat.zero_le _
-  have h3 : Big.card * (4 * n) ≤ n * Fintype.card Ω := by nlinarith
+  have h3 : Big.card * (4 * n) ≤ n * Fintype.card Ω := by
+    calc Big.card * (4 * n)
+        ≤ U.card * Fintype.card Ω := (h1.trans h2).trans_eq hB_sum
+      _ ≤ n * Fintype.card Ω := Nat.mul_le_mul_right _ hUn
   have h4 : n * (4 * Big.card) ≤ n * Fintype.card Ω := by linarith
   exact Nat.le_of_mul_le_mul_left h4 hn_pos
 
-lemma exists_good_sample {Ω : Type*} [Fintype Ω] (hΩpos : 0 < Fintype.card Ω)
+private lemma exists_good_sample {Ω : Type*} [Fintype Ω] (hΩpos : 0 < Fintype.card Ω)
     {A' : Finset (AffineSubspace ℝ ℝ²)} (hA'pos : 0 < A'.card)
     (Fgen : Ω → Finset (AffineSubspace ℝ ℝ²)) (hFsub : ∀ f, Fgen f ⊆ A')
     (Pgood : Ω → Prop)
@@ -296,7 +336,8 @@ lemma exists_good_sample {Ω : Type*} [Fintype Ω] (hΩpos : 0 < Fintype.card Ω
     have hbip : (∑ L ∈ A', (Finset.univ.filter (fun f : Ω => L ∈ Fgen f)).card) =
         ∑ f : Ω, (A'.filter (fun L => L ∈ Fgen f)).card :=
       Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow (fun L f => L ∈ Fgen f)
-    have hfltF : ∀ f : Ω, A'.filter (fun L => L ∈ Fgen f) = Fgen f := fun f => by aesop
+    have hfltF : ∀ f : Ω, A'.filter (fun L => L ∈ Fgen f) = Fgen f := fun f => by
+      ext L; simp only [Finset.mem_filter]; exact ⟨fun h => h.2, fun h => ⟨hFsub f h, h⟩⟩
     calc 7 * A'.card * Fintype.card Ω
         = ∑ _L ∈ A', 7 * Fintype.card Ω := by simp; ring
       _ ≤ ∑ L ∈ A', 8 * (Finset.univ.filter (fun f : Ω => L ∈ Fgen f)).card :=
@@ -313,15 +354,30 @@ lemma exists_good_sample {Ω : Type*} [Fintype Ω] (hΩpos : 0 < Fintype.card Ω
     calc ∑ f ∈ Big, (Fgen f).card
         ≤ ∑ _f ∈ Big, A'.card := Finset.sum_le_sum fun f _ => Finset.card_le_card (hFsub f)
       _ = Big.card * A'.card := by simp
+  have hGood_sum : 5 * A'.card * Fintype.card Ω ≤ 8 * ∑ f ∈ Good, (Fgen f).card := by
+    have h1 : 8 * ∑ f ∈ Big, (Fgen f).card ≤ 2 * A'.card * Fintype.card Ω := by
+      calc 8 * ∑ f ∈ Big, (Fgen f).card
+          ≤ 8 * (Big.card * A'.card) := Nat.mul_le_mul_left 8 hBig_F
+        _ = 2 * A'.card * (4 * Big.card) := by ring
+        _ ≤ 2 * A'.card * Fintype.card Ω := Nat.mul_le_mul_left _ hBig_le
+    nlinarith
   by_contra h
   push Not at h
   have hle : 8 * ∑ f ∈ Good, (Fgen f).card ≤ 4 * Good.card * A'.card := by
     calc 8 * ∑ f ∈ Good, (Fgen f).card
-        = 4 * ∑ f ∈ Good, (2 * (Fgen f).card) := by grind [Finset.mul_sum, Finset.sum_congr]
+        = 4 * ∑ f ∈ Good, (2 * (Fgen f).card) := by
+            rw [Finset.mul_sum, Finset.mul_sum]; refine Finset.sum_congr rfl fun _ _ => by ring
       _ ≤ 4 * ∑ _f ∈ Good, A'.card :=
           Nat.mul_le_mul_left 4 (Finset.sum_le_sum fun f hf => Nat.le_of_lt (h f (Finset.mem_filter.mp hf).2))
       _ = 4 * Good.card * A'.card := by simp; ring
-  have hGood_le : Good.card ≤ Fintype.card Ω := by grind
+  have hGood_le : Good.card ≤ Fintype.card Ω := by
+    simpa using Finset.card_le_card (Finset.subset_univ Good)
+  have h54 : 5 * A'.card * Fintype.card Ω ≤ 4 * A'.card * Fintype.card Ω := by
+    calc 5 * A'.card * Fintype.card Ω
+        ≤ 4 * Good.card * A'.card := hGood_sum.trans hle
+      _ = 4 * A'.card * Good.card := by ring
+      _ ≤ 4 * A'.card * Fintype.card Ω := Nat.mul_le_mul_left _ hGood_le
+  have hprod_pos : 0 < A'.card * Fintype.card Ω := Nat.mul_pos hA'pos hΩpos
   nlinarith
 
 lemma marked_anchor_sampling :
@@ -348,17 +404,23 @@ lemma marked_anchor_sampling :
   have hK_sq : 128 ≤ δ * (K : ℝ) ^ 2 := by
     have h1 : 128 / δ ≤ (K : ℝ) := by
       have := Nat.le_ceil (128 / δ)
-      grind
+      dsimp only [K]
+      push_cast
+      linarith
     have hK_ge1 : (1 : ℝ) ≤ (K : ℝ) := by exact_mod_cast hK1
+    have hK_le_sq : (K : ℝ) ≤ (K : ℝ) ^ 2 := by nlinarith
     have h2 : 128 ≤ (K : ℝ) * δ := (div_le_iff₀ hδ).mp h1
     nlinarith
-  have hn_pos : 0 < n := by grind
+  have hn_pos : 0 < n := by
+    have : 0 < (2 * K) ^ 2 := by positivity
+    omega
   -- Step 1: Pass to minimum-degree core (S', A')
   obtain ⟨S', hS'S, A', hA'A, hA'card, hA'sub, hA'deg⟩ := min_degree_core hδ hAcard
   have hA'pos : 0 < A'.card := by
     have hposR : (0 : ℝ) < (A'.card : ℝ) := by
-      have hnR : (0 : ℝ) < (n : ℝ) := by positivity
-      nlinarith
+      have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn_pos
+      have : 0 < (δ / 2) * (n : ℝ) ^ 2 := by positivity
+      linarith
     exact_mod_cast hposR
   -- Step 2: Set sampling parameter D = sqrt(n) / K
   let D : ℕ := Nat.sqrt n / K
@@ -374,16 +436,18 @@ lemma marked_anchor_sampling :
       exact (Nat.le_sqrt).mp hKD_le
     have h1R : (K : ℝ) ^ 2 * (D : ℝ) ^ 2 ≤ (n : ℝ) := by
       have : ((K * D) ^ 2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast h1
-      grind
+      linarith [show ((K * D) ^ 2 : ℝ) = (K : ℝ) ^ 2 * (D : ℝ) ^ 2 by ring]
     nlinarith
   have hn_le_KD : n ≤ 16 * K ^ 2 * D ^ 2 := by
     have h1 : Nat.sqrt n < K * (D + 1) := by
       have hlt := Nat.lt_mul_div_succ (Nat.sqrt n) (by omega : 0 < K)
-      omega
+      simpa [D, mul_comm] using hlt
     have h2 : Nat.sqrt n ≤ 2 * K * D := by nlinarith
     have h3 : n < (Nat.sqrt n + 1) ^ 2 := by
       have := Nat.lt_succ_sqrt n
-      grind
+      nlinarith
+    have h4 : Nat.sqrt n + 1 ≤ 2 * Nat.sqrt n := by omega
+    have h5 : (Nat.sqrt n + 1) ^ 2 ≤ (2 * Nat.sqrt n) ^ 2 := Nat.pow_le_pow_left h4 2
     nlinarith
   -- Step 3: Product space Ω = (↥U → Fin D)
   let Ω := ↥U → Fin D
@@ -396,7 +460,7 @@ lemma marked_anchor_sampling :
     A'.filter (fun L => L ∈ linesWithPointsFor 4 (Tgen f : Set ℝ²))
   have hΩpos : 0 < Fintype.card Ω := by
     simp only [Ω, Fintype.card_fun, Fintype.card_coe, Fintype.card_fin]
-    grind
+    exact Nat.pow_pos hDpos
   -- Step 4: Every point p ∈ S' fails to lie in Tgen f for at most |Ω| / 32 colorings f
   have hpt_bad : ∀ p ∈ S',
       32 * (Finset.univ.filter (fun f : Ω => p ∉ Tgen f)).card ≤ Fintype.card Ω := by
@@ -410,7 +474,8 @@ lemma marked_anchor_sampling :
       intro L hLI
       have hLA : L ∈ A := hA'A (Finset.mem_filter.mp hLI).1
       have h3 : 3 ≤ (U.filter (fun q => q ∈ L)).card := (hA L hLA).2
-      have hflt : (U.erase p).filter (fun q => q ∈ L) = (U.filter (fun q => q ∈ L)).erase p := by grind
+      have hflt : (U.erase p).filter (fun q => q ∈ L) = (U.filter (fun q => q ∈ L)).erase p := by
+        ext q; simp only [Finset.mem_filter, Finset.mem_erase]; tauto
       rw [hflt]
       have hle := Finset.pred_card_le_card_erase (s := U.filter (fun q => q ∈ L)) (a := p)
       omega
@@ -418,8 +483,10 @@ lemma marked_anchor_sampling :
       if h : L ∈ I then (Finset.exists_subset_card_eq (htwo L h)).choose else ∅
     have hpair_sub : ∀ L ∈ I, pair L ⊆ (U.erase p).filter (fun q => q ∈ L) := fun L hL => by
       simp only [pair, dif_pos hL]
-      grind
-    have hpair_card : ∀ L ∈ I, (pair L).card = 2 := fun L hL => by grind
+      exact (Finset.exists_subset_card_eq (htwo L hL)).choose_spec.1
+    have hpair_card : ∀ L ∈ I, (pair L).card = 2 := fun L hL => by
+      simp only [pair, dif_pos hL]
+      exact (Finset.exists_subset_card_eq (htwo L hL)).choose_spec.2
     have hpair_U : ∀ L ∈ I, pair L ⊆ U := fun L hL =>
       (hpair_sub L hL).trans ((Finset.filter_subset _ _).trans (Finset.erase_subset p U))
     have hpair_disj : (I : Set (AffineSubspace ℝ ℝ²)).PairwiseDisjoint pair := by
@@ -434,7 +501,7 @@ lemma marked_anchor_sampling :
       have hL2A : L₂ ∈ A := hA'A (Finset.mem_filter.mp hL₂).1
       have h1 : line[ℝ, p, q] = L₁ := line_through (hA L₁ hL1A).1 hL1p hq1'.2 hqp.symm
       have h2 : line[ℝ, p, q] = L₂ := line_through (hA L₂ hL2A).1 hL2p hq2'.2 hqp.symm
-      grind
+      exact hne (h1.symm.trans h2)
     have hcheb := chebyshev_pairs hDpos pair hpair_U hpair_card hpair_disj hIcard
     have hbad_sub : Finset.univ.filter (fun f : Ω => p ∉ Tgen f) ⊆
         Finset.univ.filter (fun f : Ω => (I.filter (fun L => pair L ⊆ B f)).card < 2) := by
@@ -458,7 +525,7 @@ lemma marked_anchor_sampling :
         line_through (hA L₂ (hA'A (Finset.mem_filter.mp hL₂I).1)).1 hcL2 hdL2 hcd
       refine Finset.mem_filter.mpr ⟨hS'S hpS', Or.inr ⟨a, hP1B ha, b, hP1B hb, c, hP2B hc, d, hP2B hd,
         hab, hcd, ?_, ?_, ?_⟩⟩
-      · simp_all
+      · rw [hline1, hline2]; exact hne
       · rw [hline1]; exact (Finset.mem_filter.mp hL₁I).2
       · rw [hline2]; exact (Finset.mem_filter.mp hL₂I).2
     exact (Nat.mul_le_mul_left 32 (Finset.card_le_card hbad_sub)).trans hcheb
@@ -514,8 +581,10 @@ lemma marked_anchor_sampling :
       calc (B f).card ^ 2 * D ^ 2
           = ((B f).card * D) ^ 2 := by ring
         _ ≤ 16 * n * n := by linarith
-        _ ≤ 16 * (16 * K ^ 2 * D ^ 2) * n := by simp_all
-        _ = (C * n) * D ^ 2 := by grind
+        _ ≤ 16 * (16 * K ^ 2 * D ^ 2) * n := by
+            have := Nat.mul_le_mul_left 16 hn_le_KD
+            exact Nat.mul_le_mul_right n this
+        _ = (C * n) * D ^ 2 := by dsimp only [C]; ring
     exact Nat.le_of_mul_le_mul_right h2 (by positivity)
   · intro p hp
     exact (Finset.mem_filter.mp hp).2
@@ -532,6 +601,7 @@ lemma marked_anchor_sampling :
         have hmul := mul_le_mul_of_nonneg_left hF_real (show 0 ≤ 4 / δ by positivity)
         have hsimp : (4 / δ) * ((δ / 4) * (n : ℝ) ^ 2) = (n : ℝ) ^ 2 := by field_simp [hδ.ne']
         linarith
+      have hnn : (0 : ℝ) ≤ ((Fgen f).card : ℝ) := Nat.cast_nonneg _
       nlinarith
     exact_mod_cast hsqR
   · intro L hL
@@ -553,13 +623,13 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R4.H1 := by
   let A := hfin.toFinset
   have hnc_eq : (linesWithPointsFor 4 (S : Set ℝ²)).ncard = A.card :=
     Set.ncard_eq_toFinset_card _ hfin
-  have hAcard : δ * (S.card : ℝ) ^ 2 ≤ (A.card : ℝ) := by simp_all
+  have hAcard : δ * (S.card : ℝ) ^ 2 ≤ (A.card : ℝ) := by rw [← hnc_eq]; exact hnc
   have hA : ∀ L ∈ A, L ∈ linesWithPointsFor 4 (S : Set ℝ²) ∧ 3 ≤ (S.filter (fun p => p ∈ L)).card := by
     intro L hLA
     have hL4 : L ∈ linesWithPointsFor 4 (S : Set ℝ²) := hfin.mem_toFinset.mp hLA
     refine ⟨hL4, ?_⟩
     rw [four_points hL4]
-    simp
+    omega
   obtain ⟨T, hTS, B, hBT, _, hB2, hgen, F, _, hS2F, hFT⟩ :=
     hmain S S hSN (Finset.Subset.refl S) hcap A hAcard hA
   have hF_le_T2 : F.card ≤ T.card ^ 2 := by have := pair_bound hFT; have := Nat.sub_le T.card 1; nlinarith

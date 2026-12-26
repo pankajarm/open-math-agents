@@ -1,3 +1,0 @@
-import OMAReductions.R_CollatzConjecture_collatz_conjecture_R5_H1_R1_H1_R1
-
-theorem OMA.solution : OMA.R_CollatzConjecture_collatz_conjecture_R5_H1_R1_H1_R1.H1 := OMA.R_CollatzConjecture_collatz_conjecture_R5_H1_R1_H1_R1.H1_holds

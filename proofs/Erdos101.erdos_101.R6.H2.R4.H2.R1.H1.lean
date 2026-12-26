@@ -1,8 +1,9 @@
 import OMAReductions.R_Erdos101_erdos_101_R6_H2_R4_H2_R1
 import Mathlib
+namespace OMAProof70363H1
 open EuclideanGeometry
 open scoped Classical
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R4_H2_R1.H1 := by
+theorem main : OMA.R_Erdos101_erdos_101_R6_H2_R4_H2_R1.H1 := by
   intro A Q B D _hBA hcap hsum
   have hfib : ∑ q ∈ Q, (B.filter (fun b => q 1 = b 0 * q 0 - b 1)).card =
       ∑ k ∈ Finset.range 5, (Q.filter (fun q =>
@@ -30,3 +31,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R4_H2_R1.H1 := by
   refine ⟨4, _, by norm_num, le_refl _, Finset.filter_subset _ _, ?_,
     fun q hq => (Finset.mem_filter.mp hq).2⟩
   omega
+
+end OMAProof70363H1
+
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R6_H2_R4_H2_R1.H1 := OMAProof70363H1.main

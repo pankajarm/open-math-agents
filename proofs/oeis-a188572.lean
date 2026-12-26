@@ -3,6 +3,7 @@ import OMAStatements.S_oeis_a188572
 /-! Modulo an odd prime, the update of the four coordinates is a permutation.
 Modulo two, applying it twice gives zero. -/
 
+namespace A188572Proof
 
 open OMA.S_oeis_a188572
 
@@ -47,8 +48,8 @@ private theorem step_injective {p : ℕ} [Fact p.Prime] (hn : (-8 : ZMod p) ≠ 
   exact ⟨mul_left_cancel₀ hn h'.1, mul_left_cancel₀ hn h'.2.1,
     mul_left_cancel₀ hn h'.2.2.1, mul_left_cancel₀ hn h'.2.2.2⟩
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a188572.main := by
-  intro p hp N
+theorem infinitely_often (p : ℕ) (hp : p.Prime) (N : ℕ) :
+    ∃ n : ℕ, N ≤ n ∧ (p : ℤ) ∣ a n := by
   by_cases htwo : p = 2
   · subst p
     refine ⟨N+2, by omega, to_dvd 2 _ ?_⟩
@@ -74,3 +75,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a188572.main := by
     · rw [hpow, pow_mul, pow_orderOf_eq_one, one_pow]
       rfl
 
+end A188572Proof
+
+theorem OMA.solution : type_of% @OMA.S_oeis_a188572.main := A188572Proof.infinitely_often

@@ -15,14 +15,19 @@ Original proof by Jiho Lee.
 
 namespace ProofR2H1R3H2R2H2R2H1
 
-open OMA.R_Erdos1052_erdos_1052_R2
-
-lemma prod_eq_2n {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) :
+private lemma prod_eq_2n {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) :
     ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n := by
-  obtain ⟨hpos, hsum⟩ := sum_udiv_of_isUnitaryPerfect hn
-  rwa [sum_udiv_eq_prod hpos.ne'] at hsum
+  obtain ⟨hpos, hsum⟩ := OMA.R_Erdos1052_erdos_1052_R2.sum_udiv_of_isUnitaryPerfect hn
+  rw [OMA.R_Erdos1052_erdos_1052_R2.sum_udiv_eq_prod hpos.ne'] at hsum
+  exact hsum
 
-lemma odd_count_le {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) :
+private lemma prod_pf_pow {n : ℕ} (hn0 : n ≠ 0) :
+    ∏ p ∈ n.primeFactors, p ^ n.factorization p = n := by
+  have h := Nat.factorization_prod_pow_eq_self hn0
+  rw [Finsupp.prod, Nat.support_factorization] at h
+  exact h
+
+private lemma odd_count_le {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) :
     (n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1)).card +
     (n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p ≠ 1)).card ≤
       n.factorization 2 + 1 := by
@@ -78,7 +83,7 @@ theorem h1 : OMA.R_Erdos1052_erdos_1052_R2_H1_R3_H2_R2_H2_R2.H1 := by
   have hnum : (∏ p ∈ n.primeFactors, (1 + (p : ℚ) ^ n.factorization p)) = 2 * (n : ℚ) := by
     exact_mod_cast prod_eq_2n hn
   have hden : (∏ p ∈ n.primeFactors, (p : ℚ) ^ n.factorization p) = (n : ℚ) := by
-    exact_mod_cast prod_primeFactors_pow_self hn0
+    exact_mod_cast prod_pf_pow hn0
   have hquot : ∀ p ∈ n.primeFactors, 1 + ((p : ℚ) ^ n.factorization p)⁻¹ =
       (1 + (p : ℚ) ^ n.factorization p) / ((p : ℚ) ^ n.factorization p) := by
     intro p hp

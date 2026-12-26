@@ -53,7 +53,15 @@ lemma three_mex (U : Finset ℕ) (x y z : ℕ) (hx : 0 < x) (hxy : x < y) (hyz :
       · omega
       · omega
       · exact hzU h
-    · grind
+    · intro k hk hlt
+      rw [Finset.mem_insert, Finset.mem_insert]
+      rcases Nat.lt_trichotomy k x with h | h | h
+      · right; right; exact h1 k hk h
+      · right; left; exact h
+      · rcases Nat.lt_trichotomy k y with h' | h' | h'
+        · right; right; exact h2 k h h'
+        · left; exact h'
+        · right; right; exact h3 k h' hlt
 
 /-- The correction term of d: d(n) = 10 n + 7 - del(n). -/
 def del : ℕ → ℕ
@@ -112,7 +120,13 @@ lemma gen_step (n M M' x y z : ℕ) (a0 b0 c0 d0 : ℕ) (U : Finset ℕ)
   intro k
   rw [Finset.mem_insert, Finset.mem_insert, Finset.mem_insert, Finset.mem_insert, hU]
   constructor
-  · grind
+  · rintro (h | h | h | h | ⟨h, h'⟩ | ⟨i, hi, hk⟩)
+    · right; exact ⟨n + 1, le_rfl, by rw [hD, h]⟩
+    · left; omega
+    · left; omega
+    · left; omega
+    · left; omega
+    · right; exact ⟨i, by omega, hk⟩
   · rintro (⟨hk1, hk2⟩ | ⟨i, hi, hk⟩)
     · rcases Nat.lt_or_ge M k with hlt | hge
       · rcases hfill k hlt hk2 with h | h | h | h
@@ -120,10 +134,10 @@ lemma gen_step (n M M' x y z : ℕ) (a0 b0 c0 d0 : ℕ) (U : Finset ℕ)
         · right; right; left; exact h
         · right; left; exact h
         · right; right; right; right; exact (hU k).mp h
-      · omega
+      · right; right; right; right; left; exact ⟨hk1, hge⟩
     · rcases Nat.lt_or_ge i (n + 1) with hlt | hge
-      · grind
-      · grind
+      · right; right; right; right; right; exact ⟨i, by omega, hk⟩
+      · left; rw [hk, show i = n + 1 by omega, hD]
 
 /-- Membership of the numbers of a block, above the bound. -/
 lemma not_mem_of_mod (U : Finset ℕ) (M n k : ℕ) (hU : Good U M n) (hk : M < k)
@@ -285,9 +299,11 @@ theorem main' : ∀ n : ℕ,
   have hdl := del_le j
   unfold a b c d
   rcases hj with rfl | rfl | rfl
-  · grind
-  · grind
-  · grind
+  · rw [h0]; push_cast; refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> omega
+  · rw [h1]
+    push_cast
+    refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> omega
+  · rw [h2]; push_cast; refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> omega
 
 end OMA.A297466
 

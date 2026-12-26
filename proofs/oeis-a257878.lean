@@ -11,30 +11,32 @@ is all positive integers.
 `-a(k) < h` of the entry's program, `a(k) + h = 1` is allowed and this argument does not apply.)
 -/
 
+namespace OMA.P257878
 
 open OMA.S_oeis_a257878
 
-lemma g (A D : Finset ℤ) (a : ℤ) (b : 2 ≤ a) : 2 ≤ a + nextH A D a := by
+lemma nextH_ge (A D : Finset ℤ) (a : ℤ) (ha : 2 ≤ a) : 2 ≤ a + nextH A D a := by
   unfold nextH
-  split_ifs with t
-  · have m := Finset.max'_mem _ t
-    generalize (negCands A D a).max' t = x at m ⊢
-    simp only [negCands, Finset.mem_filter, Finset.mem_Ioo] at m
+  split_ifs with hS
+  · have hm := Finset.max'_mem _ hS
+    generalize (negCands A D a).max' hS = x at hm ⊢
+    simp only [negCands, Finset.mem_filter, Finset.mem_Ioo] at hm
     omega
-  · omega
+  · exact le_add_of_le_of_nonneg ha (Nat.cast_nonneg _)
 
-lemma j : ∀ n, 2 ≤ (st 2 0 n).2.2.1
+lemma a_ge : ∀ n, 2 ≤ (st 2 0 n).2.2.1
   | 0 => by simp [st]
   | n + 1 => by
     simp only [st]
-    exact g _ _ _ (j n)
+    exact nextH_ge _ _ _ (a_ge n)
 
+end OMA.P257878
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a257878.main) := by
   intro h
-  have r := (h 2 0 (by norm_num)).2.2.1 (by norm_num)
-  have o : (1 : ℤ) ∈ Set.range (OMA.S_oeis_a257878.aSeq 2 0) := by rw [r]; norm_num
-  obtain ⟨n, hn⟩ := o
-  have := j n
+  have hr := (h 2 0 (by norm_num)).2.2.1 (by norm_num)
+  have h1 : (1 : ℤ) ∈ Set.range (OMA.S_oeis_a257878.aSeq 2 0) := by rw [hr]; norm_num
+  obtain ⟨n, hn⟩ := h1
+  have := OMA.P257878.a_ge n
   unfold OMA.S_oeis_a257878.aSeq at hn
   omega

@@ -9,11 +9,12 @@ Use `(T \ B).card + B.card = T.card` (`B ⊆ T`) and monotonicity `U.card ≤ T.
 Credit: @DPS0340
 -/
 
+namespace Proof45778R2H1
+
 open EuclideanGeometry
 open scoped Classical
 
-theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R2.H1 :=
-by
+theorem h1 : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R2.H1 := by
   intro s C T B hBT hBcard
   dsimp only
   intro hUsize hUdense
@@ -24,3 +25,8 @@ by
   have hU3 : 3 * (T \ B).card ^ 2 ≤ 4 * s * (linesWithPointsFor 4 ((T \ B : Finset ℝ²) : Set ℝ²)).ncard := by
     nlinarith
   exact ⟨hBU, hB2U, hU3⟩
+
+end Proof45778R2H1
+
+theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R2_H2_R2.H1 :=
+  Proof45778R2H1.h1

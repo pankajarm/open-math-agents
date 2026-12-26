@@ -9,7 +9,10 @@ import Mathlib
 
 open SimpleGraph
 
-theorem OMA.solution : OMA.R_Erdos552_erdos_552_parts_ii_R2.H1 := by
+namespace P8Erdos552
+
+theorem star_iff : ∀ (n d : ℕ) (G : SimpleGraph (Fin (n+d))) [DecidableRel G.Adj],
+    (completeBipartiteGraph (Fin 1) (Fin n)).IsContained Gᶜ ↔ ∃ v, G.degree v < d := by
   intro n d G _
   classical
   have hdeg : ∀ v, Gᶜ.degree v + G.degree v + 1 = n + d := by
@@ -68,3 +71,8 @@ theorem OMA.solution : OMA.R_Erdos552_erdos_552_parts_ii_R2.H1 := by
       · have : (e a : Fin (n + d)) = e b := hab
         exact congrArg Sum.inr (e.injective (Subtype.ext this))
     exact ⟨⟨⟨g, fun {a b} h => hg_adj a b h⟩, hg_inj⟩⟩
+
+end P8Erdos552
+
+theorem OMA.solution : OMA.R_Erdos552_erdos_552_parts_ii_R2.H1 :=
+  P8Erdos552.star_iff

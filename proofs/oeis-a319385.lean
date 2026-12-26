@@ -1,12 +1,13 @@
 import OMAStatements.S_oeis_a319385
+namespace OMA.A319385
 
 open OMA.S_oeis_a319385
 
-theorem step (t : ℕ) : f (2^(t+1)) = 2^t := by
+private theorem step (t : ℕ) : f (2^(t+1)) = 2^t := by
   rw [pow_succ, f, if_pos (even_iff_two_dvd.mpr (dvd_mul_left 2 _))]
   omega
 
-theorem iter (t i : ℕ) (hi : i ≤ t) : f^[i] (2^t) = 2^(t-i) := by
+private theorem iter (t i : ℕ) (hi : i ≤ t) : f^[i] (2^t) = 2^(t-i) := by
   induction i with
   | zero => simp
   | succ i ih =>
@@ -15,12 +16,12 @@ theorem iter (t i : ℕ) (hi : i ≤ t) : f^[i] (2^t) = 2^(t-i) := by
     have he : t-i = b+1 := by dsimp [b]; omega
     rw [he, step]
 
-theorem ratio (b : ℕ) : ((2^(b+1) : ℕ) : ℚ) / (Nat.totient (2^(b+1)) : ℚ) = 2 := by
+private theorem ratio (b : ℕ) : ((2^(b+1) : ℕ) : ℚ) / (Nat.totient (2^(b+1)) : ℚ) = 2 := by
   rw [Nat.totient_prime_pow_succ Nat.prime_two]
   push_cast
   simp [pow_succ]
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a319385.main := by
+theorem all_odd : type_of% @OMA.S_oeis_a319385.main := by
   rintro k ⟨t,rfl⟩
   refine ⟨2^t, t, Nat.one_le_two_pow, by simp [iter], ?_, ?_⟩
   · intro i hi
@@ -35,3 +36,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a319385.main := by
     rw [Finset.sum_congr rfl h, iter _ _ (le_refl t)]
     simp
     ring
+
+end OMA.A319385
+
+theorem OMA.solution : type_of% @OMA.S_oeis_a319385.main := OMA.A319385.all_odd

@@ -127,11 +127,16 @@ theorem e963_core (x0 x1 x2 x3 x4 x5 x6 : ℤ) (h0 : x0 < x1) (h1 : x1 < x2) (h2
         · rcases d01245 with e4 | e4 | e4 | e4 | e4
           · omega
           · omega
-          · rcases d01346 with e5 | e5 | e5 | e5 | e5 <;> omega
+          · rcases d01346 with e5 | e5 | e5 | e5 | e5
+            · omega
+            · omega
+            · omega
+            · omega
+            · omega
           · omega
           · omega
         · rcases d03456 with e4 | e4 | e4 | e4 | e4
-          · refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
+          · exact ⟨by linarith, by linarith, by linarith, by linarith⟩
           · omega
           · omega
           · omega
@@ -140,7 +145,12 @@ theorem e963_core (x0 x1 x2 x3 x4 x5 x6 : ℤ) (h0 : x0 < x1) (h1 : x1 < x2) (h2
         · omega
         · omega
       · rcases d01246 with e3 | e3 | e3 | e3 | e3
-        · rcases d01345 with e4 | e4 | e4 | e4 | e4 <;> omega
+        · rcases d01345 with e4 | e4 | e4 | e4 | e4
+          · omega
+          · omega
+          · omega
+          · omega
+          · omega
         · omega
         · omega
         · omega
@@ -148,7 +158,12 @@ theorem e963_core (x0 x1 x2 x3 x4 x5 x6 : ℤ) (h0 : x0 < x1) (h1 : x1 < x2) (h2
       · rcases d02345 with e3 | e3 | e3 | e3 | e3
         · rcases d01236 with e4 | e4 | e4 | e4 | e4
           · omega
-          · rcases d02456 with e5 | e5 | e5 | e5 | e5 <;> omega
+          · rcases d02456 with e5 | e5 | e5 | e5 | e5
+            · omega
+            · omega
+            · omega
+            · omega
+            · omega
           · omega
           · omega
           · omega
@@ -165,13 +180,23 @@ theorem e963_core (x0 x1 x2 x3 x4 x5 x6 : ℤ) (h0 : x0 < x1) (h1 : x1 < x2) (h2
         · omega
         · omega
         · omega
-        · rcases d01246 with e4 | e4 | e4 | e4 | e4 <;> omega
+        · rcases d01246 with e4 | e4 | e4 | e4 | e4
+          · omega
+          · omega
+          · omega
+          · omega
+          · omega
       · rcases d01235 with e3 | e3 | e3 | e3 | e3
         · omega
         · omega
         · omega
         · omega
-        · rcases d01245 with e4 | e4 | e4 | e4 | e4 <;> omega
+        · rcases d01245 with e4 | e4 | e4 | e4 | e4
+          · omega
+          · omega
+          · omega
+          · omega
+          · omega
     · rcases d02456 with e2 | e2 | e2 | e2 | e2
       · omega
       · omega
@@ -184,7 +209,7 @@ theorem e963_core (x0 x1 x2 x3 x4 x5 x6 : ℤ) (h0 : x0 < x1) (h1 : x1 < x2) (h2
         · rcases d01356 with e4 | e4 | e4 | e4 | e4
           · omega
           · omega
-          · refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
+          · exact ⟨by linarith, by linarith, by linarith, by linarith⟩
           · omega
           · omega
       · rcases d01235 with e3 | e3 | e3 | e3 | e3
@@ -192,7 +217,12 @@ theorem e963_core (x0 x1 x2 x3 x4 x5 x6 : ℤ) (h0 : x0 < x1) (h1 : x1 < x2) (h2
         · omega
         · omega
         · omega
-        · rcases d01246 with e4 | e4 | e4 | e4 | e4 <;> omega
+        · rcases d01246 with e4 | e4 | e4 | e4 | e4
+          · omega
+          · omega
+          · omega
+          · omega
+          · omega
     · omega
     · omega
   · rcases d01235 with e1 | e1 | e1 | e1 | e1
@@ -206,24 +236,44 @@ theorem e963_core (x0 x1 x2 x3 x4 x5 x6 : ℤ) (h0 : x0 < x1) (h1 : x1 < x2) (h2
         · omega
         · rcases d01246 with e4 | e4 | e4 | e4 | e4
           · omega
-          · rcases d03456 with e5 | e5 | e5 | e5 | e5 <;> omega
+          · rcases d03456 with e5 | e5 | e5 | e5 | e5
+            · omega
+            · omega
+            · omega
+            · omega
+            · omega
           · omega
           · omega
           · omega
         · omega
         · omega
-      · rcases d01246 with e3 | e3 | e3 | e3 | e3 <;> omega
+      · rcases d01246 with e3 | e3 | e3 | e3 | e3
+        · omega
+        · omega
+        · omega
+        · omega
+        · omega
       · rcases d01246 with e3 | e3 | e3 | e3 | e3
         · rcases d01256 with e4 | e4 | e4 | e4 | e4
           · omega
           · omega
-          · rcases d01346 with e5 | e5 | e5 | e5 | e5 <;> omega
+          · rcases d01346 with e5 | e5 | e5 | e5 | e5
+            · omega
+            · omega
+            · omega
+            · omega
+            · omega
           · omega
           · omega
         · rcases d01356 with e4 | e4 | e4 | e4 | e4
           · omega
           · omega
-          · rcases d03456 with e5 | e5 | e5 | e5 | e5 <;> omega
+          · rcases d03456 with e5 | e5 | e5 | e5 | e5
+            · omega
+            · omega
+            · omega
+            · omega
+            · omega
           · omega
           · omega
         · omega
@@ -237,8 +287,18 @@ theorem e963_core (x0 x1 x2 x3 x4 x5 x6 : ℤ) (h0 : x0 < x1) (h1 : x1 < x2) (h2
       · omega
       · rcases d02345 with e3 | e3 | e3 | e3 | e3
         · rcases d01246 with e4 | e4 | e4 | e4 | e4
-          · rcases d02456 with e5 | e5 | e5 | e5 | e5 <;> omega
-          · rcases d01356 with e5 | e5 | e5 | e5 | e5 <;> omega
+          · rcases d02456 with e5 | e5 | e5 | e5 | e5
+            · omega
+            · omega
+            · omega
+            · omega
+            · omega
+          · rcases d01356 with e5 | e5 | e5 | e5 | e5
+            · omega
+            · omega
+            · omega
+            · omega
+            · omega
           · omega
           · omega
           · omega
@@ -255,9 +315,14 @@ theorem e963_core (x0 x1 x2 x3 x4 x5 x6 : ℤ) (h0 : x0 < x1) (h1 : x1 < x2) (h2
       · omega
       · rcases d01246 with e3 | e3 | e3 | e3 | e3
         · omega
-        · refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
+        · exact ⟨by linarith, by linarith, by linarith, by linarith⟩
         · rcases d01256 with e4 | e4 | e4 | e4 | e4
-          · rcases d01356 with e5 | e5 | e5 | e5 | e5 <;> omega
+          · rcases d01356 with e5 | e5 | e5 | e5 | e5
+            · omega
+            · omega
+            · omega
+            · omega
+            · omega
           · omega
           · omega
           · omega
@@ -269,27 +334,42 @@ theorem e963_core (x0 x1 x2 x3 x4 x5 x6 : ℤ) (h0 : x0 < x1) (h1 : x1 < x2) (h2
     · rcases d01245 with e2 | e2 | e2 | e2 | e2
       · rcases d01246 with e3 | e3 | e3 | e3 | e3
         · omega
-        · refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
+        · exact ⟨by linarith, by linarith, by linarith, by linarith⟩
         · rcases d01256 with e4 | e4 | e4 | e4 | e4
-          · rcases d01356 with e5 | e5 | e5 | e5 | e5 <;> omega
+          · rcases d01356 with e5 | e5 | e5 | e5 | e5
+            · omega
+            · omega
+            · omega
+            · omega
+            · omega
           · omega
           · omega
           · omega
           · omega
         · omega
         · omega
-      · rcases d01246 with e3 | e3 | e3 | e3 | e3 <;> omega
+      · rcases d01246 with e3 | e3 | e3 | e3 | e3
+        · omega
+        · omega
+        · omega
+        · omega
+        · omega
       · rcases d01246 with e3 | e3 | e3 | e3 | e3
         · rcases d01256 with e4 | e4 | e4 | e4 | e4
           · omega
           · omega
-          · rcases d02456 with e5 | e5 | e5 | e5 | e5 <;> omega
+          · rcases d02456 with e5 | e5 | e5 | e5 | e5
+            · omega
+            · omega
+            · omega
+            · omega
+            · omega
           · omega
           · omega
         · rcases d01356 with e4 | e4 | e4 | e4 | e4
           · omega
           · omega
-          · refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
+          · exact ⟨by linarith, by linarith, by linarith, by linarith⟩
           · omega
           · omega
         · omega
@@ -301,7 +381,12 @@ theorem e963_core (x0 x1 x2 x3 x4 x5 x6 : ℤ) (h0 : x0 < x1) (h1 : x1 < x2) (h2
     · rcases d02345 with e2 | e2 | e2 | e2 | e2
       · rcases d01236 with e3 | e3 | e3 | e3 | e3
         · omega
-        · rcases d03456 with e4 | e4 | e4 | e4 | e4 <;> omega
+        · rcases d03456 with e4 | e4 | e4 | e4 | e4
+          · omega
+          · omega
+          · omega
+          · omega
+          · omega
         · omega
         · omega
         · omega
@@ -309,16 +394,31 @@ theorem e963_core (x0 x1 x2 x3 x4 x5 x6 : ℤ) (h0 : x0 < x1) (h1 : x1 < x2) (h2
       · omega
       · omega
       · omega
-    · rcases d01236 with e2 | e2 | e2 | e2 | e2 <;> omega
+    · rcases d01236 with e2 | e2 | e2 | e2 | e2
+      · omega
+      · omega
+      · omega
+      · omega
+      · omega
     · rcases d01236 with e2 | e2 | e2 | e2 | e2
       · rcases d01256 with e3 | e3 | e3 | e3 | e3
         · omega
         · omega
-        · rcases d01346 with e4 | e4 | e4 | e4 | e4 <;> omega
+        · rcases d01346 with e4 | e4 | e4 | e4 | e4
+          · omega
+          · omega
+          · omega
+          · omega
+          · omega
         · omega
         · omega
       · rcases d02456 with e3 | e3 | e3 | e3 | e3
-        · rcases d03456 with e4 | e4 | e4 | e4 | e4 <;> omega
+        · rcases d03456 with e4 | e4 | e4 | e4 | e4
+          · omega
+          · omega
+          · omega
+          · omega
+          · omega
         · omega
         · omega
         · omega
@@ -332,7 +432,7 @@ theorem e963_core (x0 x1 x2 x3 x4 x5 x6 : ℤ) (h0 : x0 < x1) (h1 : x1 < x2) (h2
     · rcases d01246 with e2 | e2 | e2 | e2 | e2
       · omega
       · rcases d03456 with e3 | e3 | e3 | e3 | e3
-        · refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
+        · exact ⟨by linarith, by linarith, by linarith, by linarith⟩
         · omega
         · omega
         · omega
@@ -343,14 +443,24 @@ theorem e963_core (x0 x1 x2 x3 x4 x5 x6 : ℤ) (h0 : x0 < x1) (h1 : x1 < x2) (h2
           · omega
           · omega
           · omega
-          · rcases d02345 with e5 | e5 | e5 | e5 | e5 <;> omega
+          · rcases d02345 with e5 | e5 | e5 | e5 | e5
+            · omega
+            · omega
+            · omega
+            · omega
+            · omega
         · omega
         · omega
         · omega
         · omega
       · omega
       · omega
-    · rcases d01246 with e2 | e2 | e2 | e2 | e2 <;> omega
+    · rcases d01246 with e2 | e2 | e2 | e2 | e2
+      · omega
+      · omega
+      · omega
+      · omega
+      · omega
     · rcases d01246 with e2 | e2 | e2 | e2 | e2
       · rcases d01256 with e3 | e3 | e3 | e3 | e3
         · omega
@@ -360,14 +470,19 @@ theorem e963_core (x0 x1 x2 x3 x4 x5 x6 : ℤ) (h0 : x0 < x1) (h1 : x1 < x2) (h2
           · omega
           · omega
           · omega
-          · rcases d02456 with e5 | e5 | e5 | e5 | e5 <;> omega
+          · rcases d02456 with e5 | e5 | e5 | e5 | e5
+            · omega
+            · omega
+            · omega
+            · omega
+            · omega
         · omega
         · omega
       · rcases d01356 with e3 | e3 | e3 | e3 | e3
         · omega
         · omega
         · rcases d03456 with e4 | e4 | e4 | e4 | e4
-          · refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
+          · exact ⟨by linarith, by linarith, by linarith, by linarith⟩
           · omega
           · omega
           · omega

@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a108306
+import Mathlib
 
 open OMA.S_oeis_a108306 PowerSeries Finset
 
@@ -8,16 +9,19 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a108306.main := by
     | zero => simp
     | succ n ih =>
       rw [pow_succ, Matrix.mul_apply, Fin.sum_univ_two, ih, sum_range_succ']
-      simp [M, mul_sum, pow_succ, mul_assoc, mul_comm, mul_left_comm]
-      omega
+      simp [M, sum_mul, pow_succ]
+      rw [add_comm, mul_comm]
+      exact congrArg₂ _ (sum_congr rfl fun _ _ => by ring) rfl
   have G (a b : ℤ) (n : ℕ) : invert (s a b) n = (M a b ^ n) 0 0 := by
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | _ n ih =>
       rcases n with _ | n
       · simp [invert]
       rw [invert, Fin.sum_univ_eq_sum_range (fun k => s a b (k + 1) * invert (s a b) (n - k)),
         sum_range_succ', pow_succ, Matrix.mul_apply, Fin.sum_univ_two, Y]
-      simp (disch := omega) [M, s, ih, add_comm]
+      simp [M, s]
+      rw [add_comm, ih n (by omega)]
+      exact congrArg₂ _ rfl (sum_congr rfl fun k _ => by rw [ih _ (by omega)]; rfl)
   have e : A - C 3 * (X * A) - C 3 * (X ^ 2 * A) = 1 + C 3 * X ^ 1 := by
     simp only [map_ofNat]
     linear_combination (by rw [A, mul_assoc, PowerSeries.inv_mul_cancel _ (by simp), mul_one] :

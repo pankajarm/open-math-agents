@@ -177,13 +177,27 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267458.main := by
       · rw [aC0 (j + 3) (by omega) (by omega), aC1 (j + 2) (by omega) (by omega), aC0 (j + 1) (by omega) (by omega), aC1 (j) (by omega) (by omega)]
         push_cast
         ring
-  · have e : ∀ (c : ℕ) [c.AtLeastTwo] k (p : PowerSeries ℚ), coeff k (OfNat.ofNat c * p) = OfNat.ofNat c * coeff k p :=
-      fun c _ k p => by rw [← map_ofNat C, coeff_C_mul]
+  · have hD : (((1 - X) ^ 2 * (1 + X) : PowerSeries ℚ)) = C (1 : ℚ) * X ^ 0 + C (-1 : ℚ) * X ^ 1 + C (-1 : ℚ) * X ^ 2 + C (1 : ℚ) * X ^ 3 := by
+      simp only [map_one, map_ofNat, map_neg]
+      ring
+    have hN : (1 - X ^ 2 + 2 * X ^ 4 : PowerSeries ℚ) = C (1 : ℚ) * X ^ 0 + C (-1 : ℚ) * X ^ 2 + C (2 : ℚ) * X ^ 4 := by
+      simp only [map_one, map_ofNat, map_neg]
+      ring
+    rw [hD, hN]
     ext n
-    rw [show ∀ g : PowerSeries ℚ, g * (((1 - X) ^ 2 * (1 + X) : PowerSeries ℚ)) = g - g * X - g * X ^ 2 + g * X ^ 3 by intro; ring]
-    rcases Nat.lt_or_ge n 6 with h | h
-    · interval_cases n <;> simp [e, coeff_mul_X_pow', coeff_X_pow, coeff_X, coeff_zero_mul_X, av0, av1, av2, av3, av4, av5] <;> norm_num
+    simp only [mul_add, map_add, coeff_term, PowerSeries.coeff_C_mul_X_pow]
+    rcases Nat.lt_or_ge n 6 with hs | hs
+    · interval_cases n <;> norm_num [av0, av1, av2, av3, av4, av5]
     · obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
-      simp [e, coeff_mul_X_pow', coeff_X_pow, coeff_X, coeff_zero_mul_X]
+      rw [if_pos (show 0 ≤ m + 6 by omega),
+        if_pos (show 1 ≤ m + 6 by omega),
+        if_pos (show 2 ≤ m + 6 by omega),
+        if_pos (show 3 ≤ m + 6 by omega),
+        if_neg (show ¬ (m + 6 = 0) by omega),
+        if_neg (show ¬ (m + 6 = 2) by omega),
+        if_neg (show ¬ (m + 6 = 4) by omega)]
+      rw [show m + 6 - 1 = m + 5 from by omega,
+        show m + 6 - 2 = m + 4 from by omega,
+        show m + 6 - 3 = m + 3 from by omega, show m + 6 - 0 = m + 6 from by omega]
       have hrec := rec_gen m
       linarith

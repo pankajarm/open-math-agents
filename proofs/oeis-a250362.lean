@@ -3,6 +3,8 @@ import Mathlib
 
 /-! Closed form, generating function, and recurrence for Barker's conjectures in A250362. -/
 
+namespace OMA.P_oeis_a250362
+
 open OMA.S_oeis_a250362 PowerSeries
 
 private def constantEquiv (n : ℕ) : {w : ArrayChoice n // constantArray w} ≃ Fin (n - 2) where
@@ -93,4 +95,15 @@ private theorem generating_function :
   · have a_zero : a 0 = 0 := by simp [a]
     interval_cases n <;> norm_num [a_zero, count_formula]
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a250362.main :=  ⟨generating_function, recurrence⟩
+theorem main :
+    ((1 - X) ^ 5 * PowerSeries.mk (fun n => (a n : ℤ)) =
+      X * (16 + X + 10 * X ^ 2 - 2 * X ^ 3 - 2 * X ^ 4 + X ^ 5)) ∧
+    (∀ n : ℕ, 6 < n →
+      (a n : ℤ) = 5 * a (n - 1) - 10 * a (n - 2) + 10 * a (n - 3) -
+        5 * a (n - 4) + a (n - 5)) :=
+  ⟨generating_function, recurrence⟩
+
+end OMA.P_oeis_a250362
+
+theorem OMA.solution : type_of% @OMA.S_oeis_a250362.main :=
+  OMA.P_oeis_a250362.main

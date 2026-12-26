@@ -1,5 +1,22 @@
 import OMAStatements.S_oeis_a222763
 
+namespace OMA.S_oeis_a222763
+
+theorem arrays_finite (n : ℕ) : Finite (Arrays n) := by
+  let f (w : Arrays n) : List.Vector Bool (2 * n) := ⟨w.val, w.property.1⟩
+  apply Finite.of_injective f
+  intro u v h
+  exact Subtype.ext (congrArg (fun w : List.Vector Bool (2*n) => w.val) h)
+
+theorem comps_finite (n : ℕ) : Finite (Comps n) := by
+  let f (c : Comps n) : Composition (2 * n + 1) :=
+    ⟨c.val, fun hx => c.property.1 _ hx, c.property.2.1⟩
+  apply Finite.of_injective f
+  intro u v h
+  exact Subtype.ext (congrArg Composition.blocks h)
+
+end OMA.S_oeis_a222763
+
 namespace OMA.A222763Aux
 
 def decode (b : Bool) : List ℕ → List Bool
@@ -114,7 +131,9 @@ theorem decode_last (b : Bool) (p : List ℕ) (hn : p ≠ [])
       simp [decode, List.getLast?_replicate, Nat.ne_of_gt hx]
     · have ht := ih (!b) h hp'
       simp only [decode, List.getLast?_append, ht, Option.some_or, List.length_cons]
-      by_cases hpar : p.length % 2 = 1 <;> simp [hpar] <;> omega
+      by_cases hpar : p.length % 2 = 1
+      · simp [hpar, show ¬(p.length + 1) % 2 = 1 by omega]
+      · simp [hpar, show (p.length + 1) % 2 = 1 by omega]
 
 theorem decode_ends {b : Bool} {p : List ℕ} (hp : ∀ x ∈ p, 0 < x)
     (hodd : p.length % 2 = 1) :
@@ -126,8 +145,11 @@ theorem encode_odd {b : Bool} {w : List Bool} (hh : w.head? = some b)
     (hl : w.getLast? = some b) : (encode w).length % 2 = 1 := by
   have hn : encode w ≠ [] := by
     intro h
-    have he := encode_sum w
-    cases w <;> simp_all
+    have he := decode_encode hh
+    rw [h] at he
+    change [] = w at he
+    subst w
+    simp at hh
   have he := decode_last b (encode w) hn (encode_pos w)
   rw [decode_encode hh, hl] at he
   by_contra h
@@ -142,22 +164,23 @@ def paintTail (b : Bool) : List Bool → List Bool
   | [] => []
   | e :: es => (b != e) :: paintTail (b != e) es
 
-private theorem edge_cons (a b : Bool) (w : List Bool) :
-    edgeChanges (a :: b :: w) = (a != b) :: edgeChanges (b :: w) := rfl
-
-private theorem bne_cancel (a b : Bool) : (a != (a != b)) = b := by decide +revert
-
 theorem paint_edges (b : Bool) (xs : List Bool) :
     paintTail b (edgeChanges (b :: xs)) = xs := by
   induction xs generalizing b with
   | nil => rfl
-  | cons c cs ih => simp only [edge_cons, paintTail, bne_cancel, ih]
+  | cons c cs ih =>
+    change (b != (b != c)) :: paintTail (b != (b != c)) (edgeChanges (c :: cs)) = c :: cs
+    have h : (b != (b != c)) = c := by cases b <;> cases c <;> decide
+    rw [h, ih]
 
 theorem edges_paint (b : Bool) (es : List Bool) :
     edgeChanges (b :: paintTail b es) = es := by
   induction es generalizing b with
   | nil => rfl
-  | cons e es ih => simp only [paintTail, edge_cons, bne_cancel, ih]
+  | cons e es ih =>
+    change (b != (b != e)) :: edgeChanges ((b != e) :: paintTail (b != e) es) = e :: es
+    have h : (b != (b != e)) = e := by cases b <;> cases e <;> decide
+    rw [h, ih]
 
 def padded : List Bool → List Bool
   | [] => [false]
@@ -170,7 +193,12 @@ theorem padded_length (w : List Bool) : (padded w).length = w.length + 1 := by
 
 theorem padded_ends (w : List Bool) :
     (padded w).head? = some false ∧ (padded w).getLast? = some false := by
-  cases w <;> simp [padded, List.getLast?_cons]
+  cases w with
+  | nil => decide
+  | cons b t =>
+    constructor
+    · rfl
+    · exact List.getLast?_eq_some_iff.mpr ⟨false :: edgeChanges (b :: t), rfl⟩
 
 theorem padded_inj {w v : List Bool} (hw : w.head? ≠ some true)
     (hv : v.head? ≠ some true) (h : padded w = padded v) : w = v := by
@@ -198,7 +226,8 @@ theorem padded_surj {u : List Bool} (hf : u.head? = some false)
     cases xs with
     | nil => exact ⟨[], by decide, rfl⟩
     | cons d ds =>
-      obtain ⟨es, he⟩ := List.getLast?_eq_some_iff.mp (show (d :: ds).getLast? = _ from hl)
+      have h : (d :: ds).getLast? = some false := hl
+      obtain ⟨es, he⟩ := List.getLast?_eq_some_iff.mp h
       exact ⟨false :: paintTail false es, by simp, by simp [padded, edges_paint, he]⟩
 
 theorem zip_extra (a b : List Bool) (h : a.length = b.length) :
@@ -241,6 +270,8 @@ open OMA.S_oeis_a222763
 def edgeCount (b : Bool) (w : List Bool) : ℕ :=
   (List.zipWith (· || ·) (b :: w) w).count true
 
+theorem count_empty (b : Bool) : edgeCount b [] = 0 := by rfl
+
 theorem count_cons (b c : Bool) (w : List Bool) :
     edgeCount b (c :: w) = (if b || c then 1 else 0) + edgeCount c w := by
   cases b <;> cases c <;> simp [edgeCount, Nat.add_comm]
@@ -263,7 +294,12 @@ theorem count_one_run (k : ℕ) (w : List Bool) (b : Bool) :
 theorem count_ends (p : List ℕ) (hp : ∀ x ∈ p, 0 < x) (ho : p.length % 2 = 1) :
     edgeCount true (decode false p) = 1 + edgeCount false (decode false p) := by
   have hhead := (decode_ends (b := false) hp ho).1
-  cases hh : decode false p <;> simp_all [count_cons]
+  cases hh : decode false p with
+  | nil => simp [hh] at hhead
+  | cons c w =>
+    simp [hh] at hhead
+    subst c
+    simp [count_cons]
 
 theorem count_runs (p : List ℕ) (hp : ∀ x ∈ p, 0 < x) (ho : p.length % 2 = 1) :
     2 * (edgeCount false (decode false p) : ℤ) =
@@ -271,8 +307,8 @@ theorem count_runs (p : List ℕ) (hp : ∀ x ∈ p, 0 < x) (ho : p.length % 2 =
   induction p using List.twoStepInduction with
   | nil => simp at ho
   | singleton x =>
-    simp only [decode, count_zero_run]
-    simp [alternate, edgeCount]
+    simp only [decode, count_zero_run, count_empty]
+    simp [alternate]
   | cons_cons x y p ih _ =>
     have hy : 0 < y := hp y (by simp)
     have hp' : ∀ z ∈ p, 0 < z := fun z hz => hp z (by simp [hz])
@@ -292,7 +328,12 @@ theorem run_identity (p : List ℕ) (hp : ∀ x ∈ p, 0 < x) (ho : p.length % 2
       (p.sum : ℤ) - alternate p + (p.length : ℤ) - 1 := by
   have hh := count_runs p hp ho
   have hhead := (decode_ends (b := false) hp ho).1
-  cases h : decode false p <;> simp_all [edgeCount]
+  cases h : decode false p with
+  | nil => simp [h] at hhead
+  | cons b w =>
+    simp [h] at hhead
+    subst b
+    simpa [h, count_cons, edgeCount] using hh
 
 end OMA.A222763Aux
 
@@ -303,9 +344,14 @@ open OMA.S_oeis_a222763
 is exactly the required number of marked cells. -/
 theorem encode_condition (n : ℕ) (w : List Bool) (hw : w.length = 2*n) :
     alternate (encode (padded w)) = ((encode (padded w)).length : ℤ) ↔ marked w = n := by
-  obtain ⟨hf, hl⟩ := padded_ends w
-  have h := run_identity _ (encode_pos _) (encode_odd hf hl)
-  rw [decode_encode hf, padded_hits, encode_sum, padded_length, hw] at h
+  let p := encode (padded w)
+  have ⟨hf, hl⟩ := padded_ends w
+  have hsum : p.sum = 2*n+1 := by simp [p, encode_sum, padded_length, hw]
+  have h := run_identity p (encode_pos _) (encode_odd hf hl)
+  change 2 * ((List.zipWith (· || ·) (decode false p) (decode false p).tail).count true : ℤ) = _ at h
+  have hd : decode false p = padded w := decode_encode hf
+  rw [hd, padded_hits, hsum] at h
+  change alternate p = (p.length : ℤ) ↔ marked w = n
   omega
 
 def toComps (n : ℕ) (w : Arrays n) : Comps n :=
@@ -327,9 +373,12 @@ theorem toComps_bijective (n : ℕ) : Function.Bijective (toComps n) := by
     rw [padded_length, decode_length, p.property.2.1] at hlen
     have hwlen : w.length = 2*n := by omega
     have he : encode (padded w) = p.val := by rw [hd, encode_decode p.property.1]
-    exact ⟨⟨w, hwlen, hw, (encode_condition n w hwlen).mp (he ▸ p.property.2.2)⟩, Subtype.ext he⟩
+    have hmark : marked w = n :=
+      (encode_condition n w hwlen).mp (by rw [he]; exact p.property.2.2)
+    exact ⟨⟨w, hwlen, hw, hmark⟩, Subtype.ext he⟩
 
 end OMA.A222763Aux
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a222763.main := by
-  exact fun n => Nat.card_congr (Equiv.ofBijective _ (OMA.A222763Aux.toComps_bijective n))
+  intro n
+  exact Nat.card_congr (Equiv.ofBijective _ (OMA.A222763Aux.toComps_bijective n))

@@ -1,14 +1,5 @@
 import OMAReductions.R_TarskiExponentialFunctionProblem_isDecidable_completeTheory_real_orderedField_R1
 import Mathlib.Computability.RE
-open Bool renaming and_eq_true → 𝒞,and_eq_true_iff → 𝒰,and_true → 𝓖,and_self → 𝓗,false_eq_true → 𝓢,true_and → 𝓶,or_eq_true → 𝓷
-open Finset renaming mem_toList → 𝓛
-open Function renaming update → 𝒲,Injective → 𝓙
-open List renaming forall_mem_cons → 𝒢,getElem?_append_left → 𝒪,getD_cons_zero → 𝒵,getD_cons_succ → 𝒷,cons_append → 𝒸,finRange → 𝒹,mem_cons → 𝒻,all_eq_true → 𝒽,range → 𝒿,mem_cons_of_mem → 𝓅,mem_range → 𝓆,map_cons → 𝓇,mem_singleton → 𝓈,getElem?_append_right → 𝓉,map_nil → 𝓍,getElem?_map → 𝓎,append_assoc → 𝓏,nil_append → 𝓑,foldr_cons → 𝓒,singleton_append → 𝓚,length_append → 𝓠,not_mem_nil → 𝓥,append_nil → 𝓧,all_cons → 𝓨,mem_map → 𝓩,take_succ_eq_append_getElem → 𝓫,mem_map_of_mem → 𝓬,mem_cons_self → 𝓭,map_append → 𝓮,length_singleton → 𝓯,length_map → 𝓰,length → 𝓱,getElem?_eq_getElem → 𝓲,getD_eq_getElem?_getD → 𝓳,all_nil → 𝓴,all_append → 𝓵
-open List.cons renaming injEq → 𝓊
-open Nat renaming unpair → 𝒜,reduceEqDiff → 𝒥,lt_succ_of_le → 𝒦,right_le_pair → 𝒩,unpair_right_le → 𝒬,pair → 𝒯,unpair_pair → 𝒱,zero_add → 𝒳,reduceAdd → 𝒴,unpair_left_le → 𝒾,pair_unpair → 𝓂,strong_induction_on → 𝓋,add_sub_cancel → 𝓌,left_le_pair → 𝓐,succ → 𝓓,find → 𝓔,add_sub_cancel_left → 𝓘,add_eq_zero_iff → 𝓜,le_add_right → 𝓦
-open Option renaming map_eq_some_iff → 𝒶,bind_eq_some_iff → 𝓀,casesOn → 𝓃,map_some → 𝓣,getD_some → 𝓪
-open Option.some renaming injEq → 𝓁
-
 
 /-!
 # Proof of `TarskiExponentialFunctionProblem.isDecidable_completeTheory_real_orderedField.R1.H2`
@@ -57,166 +48,166 @@ inductive OForm : Type
   deriving DecidableEq
 
 def encOTerm : OTerm → ℕ
-  | .fvar c => 𝒯        0 c + 1
-  | .bvar k => 𝒯        1 k + 1
-  | .zero => 𝒯        2 0 + 1
-  | .one => 𝒯        3 0 + 1
-  | .neg t => 𝒯        4 (encOTerm t) + 1
-  | .add t₁ t₂ => 𝒯        5 (𝒯        (encOTerm t₁) (encOTerm t₂)) + 1
-  | .mul t₁ t₂ => 𝒯        6 (𝒯        (encOTerm t₁) (encOTerm t₂)) + 1
+  | .fvar c => Nat.pair 0 c + 1
+  | .bvar k => Nat.pair 1 k + 1
+  | .zero => Nat.pair 2 0 + 1
+  | .one => Nat.pair 3 0 + 1
+  | .neg t => Nat.pair 4 (encOTerm t) + 1
+  | .add t₁ t₂ => Nat.pair 5 (Nat.pair (encOTerm t₁) (encOTerm t₂)) + 1
+  | .mul t₁ t₂ => Nat.pair 6 (Nat.pair (encOTerm t₁) (encOTerm t₂)) + 1
 
 def decOTerm : ℕ → Option OTerm
   | 0 => none
   | n + 1 =>
-    match (𝒜          n).1 with
-    | 0 => some (.fvar (𝒜          n).2)
-    | 1 => some (.bvar (𝒜          n).2)
-    | 2 => if (𝒜          n).2 = 0 then some .zero else none
-    | 3 => if (𝒜          n).2 = 0 then some .one else none
-    | 4 => (decOTerm (𝒜          n).2).map .neg
+    match (Nat.unpair n).1 with
+    | 0 => some (.fvar (Nat.unpair n).2)
+    | 1 => some (.bvar (Nat.unpair n).2)
+    | 2 => if (Nat.unpair n).2 = 0 then some .zero else none
+    | 3 => if (Nat.unpair n).2 = 0 then some .one else none
+    | 4 => (decOTerm (Nat.unpair n).2).map .neg
     | 5 =>
-      (decOTerm (𝒜          (𝒜          n).2).1).bind fun t₁ =>
-        (decOTerm (𝒜          (𝒜          n).2).2).map fun t₂ => .add t₁ t₂
+      (decOTerm (Nat.unpair (Nat.unpair n).2).1).bind fun t₁ =>
+        (decOTerm (Nat.unpair (Nat.unpair n).2).2).map fun t₂ => .add t₁ t₂
     | 6 =>
-      (decOTerm (𝒜          (𝒜          n).2).1).bind fun t₁ =>
-        (decOTerm (𝒜          (𝒜          n).2).2).map fun t₂ => .mul t₁ t₂
+      (decOTerm (Nat.unpair (Nat.unpair n).2).1).bind fun t₁ =>
+        (decOTerm (Nat.unpair (Nat.unpair n).2).2).map fun t₂ => .mul t₁ t₂
     | _ => none
 termination_by n => n
 decreasing_by
   all_goals
     first
-    | exact 𝒦                 (𝒬                   _)
-    | exact 𝒦                 ((𝒾                  _).trans (𝒬                   _))
-    | exact 𝒦                 ((𝒬                   _).trans (𝒬                   _))
+    | exact Nat.lt_succ_of_le (Nat.unpair_right_le _)
+    | exact Nat.lt_succ_of_le ((Nat.unpair_left_le _).trans (Nat.unpair_right_le _))
+    | exact Nat.lt_succ_of_le ((Nat.unpair_right_le _).trans (Nat.unpair_right_le _))
 
 lemma decOTerm_encOTerm (t : OTerm) : decOTerm (encOTerm t) = some t := by
   induction t with
-  | fvar c => simp [encOTerm, decOTerm, 𝒱              ]
-  | bvar k => simp [encOTerm, decOTerm, 𝒱              ]
-  | zero => simp [encOTerm, decOTerm, 𝒱              ]
-  | one => simp [encOTerm, decOTerm, 𝒱              ]
-  | neg t ih => simp [encOTerm, decOTerm, 𝒱              , ih]
-  | add t₁ t₂ ih₁ ih₂ => simp [encOTerm, decOTerm, 𝒱              , ih₁, ih₂]
-  | mul t₁ t₂ ih₁ ih₂ => simp [encOTerm, decOTerm, 𝒱              , ih₁, ih₂]
+  | fvar c => simp [encOTerm, decOTerm, Nat.unpair_pair]
+  | bvar k => simp [encOTerm, decOTerm, Nat.unpair_pair]
+  | zero => simp [encOTerm, decOTerm, Nat.unpair_pair]
+  | one => simp [encOTerm, decOTerm, Nat.unpair_pair]
+  | neg t ih => simp [encOTerm, decOTerm, Nat.unpair_pair, ih]
+  | add t₁ t₂ ih₁ ih₂ => simp [encOTerm, decOTerm, Nat.unpair_pair, ih₁, ih₂]
+  | mul t₁ t₂ ih₁ ih₂ => simp [encOTerm, decOTerm, Nat.unpair_pair, ih₁, ih₂]
 
 lemma encOTerm_of_decOTerm : ∀ {n : ℕ} {t : OTerm}, decOTerm n = some t → encOTerm t = n := by
   intro n
-  induction n using 𝓋                       with
+  induction n using Nat.strong_induction_on with
   | h n ih =>
     intro t h
     cases n with
     | zero => simp [decOTerm] at h
     | succ m =>
       simp only [decOTerm] at h
-      have hle : (𝒜          m).2 ≤ m := 𝒬                   m
-      generalize hp : 𝒜          m = p at h hle
-      have hpm : 𝒯        p.1 p.2 = m := by rw [← hp, 𝓂              ]
+      have hle : (Nat.unpair m).2 ≤ m := Nat.unpair_right_le m
+      generalize hp : Nat.unpair m = p at h hle
+      have hpm : Nat.pair p.1 p.2 = m := by rw [← hp, Nat.pair_unpair]
       rcases p with ⟨tag, val⟩
       dsimp only at h hle hpm
       rcases tag with _ | _ | _ | _ | _ | _ | _ | tag
-      · simp only [𝓁                ] at h
+      · simp only [Option.some.injEq] at h
         subst h; simp [encOTerm, hpm]
-      · simp only [𝓁                ] at h
+      · simp only [Option.some.injEq] at h
         subst h; simp [encOTerm, hpm]
       · split_ifs at h with hv
-        · subst hv; simp only [𝓁                ] at h; subst h
-          simpa [encOTerm] using congrArg 𝓓        hpm
+        · subst hv; simp only [Option.some.injEq] at h; subst h
+          simpa [encOTerm] using congrArg Nat.succ hpm
       · split_ifs at h with hv
-        · subst hv; simp only [𝓁                ] at h; subst h
-          simpa [encOTerm] using congrArg 𝓓        hpm
-      · simp only [𝒶                     ] at h
+        · subst hv; simp only [Option.some.injEq] at h; subst h
+          simpa [encOTerm] using congrArg Nat.succ hpm
+      · simp only [Option.map_eq_some_iff] at h
         obtain ⟨t', ht', rfl⟩ := h
-        have e := ih val (𝒦                 hle) ht'
+        have e := ih val (Nat.lt_succ_of_le hle) ht'
         simp [encOTerm, e, hpm]
-      · simp only [𝓀                      , 𝒶                     ] at h
+      · simp only [Option.bind_eq_some_iff, Option.map_eq_some_iff] at h
         obtain ⟨t₁, ht₁, t₂, ht₂, rfl⟩ := h
-        have e₁ := ih (𝒜          val).1
-          (𝒦                 ((𝒾                  val).trans hle)) ht₁
-        have e₂ := ih (𝒜          val).2
-          (𝒦                 ((𝒬                   val).trans hle)) ht₂
-        simp [encOTerm, e₁, e₂, 𝓂              , hpm]
-      · simp only [𝓀                      , 𝒶                     ] at h
+        have e₁ := ih (Nat.unpair val).1
+          (Nat.lt_succ_of_le ((Nat.unpair_left_le val).trans hle)) ht₁
+        have e₂ := ih (Nat.unpair val).2
+          (Nat.lt_succ_of_le ((Nat.unpair_right_le val).trans hle)) ht₂
+        simp [encOTerm, e₁, e₂, Nat.pair_unpair, hpm]
+      · simp only [Option.bind_eq_some_iff, Option.map_eq_some_iff] at h
         obtain ⟨t₁, ht₁, t₂, ht₂, rfl⟩ := h
-        have e₁ := ih (𝒜          val).1
-          (𝒦                 ((𝒾                  val).trans hle)) ht₁
-        have e₂ := ih (𝒜          val).2
-          (𝒦                 ((𝒬                   val).trans hle)) ht₂
-        simp [encOTerm, e₁, e₂, 𝓂              , hpm]
+        have e₁ := ih (Nat.unpair val).1
+          (Nat.lt_succ_of_le ((Nat.unpair_left_le val).trans hle)) ht₁
+        have e₂ := ih (Nat.unpair val).2
+          (Nat.lt_succ_of_le ((Nat.unpair_right_le val).trans hle)) ht₂
+        simp [encOTerm, e₁, e₂, Nat.pair_unpair, hpm]
       · cases h
 
 def encOForm : OForm → ℕ
-  | .bot => 𝒯        0 0 + 1
-  | .eq t₁ t₂ => 𝒯        1 (𝒯        (encOTerm t₁) (encOTerm t₂)) + 1
-  | .le t₁ t₂ => 𝒯        2 (𝒯        (encOTerm t₁) (encOTerm t₂)) + 1
-  | .imp φ ψ => 𝒯        3 (𝒯        (encOForm φ) (encOForm ψ)) + 1
-  | .all φ => 𝒯        4 (encOForm φ) + 1
+  | .bot => Nat.pair 0 0 + 1
+  | .eq t₁ t₂ => Nat.pair 1 (Nat.pair (encOTerm t₁) (encOTerm t₂)) + 1
+  | .le t₁ t₂ => Nat.pair 2 (Nat.pair (encOTerm t₁) (encOTerm t₂)) + 1
+  | .imp φ ψ => Nat.pair 3 (Nat.pair (encOForm φ) (encOForm ψ)) + 1
+  | .all φ => Nat.pair 4 (encOForm φ) + 1
 
 def decOForm : ℕ → Option OForm
   | 0 => none
   | n + 1 =>
-    match (𝒜          n).1 with
-    | 0 => if (𝒜          n).2 = 0 then some .bot else none
+    match (Nat.unpair n).1 with
+    | 0 => if (Nat.unpair n).2 = 0 then some .bot else none
     | 1 =>
-      (decOTerm (𝒜          (𝒜          n).2).1).bind fun t₁ =>
-        (decOTerm (𝒜          (𝒜          n).2).2).map fun t₂ => .eq t₁ t₂
+      (decOTerm (Nat.unpair (Nat.unpair n).2).1).bind fun t₁ =>
+        (decOTerm (Nat.unpair (Nat.unpair n).2).2).map fun t₂ => .eq t₁ t₂
     | 2 =>
-      (decOTerm (𝒜          (𝒜          n).2).1).bind fun t₁ =>
-        (decOTerm (𝒜          (𝒜          n).2).2).map fun t₂ => .le t₁ t₂
+      (decOTerm (Nat.unpair (Nat.unpair n).2).1).bind fun t₁ =>
+        (decOTerm (Nat.unpair (Nat.unpair n).2).2).map fun t₂ => .le t₁ t₂
     | 3 =>
-      (decOForm (𝒜          (𝒜          n).2).1).bind fun φ =>
-        (decOForm (𝒜          (𝒜          n).2).2).map fun ψ => .imp φ ψ
-    | 4 => (decOForm (𝒜          n).2).map .all
+      (decOForm (Nat.unpair (Nat.unpair n).2).1).bind fun φ =>
+        (decOForm (Nat.unpair (Nat.unpair n).2).2).map fun ψ => .imp φ ψ
+    | 4 => (decOForm (Nat.unpair n).2).map .all
     | _ => none
 termination_by n => n
 decreasing_by
   all_goals
     first
-    | exact 𝒦                 (𝒬                   _)
-    | exact 𝒦                 ((𝒾                  _).trans (𝒬                   _))
-    | exact 𝒦                 ((𝒬                   _).trans (𝒬                   _))
+    | exact Nat.lt_succ_of_le (Nat.unpair_right_le _)
+    | exact Nat.lt_succ_of_le ((Nat.unpair_left_le _).trans (Nat.unpair_right_le _))
+    | exact Nat.lt_succ_of_le ((Nat.unpair_right_le _).trans (Nat.unpair_right_le _))
 
 lemma decOForm_encOForm (φ : OForm) : decOForm (encOForm φ) = some φ := by
   induction φ with
-  | bot => simp [encOForm, decOForm, 𝒱              ]
-  | eq t₁ t₂ => simp [encOForm, decOForm, 𝒱              , decOTerm_encOTerm]
-  | le t₁ t₂ => simp [encOForm, decOForm, 𝒱              , decOTerm_encOTerm]
-  | imp φ ψ ih₁ ih₂ => simp [encOForm, decOForm, 𝒱              , ih₁, ih₂]
-  | all φ ih => simp [encOForm, decOForm, 𝒱              , ih]
+  | bot => simp [encOForm, decOForm, Nat.unpair_pair]
+  | eq t₁ t₂ => simp [encOForm, decOForm, Nat.unpair_pair, decOTerm_encOTerm]
+  | le t₁ t₂ => simp [encOForm, decOForm, Nat.unpair_pair, decOTerm_encOTerm]
+  | imp φ ψ ih₁ ih₂ => simp [encOForm, decOForm, Nat.unpair_pair, ih₁, ih₂]
+  | all φ ih => simp [encOForm, decOForm, Nat.unpair_pair, ih]
 
 lemma encOForm_of_decOForm : ∀ {n : ℕ} {φ : OForm}, decOForm n = some φ → encOForm φ = n := by
   intro n
-  induction n using 𝓋                       with
+  induction n using Nat.strong_induction_on with
   | h n ih =>
     intro φ h
     cases n with
     | zero => simp [decOForm] at h
     | succ m =>
       simp only [decOForm] at h
-      have hle : (𝒜          m).2 ≤ m := 𝒬                   m
-      generalize hp : 𝒜          m = p at h hle
-      have hpm : 𝒯        p.1 p.2 = m := by rw [← hp, 𝓂              ]
+      have hle : (Nat.unpair m).2 ≤ m := Nat.unpair_right_le m
+      generalize hp : Nat.unpair m = p at h hle
+      have hpm : Nat.pair p.1 p.2 = m := by rw [← hp, Nat.pair_unpair]
       rcases p with ⟨tag, val⟩
       dsimp only at h hle hpm
       rcases tag with _ | _ | _ | _ | _ | tag
       · split_ifs at h with hv
-        · subst hv; simp only [𝓁                ] at h; subst h
-          simpa [encOForm] using congrArg 𝓓        hpm
-      · simp only [𝓀                      , 𝒶                     ] at h
+        · subst hv; simp only [Option.some.injEq] at h; subst h
+          simpa [encOForm] using congrArg Nat.succ hpm
+      · simp only [Option.bind_eq_some_iff, Option.map_eq_some_iff] at h
         obtain ⟨t₁, ht₁, t₂, ht₂, rfl⟩ := h
-        simp [encOForm, encOTerm_of_decOTerm ht₁, encOTerm_of_decOTerm ht₂, 𝓂              , hpm]
-      · simp only [𝓀                      , 𝒶                     ] at h
+        simp [encOForm, encOTerm_of_decOTerm ht₁, encOTerm_of_decOTerm ht₂, Nat.pair_unpair, hpm]
+      · simp only [Option.bind_eq_some_iff, Option.map_eq_some_iff] at h
         obtain ⟨t₁, ht₁, t₂, ht₂, rfl⟩ := h
-        simp [encOForm, encOTerm_of_decOTerm ht₁, encOTerm_of_decOTerm ht₂, 𝓂              , hpm]
-      · simp only [𝓀                      , 𝒶                     ] at h
+        simp [encOForm, encOTerm_of_decOTerm ht₁, encOTerm_of_decOTerm ht₂, Nat.pair_unpair, hpm]
+      · simp only [Option.bind_eq_some_iff, Option.map_eq_some_iff] at h
         obtain ⟨φ₁, h₁, φ₂, h₂, rfl⟩ := h
-        have e₁ := ih (𝒜          val).1
-          (𝒦                 ((𝒾                  val).trans hle)) h₁
-        have e₂ := ih (𝒜          val).2
-          (𝒦                 ((𝒬                   val).trans hle)) h₂
-        simp [encOForm, e₁, e₂, 𝓂              , hpm]
-      · simp only [𝒶                     ] at h
+        have e₁ := ih (Nat.unpair val).1
+          (Nat.lt_succ_of_le ((Nat.unpair_left_le val).trans hle)) h₁
+        have e₂ := ih (Nat.unpair val).2
+          (Nat.lt_succ_of_le ((Nat.unpair_right_le val).trans hle)) h₂
+        simp [encOForm, e₁, e₂, Nat.pair_unpair, hpm]
+      · simp only [Option.map_eq_some_iff] at h
         obtain ⟨φ', h', rfl⟩ := h
-        have e := ih val (𝒦                 hle) h'
+        have e := ih val (Nat.lt_succ_of_le hle) h'
         simp [encOForm, e, hpm]
       · cases h
 
@@ -340,10 +331,10 @@ lemma isFormTerm_of_noBVar {t : OTerm} (ht : noBVar t = true) (d : ℕ) :
   | one => rfl
   | neg _ ih => exact ih ht
   | add _ _ ih₁ ih₂ =>
-    simp only [noBVar, 𝒞               ] at ht
+    simp only [noBVar, Bool.and_eq_true] at ht
     simp [isFormTerm, ih₁ ht.1, ih₂ ht.2]
   | mul _ _ ih₁ ih₂ =>
-    simp only [noBVar, 𝒞               ] at ht
+    simp only [noBVar, Bool.and_eq_true] at ht
     simp [isFormTerm, ih₁ ht.1, ih₂ ht.2]
 
 lemma noBVar_of_isFormTerm_zero {t : OTerm} (ht : isFormTerm 0 t = true) :
@@ -355,10 +346,10 @@ lemma noBVar_of_isFormTerm_zero {t : OTerm} (ht : isFormTerm 0 t = true) :
   | one => rfl
   | neg _ ih => exact ih ht
   | add _ _ ih₁ ih₂ =>
-    simp only [isFormTerm, 𝒞               ] at ht
+    simp only [isFormTerm, Bool.and_eq_true] at ht
     simp [noBVar, ih₁ ht.1, ih₂ ht.2]
   | mul _ _ ih₁ ih₂ =>
-    simp only [isFormTerm, 𝒞               ] at ht
+    simp only [isFormTerm, Bool.and_eq_true] at ht
     simp [noBVar, ih₁ ht.1, ih₂ ht.2]
 
 lemma isFormTerm_of_isSentTerm {d : ℕ} {t : OTerm} (ht : isSentTerm d t = true) :
@@ -370,10 +361,10 @@ lemma isFormTerm_of_isSentTerm {d : ℕ} {t : OTerm} (ht : isSentTerm d t = true
   | one => rfl
   | neg _ ih => exact ih ht
   | add _ _ ih₁ ih₂ =>
-    simp only [isSentTerm, 𝒞               ] at ht
+    simp only [isSentTerm, Bool.and_eq_true] at ht
     simp [isFormTerm, ih₁ ht.1, ih₂ ht.2]
   | mul _ _ ih₁ ih₂ =>
-    simp only [isSentTerm, 𝒞               ] at ht
+    simp only [isSentTerm, Bool.and_eq_true] at ht
     simp [isFormTerm, ih₁ ht.1, ih₂ ht.2]
 
 lemma isForm_of_isSentForm {d : ℕ} {φ : OForm} (hφ : isSentForm d φ = true) :
@@ -381,13 +372,13 @@ lemma isForm_of_isSentForm {d : ℕ} {φ : OForm} (hφ : isSentForm d φ = true)
   induction φ generalizing d with
   | bot => rfl
   | eq _ _ =>
-    simp only [isSentForm, 𝒞               ] at hφ
+    simp only [isSentForm, Bool.and_eq_true] at hφ
     simp [isForm, isFormTerm_of_isSentTerm hφ.1, isFormTerm_of_isSentTerm hφ.2]
   | le _ _ =>
-    simp only [isSentForm, 𝒞               ] at hφ
+    simp only [isSentForm, Bool.and_eq_true] at hφ
     simp [isForm, isFormTerm_of_isSentTerm hφ.1, isFormTerm_of_isSentTerm hφ.2]
   | imp _ _ ih₁ ih₂ =>
-    simp only [isSentForm, 𝒞               ] at hφ
+    simp only [isSentForm, Bool.and_eq_true] at hφ
     simp [isForm, ih₁ hφ.1, ih₂ hφ.2]
   | all _ ih => exact ih hφ
 
@@ -406,10 +397,10 @@ lemma isFormTerm_substTerm0 {t s : OTerm} {d : ℕ}
   | one => rfl
   | neg _ ih => exact ih hs
   | add _ _ ih₁ ih₂ =>
-    simp only [isFormTerm, 𝒞               ] at hs
+    simp only [isFormTerm, Bool.and_eq_true] at hs
     simp [substTerm0, isFormTerm, ih₁ hs.1, ih₂ hs.2]
   | mul _ _ ih₁ ih₂ =>
-    simp only [isFormTerm, 𝒞               ] at hs
+    simp only [isFormTerm, Bool.and_eq_true] at hs
     simp [substTerm0, isFormTerm, ih₁ hs.1, ih₂ hs.2]
 
 lemma isForm_substForm0 {t : OTerm} {φ : OForm} {d : ℕ}
@@ -418,13 +409,13 @@ lemma isForm_substForm0 {t : OTerm} {φ : OForm} {d : ℕ}
   induction φ generalizing d with
   | bot => rfl
   | eq _ _ =>
-    simp only [isForm, 𝒞               ] at hφ
+    simp only [isForm, Bool.and_eq_true] at hφ
     simp [substForm0, isForm, isFormTerm_substTerm0 ht hφ.1, isFormTerm_substTerm0 ht hφ.2]
   | le _ _ =>
-    simp only [isForm, 𝒞               ] at hφ
+    simp only [isForm, Bool.and_eq_true] at hφ
     simp [substForm0, isForm, isFormTerm_substTerm0 ht hφ.1, isFormTerm_substTerm0 ht hφ.2]
   | imp _ _ ih₁ ih₂ =>
-    simp only [isForm, 𝒞               ] at hφ
+    simp only [isForm, Bool.and_eq_true] at hφ
     simp [substForm0, isForm, ih₁ hφ.1, ih₂ hφ.2]
   | all _ ih => exact ih hφ
 
@@ -463,8 +454,8 @@ lemma maxVarForm_le_maxVarList {φ : OForm} {l : List OForm} (h : φ ∈ l) :
   induction l with
   | nil => cases h
   | cons ψ l ih =>
-    simp only [maxVarList, 𝓒              ]
-    rcases 𝒻.mp             h with rfl | hmem
+    simp only [maxVarList, List.foldr_cons]
+    rcases List.mem_cons.mp h with rfl | hmem
     · exact le_max_left _ _
     · exact (ih hmem).trans (le_max_right _ _)
 
@@ -487,18 +478,18 @@ def evalForm {M : Type*} [LO.Structure M] (v : ℕ → M) : ℕ → (ℕ → M) 
   | _, ρ, .le t₁ t₂ =>
       Structure.RelMap (L := LO) (Sum.inr orderRel.le) ![evalTerm v ρ t₁, evalTerm v ρ t₂]
   | d, ρ, .imp φ ψ => evalForm v d ρ φ → evalForm v d ρ ψ
-  | d, ρ, .all φ => ∀ a : M, evalForm v (d + 1) (𝒲               ρ d a) φ
+  | d, ρ, .all φ => ∀ a : M, evalForm v (d + 1) (Function.update ρ d a) φ
 
 def cons0 {M : Type*} (a : M) (ρ : ℕ → M) : ℕ → M
   | 0 => a
   | k + 1 => ρ k
 
 lemma update_cons0 {M : Type*} (a b : M) (ρ : ℕ → M) (d : ℕ) :
-    𝒲               (cons0 a ρ) (d + 1) b = cons0 a (𝒲               ρ d b) := by
+    Function.update (cons0 a ρ) (d + 1) b = cons0 a (Function.update ρ d b) := by
   ext k
   cases k with
-  | zero => simp [cons0, 𝒲              ]
-  | succ k => simp [cons0, 𝒲              ]
+  | zero => simp [cons0, Function.update]
+  | succ k => simp [cons0, Function.update]
 
 lemma evalTerm_eq_of_agree {M : Type*} [LO.Structure M] {v v' ρ ρ' : ℕ → M} {d : ℕ} {t : OTerm}
     (ht : isFormTerm d t = true)
@@ -516,12 +507,12 @@ lemma evalTerm_eq_of_agree {M : Type*} [LO.Structure M] {v v' ρ ρ' : ℕ → M
     simp only [evalTerm]
     rw [ih ht hv]
   | add t₁ t₂ ih₁ ih₂ =>
-    simp only [isFormTerm, 𝒞               ] at ht
+    simp only [isFormTerm, Bool.and_eq_true] at ht
     simp only [evalTerm]
     rw [ih₁ ht.1 (fun c hc => hv c (by simp [freshInTerm, hc])),
         ih₂ ht.2 (fun c hc => hv c (by simp [freshInTerm, hc]))]
   | mul t₁ t₂ ih₁ ih₂ =>
-    simp only [isFormTerm, 𝒞               ] at ht
+    simp only [isFormTerm, Bool.and_eq_true] at ht
     simp only [evalTerm]
     rw [ih₁ ht.1 (fun c hc => hv c (by simp [freshInTerm, hc])),
         ih₂ ht.2 (fun c hc => hv c (by simp [freshInTerm, hc]))]
@@ -534,17 +525,17 @@ lemma evalForm_iff_of_agree {M : Type*} [LO.Structure M] {v v' ρ ρ' : ℕ → 
   induction φ generalizing d ρ ρ' with
   | bot => rfl
   | eq t₁ t₂ =>
-    simp only [isForm, 𝒞               ] at hφ
+    simp only [isForm, Bool.and_eq_true] at hφ
     simp only [evalForm]
     rw [evalTerm_eq_of_agree hφ.1 (fun c hc => hv c (by simp [freshInForm, hc])) hρ,
         evalTerm_eq_of_agree hφ.2 (fun c hc => hv c (by simp [freshInForm, hc])) hρ]
   | le t₁ t₂ =>
-    simp only [isForm, 𝒞               ] at hφ
+    simp only [isForm, Bool.and_eq_true] at hφ
     simp only [evalForm]
     rw [evalTerm_eq_of_agree hφ.1 (fun c hc => hv c (by simp [freshInForm, hc])) hρ,
         evalTerm_eq_of_agree hφ.2 (fun c hc => hv c (by simp [freshInForm, hc])) hρ]
   | imp φ₁ φ₂ ih₁ ih₂ =>
-    simp only [isForm, 𝒞               ] at hφ
+    simp only [isForm, Bool.and_eq_true] at hφ
     simp only [evalForm]
     rw [ih₁ hφ.1 (fun c hc => hv c (by simp [freshInForm, hc])) hρ,
         ih₂ hφ.2 (fun c hc => hv c (by simp [freshInForm, hc])) hρ]
@@ -553,15 +544,15 @@ lemma evalForm_iff_of_agree {M : Type*} [LO.Structure M] {v v' ρ ρ' : ℕ → 
     refine forall_congr' fun a => ih hφ hv fun k hk => ?_
     by_cases hkd : k = d
     · subst hkd; simp
-    · simp [𝒲              , hkd, hρ k (by omega)]
+    · simp [Function.update, hkd, hρ k (by omega)]
 
 lemma evalForm_update_fresh {M : Type*} [LO.Structure M] {v ρ : ℕ → M} {d c : ℕ} {a : M}
     {φ : OForm} (hφ : isForm d φ = true) (hf : freshInForm c φ = true) :
-    evalForm (𝒲               v c a) d ρ φ ↔ evalForm v d ρ φ := by
+    evalForm (Function.update v c a) d ρ φ ↔ evalForm v d ρ φ := by
   refine evalForm_iff_of_agree hφ (fun x hx => ?_) (fun _ _ => rfl)
   have hxc : x ≠ c := by
     intro h; subst h; rw [hf] at hx; cases hx
-  simp [𝒲              , hxc]
+  simp [Function.update, hxc]
 
 lemma evalTerm_substTerm0 {M : Type*} [LO.Structure M] {v ρ : ℕ → M} {t s : OTerm}
     (_ht : noBVar t = true) :
@@ -588,14 +579,14 @@ lemma evalForm_substForm0 {M : Type*} [LO.Structure M] {v : ℕ → M} {t : OTer
   | all φ ih =>
     simp only [substForm0, evalForm]
     refine forall_congr' fun a => ?_
-    have heq : evalTerm v (𝒲               ρ d a) t = evalTerm v ρ t :=
+    have heq : evalTerm v (Function.update ρ d a) t = evalTerm v ρ t :=
       evalTerm_eq_of_agree (isFormTerm_of_noBVar ht 0) (fun _ _ => rfl) (fun _ hk => by omega)
     rw [ih, heq, update_cons0]
 
 lemma evalForm_substForm0_zero {M : Type*} [LO.Structure M] {v ρ : ℕ → M} {t : OTerm} {φ : OForm}
     (ht : noBVar t = true) (hφ : isForm 1 φ = true) :
     evalForm v 0 ρ (substForm0 t φ) ↔
-      evalForm v 1 (𝒲               ρ 0 (evalTerm v ρ t)) φ := by
+      evalForm v 1 (Function.update ρ 0 (evalTerm v ρ t)) φ := by
   rw [evalForm_substForm0 ht]
   refine evalForm_iff_of_agree hφ (fun _ _ => rfl) fun k hk => ?_
   have hk0 : k = 0 := by omega
@@ -691,10 +682,10 @@ lemma evalForm_ofMathlibForm {M : Type*} [LO.Structure M] {d : ℕ}
     simp [ofMathlibForm, evalForm, ih₁ ρ xs hxs, ih₂ ρ xs hxs]
   | all φ ih =>
     simp only [ofMathlibForm, evalForm, BoundedFormula.realize_all]
-    refine forall_congr' fun a => ih (𝒲               ρ _ a) (Fin.snoc xs a) fun i => ?_
+    refine forall_congr' fun a => ih (Function.update ρ _ a) (Fin.snoc xs a) fun i => ?_
     refine Fin.lastCases ?_ (fun j => ?_) i
-    · simp [𝒲              ]
-    · simp [𝒲              , Nat.ne_of_lt j.isLt, hxs j]
+    · simp [Function.update]
+    · simp [Function.update, Nat.ne_of_lt j.isLt, hxs j]
 
 lemma evalForm_ofMathlibSentence {M : Type*} [LO.Structure M]
     (φ : LO.Sentence) (v ρ : ℕ → M) :
@@ -711,25 +702,25 @@ def toMathlibTerm (d : ℕ) : (t : OTerm) → isSentTerm d t = true → LO.Term 
   | .neg t, h => .func (.inl .neg) ![toMathlibTerm d t h]
   | .add t₁ t₂, h =>
       .func (.inl .add)
-        ![toMathlibTerm d t₁ (𝒰.mp                    h).1,
-          toMathlibTerm d t₂ (𝒰.mp                    h).2]
+        ![toMathlibTerm d t₁ (Bool.and_eq_true_iff.mp h).1,
+          toMathlibTerm d t₂ (Bool.and_eq_true_iff.mp h).2]
   | .mul t₁ t₂, h =>
       .func (.inl .mul)
-        ![toMathlibTerm d t₁ (𝒰.mp                    h).1,
-          toMathlibTerm d t₂ (𝒰.mp                    h).2]
+        ![toMathlibTerm d t₁ (Bool.and_eq_true_iff.mp h).1,
+          toMathlibTerm d t₂ (Bool.and_eq_true_iff.mp h).2]
 
 def toMathlibForm : (d : ℕ) → (φ : OForm) → isSentForm d φ = true → LO.BoundedFormula Empty d
   | _, .bot, _ => .falsum
   | d, .eq t₁ t₂, h =>
-      .equal (toMathlibTerm d t₁ (𝒰.mp                    h).1)
-             (toMathlibTerm d t₂ (𝒰.mp                    h).2)
+      .equal (toMathlibTerm d t₁ (Bool.and_eq_true_iff.mp h).1)
+             (toMathlibTerm d t₂ (Bool.and_eq_true_iff.mp h).2)
   | d, .le t₁ t₂, h =>
       .rel (.inr .le)
-        ![toMathlibTerm d t₁ (𝒰.mp                    h).1,
-          toMathlibTerm d t₂ (𝒰.mp                    h).2]
+        ![toMathlibTerm d t₁ (Bool.and_eq_true_iff.mp h).1,
+          toMathlibTerm d t₂ (Bool.and_eq_true_iff.mp h).2]
   | d, .imp φ ψ, h =>
-      .imp (toMathlibForm d φ (𝒰.mp                    h).1)
-           (toMathlibForm d ψ (𝒰.mp                    h).2)
+      .imp (toMathlibForm d φ (Bool.and_eq_true_iff.mp h).1)
+           (toMathlibForm d ψ (Bool.and_eq_true_iff.mp h).2)
   | d, .all φ, h => .all (toMathlibForm (d + 1) φ h)
 
 lemma ofMathlibTerm_toMathlibTerm {d : ℕ} (t : OTerm) (h : isSentTerm d t = true) :
@@ -742,10 +733,10 @@ lemma ofMathlibTerm_toMathlibTerm {d : ℕ} (t : OTerm) (h : isSentTerm d t = tr
   | neg _ ih => simp [toMathlibTerm, ofMathlibTerm, ih h]
   | add _ _ ih₁ ih₂ =>
     simp [toMathlibTerm, ofMathlibTerm,
-      ih₁ (𝒰.mp                    h).1, ih₂ (𝒰.mp                    h).2]
+      ih₁ (Bool.and_eq_true_iff.mp h).1, ih₂ (Bool.and_eq_true_iff.mp h).2]
   | mul _ _ ih₁ ih₂ =>
     simp [toMathlibTerm, ofMathlibTerm,
-      ih₁ (𝒰.mp                    h).1, ih₂ (𝒰.mp                    h).2]
+      ih₁ (Bool.and_eq_true_iff.mp h).1, ih₂ (Bool.and_eq_true_iff.mp h).2]
 
 lemma ofMathlibForm_toMathlibForm : ∀ {d : ℕ} (φ : OForm) (h : isSentForm d φ = true),
     ofMathlibForm (toMathlibForm d φ h) = φ := by
@@ -761,13 +752,13 @@ lemma ofMathlibForm_toMathlibForm : ∀ {d : ℕ} (φ : OForm) (h : isSentForm d
   | imp _ _ ih₁ ih₂ =>
     intro h
     simp [toMathlibForm, ofMathlibForm,
-      ih₁ (𝒰.mp                    h).1, ih₂ (𝒰.mp                    h).2]
+      ih₁ (Bool.and_eq_true_iff.mp h).1, ih₂ (Bool.and_eq_true_iff.mp h).2]
   | all _ ih =>
     intro h
     simp [toMathlibForm, ofMathlibForm, ih h]
 
 lemma ofMathlibTerm_injective {d : ℕ} :
-    𝓙                  (ofMathlibTerm (d := d)) := by
+    Function.Injective (ofMathlibTerm (d := d)) := by
   intro t₁ t₂ h
   induction t₁ generalizing t₂ with
   | var x =>
@@ -809,7 +800,7 @@ lemma ofMathlibTerm_injective {d : ℕ} :
       · exact Empty.elim f
 
 lemma ofMathlibForm_injective : ∀ {d : ℕ},
-    𝓙                  (ofMathlibForm (d := d)) := by
+    Function.Injective (ofMathlibForm (d := d)) := by
   intro d φ₁ φ₂ h
   induction φ₁ with
   | falsum =>
@@ -906,23 +897,23 @@ theorem deriv_sound {Γ Δ : List OForm} (hd : Deriv Γ Δ) :
   | @imp_L Γ Δ φ ψ hmem _ _ ih₁ ih₂ =>
     intro M _ v ρ hΓf hΔf hv
     have hfp := hΓf _ hmem
-    simp only [isForm, 𝒞               ] at hfp
+    simp only [isForm, Bool.and_eq_true] at hfp
     have himp : evalForm v 0 ρ φ → evalForm v 0 ρ ψ := hv _ hmem
     by_cases hφ : evalForm v 0 ρ φ
-    · refine ih₂ v ρ (𝒢.mpr                    ⟨hfp.2, hΓf⟩) hΔf
-        (𝒢.mpr                    ⟨himp hφ, hv⟩)
-    · obtain ⟨θ, hθ, hθv⟩ := ih₁ v ρ hΓf (𝒢.mpr                    ⟨hfp.1, hΔf⟩) hv
-      rcases 𝒻.mp             hθ with rfl | hθΔ
+    · refine ih₂ v ρ (List.forall_mem_cons.mpr ⟨hfp.2, hΓf⟩) hΔf
+        (List.forall_mem_cons.mpr ⟨himp hφ, hv⟩)
+    · obtain ⟨θ, hθ, hθv⟩ := ih₁ v ρ hΓf (List.forall_mem_cons.mpr ⟨hfp.1, hΔf⟩) hv
+      rcases List.mem_cons.mp hθ with rfl | hθΔ
       · exact False.elim (hφ hθv)
       · exact ⟨θ, hθΔ, hθv⟩
   | @imp_R Γ Δ φ ψ hmem _ ih =>
     intro M _ v ρ hΓf hΔf hv
     have hfp := hΔf _ hmem
-    simp only [isForm, 𝒞               ] at hfp
+    simp only [isForm, Bool.and_eq_true] at hfp
     by_cases hφ : evalForm v 0 ρ φ
-    · obtain ⟨θ, hθ, hθv⟩ := ih v ρ (𝒢.mpr                    ⟨hfp.1, hΓf⟩)
-        (𝒢.mpr                    ⟨hfp.2, hΔf⟩) (𝒢.mpr                    ⟨hφ, hv⟩)
-      rcases 𝒻.mp             hθ with rfl | hθΔ
+    · obtain ⟨θ, hθ, hθv⟩ := ih v ρ (List.forall_mem_cons.mpr ⟨hfp.1, hΓf⟩)
+        (List.forall_mem_cons.mpr ⟨hfp.2, hΔf⟩) (List.forall_mem_cons.mpr ⟨hφ, hv⟩)
+      rcases List.mem_cons.mp hθ with rfl | hθΔ
       · exact ⟨OForm.imp φ θ, hmem, fun _ => hθv⟩
       · exact ⟨θ, hθΔ, hθv⟩
     · exact ⟨OForm.imp φ ψ, hmem, fun h => False.elim (hφ h)⟩
@@ -931,78 +922,78 @@ theorem deriv_sound {Γ Δ : List OForm} (hd : Deriv Γ Δ) :
     have hφ1 : isForm 1 φ = true := hΓf _ hmem
     have hinst : evalForm v 0 ρ (substForm0 t φ) :=
       (evalForm_substForm0_zero ht hφ1).2 (hv _ hmem (evalTerm v ρ t))
-    exact ih v ρ (𝒢.mpr                    ⟨isForm_substForm0 ht hφ1, hΓf⟩) hΔf
-      (𝒢.mpr                    ⟨hinst, hv⟩)
+    exact ih v ρ (List.forall_mem_cons.mpr ⟨isForm_substForm0 ht hφ1, hΓf⟩) hΔf
+      (List.forall_mem_cons.mpr ⟨hinst, hv⟩)
   | @all_R Γ Δ φ c hmem hfΓ hfΔ _ ih =>
     intro M _ v ρ hΓf hΔf hv
     have hφ1 : isForm 1 φ = true := hΔf _ hmem
-    by_cases hall : ∀ a : M, evalForm v 1 (𝒲               ρ 0 a) φ
+    by_cases hall : ∀ a : M, evalForm v 1 (Function.update ρ 0 a) φ
     · exact ⟨OForm.all φ, hmem, hall⟩
     · push Not at hall
       obtain ⟨a, ha⟩ := hall
-      let v' := 𝒲               v c a
+      let v' := Function.update v c a
       have hv' : ∀ θ ∈ Γ, evalForm v' 0 ρ θ := fun θ hθ =>
         (evalForm_update_fresh (hΓf θ hθ) (hfΓ θ hθ)).2 (hv θ hθ)
       obtain ⟨θ, hθ, hθv'⟩ := ih v' ρ hΓf
-        (𝒢.mpr                    ⟨isForm_substForm0 (by rfl) hφ1, hΔf⟩) hv'
-      rcases 𝒻.mp             hθ with rfl | hθΔ
+        (List.forall_mem_cons.mpr ⟨isForm_substForm0 (by rfl) hφ1, hΔf⟩) hv'
+      rcases List.mem_cons.mp hθ with rfl | hθΔ
       · exfalso
-        have h1 : evalForm v' 1 (𝒲               ρ 0 a) φ := by
+        have h1 : evalForm v' 1 (Function.update ρ 0 a) φ := by
           have := (evalForm_substForm0_zero (t := .fvar c) (by rfl) hφ1).1 hθv'
           simpa [v', evalTerm] using this
-        have h2 : evalForm v 1 (𝒲               ρ 0 a) φ :=
+        have h2 : evalForm v 1 (Function.update ρ 0 a) φ :=
           (evalForm_update_fresh hφ1 (hfΔ (OForm.all φ) hmem)).1 h1
         exact ha h2
       · exact ⟨θ, hθΔ, (evalForm_update_fresh (hΔf θ hθΔ) (hfΔ θ hθΔ)).1 hθv'⟩
   | @eq_refl Γ Δ t ht _ ih =>
     intro M _ v ρ hΓf hΔf hv
     have hft : isFormTerm 0 t = true := isFormTerm_of_noBVar ht 0
-    exact ih v ρ (𝒢.mpr                    ⟨by simp [isForm, hft], hΓf⟩) hΔf
-      (𝒢.mpr                    ⟨rfl, hv⟩)
+    exact ih v ρ (List.forall_mem_cons.mpr ⟨by simp [isForm, hft], hΓf⟩) hΔf
+      (List.forall_mem_cons.mpr ⟨rfl, hv⟩)
   | @eq_symm Γ Δ t₁ t₂ hmem _ ih =>
     intro M _ v ρ hΓf hΔf hv
     have hf := hΓf _ hmem
-    simp only [isForm, 𝒞               ] at hf
-    exact ih v ρ (𝒢.mpr                    ⟨by simp [isForm, hf.1, hf.2], hΓf⟩) hΔf
-      (𝒢.mpr                    ⟨(hv _ hmem).symm, hv⟩)
+    simp only [isForm, Bool.and_eq_true] at hf
+    exact ih v ρ (List.forall_mem_cons.mpr ⟨by simp [isForm, hf.1, hf.2], hΓf⟩) hΔf
+      (List.forall_mem_cons.mpr ⟨(hv _ hmem).symm, hv⟩)
   | @eq_trans Γ Δ t₁ t₂ t₃ h₁ h₂ _ ih =>
     intro M _ v ρ hΓf hΔf hv
     have hf₁ := hΓf _ h₁; have hf₂ := hΓf _ h₂
-    simp only [isForm, 𝒞               ] at hf₁ hf₂
-    exact ih v ρ (𝒢.mpr                    ⟨by simp [isForm, hf₁.1, hf₂.2], hΓf⟩) hΔf
-      (𝒢.mpr                    ⟨(hv _ h₁).trans (hv _ h₂), hv⟩)
+    simp only [isForm, Bool.and_eq_true] at hf₁ hf₂
+    exact ih v ρ (List.forall_mem_cons.mpr ⟨by simp [isForm, hf₁.1, hf₂.2], hΓf⟩) hΔf
+      (List.forall_mem_cons.mpr ⟨(hv _ h₁).trans (hv _ h₂), hv⟩)
   | @eq_neg Γ Δ s t hmem _ ih =>
     intro M _ v ρ hΓf hΔf hv
     have hf := hΓf _ hmem
-    simp only [isForm, 𝒞               ] at hf
-    refine ih v ρ (𝒢.mpr                    ⟨by simp [isForm, isFormTerm, hf.1, hf.2], hΓf⟩) hΔf
-      (𝒢.mpr                    ⟨?_, hv⟩)
+    simp only [isForm, Bool.and_eq_true] at hf
+    refine ih v ρ (List.forall_mem_cons.mpr ⟨by simp [isForm, isFormTerm, hf.1, hf.2], hΓf⟩) hΔf
+      (List.forall_mem_cons.mpr ⟨?_, hv⟩)
     simp [evalForm, evalTerm, show evalTerm v ρ s = evalTerm v ρ t from hv _ hmem]
   | @eq_add Γ Δ s₁ t₁ s₂ t₂ h₁ h₂ _ ih =>
     intro M _ v ρ hΓf hΔf hv
     have hf₁ := hΓf _ h₁; have hf₂ := hΓf _ h₂
-    simp only [isForm, 𝒞               ] at hf₁ hf₂
+    simp only [isForm, Bool.and_eq_true] at hf₁ hf₂
     refine ih v ρ
-      (𝒢.mpr                    ⟨by simp [isForm, isFormTerm, hf₁.1, hf₁.2, hf₂.1, hf₂.2], hΓf⟩)
-      hΔf (𝒢.mpr                    ⟨?_, hv⟩)
+      (List.forall_mem_cons.mpr ⟨by simp [isForm, isFormTerm, hf₁.1, hf₁.2, hf₂.1, hf₂.2], hΓf⟩)
+      hΔf (List.forall_mem_cons.mpr ⟨?_, hv⟩)
     simp [evalForm, evalTerm, show evalTerm v ρ s₁ = evalTerm v ρ t₁ from hv _ h₁,
       show evalTerm v ρ s₂ = evalTerm v ρ t₂ from hv _ h₂]
   | @eq_mul Γ Δ s₁ t₁ s₂ t₂ h₁ h₂ _ ih =>
     intro M _ v ρ hΓf hΔf hv
     have hf₁ := hΓf _ h₁; have hf₂ := hΓf _ h₂
-    simp only [isForm, 𝒞               ] at hf₁ hf₂
+    simp only [isForm, Bool.and_eq_true] at hf₁ hf₂
     refine ih v ρ
-      (𝒢.mpr                    ⟨by simp [isForm, isFormTerm, hf₁.1, hf₁.2, hf₂.1, hf₂.2], hΓf⟩)
-      hΔf (𝒢.mpr                    ⟨?_, hv⟩)
+      (List.forall_mem_cons.mpr ⟨by simp [isForm, isFormTerm, hf₁.1, hf₁.2, hf₂.1, hf₂.2], hΓf⟩)
+      hΔf (List.forall_mem_cons.mpr ⟨?_, hv⟩)
     simp [evalForm, evalTerm, show evalTerm v ρ s₁ = evalTerm v ρ t₁ from hv _ h₁,
       show evalTerm v ρ s₂ = evalTerm v ρ t₂ from hv _ h₂]
   | @eq_le Γ Δ s₁ t₁ s₂ t₂ h₁ h₂ hle _ ih =>
     intro M _ v ρ hΓf hΔf hv
     have hf₁ := hΓf _ h₁; have hf₂ := hΓf _ h₂
-    simp only [isForm, 𝒞               ] at hf₁ hf₂
+    simp only [isForm, Bool.and_eq_true] at hf₁ hf₂
     refine ih v ρ
-      (𝒢.mpr                    ⟨by simp [isForm, hf₁.2, hf₂.2], hΓf⟩)
-      hΔf (𝒢.mpr                    ⟨?_, hv⟩)
+      (List.forall_mem_cons.mpr ⟨by simp [isForm, hf₁.2, hf₂.2], hΓf⟩)
+      hΔf (List.forall_mem_cons.mpr ⟨?_, hv⟩)
     have hrel : Structure.RelMap (L := LO) (Sum.inr orderRel.le) ![evalTerm v ρ s₁, evalTerm v ρ s₂] :=
       hv _ hle
     simpa [evalForm, show evalTerm v ρ s₁ = evalTerm v ρ t₁ from hv _ h₁,
@@ -1011,7 +1002,7 @@ theorem deriv_sound {Γ Δ : List OForm} (hd : Deriv Γ Δ) :
 /- ### 7. Completeness of `Deriv` via fair Hintikka tree + quotient term model -/
 
 noncomputable def satStep (n : ℕ) (Γ Δ : List OForm) : List OForm × List OForm :=
-  let code := (𝒜          n).1
+  let code := (Nat.unpair n).1
   let tag := code % 11
   let arg := code / 11
   match tag with
@@ -1028,7 +1019,7 @@ noncomputable def satStep (n : ℕ) (Γ Δ : List OForm) : List OForm × List OF
     | some (.imp φ ψ) => if .imp φ ψ ∈ Δ then (φ :: Γ, ψ :: Δ) else (Γ, Δ)
     | _ => (Γ, Δ)
   | 2 =>
-    let p := 𝒜          arg
+    let p := Nat.unpair arg
     match decOForm p.1, decOTerm p.2 with
     | some (.all φ), some t =>
       if .all φ ∈ Γ ∧ noBVar t = true then (substForm0 t φ :: Γ, Δ) else (Γ, Δ)
@@ -1050,7 +1041,7 @@ noncomputable def satStep (n : ℕ) (Γ Δ : List OForm) : List OForm × List OF
     | some (.eq t₁ t₂) => if .eq t₁ t₂ ∈ Γ then (.eq t₂ t₁ :: Γ, Δ) else (Γ, Δ)
     | _ => (Γ, Δ)
   | 6 =>
-    let p := 𝒜          arg
+    let p := Nat.unpair arg
     match decOForm p.1, decOForm p.2 with
     | some (.eq t₁ t₂), some (.eq t₂' t₃) =>
       if t₂ = t₂' ∧ .eq t₁ t₂ ∈ Γ ∧ .eq t₂' t₃ ∈ Γ then (.eq t₁ t₃ :: Γ, Δ) else (Γ, Δ)
@@ -1060,20 +1051,20 @@ noncomputable def satStep (n : ℕ) (Γ Δ : List OForm) : List OForm × List OF
     | some (.eq s t) => if .eq s t ∈ Γ then (.eq (.neg s) (.neg t) :: Γ, Δ) else (Γ, Δ)
     | _ => (Γ, Δ)
   | 8 =>
-    let p := 𝒜          arg
+    let p := Nat.unpair arg
     match decOForm p.1, decOForm p.2 with
     | some (.eq s₁ t₁), some (.eq s₂ t₂) =>
       if .eq s₁ t₁ ∈ Γ ∧ .eq s₂ t₂ ∈ Γ then (.eq (.add s₁ s₂) (.add t₁ t₂) :: Γ, Δ) else (Γ, Δ)
     | _, _ => (Γ, Δ)
   | 9 =>
-    let p := 𝒜          arg
+    let p := Nat.unpair arg
     match decOForm p.1, decOForm p.2 with
     | some (.eq s₁ t₁), some (.eq s₂ t₂) =>
       if .eq s₁ t₁ ∈ Γ ∧ .eq s₂ t₂ ∈ Γ then (.eq (.mul s₁ s₂) (.mul t₁ t₂) :: Γ, Δ) else (Γ, Δ)
     | _, _ => (Γ, Δ)
   | _ =>
-    let p := 𝒜          arg
-    let q := 𝒜          p.2
+    let p := Nat.unpair arg
+    let q := Nat.unpair p.2
     match decOForm p.1, decOForm q.1, decOForm q.2 with
     | some (.eq s₁ t₁), some (.eq s₂ t₂), some (.le s₁' s₂') =>
       if s₁ = s₁' ∧ s₂ = s₂' ∧ .eq s₁ t₁ ∈ Γ ∧ .eq s₂ t₂ ∈ Γ ∧ .le s₁' s₂' ∈ Γ then
@@ -1091,9 +1082,9 @@ lemma satStep_sub (n : ℕ) (Γ Δ : List OForm) :
   dsimp only
   split <;>
     repeat (first | split | exact ⟨fun _ h => h, fun _ h => h⟩ |
-      exact ⟨fun _ h => 𝓅                    _ h, fun _ h => h⟩ |
-      exact ⟨fun _ h => h, fun _ h => 𝓅                    _ h⟩ |
-      exact ⟨fun _ h => 𝓅                    _ h, fun _ h => 𝓅                    _ h⟩)
+      exact ⟨fun _ h => List.mem_cons_of_mem _ h, fun _ h => h⟩ |
+      exact ⟨fun _ h => h, fun _ h => List.mem_cons_of_mem _ h⟩ |
+      exact ⟨fun _ h => List.mem_cons_of_mem _ h, fun _ h => List.mem_cons_of_mem _ h⟩)
 
 lemma satSeq_mono (Γ₀ : List OForm) {m n : ℕ} (h : m ≤ n) :
     (∀ φ ∈ (satSeq Γ₀ m).1, φ ∈ (satSeq Γ₀ n).1) ∧
@@ -1191,74 +1182,74 @@ lemma satStep_isForm (n : ℕ) {Γ Δ : List OForm}
   split
   · split
     · split_ifs with hmem _
-      · have hf := hΓ _ hmem; simp only [isForm, 𝒞               ] at hf
-        exact ⟨𝒢.mpr                    ⟨hf.2, hΓ⟩, hΔ⟩
-      · have hf := hΓ _ hmem; simp only [isForm, 𝒞               ] at hf
-        exact ⟨hΓ, 𝒢.mpr                    ⟨hf.1, hΔ⟩⟩
+      · have hf := hΓ _ hmem; simp only [isForm, Bool.and_eq_true] at hf
+        exact ⟨List.forall_mem_cons.mpr ⟨hf.2, hΓ⟩, hΔ⟩
+      · have hf := hΓ _ hmem; simp only [isForm, Bool.and_eq_true] at hf
+        exact ⟨hΓ, List.forall_mem_cons.mpr ⟨hf.1, hΔ⟩⟩
       · exact ⟨hΓ, hΔ⟩
     · exact ⟨hΓ, hΔ⟩
   · split
     · split_ifs with hmem
-      · have hf := hΔ _ hmem; simp only [isForm, 𝒞               ] at hf
-        exact ⟨𝒢.mpr                    ⟨hf.1, hΓ⟩, 𝒢.mpr                    ⟨hf.2, hΔ⟩⟩
+      · have hf := hΔ _ hmem; simp only [isForm, Bool.and_eq_true] at hf
+        exact ⟨List.forall_mem_cons.mpr ⟨hf.1, hΓ⟩, List.forall_mem_cons.mpr ⟨hf.2, hΔ⟩⟩
       · exact ⟨hΓ, hΔ⟩
     · exact ⟨hΓ, hΔ⟩
   · split
     · split_ifs with hcond
       · have hf : isForm 1 _ = true := hΓ _ hcond.1
-        exact ⟨𝒢.mpr                    ⟨isForm_substForm0 hcond.2 hf, hΓ⟩, hΔ⟩
+        exact ⟨List.forall_mem_cons.mpr ⟨isForm_substForm0 hcond.2 hf, hΓ⟩, hΔ⟩
       · exact ⟨hΓ, hΔ⟩
     · exact ⟨hΓ, hΔ⟩
   · split
     · split_ifs with hmem
       · have hf : isForm 1 _ = true := hΔ _ hmem
-        exact ⟨hΓ, 𝒢.mpr                    ⟨isForm_substForm0 (by rfl) hf, hΔ⟩⟩
+        exact ⟨hΓ, List.forall_mem_cons.mpr ⟨isForm_substForm0 (by rfl) hf, hΔ⟩⟩
       · exact ⟨hΓ, hΔ⟩
     · exact ⟨hΓ, hΔ⟩
   · split
     · split_ifs with ht
       · have hft := isFormTerm_of_noBVar ht 0
-        exact ⟨𝒢.mpr                    ⟨by simp [isForm, hft], hΓ⟩, hΔ⟩
+        exact ⟨List.forall_mem_cons.mpr ⟨by simp [isForm, hft], hΓ⟩, hΔ⟩
       · exact ⟨hΓ, hΔ⟩
     · exact ⟨hΓ, hΔ⟩
   · split
     · split_ifs with hmem
-      · have hf := hΓ _ hmem; simp only [isForm, 𝒞               ] at hf
-        exact ⟨𝒢.mpr                    ⟨by simp [isForm, hf.1, hf.2], hΓ⟩, hΔ⟩
+      · have hf := hΓ _ hmem; simp only [isForm, Bool.and_eq_true] at hf
+        exact ⟨List.forall_mem_cons.mpr ⟨by simp [isForm, hf.1, hf.2], hΓ⟩, hΔ⟩
       · exact ⟨hΓ, hΔ⟩
     · exact ⟨hΓ, hΔ⟩
   · split
     · split_ifs with hcond
       · have hf1 := hΓ _ hcond.2.1; have hf2 := hΓ _ hcond.2.2
-        simp only [isForm, 𝒞               ] at hf1 hf2
-        exact ⟨𝒢.mpr                    ⟨by simp [isForm, hf1.1, hf2.2], hΓ⟩, hΔ⟩
+        simp only [isForm, Bool.and_eq_true] at hf1 hf2
+        exact ⟨List.forall_mem_cons.mpr ⟨by simp [isForm, hf1.1, hf2.2], hΓ⟩, hΔ⟩
       · exact ⟨hΓ, hΔ⟩
     · exact ⟨hΓ, hΔ⟩
   · split
     · split_ifs with hmem
-      · have hf := hΓ _ hmem; simp only [isForm, 𝒞               ] at hf
-        exact ⟨𝒢.mpr                    ⟨by simp [isForm, isFormTerm, hf.1, hf.2], hΓ⟩, hΔ⟩
+      · have hf := hΓ _ hmem; simp only [isForm, Bool.and_eq_true] at hf
+        exact ⟨List.forall_mem_cons.mpr ⟨by simp [isForm, isFormTerm, hf.1, hf.2], hΓ⟩, hΔ⟩
       · exact ⟨hΓ, hΔ⟩
     · exact ⟨hΓ, hΔ⟩
   · split
     · split_ifs with hcond
       · have hf1 := hΓ _ hcond.1; have hf2 := hΓ _ hcond.2
-        simp only [isForm, 𝒞               ] at hf1 hf2
-        exact ⟨𝒢.mpr                    ⟨by simp [isForm, isFormTerm, hf1.1, hf1.2, hf2.1, hf2.2], hΓ⟩, hΔ⟩
+        simp only [isForm, Bool.and_eq_true] at hf1 hf2
+        exact ⟨List.forall_mem_cons.mpr ⟨by simp [isForm, isFormTerm, hf1.1, hf1.2, hf2.1, hf2.2], hΓ⟩, hΔ⟩
       · exact ⟨hΓ, hΔ⟩
     · exact ⟨hΓ, hΔ⟩
   · split
     · split_ifs with hcond
       · have hf1 := hΓ _ hcond.1; have hf2 := hΓ _ hcond.2
-        simp only [isForm, 𝒞               ] at hf1 hf2
-        exact ⟨𝒢.mpr                    ⟨by simp [isForm, isFormTerm, hf1.1, hf1.2, hf2.1, hf2.2], hΓ⟩, hΔ⟩
+        simp only [isForm, Bool.and_eq_true] at hf1 hf2
+        exact ⟨List.forall_mem_cons.mpr ⟨by simp [isForm, isFormTerm, hf1.1, hf1.2, hf2.1, hf2.2], hΓ⟩, hΔ⟩
       · exact ⟨hΓ, hΔ⟩
     · exact ⟨hΓ, hΔ⟩
   · split
     · split_ifs with hcond
       · have hf1 := hΓ _ hcond.2.2.1; have hf2 := hΓ _ hcond.2.2.2.1
-        simp only [isForm, 𝒞               ] at hf1 hf2
-        exact ⟨𝒢.mpr                    ⟨by simp [isForm, hf1.2, hf2.2], hΓ⟩, hΔ⟩
+        simp only [isForm, Bool.and_eq_true] at hf1 hf2
+        exact ⟨List.forall_mem_cons.mpr ⟨by simp [isForm, hf1.2, hf2.2], hΓ⟩, hΔ⟩
       · exact ⟨hΓ, hΔ⟩
     · exact ⟨hΓ, hΔ⟩
 
@@ -1286,11 +1277,11 @@ theorem deriv_complete {Γ₀ : List OForm}
   have himpL : ∀ φ ψ, inL (.imp φ ψ) → inR φ ∨ inL ψ := by
     rintro φ ψ ⟨m, hm⟩
     let code := 11 * encOForm (.imp φ ψ) + 0
-    let n := 𝒯        code m
-    have hmn : m ≤ n := 𝒩                 code m
+    let n := Nat.pair code m
+    have hmn : m ≤ n := Nat.right_le_pair code m
     have hmem : .imp φ ψ ∈ (satSeq Γ₀ n).1 := (satSeq_mono Γ₀ hmn).1 _ hm
     have hstep : satSeq Γ₀ (n + 1) = satStep n (satSeq Γ₀ n).1 (satSeq Γ₀ n).2 := rfl
-    have hcode : (𝒜          n).1 = code := by simp [n]
+    have hcode : (Nat.unpair n).1 = code := by simp [n]
     have htag : code % 11 = 0 := by omega
     have harg : code / 11 = encOForm (.imp φ ψ) := by omega
     simp only [satStep, hcode, htag, harg, decOForm_encOForm, hmem, ↓reduceIte] at hstep
@@ -1300,36 +1291,36 @@ theorem deriv_complete {Γ₀ : List OForm}
   have himpR : ∀ φ ψ, inR (.imp φ ψ) → inL φ ∧ inR ψ := by
     rintro φ ψ ⟨m, hm⟩
     let code := 11 * encOForm (.imp φ ψ) + 1
-    let n := 𝒯        code m
-    have hmn : m ≤ n := 𝒩                 code m
+    let n := Nat.pair code m
+    have hmn : m ≤ n := Nat.right_le_pair code m
     have hmem : .imp φ ψ ∈ (satSeq Γ₀ n).2 := (satSeq_mono Γ₀ hmn).2 _ hm
     have hstep : satSeq Γ₀ (n + 1) = satStep n (satSeq Γ₀ n).1 (satSeq Γ₀ n).2 := rfl
-    have hcode : (𝒜          n).1 = code := by simp [n]
+    have hcode : (Nat.unpair n).1 = code := by simp [n]
     have htag : code % 11 = 1 := by omega
     have harg : code / 11 = encOForm (.imp φ ψ) := by omega
     simp only [satStep, hcode, htag, harg, decOForm_encOForm, hmem, ↓reduceIte] at hstep
     exact ⟨⟨n + 1, by rw [hstep]; simp⟩, ⟨n + 1, by rw [hstep]; simp⟩⟩
   have hallL : ∀ φ t, inL (.all φ) → noBVar t = true → inL (substForm0 t φ) := by
     rintro φ t ⟨m, hm⟩ ht
-    let code := 11 * 𝒯        (encOForm (.all φ)) (encOTerm t) + 2
-    let n := 𝒯        code m
-    have hmn : m ≤ n := 𝒩                 code m
+    let code := 11 * Nat.pair (encOForm (.all φ)) (encOTerm t) + 2
+    let n := Nat.pair code m
+    have hmn : m ≤ n := Nat.right_le_pair code m
     have hmem : .all φ ∈ (satSeq Γ₀ n).1 := (satSeq_mono Γ₀ hmn).1 _ hm
     have hstep : satSeq Γ₀ (n + 1) = satStep n (satSeq Γ₀ n).1 (satSeq Γ₀ n).2 := rfl
-    have hcode : (𝒜          n).1 = code := by simp [n]
+    have hcode : (Nat.unpair n).1 = code := by simp [n]
     have htag : code % 11 = 2 := by omega
-    have harg : code / 11 = 𝒯        (encOForm (.all φ)) (encOTerm t) := by omega
-    simp only [satStep, hcode, htag, harg, 𝒱              , decOForm_encOForm, decOTerm_encOTerm,
+    have harg : code / 11 = Nat.pair (encOForm (.all φ)) (encOTerm t) := by omega
+    simp only [satStep, hcode, htag, harg, Nat.unpair_pair, decOForm_encOForm, decOTerm_encOTerm,
       hmem, ht, and_self, ↓reduceIte] at hstep
     exact ⟨n + 1, by rw [hstep]; simp⟩
   have hallR : ∀ φ, inR (.all φ) → ∃ c : ℕ, inR (substForm0 (.fvar c) φ) := by
     rintro φ ⟨m, hm⟩
     let code := 11 * encOForm (.all φ) + 3
-    let n := 𝒯        code m
-    have hmn : m ≤ n := 𝒩                 code m
+    let n := Nat.pair code m
+    have hmn : m ≤ n := Nat.right_le_pair code m
     have hmem : .all φ ∈ (satSeq Γ₀ n).2 := (satSeq_mono Γ₀ hmn).2 _ hm
     have hstep : satSeq Γ₀ (n + 1) = satStep n (satSeq Γ₀ n).1 (satSeq Γ₀ n).2 := rfl
-    have hcode : (𝒜          n).1 = code := by simp [n]
+    have hcode : (Nat.unpair n).1 = code := by simp [n]
     have htag : code % 11 = 3 := by omega
     have harg : code / 11 = encOForm (.all φ) := by omega
     simp only [satStep, hcode, htag, harg, decOForm_encOForm, hmem, ↓reduceIte] at hstep
@@ -1338,9 +1329,9 @@ theorem deriv_complete {Γ₀ : List OForm}
   have heqRefl : ∀ t, noBVar t = true → inL (.eq t t) := by
     intro t ht
     let code := 11 * encOTerm t + 4
-    let n := 𝒯        code 0
+    let n := Nat.pair code 0
     have hstep : satSeq Γ₀ (n + 1) = satStep n (satSeq Γ₀ n).1 (satSeq Γ₀ n).2 := rfl
-    have hcode : (𝒜          n).1 = code := by simp [n]
+    have hcode : (Nat.unpair n).1 = code := by simp [n]
     have htag : code % 11 = 4 := by omega
     have harg : code / 11 = encOTerm t := by omega
     simp only [satStep, hcode, htag, harg, decOTerm_encOTerm, ht, ↓reduceIte] at hstep
@@ -1348,10 +1339,10 @@ theorem deriv_complete {Γ₀ : List OForm}
   have heqSymm : ∀ t₁ t₂, inL (.eq t₁ t₂) → inL (.eq t₂ t₁) := by
     rintro t₁ t₂ ⟨m, hm⟩
     let code := 11 * encOForm (.eq t₁ t₂) + 5
-    let n := 𝒯        code m
-    have hmem : .eq t₁ t₂ ∈ (satSeq Γ₀ n).1 := (satSeq_mono Γ₀ (𝒩                 code m)).1 _ hm
+    let n := Nat.pair code m
+    have hmem : .eq t₁ t₂ ∈ (satSeq Γ₀ n).1 := (satSeq_mono Γ₀ (Nat.right_le_pair code m)).1 _ hm
     have hstep : satSeq Γ₀ (n + 1) = satStep n (satSeq Γ₀ n).1 (satSeq Γ₀ n).2 := rfl
-    have hcode : (𝒜          n).1 = code := by simp [n]
+    have hcode : (Nat.unpair n).1 = code := by simp [n]
     have htag : code % 11 = 5 := by omega
     have harg : code / 11 = encOForm (.eq t₁ t₂) := by omega
     simp only [satStep, hcode, htag, harg, decOForm_encOForm, hmem, ↓reduceIte] at hstep
@@ -1359,26 +1350,26 @@ theorem deriv_complete {Γ₀ : List OForm}
   have heqTrans : ∀ t₁ t₂ t₃, inL (.eq t₁ t₂) → inL (.eq t₂ t₃) → inL (.eq t₁ t₃) := by
     rintro t₁ t₂ t₃ ⟨m₁, h₁⟩ ⟨m₂, h₂⟩
     let m := max m₁ m₂
-    let code := 11 * 𝒯        (encOForm (.eq t₁ t₂)) (encOForm (.eq t₂ t₃)) + 6
-    let n := 𝒯        code m
+    let code := 11 * Nat.pair (encOForm (.eq t₁ t₂)) (encOForm (.eq t₂ t₃)) + 6
+    let n := Nat.pair code m
     have hm₁ : .eq t₁ t₂ ∈ (satSeq Γ₀ n).1 :=
-      (satSeq_mono Γ₀ ((le_max_left m₁ m₂).trans (𝒩                 code m))).1 _ h₁
+      (satSeq_mono Γ₀ ((le_max_left m₁ m₂).trans (Nat.right_le_pair code m))).1 _ h₁
     have hm₂ : .eq t₂ t₃ ∈ (satSeq Γ₀ n).1 :=
-      (satSeq_mono Γ₀ ((le_max_right m₁ m₂).trans (𝒩                 code m))).1 _ h₂
+      (satSeq_mono Γ₀ ((le_max_right m₁ m₂).trans (Nat.right_le_pair code m))).1 _ h₂
     have hstep : satSeq Γ₀ (n + 1) = satStep n (satSeq Γ₀ n).1 (satSeq Γ₀ n).2 := rfl
-    have hcode : (𝒜          n).1 = code := by simp [n]
+    have hcode : (Nat.unpair n).1 = code := by simp [n]
     have htag : code % 11 = 6 := by omega
-    have harg : code / 11 = 𝒯        (encOForm (.eq t₁ t₂)) (encOForm (.eq t₂ t₃)) := by omega
-    simp only [satStep, hcode, htag, harg, 𝒱              , decOForm_encOForm,
+    have harg : code / 11 = Nat.pair (encOForm (.eq t₁ t₂)) (encOForm (.eq t₂ t₃)) := by omega
+    simp only [satStep, hcode, htag, harg, Nat.unpair_pair, decOForm_encOForm,
       hm₁, hm₂, and_self, ↓reduceIte] at hstep
     exact ⟨n + 1, by rw [hstep]; simp⟩
   have heqNeg : ∀ s t, inL (.eq s t) → inL (.eq (.neg s) (.neg t)) := by
     rintro s t ⟨m, hm⟩
     let code := 11 * encOForm (.eq s t) + 7
-    let n := 𝒯        code m
-    have hmem : .eq s t ∈ (satSeq Γ₀ n).1 := (satSeq_mono Γ₀ (𝒩                 code m)).1 _ hm
+    let n := Nat.pair code m
+    have hmem : .eq s t ∈ (satSeq Γ₀ n).1 := (satSeq_mono Γ₀ (Nat.right_le_pair code m)).1 _ hm
     have hstep : satSeq Γ₀ (n + 1) = satStep n (satSeq Γ₀ n).1 (satSeq Γ₀ n).2 := rfl
-    have hcode : (𝒜          n).1 = code := by simp [n]
+    have hcode : (Nat.unpair n).1 = code := by simp [n]
     have htag : code % 11 = 7 := by omega
     have harg : code / 11 = encOForm (.eq s t) := by omega
     simp only [satStep, hcode, htag, harg, decOForm_encOForm, hmem, ↓reduceIte] at hstep
@@ -1387,57 +1378,57 @@ theorem deriv_complete {Γ₀ : List OForm}
       inL (.eq (.add s₁ s₂) (.add t₁ t₂)) := by
     rintro s₁ t₁ s₂ t₂ ⟨m₁, h₁⟩ ⟨m₂, h₂⟩
     let m := max m₁ m₂
-    let code := 11 * 𝒯        (encOForm (.eq s₁ t₁)) (encOForm (.eq s₂ t₂)) + 8
-    let n := 𝒯        code m
+    let code := 11 * Nat.pair (encOForm (.eq s₁ t₁)) (encOForm (.eq s₂ t₂)) + 8
+    let n := Nat.pair code m
     have hm₁ : .eq s₁ t₁ ∈ (satSeq Γ₀ n).1 :=
-      (satSeq_mono Γ₀ ((le_max_left m₁ m₂).trans (𝒩                 code m))).1 _ h₁
+      (satSeq_mono Γ₀ ((le_max_left m₁ m₂).trans (Nat.right_le_pair code m))).1 _ h₁
     have hm₂ : .eq s₂ t₂ ∈ (satSeq Γ₀ n).1 :=
-      (satSeq_mono Γ₀ ((le_max_right m₁ m₂).trans (𝒩                 code m))).1 _ h₂
+      (satSeq_mono Γ₀ ((le_max_right m₁ m₂).trans (Nat.right_le_pair code m))).1 _ h₂
     have hstep : satSeq Γ₀ (n + 1) = satStep n (satSeq Γ₀ n).1 (satSeq Γ₀ n).2 := rfl
-    have hcode : (𝒜          n).1 = code := by simp [n]
+    have hcode : (Nat.unpair n).1 = code := by simp [n]
     have htag : code % 11 = 8 := by omega
-    have harg : code / 11 = 𝒯        (encOForm (.eq s₁ t₁)) (encOForm (.eq s₂ t₂)) := by omega
-    simp only [satStep, hcode, htag, harg, 𝒱              , decOForm_encOForm,
+    have harg : code / 11 = Nat.pair (encOForm (.eq s₁ t₁)) (encOForm (.eq s₂ t₂)) := by omega
+    simp only [satStep, hcode, htag, harg, Nat.unpair_pair, decOForm_encOForm,
       hm₁, hm₂, and_self, ↓reduceIte] at hstep
     exact ⟨n + 1, by rw [hstep]; simp⟩
   have heqMul : ∀ s₁ t₁ s₂ t₂, inL (.eq s₁ t₁) → inL (.eq s₂ t₂) →
       inL (.eq (.mul s₁ s₂) (.mul t₁ t₂)) := by
     rintro s₁ t₁ s₂ t₂ ⟨m₁, h₁⟩ ⟨m₂, h₂⟩
     let m := max m₁ m₂
-    let code := 11 * 𝒯        (encOForm (.eq s₁ t₁)) (encOForm (.eq s₂ t₂)) + 9
-    let n := 𝒯        code m
+    let code := 11 * Nat.pair (encOForm (.eq s₁ t₁)) (encOForm (.eq s₂ t₂)) + 9
+    let n := Nat.pair code m
     have hm₁ : .eq s₁ t₁ ∈ (satSeq Γ₀ n).1 :=
-      (satSeq_mono Γ₀ ((le_max_left m₁ m₂).trans (𝒩                 code m))).1 _ h₁
+      (satSeq_mono Γ₀ ((le_max_left m₁ m₂).trans (Nat.right_le_pair code m))).1 _ h₁
     have hm₂ : .eq s₂ t₂ ∈ (satSeq Γ₀ n).1 :=
-      (satSeq_mono Γ₀ ((le_max_right m₁ m₂).trans (𝒩                 code m))).1 _ h₂
+      (satSeq_mono Γ₀ ((le_max_right m₁ m₂).trans (Nat.right_le_pair code m))).1 _ h₂
     have hstep : satSeq Γ₀ (n + 1) = satStep n (satSeq Γ₀ n).1 (satSeq Γ₀ n).2 := rfl
-    have hcode : (𝒜          n).1 = code := by simp [n]
+    have hcode : (Nat.unpair n).1 = code := by simp [n]
     have htag : code % 11 = 9 := by omega
-    have harg : code / 11 = 𝒯        (encOForm (.eq s₁ t₁)) (encOForm (.eq s₂ t₂)) := by omega
-    simp only [satStep, hcode, htag, harg, 𝒱              , decOForm_encOForm,
+    have harg : code / 11 = Nat.pair (encOForm (.eq s₁ t₁)) (encOForm (.eq s₂ t₂)) := by omega
+    simp only [satStep, hcode, htag, harg, Nat.unpair_pair, decOForm_encOForm,
       hm₁, hm₂, and_self, ↓reduceIte] at hstep
     exact ⟨n + 1, by rw [hstep]; simp⟩
   have heqLe : ∀ s₁ t₁ s₂ t₂, inL (.eq s₁ t₁) → inL (.eq s₂ t₂) → inL (.le s₁ s₂) →
       inL (.le t₁ t₂) := by
     rintro s₁ t₁ s₂ t₂ ⟨m₁, h₁⟩ ⟨m₂, h₂⟩ ⟨m₃, h₃⟩
     let m := max (max m₁ m₂) m₃
-    let code := 11 * 𝒯        (encOForm (.eq s₁ t₁))
-      (𝒯        (encOForm (.eq s₂ t₂)) (encOForm (.le s₁ s₂))) + 10
-    let n := 𝒯        code m
+    let code := 11 * Nat.pair (encOForm (.eq s₁ t₁))
+      (Nat.pair (encOForm (.eq s₂ t₂)) (encOForm (.le s₁ s₂))) + 10
+    let n := Nat.pair code m
     have hm₁ : .eq s₁ t₁ ∈ (satSeq Γ₀ n).1 :=
       (satSeq_mono Γ₀ (((le_max_left m₁ m₂).trans (le_max_left _ m₃)).trans
-        (𝒩                 code m))).1 _ h₁
+        (Nat.right_le_pair code m))).1 _ h₁
     have hm₂ : .eq s₂ t₂ ∈ (satSeq Γ₀ n).1 :=
       (satSeq_mono Γ₀ (((le_max_right m₁ m₂).trans (le_max_left _ m₃)).trans
-        (𝒩                 code m))).1 _ h₂
+        (Nat.right_le_pair code m))).1 _ h₂
     have hm₃ : .le s₁ s₂ ∈ (satSeq Γ₀ n).1 :=
-      (satSeq_mono Γ₀ ((le_max_right _ m₃).trans (𝒩                 code m))).1 _ h₃
+      (satSeq_mono Γ₀ ((le_max_right _ m₃).trans (Nat.right_le_pair code m))).1 _ h₃
     have hstep : satSeq Γ₀ (n + 1) = satStep n (satSeq Γ₀ n).1 (satSeq Γ₀ n).2 := rfl
-    have hcode : (𝒜          n).1 = code := by simp [n]
+    have hcode : (Nat.unpair n).1 = code := by simp [n]
     have htag : code % 11 = 10 := by omega
-    have harg : code / 11 = 𝒯        (encOForm (.eq s₁ t₁))
-      (𝒯        (encOForm (.eq s₂ t₂)) (encOForm (.le s₁ s₂))) := by omega
-    simp only [satStep, hcode, htag, harg, 𝒱              , decOForm_encOForm,
+    have harg : code / 11 = Nat.pair (encOForm (.eq s₁ t₁))
+      (Nat.pair (encOForm (.eq s₂ t₂)) (encOForm (.le s₁ s₂))) := by omega
+    simp only [satStep, hcode, htag, harg, Nat.unpair_pair, decOForm_encOForm,
       hm₁, hm₂, hm₃, and_self, ↓reduceIte] at hstep
     exact ⟨n + 1, by rw [hstep]; simp⟩
   -- Quotient term model on closed-in-bound-vars terms `{t : OTerm // noBVar t = true}`
@@ -1485,12 +1476,12 @@ theorem deriv_complete {Γ₀ : List OForm}
       rfl
     | add t₁ t₂ ih₁ ih₂ =>
       intro ht
-      simp only [noBVar, 𝒞               ] at ht
+      simp only [noBVar, Bool.and_eq_true] at ht
       simp only [evalTerm, ih₁ ht.1, ih₂ ht.2]
       rfl
     | mul t₁ t₂ ih₁ ih₂ =>
       intro ht
-      simp only [noBVar, 𝒞               ] at ht
+      simp only [noBVar, Bool.and_eq_true] at ht
       simp only [evalTerm, ih₁ ht.1, ih₂ ht.2]
       rfl
   have htruth : ∀ (k : ℕ) (φ : OForm), formSize φ ≤ k →
@@ -1506,7 +1497,7 @@ theorem deriv_complete {Γ₀ : List OForm}
         · intro h
           rcases h with ⟨n, hn⟩
           have hf := (satSeq_isForm hΓ₀ n).1 _ hn
-          simp only [isForm, 𝒞               ] at hf
+          simp only [isForm, Bool.and_eq_true] at hf
           have ht₁ := noBVar_of_isFormTerm_zero hf.1
           have ht₂ := noBVar_of_isFormTerm_zero hf.2
           simp only [evalForm, hevalTerm t₁ ht₁, hevalTerm t₂ ht₂]
@@ -1514,7 +1505,7 @@ theorem deriv_complete {Γ₀ : List OForm}
         · intro h hev
           rcases h with ⟨n, hn⟩
           have hf := (satSeq_isForm hΓ₀ n).2 _ hn
-          simp only [isForm, 𝒞               ] at hf
+          simp only [isForm, Bool.and_eq_true] at hf
           have ht₁ := noBVar_of_isFormTerm_zero hf.1
           have ht₂ := noBVar_of_isFormTerm_zero hf.2
           simp only [evalForm, hevalTerm t₁ ht₁, hevalTerm t₂ ht₂] at hev
@@ -1524,7 +1515,7 @@ theorem deriv_complete {Γ₀ : List OForm}
         · intro h
           rcases h with ⟨n, hn⟩
           have hf := (satSeq_isForm hΓ₀ n).1 _ hn
-          simp only [isForm, 𝒞               ] at hf
+          simp only [isForm, Bool.and_eq_true] at hf
           have ht₁ := noBVar_of_isFormTerm_zero hf.1
           have ht₂ := noBVar_of_isFormTerm_zero hf.2
           simp only [evalForm, hevalTerm t₁ ht₁, hevalTerm t₂ ht₂]
@@ -1532,7 +1523,7 @@ theorem deriv_complete {Γ₀ : List OForm}
         · intro h hev
           rcases h with ⟨n, hn⟩
           have hf := (satSeq_isForm hΓ₀ n).2 _ hn
-          simp only [isForm, 𝒞               ] at hf
+          simp only [isForm, Bool.and_eq_true] at hf
           have ht₁ := noBVar_of_isFormTerm_zero hf.1
           have ht₂ := noBVar_of_isFormTerm_zero hf.2
           simp only [evalForm, hevalTerm t₁ ht₁, hevalTerm t₂ ht₂] at hev
@@ -1593,15 +1584,15 @@ theorem models_iff_exists_deriv (T : LO.Theory) (φ : LO.Sentence) :
     obtain ⟨S, hST, hSmod⟩ := hmod
     let T₀ : List OForm := S.toList.map ofMathlibForm
     refine ⟨T₀, fun θ hθ => ?_, ?_⟩
-    · simp only [T₀, 𝓩           , 𝓛                ] at hθ
+    · simp only [T₀, List.mem_map, Finset.mem_toList] at hθ
       obtain ⟨s, hsS, rfl⟩ := hθ
       exact ⟨isSentForm_ofMathlibForm s, s, hST hsS, rfl⟩
     · by_contra hnd
       have hΓ₀ : ∀ ψ ∈ OForm.imp (ofMathlibForm φ) .bot :: T₀, isForm 0 ψ = true := by
         intro ψ hψ
-        rcases 𝒻.mp             hψ with rfl | hmem
+        rcases List.mem_cons.mp hψ with rfl | hmem
         · simp [isForm, isForm_of_isSentForm (isSentForm_ofMathlibForm φ)]
-        · simp only [T₀, 𝓩           ] at hmem
+        · simp only [T₀, List.mem_map] at hmem
           obtain ⟨s, _, rfl⟩ := hmem
           exact isForm_of_isSentForm (isSentForm_ofMathlibForm s)
       obtain ⟨M, hMne, hMstr, v, ρ, hsat⟩ := deriv_complete hΓ₀ hnd
@@ -1611,18 +1602,18 @@ theorem models_iff_exists_deriv (T : LO.Theory) (φ : LO.Sentence) :
         rw [Theory.model_iff]
         intro s hs
         have hmem : ofMathlibForm s ∈ OForm.imp (ofMathlibForm φ) .bot :: T₀ :=
-          𝓅                    _ (𝓬                   (𝓛.2                 hs))
+          List.mem_cons_of_mem _ (List.mem_map_of_mem (Finset.mem_toList.2 hs))
         exact (evalForm_ofMathlibSentence s v ρ).1 (hsat _ hmem)
       have hMφ : M ⊨ φ := hSmod.realize_sentence M
       have hnotφ : evalForm v 0 ρ (OForm.imp (ofMathlibForm φ) .bot) :=
-        hsat _ (𝓭                  ..)
+        hsat _ (List.mem_cons_self ..)
       exact hnotφ ((evalForm_ofMathlibSentence φ v ρ).2 hMφ)
   · rintro ⟨T₀, hT₀, hderiv⟩
     rw [Theory.models_sentence_iff]
     intro M
     have hΓ₀ : ∀ ψ ∈ OForm.imp (ofMathlibForm φ) .bot :: T₀, isForm 0 ψ = true := by
       intro ψ hψ
-      rcases 𝒻.mp             hψ with rfl | hmem
+      rcases List.mem_cons.mp hψ with rfl | hmem
       · simp [isForm, isForm_of_isSentForm (isSentForm_ofMathlibForm φ)]
       · exact isForm_of_isSentForm (hT₀ ψ hmem).1
     let a₀ : M := Classical.arbitrary M
@@ -1630,7 +1621,7 @@ theorem models_iff_exists_deriv (T : LO.Theory) (φ : LO.Sentence) :
     have hv : ∀ ψ ∈ OForm.imp (ofMathlibForm φ) .bot :: T₀,
         evalForm (fun _ => a₀) 0 (fun _ => a₀) ψ := by
       intro ψ hψ
-      rcases 𝒻.mp             hψ with rfl | hmem
+      rcases List.mem_cons.mp hψ with rfl | hmem
       · intro h
         exact hnot ((evalForm_ofMathlibSentence φ (fun _ => a₀) (fun _ => a₀)).1 h)
       · obtain ⟨_, s, hsT, rfl⟩ := hT₀ ψ hmem
@@ -1645,43 +1636,43 @@ instance : Encodable OTerm := ⟨encOTerm, decOTerm, decOTerm_encOTerm⟩
 instance : Encodable OForm := ⟨encOForm, decOForm, decOForm_encOForm⟩
 
 lemma getD_map_range (f : ℕ → ℕ) {n k : ℕ} (hk : k < n) :
-    ((𝒿          n).map f).getD k 0 = f k := by
-  simp [𝓳                         , hk]
+    ((List.range n).map f).getD k 0 = f k := by
+  simp [List.getD_eq_getElem?_getD, hk]
 
 def gTermStep (L : List ℕ) : ℕ :=
   if L.length = 0 then 0
   else
     let m := L.length - 1
-    let tag := (𝒜          m).1
-    let val := (𝒜          m).2
+    let tag := (Nat.unpair m).1
+    let val := (Nat.unpair m).2
     if tag = 0 then m + 2
     else if tag = 1 then m + 2
     else if tag = 2 then if val = 0 then m + 2 else 0
     else if tag = 3 then if val = 0 then m + 2 else 0
     else if tag = 4 then if L.getD val 0 = 0 then 0 else m + 2
     else if tag = 5 then
-      if L.getD (𝒜          val).1 0 ≠ 0 ∧ L.getD (𝒜          val).2 0 ≠ 0 then m + 2 else 0
+      if L.getD (Nat.unpair val).1 0 ≠ 0 ∧ L.getD (Nat.unpair val).2 0 ≠ 0 then m + 2 else 0
     else if tag = 6 then
-      if L.getD (𝒜          val).1 0 ≠ 0 ∧ L.getD (𝒜          val).2 0 ≠ 0 then m + 2 else 0
+      if L.getD (Nat.unpair val).1 0 ≠ 0 ∧ L.getD (Nat.unpair val).2 0 ≠ 0 then m + 2 else 0
     else 0
 
 lemma primrec_gTermStep : Primrec gTermStep := by
   have hm : Primrec (fun L : List ℕ => L.length - 1) := Primrec.pred.comp Primrec.list_length
-  have htag : Primrec (fun L : List ℕ => (𝒜          (L.length - 1)).1) :=
+  have htag : Primrec (fun L : List ℕ => (Nat.unpair (L.length - 1)).1) :=
     Primrec.fst.comp (Primrec.unpair.comp hm)
-  have hval : Primrec (fun L : List ℕ => (𝒜          (L.length - 1)).2) :=
+  have hval : Primrec (fun L : List ℕ => (Nat.unpair (L.length - 1)).2) :=
     Primrec.snd.comp (Primrec.unpair.comp hm)
   have hm2 : Primrec (fun L : List ℕ => (L.length - 1) + 2) :=
     Primrec.succ.comp (Primrec.succ.comp hm)
-  have hg0 : Primrec (fun L : List ℕ => L.getD (𝒜          (L.length - 1)).2 0) :=
+  have hg0 : Primrec (fun L : List ℕ => L.getD (Nat.unpair (L.length - 1)).2 0) :=
     (Primrec.list_getD 0).comp .id hval
-  have hgL : Primrec (fun L : List ℕ => L.getD (𝒜          (𝒜          (L.length - 1)).2).1 0) :=
+  have hgL : Primrec (fun L : List ℕ => L.getD (Nat.unpair (Nat.unpair (L.length - 1)).2).1 0) :=
     (Primrec.list_getD 0).comp .id (Primrec.fst.comp (Primrec.unpair.comp hval))
-  have hgR : Primrec (fun L : List ℕ => L.getD (𝒜          (𝒜          (L.length - 1)).2).2 0) :=
+  have hgR : Primrec (fun L : List ℕ => L.getD (Nat.unpair (Nat.unpair (L.length - 1)).2).2 0) :=
     (Primrec.list_getD 0).comp .id (Primrec.snd.comp (Primrec.unpair.comp hval))
   have hboth : PrimrecPred (fun L : List ℕ =>
-      L.getD (𝒜          (𝒜          (L.length - 1)).2).1 0 ≠ 0 ∧
-      L.getD (𝒜          (𝒜          (L.length - 1)).2).2 0 ≠ 0) :=
+      L.getD (Nat.unpair (Nat.unpair (L.length - 1)).2).1 0 ≠ 0 ∧
+      L.getD (Nat.unpair (Nat.unpair (L.length - 1)).2).2 0 ≠ 0) :=
     PrimrecPred.and (Primrec.eq.comp hgL (.const 0)).not (Primrec.eq.comp hgR (.const 0)).not
   unfold gTermStep
   exact Primrec.ite (Primrec.eq.comp Primrec.list_length (.const 0)) (.const 0)
@@ -1717,34 +1708,34 @@ instance : Primcodable OTerm := by
     cases n with
     | zero => simp [gTermStep, decOTerm]
     | succ m =>
-      have hlen : ((𝒿          (m + 1)).map (fun k => Encodable.encode (decOTerm k))).length = m + 1 := by
+      have hlen : ((List.range (m + 1)).map (fun k => Encodable.encode (decOTerm k))).length = m + 1 := by
         simp
-      have hval_lt : (𝒜          m).2 < m + 1 := 𝒦                 (𝒬                   m)
-      have hvalL_lt : (𝒜          (𝒜          m).2).1 < m + 1 :=
-        𝒦                 ((𝒾                  _).trans (𝒬                   m))
-      have hvalR_lt : (𝒜          (𝒜          m).2).2 < m + 1 :=
-        𝒦                 ((𝒬                   _).trans (𝒬                   m))
+      have hval_lt : (Nat.unpair m).2 < m + 1 := Nat.lt_succ_of_le (Nat.unpair_right_le m)
+      have hvalL_lt : (Nat.unpair (Nat.unpair m).2).1 < m + 1 :=
+        Nat.lt_succ_of_le ((Nat.unpair_left_le _).trans (Nat.unpair_right_le m))
+      have hvalR_lt : (Nat.unpair (Nat.unpair m).2).2 < m + 1 :=
+        Nat.lt_succ_of_le ((Nat.unpair_right_le _).trans (Nat.unpair_right_le m))
       rw [encode_decOTerm_eq_ite]
       unfold gTermStep
-      simp only [hlen, 𝓜                  , one_ne_zero, and_false, ↓reduceIte,
-        𝓌                 , decOTerm]
+      simp only [hlen, Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte,
+        Nat.add_sub_cancel, decOTerm]
       rw [getD_map_range _ hval_lt, getD_map_range _ hvalL_lt, getD_map_range _ hvalR_lt]
-      rcases (𝒜          m).1 with _ | _ | _ | _ | _ | _ | _ | tag
+      rcases (Nat.unpair m).1 with _ | _ | _ | _ | _ | _ | _ | tag
       · simp
       · simp
-      · simp only [𝒳           , 𝒴            , 𝒥               , ↓reduceIte]
-        by_cases hv : (𝒜          m).2 = 0 <;> simp [hv]
-      · simp only [𝒳           , 𝒴            , 𝒥               , ↓reduceIte]
-        by_cases hv : (𝒜          m).2 = 0 <;> simp [hv]
-      · simp only [𝒳           , 𝒴            , 𝒥               , ↓reduceIte]
-        cases h : decOTerm (𝒜          m).2 <;> simp [Encodable.encode_none, Encodable.encode_some]
-      · simp only [𝒳           , 𝒴            , 𝒥               , ↓reduceIte]
-        cases h₁ : decOTerm (𝒜          (𝒜          m).2).1 <;>
-        cases h₂ : decOTerm (𝒜          (𝒜          m).2).2 <;>
+      · simp only [Nat.zero_add, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte]
+        by_cases hv : (Nat.unpair m).2 = 0 <;> simp [hv]
+      · simp only [Nat.zero_add, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte]
+        by_cases hv : (Nat.unpair m).2 = 0 <;> simp [hv]
+      · simp only [Nat.zero_add, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte]
+        cases h : decOTerm (Nat.unpair m).2 <;> simp [Encodable.encode_none, Encodable.encode_some]
+      · simp only [Nat.zero_add, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte]
+        cases h₁ : decOTerm (Nat.unpair (Nat.unpair m).2).1 <;>
+        cases h₂ : decOTerm (Nat.unpair (Nat.unpair m).2).2 <;>
         simp [Encodable.encode_none, Encodable.encode_some]
-      · simp only [𝒳           , 𝒴            , 𝒥               , ↓reduceIte]
-        cases h₁ : decOTerm (𝒜          (𝒜          m).2).1 <;>
-        cases h₂ : decOTerm (𝒜          (𝒜          m).2).2 <;>
+      · simp only [Nat.zero_add, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte]
+        cases h₁ : decOTerm (Nat.unpair (Nat.unpair m).2).1 <;>
+        cases h₂ : decOTerm (Nat.unpair (Nat.unpair m).2).2 <;>
         simp [Encodable.encode_none, Encodable.encode_some]
       · simp only [show tag + 7 ≠ 0 by omega, show tag + 7 ≠ 1 by omega,
           show tag + 7 ≠ 2 by omega, show tag + 7 ≠ 3 by omega,
@@ -1757,48 +1748,48 @@ def gFormStep (L : List ℕ) : ℕ :=
   if L.length = 0 then 0
   else
     let m := L.length - 1
-    let tag := (𝒜          m).1
-    let val := (𝒜          m).2
+    let tag := (Nat.unpair m).1
+    let val := (Nat.unpair m).2
     if tag = 0 then if val = 0 then m + 2 else 0
     else if tag = 1 then
-      if Encodable.encode (decOTerm (𝒜          val).1) ≠ 0 ∧
-         Encodable.encode (decOTerm (𝒜          val).2) ≠ 0 then m + 2 else 0
+      if Encodable.encode (decOTerm (Nat.unpair val).1) ≠ 0 ∧
+         Encodable.encode (decOTerm (Nat.unpair val).2) ≠ 0 then m + 2 else 0
     else if tag = 2 then
-      if Encodable.encode (decOTerm (𝒜          val).1) ≠ 0 ∧
-         Encodable.encode (decOTerm (𝒜          val).2) ≠ 0 then m + 2 else 0
+      if Encodable.encode (decOTerm (Nat.unpair val).1) ≠ 0 ∧
+         Encodable.encode (decOTerm (Nat.unpair val).2) ≠ 0 then m + 2 else 0
     else if tag = 3 then
-      if L.getD (𝒜          val).1 0 ≠ 0 ∧ L.getD (𝒜          val).2 0 ≠ 0 then m + 2 else 0
+      if L.getD (Nat.unpair val).1 0 ≠ 0 ∧ L.getD (Nat.unpair val).2 0 ≠ 0 then m + 2 else 0
     else if tag = 4 then
       if L.getD val 0 = 0 then 0 else m + 2
     else 0
 
 lemma primrec_gFormStep : Primrec gFormStep := by
   have hm : Primrec (fun L : List ℕ => L.length - 1) := Primrec.pred.comp Primrec.list_length
-  have htag : Primrec (fun L : List ℕ => (𝒜          (L.length - 1)).1) :=
+  have htag : Primrec (fun L : List ℕ => (Nat.unpair (L.length - 1)).1) :=
     Primrec.fst.comp (Primrec.unpair.comp hm)
-  have hval : Primrec (fun L : List ℕ => (𝒜          (L.length - 1)).2) :=
+  have hval : Primrec (fun L : List ℕ => (Nat.unpair (L.length - 1)).2) :=
     Primrec.snd.comp (Primrec.unpair.comp hm)
   have hm2 : Primrec (fun L : List ℕ => (L.length - 1) + 2) :=
     Primrec.succ.comp (Primrec.succ.comp hm)
-  have hvalL : Primrec (fun L : List ℕ => (𝒜          (𝒜          (L.length - 1)).2).1) :=
+  have hvalL : Primrec (fun L : List ℕ => (Nat.unpair (Nat.unpair (L.length - 1)).2).1) :=
     Primrec.fst.comp (Primrec.unpair.comp hval)
-  have hvalR : Primrec (fun L : List ℕ => (𝒜          (𝒜          (L.length - 1)).2).2) :=
+  have hvalR : Primrec (fun L : List ℕ => (Nat.unpair (Nat.unpair (L.length - 1)).2).2) :=
     Primrec.snd.comp (Primrec.unpair.comp hval)
   have hdecT : Primrec (fun n : ℕ => Encodable.encode (decOTerm n)) := Primrec.encdec (α := OTerm)
   have htermBoth : PrimrecPred (fun L : List ℕ =>
-      Encodable.encode (decOTerm (𝒜          (𝒜          (L.length - 1)).2).1) ≠ 0 ∧
-      Encodable.encode (decOTerm (𝒜          (𝒜          (L.length - 1)).2).2) ≠ 0) :=
+      Encodable.encode (decOTerm (Nat.unpair (Nat.unpair (L.length - 1)).2).1) ≠ 0 ∧
+      Encodable.encode (decOTerm (Nat.unpair (Nat.unpair (L.length - 1)).2).2) ≠ 0) :=
     PrimrecPred.and (Primrec.eq.comp (hdecT.comp hvalL) (.const 0)).not
       (Primrec.eq.comp (hdecT.comp hvalR) (.const 0)).not
-  have hg0 : Primrec (fun L : List ℕ => L.getD (𝒜          (L.length - 1)).2 0) :=
+  have hg0 : Primrec (fun L : List ℕ => L.getD (Nat.unpair (L.length - 1)).2 0) :=
     (Primrec.list_getD 0).comp .id hval
-  have hgL : Primrec (fun L : List ℕ => L.getD (𝒜          (𝒜          (L.length - 1)).2).1 0) :=
+  have hgL : Primrec (fun L : List ℕ => L.getD (Nat.unpair (Nat.unpair (L.length - 1)).2).1 0) :=
     (Primrec.list_getD 0).comp .id hvalL
-  have hgR : Primrec (fun L : List ℕ => L.getD (𝒜          (𝒜          (L.length - 1)).2).2 0) :=
+  have hgR : Primrec (fun L : List ℕ => L.getD (Nat.unpair (Nat.unpair (L.length - 1)).2).2 0) :=
     (Primrec.list_getD 0).comp .id hvalR
   have hformBoth : PrimrecPred (fun L : List ℕ =>
-      L.getD (𝒜          (𝒜          (L.length - 1)).2).1 0 ≠ 0 ∧
-      L.getD (𝒜          (𝒜          (L.length - 1)).2).2 0 ≠ 0) :=
+      L.getD (Nat.unpair (Nat.unpair (L.length - 1)).2).1 0 ≠ 0 ∧
+      L.getD (Nat.unpair (Nat.unpair (L.length - 1)).2).2 0 ≠ 0) :=
     PrimrecPred.and (Primrec.eq.comp hgL (.const 0)).not (Primrec.eq.comp hgR (.const 0)).not
   unfold gFormStep
   exact Primrec.ite (Primrec.eq.comp Primrec.list_length (.const 0)) (.const 0)
@@ -1832,35 +1823,35 @@ instance : Primcodable OForm := by
     cases n with
     | zero => simp [gFormStep, decOForm]
     | succ m =>
-      have hlen : ((𝒿          (m + 1)).map (fun k => Encodable.encode (decOForm k))).length = m + 1 := by
+      have hlen : ((List.range (m + 1)).map (fun k => Encodable.encode (decOForm k))).length = m + 1 := by
         simp
-      have hval_lt : (𝒜          m).2 < m + 1 := 𝒦                 (𝒬                   m)
-      have hvalL_lt : (𝒜          (𝒜          m).2).1 < m + 1 :=
-        𝒦                 ((𝒾                  _).trans (𝒬                   m))
-      have hvalR_lt : (𝒜          (𝒜          m).2).2 < m + 1 :=
-        𝒦                 ((𝒬                   _).trans (𝒬                   m))
+      have hval_lt : (Nat.unpair m).2 < m + 1 := Nat.lt_succ_of_le (Nat.unpair_right_le m)
+      have hvalL_lt : (Nat.unpair (Nat.unpair m).2).1 < m + 1 :=
+        Nat.lt_succ_of_le ((Nat.unpair_left_le _).trans (Nat.unpair_right_le m))
+      have hvalR_lt : (Nat.unpair (Nat.unpair m).2).2 < m + 1 :=
+        Nat.lt_succ_of_le ((Nat.unpair_right_le _).trans (Nat.unpair_right_le m))
       rw [encode_decOForm_eq_ite]
       unfold gFormStep
-      simp only [hlen, 𝓜                  , one_ne_zero, and_false, ↓reduceIte,
-        𝓌                 , decOForm]
+      simp only [hlen, Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte,
+        Nat.add_sub_cancel, decOForm]
       rw [getD_map_range _ hval_lt, getD_map_range _ hvalL_lt, getD_map_range _ hvalR_lt]
-      rcases (𝒜          m).1 with _ | _ | _ | _ | _ | tag
+      rcases (Nat.unpair m).1 with _ | _ | _ | _ | _ | tag
       · simp only [↓reduceIte]
-        by_cases hv : (𝒜          m).2 = 0 <;> simp [hv]
-      · simp only [𝒳           , 𝒥               , ↓reduceIte]
-        cases h₁ : decOTerm (𝒜          (𝒜          m).2).1 <;>
-        cases h₂ : decOTerm (𝒜          (𝒜          m).2).2 <;>
+        by_cases hv : (Nat.unpair m).2 = 0 <;> simp [hv]
+      · simp only [Nat.zero_add, Nat.reduceEqDiff, ↓reduceIte]
+        cases h₁ : decOTerm (Nat.unpair (Nat.unpair m).2).1 <;>
+        cases h₂ : decOTerm (Nat.unpair (Nat.unpair m).2).2 <;>
         simp [Encodable.encode_none, Encodable.encode_some]
-      · simp only [𝒳           , 𝒴            , 𝒥               , ↓reduceIte]
-        cases h₁ : decOTerm (𝒜          (𝒜          m).2).1 <;>
-        cases h₂ : decOTerm (𝒜          (𝒜          m).2).2 <;>
+      · simp only [Nat.zero_add, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte]
+        cases h₁ : decOTerm (Nat.unpair (Nat.unpair m).2).1 <;>
+        cases h₂ : decOTerm (Nat.unpair (Nat.unpair m).2).2 <;>
         simp [Encodable.encode_none, Encodable.encode_some]
-      · simp only [𝒳           , 𝒴            , 𝒥               , ↓reduceIte]
-        cases h₁ : decOForm (𝒜          (𝒜          m).2).1 <;>
-        cases h₂ : decOForm (𝒜          (𝒜          m).2).2 <;>
+      · simp only [Nat.zero_add, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte]
+        cases h₁ : decOForm (Nat.unpair (Nat.unpair m).2).1 <;>
+        cases h₂ : decOForm (Nat.unpair (Nat.unpair m).2).2 <;>
         simp [Encodable.encode_none, Encodable.encode_some]
-      · simp only [𝒳           , 𝒴            , 𝒥               , ↓reduceIte]
-        cases h : decOForm (𝒜          m).2 <;> simp [Encodable.encode_none, Encodable.encode_some]
+      · simp only [Nat.zero_add, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte]
+        cases h : decOForm (Nat.unpair m).2 <;> simp [Encodable.encode_none, Encodable.encode_some]
       · simp only [show tag + 5 ≠ 0 by omega, show tag + 5 ≠ 1 by omega,
           show tag + 5 ≠ 2 by omega, show tag + 5 ≠ 3 by omega,
           show tag + 5 ≠ 4 by omega, ↓reduceIte]
@@ -1921,29 +1912,29 @@ lemma primrec_oterm_casesOn {α σ : Type*} [Primcodable α] [Primcodable σ]
   refine Primrec₂.option_some_iff.1 ?_
   have hm' : Primrec (fun p : α × OTerm => Encodable.encode p.2 - 1) :=
     Primrec.pred.comp (Primrec.encode.comp .snd)
-  have htag : Primrec (fun p : α × OTerm => (𝒜          (Encodable.encode p.2 - 1)).1) :=
+  have htag : Primrec (fun p : α × OTerm => (Nat.unpair (Encodable.encode p.2 - 1)).1) :=
     Primrec.fst.comp (Primrec.unpair.comp hm')
-  have hval : Primrec (fun p : α × OTerm => (𝒜          (Encodable.encode p.2 - 1)).2) :=
+  have hval : Primrec (fun p : α × OTerm => (Nat.unpair (Encodable.encode p.2 - 1)).2) :=
     Primrec.snd.comp (Primrec.unpair.comp hm')
-  have hvalL : Primrec (fun p : α × OTerm => (𝒜          (𝒜          (Encodable.encode p.2 - 1)).2).1) :=
+  have hvalL : Primrec (fun p : α × OTerm => (Nat.unpair (Nat.unpair (Encodable.encode p.2 - 1)).2).1) :=
     Primrec.fst.comp (Primrec.unpair.comp hval)
-  have hvalR : Primrec (fun p : α × OTerm => (𝒜          (𝒜          (Encodable.encode p.2 - 1)).2).2) :=
+  have hvalR : Primrec (fun p : α × OTerm => (Nat.unpair (Nat.unpair (Encodable.encode p.2 - 1)).2).2) :=
     Primrec.snd.comp (Primrec.unpair.comp hval)
   have hbody : Primrec (fun p : α × OTerm =>
       let m := Encodable.encode p.2 - 1
-      let tag := (𝒜          m).1
-      let val := (𝒜          m).2
+      let tag := (Nat.unpair m).1
+      let val := (Nat.unpair m).2
       if tag = 0 then some (f_fvar p.1 val)
       else if tag = 1 then some (f_bvar p.1 val)
       else if tag = 2 then some (f_zero p.1)
       else if tag = 3 then some (f_one p.1)
       else if tag = 4 then (Encodable.decode (α := OTerm) val).map (f_neg p.1)
       else if tag = 5 then
-        (Encodable.decode (α := OTerm) (𝒜          val).1).bind fun t₁ =>
-          (Encodable.decode (α := OTerm) (𝒜          val).2).map fun t₂ => f_add p.1 (t₁, t₂)
+        (Encodable.decode (α := OTerm) (Nat.unpair val).1).bind fun t₁ =>
+          (Encodable.decode (α := OTerm) (Nat.unpair val).2).map fun t₂ => f_add p.1 (t₁, t₂)
       else if tag = 6 then
-        (Encodable.decode (α := OTerm) (𝒜          val).1).bind fun t₁ =>
-          (Encodable.decode (α := OTerm) (𝒜          val).2).map fun t₂ => f_mul p.1 (t₁, t₂)
+        (Encodable.decode (α := OTerm) (Nat.unpair val).1).bind fun t₁ =>
+          (Encodable.decode (α := OTerm) (Nat.unpair val).2).map fun t₂ => f_mul p.1 (t₁, t₂)
       else none) := by
     refine Primrec.ite (Primrec.eq.comp htag (.const 0)) (Primrec.option_some.comp (hfv.comp .fst hval))
       (Primrec.ite (Primrec.eq.comp htag (.const 1)) (Primrec.option_some.comp (hbv.comp .fst hval))
@@ -1964,7 +1955,7 @@ lemma primrec_oterm_casesOn {α σ : Type*} [Primcodable α] [Primcodable σ]
         (.const none)))))))
   refine Primrec₂.mk (hbody.of_eq ?_)
   rintro ⟨a, t⟩
-  cases t <;> simp [Encodable.encode, Encodable.decode, encOTerm, 𝒱              , decOTerm_encOTerm]
+  cases t <;> simp [Encodable.encode, Encodable.decode, encOTerm, Nat.unpair_pair, decOTerm_encOTerm]
 
 lemma primrec_oform_casesOn {α σ : Type*} [Primcodable α] [Primcodable σ]
     {f_bot : α → σ} {f_eq f_le : α → OTerm × OTerm → σ}
@@ -1980,28 +1971,28 @@ lemma primrec_oform_casesOn {α σ : Type*} [Primcodable α] [Primcodable σ]
   refine Primrec₂.option_some_iff.1 ?_
   have hm' : Primrec (fun p : α × OForm => Encodable.encode p.2 - 1) :=
     Primrec.pred.comp (Primrec.encode.comp .snd)
-  have htag : Primrec (fun p : α × OForm => (𝒜          (Encodable.encode p.2 - 1)).1) :=
+  have htag : Primrec (fun p : α × OForm => (Nat.unpair (Encodable.encode p.2 - 1)).1) :=
     Primrec.fst.comp (Primrec.unpair.comp hm')
-  have hval : Primrec (fun p : α × OForm => (𝒜          (Encodable.encode p.2 - 1)).2) :=
+  have hval : Primrec (fun p : α × OForm => (Nat.unpair (Encodable.encode p.2 - 1)).2) :=
     Primrec.snd.comp (Primrec.unpair.comp hm')
-  have hvalL : Primrec (fun p : α × OForm => (𝒜          (𝒜          (Encodable.encode p.2 - 1)).2).1) :=
+  have hvalL : Primrec (fun p : α × OForm => (Nat.unpair (Nat.unpair (Encodable.encode p.2 - 1)).2).1) :=
     Primrec.fst.comp (Primrec.unpair.comp hval)
-  have hvalR : Primrec (fun p : α × OForm => (𝒜          (𝒜          (Encodable.encode p.2 - 1)).2).2) :=
+  have hvalR : Primrec (fun p : α × OForm => (Nat.unpair (Nat.unpair (Encodable.encode p.2 - 1)).2).2) :=
     Primrec.snd.comp (Primrec.unpair.comp hval)
   have hbody : Primrec (fun p : α × OForm =>
       let m := Encodable.encode p.2 - 1
-      let tag := (𝒜          m).1
-      let val := (𝒜          m).2
+      let tag := (Nat.unpair m).1
+      let val := (Nat.unpair m).2
       if tag = 0 then some (f_bot p.1)
       else if tag = 1 then
-        (Encodable.decode (α := OTerm) (𝒜          val).1).bind fun t₁ =>
-          (Encodable.decode (α := OTerm) (𝒜          val).2).map fun t₂ => f_eq p.1 (t₁, t₂)
+        (Encodable.decode (α := OTerm) (Nat.unpair val).1).bind fun t₁ =>
+          (Encodable.decode (α := OTerm) (Nat.unpair val).2).map fun t₂ => f_eq p.1 (t₁, t₂)
       else if tag = 2 then
-        (Encodable.decode (α := OTerm) (𝒜          val).1).bind fun t₁ =>
-          (Encodable.decode (α := OTerm) (𝒜          val).2).map fun t₂ => f_le p.1 (t₁, t₂)
+        (Encodable.decode (α := OTerm) (Nat.unpair val).1).bind fun t₁ =>
+          (Encodable.decode (α := OTerm) (Nat.unpair val).2).map fun t₂ => f_le p.1 (t₁, t₂)
       else if tag = 3 then
-        (Encodable.decode (α := OForm) (𝒜          val).1).bind fun φ₁ =>
-          (Encodable.decode (α := OForm) (𝒜          val).2).map fun φ₂ => f_imp p.1 (φ₁, φ₂)
+        (Encodable.decode (α := OForm) (Nat.unpair val).1).bind fun φ₁ =>
+          (Encodable.decode (α := OForm) (Nat.unpair val).2).map fun φ₂ => f_imp p.1 (φ₁, φ₂)
       else if tag = 4 then (Encodable.decode (α := OForm) val).map (f_all p.1)
       else none) := by
     refine Primrec.ite (Primrec.eq.comp htag (.const 0)) (Primrec.option_some.comp (hb.comp .fst))
@@ -2025,7 +2016,7 @@ lemma primrec_oform_casesOn {α σ : Type*} [Primcodable α] [Primcodable σ]
         (.const none)))))
   refine Primrec₂.mk (hbody.of_eq ?_)
   rintro ⟨a, φ⟩
-  cases φ <;> simp [Encodable.encode, Encodable.decode, encOForm, 𝒱              ,
+  cases φ <;> simp [Encodable.encode, Encodable.decode, encOForm, Nat.unpair_pair,
     decOTerm_encOTerm, decOForm_encOForm]
 
 lemma primrec_oterm_rec {α σ : Type*} [Primcodable α] [Primcodable σ]
@@ -2094,15 +2085,15 @@ lemma primrec_oterm_rec {α σ : Type*} [Primcodable α] [Primcodable σ]
     (m := fun p => Encodable.encode p.2) (l := children) (g := step)
     (Primrec.encode.comp .snd) hchildren hstep ?_ ?_
   · rintro ⟨a, t⟩ ⟨a', t'⟩ hmem
-    cases t <;> simp only [children, 𝒻            , 𝓥               , or_false, Prod.mk.injEq] at hmem
+    cases t <;> simp only [children, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
     · rcases hmem with ⟨_, rfl⟩
-      exact 𝒦                 (𝒩                 _ _)
+      exact Nat.lt_succ_of_le (Nat.right_le_pair _ _)
     · rcases hmem with ⟨_, rfl⟩ | ⟨_, rfl⟩
-      · exact 𝒦                 ((𝓐                _ _).trans (𝒩                 _ _))
-      · exact 𝒦                 ((𝒩                 _ _).trans (𝒩                 _ _))
+      · exact Nat.lt_succ_of_le ((Nat.left_le_pair _ _).trans (Nat.right_le_pair _ _))
+      · exact Nat.lt_succ_of_le ((Nat.right_le_pair _ _).trans (Nat.right_le_pair _ _))
     · rcases hmem with ⟨_, rfl⟩ | ⟨_, rfl⟩
-      · exact 𝒦                 ((𝓐                _ _).trans (𝒩                 _ _))
-      · exact 𝒦                 ((𝒩                 _ _).trans (𝒩                 _ _))
+      · exact Nat.lt_succ_of_le ((Nat.left_le_pair _ _).trans (Nat.right_le_pair _ _))
+      · exact Nat.lt_succ_of_le ((Nat.right_le_pair _ _).trans (Nat.right_le_pair _ _))
   · rintro ⟨a, t⟩
     cases t <;> simp [children, step, h_fvar, h_bvar, h_zero, h_one, h_neg, h_add, h_mul]
 
@@ -2158,12 +2149,12 @@ lemma primrec_oform_rec {α σ : Type*} [Primcodable α] [Primcodable σ]
     (m := fun p => Encodable.encode p.2) (l := children) (g := step)
     (Primrec.encode.comp .snd) hchildren hstep ?_ ?_
   · rintro ⟨a, φ⟩ ⟨a', φ'⟩ hmem
-    cases φ <;> simp only [children, 𝒻            , 𝓥               , or_false, Prod.mk.injEq] at hmem
+    cases φ <;> simp only [children, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
     · rcases hmem with ⟨_, rfl⟩ | ⟨_, rfl⟩
-      · exact 𝒦                 ((𝓐                _ _).trans (𝒩                 _ _))
-      · exact 𝒦                 ((𝒩                 _ _).trans (𝒩                 _ _))
+      · exact Nat.lt_succ_of_le ((Nat.left_le_pair _ _).trans (Nat.right_le_pair _ _))
+      · exact Nat.lt_succ_of_le ((Nat.right_le_pair _ _).trans (Nat.right_le_pair _ _))
     · rcases hmem with ⟨_, rfl⟩
-      exact 𝒦                 (𝒩                 _ _)
+      exact Nat.lt_succ_of_le (Nat.right_le_pair _ _)
   · rintro ⟨a, φ⟩
     cases φ <;> simp [children, step, h_bot, h_eq, h_le, h_imp, h_all]
 
@@ -2192,7 +2183,7 @@ lemma primrec_isSentTerm : Primrec₂ isSentTerm :=
     (fun _ _ => rfl) (fun _ _ _ => rfl) (fun _ _ _ => rfl)
 
 lemma primrec_isSentForm : Primrec₂ isSentForm :=
-  primrec_oform_rec isSentForm 𝓓       
+  primrec_oform_rec isSentForm Nat.succ
     (f_bot := fun _ => true)
     (f_eq := fun d p => isSentTerm d p.1 && isSentTerm d p.2)
     (f_le := fun d p => isSentTerm d p.1 && isSentTerm d p.2)
@@ -2281,9 +2272,9 @@ def mathlibCodeTerm (t : OTerm) : ℕ := Encodable.encode (mathlibTermTokens t)
 def mathlibFormTokens (d : ℕ) : OForm → List ℕ
   | .bot => [4 * d + 11]
   | .eq t₁ t₂ =>
-      [2 * 𝒯        d (mathlibCodeTerm t₁), 2 * 𝒯        d (mathlibCodeTerm t₂)]
+      [2 * Nat.pair d (mathlibCodeTerm t₁), 2 * Nat.pair d (mathlibCodeTerm t₂)]
   | .le t₁ t₂ =>
-      [5, 4 * d + 3, 2 * 𝒯        d (mathlibCodeTerm t₁), 2 * 𝒯        d (mathlibCodeTerm t₂)]
+      [5, 4 * d + 3, 2 * Nat.pair d (mathlibCodeTerm t₁), 2 * Nat.pair d (mathlibCodeTerm t₂)]
   | .imp φ₁ φ₂ => 3 :: (mathlibFormTokens d φ₁ ++ mathlibFormTokens d φ₂)
   | .all φ => 7 :: mathlibFormTokens (d + 1) φ
 
@@ -2315,14 +2306,14 @@ lemma primrec_mathlibCodeTerm : Primrec mathlibCodeTerm :=
   Primrec.encode.comp primrec_mathlibTermTokens
 
 lemma primrec_mathlibFormTokens : Primrec₂ mathlibFormTokens := by
-  have htokTerm : Primrec₂ (fun (d : ℕ) (t : OTerm) => 2 * 𝒯        d (mathlibCodeTerm t)) :=
+  have htokTerm : Primrec₂ (fun (d : ℕ) (t : OTerm) => 2 * Nat.pair d (mathlibCodeTerm t)) :=
     (Primrec.nat_mul.comp (.const 2)
       (Primrec₂.natPair.comp .fst (primrec_mathlibCodeTerm.comp .snd))).to₂
-  exact primrec_oform_rec mathlibFormTokens 𝓓       
+  exact primrec_oform_rec mathlibFormTokens Nat.succ
     (f_bot := fun d => [4 * d + 11])
-    (f_eq := fun d p => [2 * 𝒯        d (mathlibCodeTerm p.1), 2 * 𝒯        d (mathlibCodeTerm p.2)])
-    (f_le := fun d p => [5, 4 * d + 3, 2 * 𝒯        d (mathlibCodeTerm p.1),
-      2 * 𝒯        d (mathlibCodeTerm p.2)])
+    (f_eq := fun d p => [2 * Nat.pair d (mathlibCodeTerm p.1), 2 * Nat.pair d (mathlibCodeTerm p.2)])
+    (f_le := fun d p => [5, 4 * d + 3, 2 * Nat.pair d (mathlibCodeTerm p.1),
+      2 * Nat.pair d (mathlibCodeTerm p.2)])
     (f_imp := fun _ p => 3 :: (p.1 ++ p.2))
     (f_all := fun _ l => 7 :: l)
     Primrec.succ
@@ -2354,23 +2345,23 @@ lemma listEncode_map_encode_term {d : ℕ} (t : LO.Term (Empty ⊕ Fin d)) :
   | var x =>
     rcases x with e | i
     · exact Empty.elim e
-    · simp only [Term.listEncode, 𝓇            , 𝓍           , ofMathlibTerm, mathlibTermTokens,
-        𝓊              , and_true]
+    · simp only [Term.listEncode, List.map_cons, List.map_nil, ofMathlibTerm, mathlibTermTokens,
+        List.cons.injEq, and_true]
       change 2 * (2 * i.val + 1) = 4 * i.val + 2
       omega
   | func f ts ih =>
     rcases f with f | f
     · cases f
-      · change 1 :: ((𝒹             2).flatMap fun i => (ts i).listEncode).map Encodable.encode = _
-        simp [𝒹            , ih, ofMathlibTerm, mathlibTermTokens]
-      · change 5 :: ((𝒹             2).flatMap fun i => (ts i).listEncode).map Encodable.encode = _
-        simp [𝒹            , ih, ofMathlibTerm, mathlibTermTokens]
-      · change 9 :: ((𝒹             1).flatMap fun i => (ts i).listEncode).map Encodable.encode = _
-        simp [𝒹            , ih, ofMathlibTerm, mathlibTermTokens]
-      · change 13 :: ((𝒹             0).flatMap fun i => (ts i).listEncode).map Encodable.encode = _
-        simp [𝒹            , ofMathlibTerm, mathlibTermTokens]
-      · change 17 :: ((𝒹             0).flatMap fun i => (ts i).listEncode).map Encodable.encode = _
-        simp [𝒹            , ofMathlibTerm, mathlibTermTokens]
+      · change 1 :: ((List.finRange 2).flatMap fun i => (ts i).listEncode).map Encodable.encode = _
+        simp [List.finRange, ih, ofMathlibTerm, mathlibTermTokens]
+      · change 5 :: ((List.finRange 2).flatMap fun i => (ts i).listEncode).map Encodable.encode = _
+        simp [List.finRange, ih, ofMathlibTerm, mathlibTermTokens]
+      · change 9 :: ((List.finRange 1).flatMap fun i => (ts i).listEncode).map Encodable.encode = _
+        simp [List.finRange, ih, ofMathlibTerm, mathlibTermTokens]
+      · change 13 :: ((List.finRange 0).flatMap fun i => (ts i).listEncode).map Encodable.encode = _
+        simp [List.finRange, ofMathlibTerm, mathlibTermTokens]
+      · change 17 :: ((List.finRange 0).flatMap fun i => (ts i).listEncode).map Encodable.encode = _
+        simp [List.finRange, ofMathlibTerm, mathlibTermTokens]
     · exact Empty.elim f
 
 lemma mathlibCodeTerm_ofMathlibTerm {d : ℕ} (t : LO.Term (Empty ⊕ Fin d)) :
@@ -2384,33 +2375,33 @@ lemma listEncode_map_encode_form : ∀ {d : ℕ} (φ : LO.BoundedFormula Empty d
   intro d φ
   induction φ with
   | @falsum d =>
-    simp only [BoundedFormula.listEncode, 𝓇            , 𝓍           , ofMathlibForm,
-      mathlibFormTokens, 𝓊              , and_true]
+    simp only [BoundedFormula.listEncode, List.map_cons, List.map_nil, ofMathlibForm,
+      mathlibFormTokens, List.cons.injEq, and_true]
     change 2 * (2 * (d + 2) + 1) + 1 = 4 * d + 11
     omega
   | @equal d t₁ t₂ =>
-    simp only [BoundedFormula.listEncode, 𝓇            , 𝓍           , ofMathlibForm,
-      mathlibFormTokens, 𝓊              , and_true]
+    simp only [BoundedFormula.listEncode, List.map_cons, List.map_nil, ofMathlibForm,
+      mathlibFormTokens, List.cons.injEq, and_true]
     exact ⟨by simp [mathlibCodeTerm_ofMathlibTerm],
            by simp [mathlibCodeTerm_ofMathlibTerm]⟩
   | @rel d l R ts =>
     rcases R with R | R
     · exact Empty.elim R
     · cases R
-      have hfr : 𝒹             2 = [0, 1] := rfl
-      simp only [BoundedFormula.listEncode, hfr, 𝓇            ,
-        𝓍           , 𝒸               , 𝓑              , ofMathlibForm,
-        mathlibFormTokens, 𝓊              , and_true]
+      have hfr : List.finRange 2 = [0, 1] := rfl
+      simp only [BoundedFormula.listEncode, hfr, List.map_cons,
+        List.map_nil, List.cons_append, List.nil_append, ofMathlibForm,
+        mathlibFormTokens, List.cons.injEq, and_true]
       refine ⟨rfl, ?_, ?_, ?_⟩
       · change 2 * (2 * d + 1) + 1 = 4 * d + 3; omega
       · simp [mathlibCodeTerm_ofMathlibTerm]
       · simp [mathlibCodeTerm_ofMathlibTerm]
   | imp φ₁ φ₂ ih₁ ih₂ =>
-    simp only [BoundedFormula.listEncode, 𝒸               , 𝓇            , 𝓮              ,
+    simp only [BoundedFormula.listEncode, List.cons_append, List.map_cons, List.map_append,
       ofMathlibForm, mathlibFormTokens, ih₁, ih₂]
     rfl
   | all φ ih =>
-    simp only [BoundedFormula.listEncode, 𝓇            , ofMathlibForm, mathlibFormTokens, ih]
+    simp only [BoundedFormula.listEncode, List.map_cons, ofMathlibForm, mathlibFormTokens, ih]
     rfl
 
 lemma mathlibCodeSent_ofMathlibForm (φ : LO.Sentence) :
@@ -2488,8 +2479,8 @@ lemma decodeTermList_mathlibTermTokens {d : ℕ} (t : LO.Term (Empty ⊕ Fin d))
   | var x =>
     rcases x with e | i
     · exact Empty.elim e
-    · simp only [ofMathlibTerm, mathlibTermTokens, 𝓚                    , decodeTermList,
-        𝓒              , decodeTermStep]
+    · simp only [ofMathlibTerm, mathlibTermTokens, List.singleton_append, decodeTermList,
+        List.foldr_cons, decodeTermStep]
       have h1 : 4 * i.val + 2 ≠ 13 := by omega
       have h2 : 4 * i.val + 2 ≠ 17 := by omega
       have h3 : 4 * i.val + 2 ≠ 9 := by omega
@@ -2501,17 +2492,17 @@ lemma decodeTermList_mathlibTermTokens {d : ℕ} (t : LO.Term (Empty ⊕ Fin d))
   | func f ts ih =>
     rcases f with f | f
     · cases f
-      · simp only [ofMathlibTerm, mathlibTermTokens, 𝒸               , 𝓏                ]
+      · simp only [ofMathlibTerm, mathlibTermTokens, List.cons_append, List.append_assoc]
         change decodeTermStep 1 (decodeTermList (mathlibTermTokens (ofMathlibTerm (ts 0)) ++
           (mathlibTermTokens (ofMathlibTerm (ts 1)) ++ rest))) = _
         rw [ih 0, ih 1]
         simp [decodeTermStep]
-      · simp only [ofMathlibTerm, mathlibTermTokens, 𝒸               , 𝓏                ]
+      · simp only [ofMathlibTerm, mathlibTermTokens, List.cons_append, List.append_assoc]
         change decodeTermStep 5 (decodeTermList (mathlibTermTokens (ofMathlibTerm (ts 0)) ++
           (mathlibTermTokens (ofMathlibTerm (ts 1)) ++ rest))) = _
         rw [ih 0, ih 1]
         simp [decodeTermStep]
-      · simp only [ofMathlibTerm, mathlibTermTokens, 𝒸               ]
+      · simp only [ofMathlibTerm, mathlibTermTokens, List.cons_append]
         change decodeTermStep 9 (decodeTermList (mathlibTermTokens (ofMathlibTerm (ts 0)) ++ rest)) = _
         rw [ih 0]
         simp [decodeTermStep]
@@ -2524,7 +2515,7 @@ lemma decodeMathlibTerm_encode {d : ℕ} (t : LO.Term (Empty ⊕ Fin d)) :
   unfold decodeMathlibTerm
   rw [← mathlibCodeTerm_ofMathlibTerm t, mathlibCodeTerm, Denumerable.ofNat_encode]
   have h := decodeTermList_mathlibTermTokens t []
-  simp only [𝓧              ] at h
+  simp only [List.append_nil] at h
   simp [h]
 
 def decodeFormList : List ℕ → List OForm
@@ -2541,16 +2532,16 @@ def decodeFormList : List ℕ → List OForm
       else if tok = 5 then
         match l with
         | _ :: tok₁ :: tok₂ :: rest =>
-            match decodeMathlibTerm (𝒜          (tok₁ / 2)).2,
-                  decodeMathlibTerm (𝒜          (tok₂ / 2)).2 with
+            match decodeMathlibTerm (Nat.unpair (tok₁ / 2)).2,
+                  decodeMathlibTerm (Nat.unpair (tok₂ / 2)).2 with
             | some t₁, some t₂ => OForm.le t₁ t₂ :: decodeFormList rest
             | _, _ => []
         | _ => []
       else if tok % 2 = 0 then
         match l with
         | tok₂ :: rest =>
-            match decodeMathlibTerm (𝒜          (tok / 2)).2,
-                  decodeMathlibTerm (𝒜          (tok₂ / 2)).2 with
+            match decodeMathlibTerm (Nat.unpair (tok / 2)).2,
+                  decodeMathlibTerm (Nat.unpair (tok₂ / 2)).2 with
             | some t₁, some t₂ => OForm.eq t₁ t₂ :: decodeFormList rest
             | _, _ => []
         | [] => []
@@ -2595,7 +2586,7 @@ lemma primrec_decodeFormList : Primrec decodeFormList := by
             (hdrop1.comp (Primrec.snd.comp .snd))
             (Primrec.list_cons.comp (Primrec.snd.comp .snd) (.const ([] : List (List ℕ))))))).to₂).of_eq
       fun xs => by cases xs <;> rfl
-  let tokToTerm : ℕ → Option OTerm := fun tok => decodeMathlibTerm (𝒜          (tok / 2)).2
+  let tokToTerm : ℕ → Option OTerm := fun tok => decodeMathlibTerm (Nat.unpair (tok / 2)).2
   have htokToTerm : Primrec tokToTerm :=
     primrec_decodeMathlibTerm.comp
       (Primrec.snd.comp (Primrec.unpair.comp (Primrec.nat_div.comp .id (.const 2))))
@@ -2701,7 +2692,7 @@ lemma primrec_decodeFormList : Primrec decodeFormList := by
               (Primrec.list_cons.comp (.const OForm.bot) (hr.comp .fst)))))).to₂).of_eq
       fun ⟨xs, rs⟩ => by cases xs <;> rfl)
   refine Primrec.nat_omega_rec' decodeFormList
-    (m := 𝓱          ) (l := child) (g := step)
+    (m := List.length) (l := child) (g := step)
     Primrec.list_length hchild hstep ?_ ?_
   · intro xs ys hmem
     cases xs with
@@ -2709,12 +2700,12 @@ lemma primrec_decodeFormList : Primrec decodeFormList := by
     | cons tok l =>
       dsimp only [child] at hmem
       split_ifs at hmem with h37 h5 hlen3 heven hlen1
-      · simp only [𝓈                 ] at hmem; subst hmem; simp
-      · simp only [𝓈                 ] at hmem; subst hmem; simp; omega
+      · simp only [List.mem_singleton] at hmem; subst hmem; simp
+      · simp only [List.mem_singleton] at hmem; subst hmem; simp; omega
       · simp at hmem
-      · simp only [𝓈                 ] at hmem; subst hmem; simp
+      · simp only [List.mem_singleton] at hmem; subst hmem; simp
       · simp at hmem
-      · simp only [𝓈                 ] at hmem; subst hmem; simp
+      · simp only [List.mem_singleton] at hmem; subst hmem; simp
   · intro xs
     cases xs with
     | nil => simp [child, step, decodeFormList]
@@ -2749,7 +2740,7 @@ lemma decodeFormList_mathlibFormTokens : ∀ {d : ℕ} (φ : LO.BoundedFormula E
   induction φ with
   | @falsum d =>
     intro rest
-    simp only [ofMathlibForm, mathlibFormTokens, 𝓚                    ]
+    simp only [ofMathlibForm, mathlibFormTokens, List.singleton_append]
     rw [decodeFormList.eq_def]
     have h3 : 4 * d + 11 ≠ 3 := by omega
     have h7 : 4 * d + 11 ≠ 7 := by omega
@@ -2758,30 +2749,30 @@ lemma decodeFormList_mathlibFormTokens : ∀ {d : ℕ} (φ : LO.BoundedFormula E
     simp [h3, h7, h5, h2]
   | @equal d t₁ t₂ =>
     intro rest
-    simp only [ofMathlibForm, mathlibFormTokens, 𝒸               , 𝓑              ,
+    simp only [ofMathlibForm, mathlibFormTokens, List.cons_append, List.nil_append,
       mathlibCodeTerm_ofMathlibTerm]
     rw [decodeFormList.eq_def]
-    have h3 : 2 * 𝒯        d (Encodable.encode t₁) ≠ 3 := by omega
-    have h7 : 2 * 𝒯        d (Encodable.encode t₁) ≠ 7 := by omega
-    have h5 : 2 * 𝒯        d (Encodable.encode t₁) ≠ 5 := by omega
-    have h2 : (2 * 𝒯        d (Encodable.encode t₁)) % 2 = 0 := by omega
-    simp [h3, h7, h5, h2, 𝒱              , decodeMathlibTerm_encode]
+    have h3 : 2 * Nat.pair d (Encodable.encode t₁) ≠ 3 := by omega
+    have h7 : 2 * Nat.pair d (Encodable.encode t₁) ≠ 7 := by omega
+    have h5 : 2 * Nat.pair d (Encodable.encode t₁) ≠ 5 := by omega
+    have h2 : (2 * Nat.pair d (Encodable.encode t₁)) % 2 = 0 := by omega
+    simp [h3, h7, h5, h2, Nat.unpair_pair, decodeMathlibTerm_encode]
   | @rel d l R ts =>
     intro rest
     rcases R with R | R
     · exact Empty.elim R
     · cases R
-      simp only [ofMathlibForm, mathlibFormTokens, 𝒸               , 𝓑              ]
+      simp only [ofMathlibForm, mathlibFormTokens, List.cons_append, List.nil_append]
       rw [decodeFormList.eq_def]
-      simp [𝒱              , mathlibCodeTerm_ofMathlibTerm, decodeMathlibTerm_encode]
+      simp [Nat.unpair_pair, mathlibCodeTerm_ofMathlibTerm, decodeMathlibTerm_encode]
   | imp φ₁ φ₂ ih₁ ih₂ =>
     intro rest
-    simp only [ofMathlibForm, mathlibFormTokens, 𝒸               , 𝓏                ]
+    simp only [ofMathlibForm, mathlibFormTokens, List.cons_append, List.append_assoc]
     rw [decodeFormList.eq_def]
     simp [ih₁, ih₂]
   | all φ ih =>
     intro rest
-    simp only [ofMathlibForm, mathlibFormTokens, 𝒸               ]
+    simp only [ofMathlibForm, mathlibFormTokens, List.cons_append]
     rw [decodeFormList.eq_def]
     simp [ih]
 
@@ -2790,7 +2781,7 @@ lemma decodeMathlibSent_encode (φ : LO.Sentence) :
   unfold decodeMathlibSent
   rw [← mathlibCodeSent_ofMathlibForm φ, mathlibCodeSent, Denumerable.ofNat_encode]
   have h := decodeFormList_mathlibFormTokens φ []
-  simp only [𝓧              ] at h
+  simp only [List.append_nil] at h
   simp [h]
 
 /- ### 11. Linearized sequent-proof verifier (`checkDeriv`) -/
@@ -2805,7 +2796,7 @@ lemma listMem_eq_true {α : Type*} [DecidableEq α] (x : α) (l : List α) :
   induction l with
   | nil => simp [listMem]
   | cons a l ih =>
-    simp only [listMem, 𝓒              , 𝓷              , decide_eq_true_eq, 𝒻            ]
+    simp only [listMem, List.foldr_cons, Bool.or_eq_true, decide_eq_true_eq, List.mem_cons]
     exact or_congr_right ih
 
 lemma primrec_listMem {α : Type*} [Primcodable α] [DecidableEq α] :
@@ -2824,7 +2815,7 @@ lemma primrec_list_all {α β : Type*} [Primcodable α] [Primcodable β]
   refine h.of_eq fun a => ?_
   induction f a with
   | nil => rfl
-  | cons x l ih => simp [𝓨            , ih]
+  | cons x l ih => simp [List.all_cons, ih]
 
 def hasPrem (steps : List PStep) (k i : ℕ) (Γ' Δ' : List OForm) : Bool :=
   decide (i < k) &&
@@ -2840,7 +2831,7 @@ lemma hasPrem_eq_true (steps : List PStep) (k i : ℕ) (Γ' Δ' : List OForm) :
   | none => simp
   | some s =>
     rcases s with ⟨⟨Γ₀, Δ₀⟩, rest⟩
-    simp only [𝒞               , decide_eq_true_eq, 𝓁                , Prod.mk.injEq]
+    simp only [Bool.and_eq_true, decide_eq_true_eq, Option.some.injEq, Prod.mk.injEq]
     constructor
     · rintro ⟨hlt, rfl, rfl⟩; exact ⟨hlt, rest, ⟨rfl, rfl⟩, rfl⟩
     · rintro ⟨hlt, _, ⟨rfl, rfl⟩, _⟩; exact ⟨hlt, rfl, rfl⟩
@@ -2849,7 +2840,7 @@ lemma primrec_hasPrem :
     Primrec (fun q : (List PStep × ℕ × ℕ) × (List OForm × List OForm) =>
       hasPrem q.1.1 q.1.2.1 q.1.2.2 q.2.1 q.2.2) := by
   have hopt : Primrec (fun q : (List PStep × ℕ × ℕ) × (List OForm × List OForm) =>
-      𝓃              (motive := fun _ => Bool) (q.1.1[q.1.2.2]?) false fun s =>
+      Option.casesOn (motive := fun _ => Bool) (q.1.1[q.1.2.2]?) false fun s =>
         decide (s.1.1 = q.2.1) && decide (s.1.2 = q.2.2)) :=
     Primrec.option_casesOn
       (Primrec.list_getElem?.comp (Primrec.fst.comp .fst) (Primrec.snd.comp (Primrec.snd.comp .fst)))
@@ -2924,7 +2915,7 @@ def checkDeriv (Γ Δ : List OForm) (steps : List PStep) : Bool :=
     (match steps[steps.length - 1]? with
      | some ((Γ₀, Δ₀), _, _) => decide (Γ₀ = Γ) && decide (Δ₀ = Δ)
      | none => false) &&
-    (𝒿          steps.length).all (checkStep steps)
+    (List.range steps.length).all (checkStep steps)
 
 lemma primrec_checkStepBody :
     Primrec (fun q : List PStep × ℕ × PStep => checkStepBody q.1 q.2.1 q.2.2) := by
@@ -3036,7 +3027,7 @@ lemma primrec_checkDeriv :
   have hsteps : Primrec (fun q : List OForm × List OForm × List PStep => q.2.2) :=
     Primrec.snd.comp .snd
   have hlast : Primrec (fun q : List OForm × List OForm × List PStep =>
-      𝓃              (motive := fun _ => Bool) (q.2.2[q.2.2.length - 1]?) false fun s =>
+      Option.casesOn (motive := fun _ => Bool) (q.2.2[q.2.2.length - 1]?) false fun s =>
         decide (s.1.1 = q.1) && decide (s.1.2 = q.2.1)) :=
     Primrec.option_casesOn
       (Primrec.list_getElem?.comp hsteps (Primrec.pred.comp (Primrec.list_length.comp hsteps)))
@@ -3057,16 +3048,16 @@ lemma primrec_checkDeriv :
   | some s => rcases s with ⟨⟨_, _⟩, _, _⟩; rfl
 
 lemma deriv_of_checkAll {steps : List PStep}
-    (hall : (𝒿          steps.length).all (checkStep steps) = true) :
+    (hall : (List.range steps.length).all (checkStep steps) = true) :
     ∀ {k : ℕ}, k < steps.length → ∀ {s : PStep},
       steps[k]? = some s → Deriv s.1.1 s.1.2 := by
   intro k
-  induction k using 𝓋                       with
+  induction k using Nat.strong_induction_on with
   | h k ih =>
     intro hk s hs
     have hck : checkStep steps k = true := by
-      rw [𝒽               ] at hall
-      exact hall k (𝓆.2              hk)
+      rw [List.all_eq_true] at hall
+      exact hall k (List.mem_range.2 hk)
     unfold checkStep at hck
     rw [hs] at hck
     dsimp only at hck
@@ -3074,52 +3065,52 @@ lemma deriv_of_checkAll {steps : List PStep}
     dsimp only at hck
     rcases htag : s.2.1.1 with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | tag <;>
       rw [htag] at hck
-    · simp only [↓reduceIte, 𝒞               , listMem_eq_true] at hck
+    · simp only [↓reduceIte, Bool.and_eq_true, listMem_eq_true] at hck
       exact Deriv.ax_id hck.1 hck.2
-    · simp only [𝒳           , 𝒥               , ↓reduceIte, listMem_eq_true] at hck
+    · simp only [Nat.zero_add, Nat.reduceEqDiff, ↓reduceIte, listMem_eq_true] at hck
       exact Deriv.ax_bot hck
-    · simp only [𝒳           , 𝒴            , 𝒥               , ↓reduceIte,
-        𝒞               , listMem_eq_true, hasPrem_eq_true] at hck
+    · simp only [Nat.zero_add, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte,
+        Bool.and_eq_true, listMem_eq_true, hasPrem_eq_true] at hck
       rcases hck with ⟨⟨hmem, hi1, r1, hr1⟩, hi2, r2, hr2⟩
       exact Deriv.imp_L hmem (ih _ hi1 (hi1.trans hk) hr1) (ih _ hi2 (hi2.trans hk) hr2)
-    · simp only [𝒳           , 𝒴            , 𝒥               , ↓reduceIte,
-        𝒞               , listMem_eq_true, hasPrem_eq_true] at hck
+    · simp only [Nat.zero_add, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte,
+        Bool.and_eq_true, listMem_eq_true, hasPrem_eq_true] at hck
       rcases hck with ⟨hmem, hi1, r1, hr1⟩
       exact Deriv.imp_R hmem (ih _ hi1 (hi1.trans hk) hr1)
-    · simp only [𝒳           , 𝒴            , 𝒥               , ↓reduceIte,
-        𝒞               , listMem_eq_true, hasPrem_eq_true] at hck
+    · simp only [Nat.zero_add, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte,
+        Bool.and_eq_true, listMem_eq_true, hasPrem_eq_true] at hck
       rcases hck with ⟨⟨hmem, hnb⟩, hi1, r1, hr1⟩
       exact Deriv.all_L hmem hnb (ih _ hi1 (hi1.trans hk) hr1)
-    · simp only [𝒳           , 𝒴            , 𝒥               , ↓reduceIte,
-        𝒞               , listMem_eq_true, hasPrem_eq_true, 𝒽               ] at hck
+    · simp only [Nat.zero_add, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte,
+        Bool.and_eq_true, listMem_eq_true, hasPrem_eq_true, List.all_eq_true] at hck
       rcases hck with ⟨⟨⟨hmem, hfrΓ⟩, hfrΔ⟩, hi1, r1, hr1⟩
       exact Deriv.all_R hmem hfrΓ hfrΔ (ih _ hi1 (hi1.trans hk) hr1)
-    · simp only [𝒳           , 𝒴            , 𝒥               , ↓reduceIte,
-        𝒞               , hasPrem_eq_true] at hck
+    · simp only [Nat.zero_add, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte,
+        Bool.and_eq_true, hasPrem_eq_true] at hck
       rcases hck with ⟨hnb, hi1, r1, hr1⟩
       exact Deriv.eq_refl hnb (ih _ hi1 (hi1.trans hk) hr1)
-    · simp only [𝒳           , 𝒴            , 𝒥               , ↓reduceIte,
-        𝒞               , listMem_eq_true, hasPrem_eq_true] at hck
+    · simp only [Nat.zero_add, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte,
+        Bool.and_eq_true, listMem_eq_true, hasPrem_eq_true] at hck
       rcases hck with ⟨hmem, hi1, r1, hr1⟩
       exact Deriv.eq_symm hmem (ih _ hi1 (hi1.trans hk) hr1)
-    · simp only [𝒳           , 𝒴            , 𝒥               , ↓reduceIte,
-        𝒞               , listMem_eq_true, hasPrem_eq_true] at hck
+    · simp only [Nat.zero_add, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte,
+        Bool.and_eq_true, listMem_eq_true, hasPrem_eq_true] at hck
       rcases hck with ⟨⟨hm1, hm2⟩, hi1, r1, hr1⟩
       exact Deriv.eq_trans hm1 hm2 (ih _ hi1 (hi1.trans hk) hr1)
-    · simp only [𝒳           , 𝒴            , 𝒥               , ↓reduceIte,
-        𝒞               , listMem_eq_true, hasPrem_eq_true] at hck
+    · simp only [Nat.zero_add, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte,
+        Bool.and_eq_true, listMem_eq_true, hasPrem_eq_true] at hck
       rcases hck with ⟨hmem, hi1, r1, hr1⟩
       exact Deriv.eq_neg hmem (ih _ hi1 (hi1.trans hk) hr1)
-    · simp only [𝒳           , 𝒴            , 𝒥               , ↓reduceIte,
-        𝒞               , listMem_eq_true, hasPrem_eq_true] at hck
+    · simp only [Nat.zero_add, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte,
+        Bool.and_eq_true, listMem_eq_true, hasPrem_eq_true] at hck
       rcases hck with ⟨⟨hm1, hm2⟩, hi1, r1, hr1⟩
       exact Deriv.eq_add hm1 hm2 (ih _ hi1 (hi1.trans hk) hr1)
-    · simp only [𝒳           , 𝒴            , 𝒥               , ↓reduceIte,
-        𝒞               , listMem_eq_true, hasPrem_eq_true] at hck
+    · simp only [Nat.zero_add, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte,
+        Bool.and_eq_true, listMem_eq_true, hasPrem_eq_true] at hck
       rcases hck with ⟨⟨hm1, hm2⟩, hi1, r1, hr1⟩
       exact Deriv.eq_mul hm1 hm2 (ih _ hi1 (hi1.trans hk) hr1)
-    · simp only [𝒳           , 𝒴            , 𝒥               , ↓reduceIte,
-        𝒞               , listMem_eq_true, hasPrem_eq_true] at hck
+    · simp only [Nat.zero_add, Nat.reduceAdd, Nat.reduceEqDiff, ↓reduceIte,
+        Bool.and_eq_true, listMem_eq_true, hasPrem_eq_true] at hck
       rcases hck with ⟨⟨⟨hm1, hm2⟩, hm3⟩, hi1, r1, hr1⟩
       exact Deriv.eq_le hm1 hm2 hm3 (ih _ hi1 (hi1.trans hk) hr1)
     · simp only [show tag + 13 ≠ 0 by omega, show tag + 13 ≠ 1 by omega,
@@ -3134,14 +3125,14 @@ lemma deriv_of_checkAll {steps : List PStep}
 theorem deriv_of_checkDeriv {Γ Δ : List OForm} {steps : List PStep}
     (h : checkDeriv Γ Δ steps = true) : Deriv Γ Δ := by
   unfold checkDeriv at h
-  simp only [𝒞               , decide_eq_true_eq] at h
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   rcases h with ⟨⟨hlen, hlast⟩, hall⟩
   cases hs : steps[steps.length - 1]? with
   | none => simp [hs] at hlast
   | some s =>
     rcases s with ⟨⟨Γ₀, Δ₀⟩, rest⟩
     rw [hs] at hlast
-    simp only [𝒞               , decide_eq_true_eq] at hlast
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at hlast
     rcases hlast with ⟨rfl, rfl⟩
     exact deriv_of_checkAll hall (by omega) hs
 
@@ -3172,7 +3163,7 @@ lemma hasPrem_shift {steps₁ steps₂ : List PStep} {k i : ℕ} {Γ' Δ' : List
   rw [hlt]
   have hget : (steps₁ ++ steps₂.map (shiftStep steps₁.length))[i + steps₁.length]? =
       (steps₂[i]?).map (shiftStep steps₁.length) := by
-    rw [𝓉                          (Nat.le_add_left _ _), 𝓌                 , 𝓎                ]
+    rw [List.getElem?_append_right (Nat.le_add_left _ _), Nat.add_sub_cancel, List.getElem?_map]
   rw [hget]
   cases steps₂[i]? with
   | none => rfl
@@ -3189,20 +3180,20 @@ lemma checkStepBody_shift {steps₁ steps₂ : List PStep} {k : ℕ} {s : PStep}
   unfold checkStepBody
   dsimp only
   by_cases h2 : s.2.1.1 = 2
-  · simp only [h2, 𝒥               , ↓reduceIte, hasPrem_shift]
+  · simp only [h2, Nat.reduceEqDiff, ↓reduceIte, hasPrem_shift]
   · simp only [h2, ↓reduceIte, hasPrem_shift]
 
 lemma checkAll_snoc {steps : List PStep} {s : PStep}
-    (hall : (𝒿          steps.length).all (checkStep steps) = true)
+    (hall : (List.range steps.length).all (checkStep steps) = true)
     (hlast : checkStepBody (steps ++ [s]) steps.length s = true) :
-    (𝒿          (steps ++ [s]).length).all (checkStep (steps ++ [s])) = true := by
-  rw [𝒽               ] at hall ⊢
+    (List.range (steps ++ [s]).length).all (checkStep (steps ++ [s])) = true := by
+  rw [List.all_eq_true] at hall ⊢
   intro k hk
-  simp only [𝓆             , 𝓠                 , 𝓯                    ] at hk
+  simp only [List.mem_range, List.length_append, List.length_singleton] at hk
   by_cases hlt : k < steps.length
-  · have hck := hall k (𝓆.2              hlt)
+  · have hck := hall k (List.mem_range.2 hlt)
     unfold checkStep at hck ⊢
-    rw [𝒪                         hlt]
+    rw [List.getElem?_append_left hlt]
     cases hs : steps[k]? with
     | none => simp [hs] at hck
     | some s' =>
@@ -3210,24 +3201,24 @@ lemma checkAll_snoc {steps : List PStep} {s : PStep}
       dsimp only at hck ⊢
       rw [← checkStepBody_congr (steps₁ := steps) (steps₂ := steps ++ [s])]
       · exact hck
-      · intro j hj; exact (𝒪                         (hj.trans hlt)).symm
+      · intro j hj; exact (List.getElem?_append_left (hj.trans hlt)).symm
   · have hkeq : k = steps.length := by omega
     subst hkeq
     unfold checkStep
     simp [hlast]
 
 lemma checkAll_append_shift {steps₁ steps₂ : List PStep}
-    (h₁ : (𝒿          steps₁.length).all (checkStep steps₁) = true)
-    (h₂ : (𝒿          steps₂.length).all (checkStep steps₂) = true) :
-    (𝒿          (steps₁ ++ steps₂.map (shiftStep steps₁.length)).length).all
+    (h₁ : (List.range steps₁.length).all (checkStep steps₁) = true)
+    (h₂ : (List.range steps₂.length).all (checkStep steps₂) = true) :
+    (List.range (steps₁ ++ steps₂.map (shiftStep steps₁.length)).length).all
       (checkStep (steps₁ ++ steps₂.map (shiftStep steps₁.length))) = true := by
-  rw [𝒽               ] at h₁ h₂ ⊢
+  rw [List.all_eq_true] at h₁ h₂ ⊢
   intro k hk
-  simp only [𝓆             , 𝓠                 , 𝓰              ] at hk
+  simp only [List.mem_range, List.length_append, List.length_map] at hk
   by_cases hlt : k < steps₁.length
-  · have hck := h₁ k (𝓆.2              hlt)
+  · have hck := h₁ k (List.mem_range.2 hlt)
     unfold checkStep at hck ⊢
-    rw [𝒪                         hlt]
+    rw [List.getElem?_append_left hlt]
     cases hs : steps₁[k]? with
     | none => simp [hs] at hck
     | some s' =>
@@ -3235,27 +3226,27 @@ lemma checkAll_append_shift {steps₁ steps₂ : List PStep}
       dsimp only at hck ⊢
       rw [← checkStepBody_congr (steps₁ := steps₁)]
       · exact hck
-      · intro j hj; exact (𝒪                         (hj.trans hlt)).symm
+      · intro j hj; exact (List.getElem?_append_left (hj.trans hlt)).symm
   · have hge : steps₁.length ≤ k := Nat.le_of_not_lt hlt
     let j := k - steps₁.length
     have hjlt : j < steps₂.length := by omega
     have hk_eq : k = steps₁.length + j := by omega
-    have hcj := h₂ j (𝓆.2              hjlt)
+    have hcj := h₂ j (List.mem_range.2 hjlt)
     unfold checkStep at hcj ⊢
-    rw [hk_eq, 𝓉                          (𝓦                _ _),
-      𝓘                      , 𝓎                ]
+    rw [hk_eq, List.getElem?_append_right (Nat.le_add_right _ _),
+      Nat.add_sub_cancel_left, List.getElem?_map]
     cases hs : steps₂[j]? with
     | none => simp [hs] at hcj
     | some s' =>
       rw [hs] at hcj
       dsimp only at hcj ⊢
-      simp only [𝓣              ]
+      simp only [Option.map_some]
       rw [checkStepBody_shift]
       exact hcj
 
 lemma checkDeriv_append_step {Γ Δ : List OForm} {steps : List PStep} {s : PStep}
     (hseq : s.1 = (Γ, Δ))
-    (hall : (𝒿          steps.length).all (checkStep steps) = true)
+    (hall : (List.range steps.length).all (checkStep steps) = true)
     (hbody : checkStepBody (steps ++ [s]) steps.length s = true) :
     checkDeriv Γ Δ (steps ++ [s]) = true := by
   unfold checkDeriv
@@ -3272,16 +3263,16 @@ lemma checkDeriv_unpack {Γ Δ : List OForm} {steps : List PStep}
     (h : checkDeriv Γ Δ steps = true) :
     0 < steps.length ∧
     (∃ rest, steps[steps.length - 1]? = some ((Γ, Δ), rest)) ∧
-    (𝒿          steps.length).all (checkStep steps) = true := by
+    (List.range steps.length).all (checkStep steps) = true := by
   unfold checkDeriv at h
-  simp only [𝒞               , decide_eq_true_eq] at h
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   rcases h with ⟨⟨hlen, hlast⟩, hall⟩
   cases hs : steps[steps.length - 1]? with
   | none => simp [hs] at hlast
   | some s =>
     rcases s with ⟨⟨Γ₀, Δ₀⟩, rest⟩
     rw [hs] at hlast
-    simp only [𝒞               , decide_eq_true_eq] at hlast
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at hlast
     rcases hlast with ⟨rfl, rfl⟩
     exact ⟨hlen, ⟨rest, rfl⟩, hall⟩
 
@@ -3307,14 +3298,14 @@ theorem exists_checkDeriv_of_deriv {Γ Δ : List OForm} (hd : Deriv Γ Δ) :
     have hlt1 : s₁.length - 1 < pref.length := by simp [pref]; omega
     have hlt2 : s₁.length + (s₂.length - 1) < pref.length := by simp [pref]; omega
     have hg1 : (pref ++ [step])[s₁.length - 1]? = some ((Γ, φ :: Δ), r₁) := by
-      rw [𝒪                         hlt1, 𝒪                         (by omega), hr₁]
+      rw [List.getElem?_append_left hlt1, List.getElem?_append_left (by omega), hr₁]
     have hg2 : (pref ++ [step])[s₁.length + (s₂.length - 1)]? =
         some ((ψ :: Γ, Δ), (shiftStep s₁.length ((ψ :: Γ, Δ), r₂)).2) := by
-      rw [𝒪                         hlt2, 𝓉                          (𝓦                _ _),
-        𝓘                      , 𝓎                , hr₂]
+      rw [List.getElem?_append_left hlt2, List.getElem?_append_right (Nat.le_add_right _ _),
+        Nat.add_sub_cancel_left, List.getElem?_map, hr₂]
       rfl
-    simp only [checkStepBody, step, 𝒵                  , 𝒷                  ,
-      𝒥               , ↓reduceIte, 𝒞               , listMem_eq_true, hasPrem_eq_true]
+    simp only [checkStepBody, step, List.getD_cons_zero, List.getD_cons_succ,
+      Nat.reduceEqDiff, ↓reduceIte, Bool.and_eq_true, listMem_eq_true, hasPrem_eq_true]
     exact ⟨⟨hmem, hlt1, r₁, hg1⟩, hlt2, _, hg2⟩
   | @imp_R Γ Δ φ ψ hmem _ ih =>
     obtain ⟨s₁, hs₁⟩ := ih
@@ -3323,9 +3314,9 @@ theorem exists_checkDeriv_of_deriv {Γ Δ : List OForm} (hd : Deriv Γ Δ) :
     refine ⟨s₁ ++ [step], checkDeriv_append_step rfl ha₁ ?_⟩
     have hlt : s₁.length - 1 < s₁.length := by omega
     have hg : (s₁ ++ [step])[s₁.length - 1]? = some ((φ :: Γ, ψ :: Δ), r₁) := by
-      rw [𝒪                         hlt, hr₁]
-    simp only [checkStepBody, step, 𝒵                  , 𝒷                  ,
-      𝒥               , ↓reduceIte, 𝒞               , listMem_eq_true, hasPrem_eq_true]
+      rw [List.getElem?_append_left hlt, hr₁]
+    simp only [checkStepBody, step, List.getD_cons_zero, List.getD_cons_succ,
+      Nat.reduceEqDiff, ↓reduceIte, Bool.and_eq_true, listMem_eq_true, hasPrem_eq_true]
     exact ⟨hmem, hlt, r₁, hg⟩
   | @all_L Γ Δ φ t hmem hnb _ ih =>
     obtain ⟨s₁, hs₁⟩ := ih
@@ -3334,9 +3325,9 @@ theorem exists_checkDeriv_of_deriv {Γ Δ : List OForm} (hd : Deriv Γ Δ) :
     refine ⟨s₁ ++ [step], checkDeriv_append_step rfl ha₁ ?_⟩
     have hlt : s₁.length - 1 < s₁.length := by omega
     have hg : (s₁ ++ [step])[s₁.length - 1]? = some ((substForm0 t φ :: Γ, Δ), r₁) := by
-      rw [𝒪                         hlt, hr₁]
-    simp only [checkStepBody, step, 𝒵                  ,
-      𝒥               , ↓reduceIte, 𝒞               , listMem_eq_true, hasPrem_eq_true]
+      rw [List.getElem?_append_left hlt, hr₁]
+    simp only [checkStepBody, step, List.getD_cons_zero,
+      Nat.reduceEqDiff, ↓reduceIte, Bool.and_eq_true, listMem_eq_true, hasPrem_eq_true]
     exact ⟨⟨hmem, hnb⟩, hlt, r₁, hg⟩
   | @all_R Γ Δ φ c hmem hfrΓ hfrΔ _ ih =>
     obtain ⟨s₁, hs₁⟩ := ih
@@ -3345,10 +3336,10 @@ theorem exists_checkDeriv_of_deriv {Γ Δ : List OForm} (hd : Deriv Γ Δ) :
     refine ⟨s₁ ++ [step], checkDeriv_append_step rfl ha₁ ?_⟩
     have hlt : s₁.length - 1 < s₁.length := by omega
     have hg : (s₁ ++ [step])[s₁.length - 1]? = some ((Γ, substForm0 (OTerm.fvar c) φ :: Δ), r₁) := by
-      rw [𝒪                         hlt, hr₁]
-    simp only [checkStepBody, step, 𝒵                  ,
-      𝒥               , ↓reduceIte, 𝒞               , listMem_eq_true, hasPrem_eq_true,
-      𝒽               ]
+      rw [List.getElem?_append_left hlt, hr₁]
+    simp only [checkStepBody, step, List.getD_cons_zero,
+      Nat.reduceEqDiff, ↓reduceIte, Bool.and_eq_true, listMem_eq_true, hasPrem_eq_true,
+      List.all_eq_true]
     exact ⟨⟨⟨hmem, hfrΓ⟩, hfrΔ⟩, hlt, r₁, hg⟩
   | @eq_refl Γ Δ t hnb _ ih =>
     obtain ⟨s₁, hs₁⟩ := ih
@@ -3357,9 +3348,9 @@ theorem exists_checkDeriv_of_deriv {Γ Δ : List OForm} (hd : Deriv Γ Δ) :
     refine ⟨s₁ ++ [step], checkDeriv_append_step rfl ha₁ ?_⟩
     have hlt : s₁.length - 1 < s₁.length := by omega
     have hg : (s₁ ++ [step])[s₁.length - 1]? = some ((OForm.eq t t :: Γ, Δ), r₁) := by
-      rw [𝒪                         hlt, hr₁]
-    simp only [checkStepBody, step, 𝒵                  ,
-      𝒥               , ↓reduceIte, 𝒞               , hasPrem_eq_true]
+      rw [List.getElem?_append_left hlt, hr₁]
+    simp only [checkStepBody, step, List.getD_cons_zero,
+      Nat.reduceEqDiff, ↓reduceIte, Bool.and_eq_true, hasPrem_eq_true]
     exact ⟨hnb, hlt, r₁, hg⟩
   | @eq_symm Γ Δ t₁ t₂ hmem _ ih =>
     obtain ⟨s₁, hs₁⟩ := ih
@@ -3368,9 +3359,9 @@ theorem exists_checkDeriv_of_deriv {Γ Δ : List OForm} (hd : Deriv Γ Δ) :
     refine ⟨s₁ ++ [step], checkDeriv_append_step rfl ha₁ ?_⟩
     have hlt : s₁.length - 1 < s₁.length := by omega
     have hg : (s₁ ++ [step])[s₁.length - 1]? = some ((OForm.eq t₂ t₁ :: Γ, Δ), r₁) := by
-      rw [𝒪                         hlt, hr₁]
-    simp only [checkStepBody, step, 𝒵                  , 𝒷                  ,
-      𝒥               , ↓reduceIte, 𝒞               , listMem_eq_true, hasPrem_eq_true]
+      rw [List.getElem?_append_left hlt, hr₁]
+    simp only [checkStepBody, step, List.getD_cons_zero, List.getD_cons_succ,
+      Nat.reduceEqDiff, ↓reduceIte, Bool.and_eq_true, listMem_eq_true, hasPrem_eq_true]
     exact ⟨hmem, hlt, r₁, hg⟩
   | @eq_trans Γ Δ t₁ t₂ t₃ hm1 hm2 _ ih =>
     obtain ⟨s₁, hs₁⟩ := ih
@@ -3379,9 +3370,9 @@ theorem exists_checkDeriv_of_deriv {Γ Δ : List OForm} (hd : Deriv Γ Δ) :
     refine ⟨s₁ ++ [step], checkDeriv_append_step rfl ha₁ ?_⟩
     have hlt : s₁.length - 1 < s₁.length := by omega
     have hg : (s₁ ++ [step])[s₁.length - 1]? = some ((OForm.eq t₁ t₃ :: Γ, Δ), r₁) := by
-      rw [𝒪                         hlt, hr₁]
-    simp only [checkStepBody, step, 𝒵                  , 𝒷                  ,
-      𝒥               , ↓reduceIte, 𝒞               , listMem_eq_true, hasPrem_eq_true]
+      rw [List.getElem?_append_left hlt, hr₁]
+    simp only [checkStepBody, step, List.getD_cons_zero, List.getD_cons_succ,
+      Nat.reduceEqDiff, ↓reduceIte, Bool.and_eq_true, listMem_eq_true, hasPrem_eq_true]
     exact ⟨⟨hm1, hm2⟩, hlt, r₁, hg⟩
   | @eq_neg Γ Δ s t hmem _ ih =>
     obtain ⟨s₁, hs₁⟩ := ih
@@ -3390,9 +3381,9 @@ theorem exists_checkDeriv_of_deriv {Γ Δ : List OForm} (hd : Deriv Γ Δ) :
     refine ⟨s₁ ++ [step], checkDeriv_append_step rfl ha₁ ?_⟩
     have hlt : s₁.length - 1 < s₁.length := by omega
     have hg : (s₁ ++ [step])[s₁.length - 1]? = some ((OForm.eq (.neg s) (.neg t) :: Γ, Δ), r₁) := by
-      rw [𝒪                         hlt, hr₁]
-    simp only [checkStepBody, step, 𝒵                  , 𝒷                  ,
-      𝒥               , ↓reduceIte, 𝒞               , listMem_eq_true, hasPrem_eq_true]
+      rw [List.getElem?_append_left hlt, hr₁]
+    simp only [checkStepBody, step, List.getD_cons_zero, List.getD_cons_succ,
+      Nat.reduceEqDiff, ↓reduceIte, Bool.and_eq_true, listMem_eq_true, hasPrem_eq_true]
     exact ⟨hmem, hlt, r₁, hg⟩
   | @eq_add Γ Δ s₁ t₁ s₂ t₂ hm1 hm2 _ ih =>
     obtain ⟨st, hst⟩ := ih
@@ -3402,9 +3393,9 @@ theorem exists_checkDeriv_of_deriv {Γ Δ : List OForm} (hd : Deriv Γ Δ) :
     have hlt : st.length - 1 < st.length := by omega
     have hg : (st ++ [step])[st.length - 1]? =
         some ((OForm.eq (.add s₁ s₂) (.add t₁ t₂) :: Γ, Δ), r) := by
-      rw [𝒪                         hlt, hr]
-    simp only [checkStepBody, step, 𝒵                  , 𝒷                  ,
-      𝒥               , ↓reduceIte, 𝒞               , listMem_eq_true, hasPrem_eq_true]
+      rw [List.getElem?_append_left hlt, hr]
+    simp only [checkStepBody, step, List.getD_cons_zero, List.getD_cons_succ,
+      Nat.reduceEqDiff, ↓reduceIte, Bool.and_eq_true, listMem_eq_true, hasPrem_eq_true]
     exact ⟨⟨hm1, hm2⟩, hlt, r, hg⟩
   | @eq_mul Γ Δ s₁ t₁ s₂ t₂ hm1 hm2 _ ih =>
     obtain ⟨st, hst⟩ := ih
@@ -3414,9 +3405,9 @@ theorem exists_checkDeriv_of_deriv {Γ Δ : List OForm} (hd : Deriv Γ Δ) :
     have hlt : st.length - 1 < st.length := by omega
     have hg : (st ++ [step])[st.length - 1]? =
         some ((OForm.eq (.mul s₁ s₂) (.mul t₁ t₂) :: Γ, Δ), r) := by
-      rw [𝒪                         hlt, hr]
-    simp only [checkStepBody, step, 𝒵                  , 𝒷                  ,
-      𝒥               , ↓reduceIte, 𝒞               , listMem_eq_true, hasPrem_eq_true]
+      rw [List.getElem?_append_left hlt, hr]
+    simp only [checkStepBody, step, List.getD_cons_zero, List.getD_cons_succ,
+      Nat.reduceEqDiff, ↓reduceIte, Bool.and_eq_true, listMem_eq_true, hasPrem_eq_true]
     exact ⟨⟨hm1, hm2⟩, hlt, r, hg⟩
   | @eq_le Γ Δ s₁ t₁ s₂ t₂ hm1 hm2 hm3 _ ih =>
     obtain ⟨st, hst⟩ := ih
@@ -3425,9 +3416,9 @@ theorem exists_checkDeriv_of_deriv {Γ Δ : List OForm} (hd : Deriv Γ Δ) :
     refine ⟨st ++ [step], checkDeriv_append_step rfl ha ?_⟩
     have hlt : st.length - 1 < st.length := by omega
     have hg : (st ++ [step])[st.length - 1]? = some ((OForm.le t₁ t₂ :: Γ, Δ), r) := by
-      rw [𝒪                         hlt, hr]
-    simp only [checkStepBody, step, 𝒵                  , 𝒷                  ,
-      𝒥               , ↓reduceIte, 𝒞               , listMem_eq_true, hasPrem_eq_true]
+      rw [List.getElem?_append_left hlt, hr]
+    simp only [checkStepBody, step, List.getD_cons_zero, List.getD_cons_succ,
+      Nat.reduceEqDiff, ↓reduceIte, Bool.and_eq_true, listMem_eq_true, hasPrem_eq_true]
     exact ⟨⟨⟨hm1, hm2⟩, hm3⟩, hlt, r, hg⟩
 
 /- ### 12. Computability of witness search and main theorem -/
@@ -3452,9 +3443,9 @@ lemma computable_list_all {α : Type*} [Primcodable α] {p : α → Bool} (hp : 
     induction n with
     | zero => rfl
     | succ n ih =>
-      simp only [ih (Nat.le_of_succ_le hn), 𝓫                                hn,
-        𝓵              , 𝓨            , 𝓴           , 𝓖            ,
-        𝓲                        hn, 𝓣              , 𝓪               ]
+      simp only [ih (Nat.le_of_succ_le hn), List.take_succ_eq_append_getElem hn,
+        List.all_append, List.all_cons, List.all_nil, Bool.and_true,
+        List.getElem?_eq_getElem hn, Option.map_some, Option.getD_some]
   simpa using haux l.length le_rfl
 
 def checkWitness (fT : ℕ → Bool) (n w : ℕ) : Bool :=
@@ -3482,7 +3473,7 @@ lemma computable_checkWitness {fT : ℕ → Bool} (hfT : Computable fT) :
       T₀.all (fun θ => isSentForm 0 θ && fT (mathlibCodeSent θ))) :=
     computable_list_all hmemθ
   have hinner : Computable₂ (fun (ψ : OForm) (w : ℕ) =>
-      𝓃              (motive := fun _ => Bool)
+      Option.casesOn (motive := fun _ => Bool)
         (Encodable.decode (α := List OForm × List PStep × Bool) w) false
         fun x =>
           x.1.all (fun θ => isSentForm 0 θ && fT (mathlibCodeSent θ)) &&
@@ -3512,9 +3503,9 @@ lemma computable_checkWitness {fT : ℕ → Bool} (hfT : Computable fT) :
               (Computable.pair (Computable.const [])
                 (Computable.fst.comp (Computable.snd.comp Computable.snd))))))).to₂).to₂
   have houter : Computable (fun p : ℕ × ℕ =>
-      𝓃              (motive := fun _ => Bool) (decodeMathlibSent p.1) true fun ψ =>
+      Option.casesOn (motive := fun _ => Bool) (decodeMathlibSent p.1) true fun ψ =>
         cond (isSentForm 0 ψ && decide (mathlibCodeSent ψ = p.1))
-          (𝓃              (motive := fun _ => Bool)
+          (Option.casesOn (motive := fun _ => Bool)
             (Encodable.decode (α := List OForm × List PStep × Bool) p.2) false
             fun x =>
               x.1.all (fun θ => isSentForm 0 θ && fT (mathlibCodeSent θ)) &&
@@ -3563,9 +3554,9 @@ theorem complete_recursive_isDecidable
           rw [hφ] at hderiv
           obtain ⟨steps, hsteps⟩ := exists_checkDeriv_of_deriv hderiv
           refine ⟨Encodable.encode (T₀, steps, true), ?_⟩
-          simp only [checkWitness, hdec, hvalid.1, hvalid.2, decide_true, 𝓗            ,
-            ↓reduceIte, Encodable.encodek, hsteps, 𝓖            , 𝒽               ,
-            𝒞               ]
+          simp only [checkWitness, hdec, hvalid.1, hvalid.2, decide_true, Bool.and_self,
+            ↓reduceIte, Encodable.encodek, hsteps, Bool.and_true, List.all_eq_true,
+            Bool.and_eq_true]
           intro θ hθ
           obtain ⟨hsθ, s, hsT, rfl⟩ := hT₀ θ hθ
           exact ⟨hsθ, by rw [mathlibCodeSent_ofMathlibForm]; exact (hmemT s).2 hsT⟩
@@ -3576,9 +3567,9 @@ theorem complete_recursive_isDecidable
           rw [hnot] at hderiv
           obtain ⟨steps, hsteps⟩ := exists_checkDeriv_of_deriv hderiv
           refine ⟨Encodable.encode (T₀, steps, false), ?_⟩
-          simp only [checkWitness, hdec, hvalid.1, hvalid.2, decide_true, 𝓗            ,
-            ↓reduceIte, Encodable.encodek, 𝓢                 , hsteps, 𝓖            ,
-            𝒽               , 𝒞               ]
+          simp only [checkWitness, hdec, hvalid.1, hvalid.2, decide_true, Bool.and_self,
+            ↓reduceIte, Encodable.encodek, Bool.false_eq_true, hsteps, Bool.and_true,
+            List.all_eq_true, Bool.and_eq_true]
           intro θ hθ
           obtain ⟨hsθ, s, hsT, rfl⟩ := hT₀ θ hθ
           exact ⟨hsθ, by rw [mathlibCodeSent_ofMathlibForm]; exact (hmemT s).2 hsT⟩
@@ -3586,21 +3577,21 @@ theorem complete_recursive_isDecidable
         have hfalse : (isSentForm 0 ψ && decide (mathlibCodeSent ψ = n)) = false := by
           cases h1 : isSentForm 0 ψ
           · rfl
-          · simp only [𝓶            , decide_eq_false_iff_not]
+          · simp only [Bool.true_and, decide_eq_false_iff_not]
             intro h2; exact hvalid ⟨h1, h2⟩
         simp [checkWitness, hdec, hfalse]
   have hPred : ComputablePred (fun p : ℕ × ℕ => checkWitness fT p.1 p.2 = true) := by
     refine Computable.computablePred ?_
     exact (computable_checkWitness hfT).of_eq fun p => by cases checkWitness fT p.1 p.2 <;> rfl
-  have hFind : Computable (fun n : ℕ => 𝓔        (hEx n)) := Computable.find hPred hEx
+  have hFind : Computable (fun n : ℕ => Nat.find (hEx n)) := Computable.find hPred hEx
   let f : ℕ → Bool := fun n =>
-    𝓃              (Encodable.decode (α := List OForm × List PStep × Bool) (𝓔        (hEx n)))
+    Option.casesOn (Encodable.decode (α := List OForm × List PStep × Bool) (Nat.find (hEx n)))
       false fun x => x.2.2
   have hf : Computable f :=
     Computable.option_casesOn (Computable.decode.comp hFind) (Computable.const false)
       (Computable.snd.comp (Computable.snd.comp Computable.snd)).to₂
   refine ⟨f, hf, fun φ => ?_⟩
-  have hspec : checkWitness fT (Encodable.encode φ) (𝓔        (hEx (Encodable.encode φ))) = true :=
+  have hspec : checkWitness fT (Encodable.encode φ) (Nat.find (hEx (Encodable.encode φ))) = true :=
     Nat.find_spec (hEx (Encodable.encode φ))
   have hdec : decodeMathlibSent (Encodable.encode φ) = some (ofMathlibForm φ) :=
     decodeMathlibSent_encode φ
@@ -3608,21 +3599,21 @@ theorem complete_recursive_isDecidable
   have hcode : mathlibCodeSent (ofMathlibForm φ) = Encodable.encode φ :=
     mathlibCodeSent_ofMathlibForm φ
   have hfeq : f (Encodable.encode φ) =
-      𝓃              (Encodable.decode (α := List OForm × List PStep × Bool)
-        (𝓔        (hEx (Encodable.encode φ)))) false fun x => x.2.2 := rfl
-  generalize hw_val : 𝓔        (hEx (Encodable.encode φ)) = w at hspec hfeq
+      Option.casesOn (Encodable.decode (α := List OForm × List PStep × Bool)
+        (Nat.find (hEx (Encodable.encode φ)))) false fun x => x.2.2 := rfl
+  generalize hw_val : Nat.find (hEx (Encodable.encode φ)) = w at hspec hfeq
   unfold checkWitness at hspec
   rw [hdec] at hspec
   dsimp only at hspec
   rw [hsent, hcode] at hspec
-  simp only [decide_true, 𝓗            , ↓reduceIte] at hspec
+  simp only [decide_true, Bool.and_self, ↓reduceIte] at hspec
   cases hw : Encodable.decode (α := List OForm × List PStep × Bool) w with
   | none => rw [hw] at hspec; cases hspec
   | some x =>
     rcases x with ⟨T₀, steps, side⟩
     rw [hw] at hspec hfeq
     dsimp only at hspec hfeq
-    simp only [𝒞               , 𝒽               ] at hspec
+    simp only [Bool.and_eq_true, List.all_eq_true] at hspec
     rcases hspec with ⟨hT₀, hcheck⟩
     have hT₀_mem : ∀ θ ∈ T₀, isSentForm 0 θ = true ∧ ∃ s ∈ T, ofMathlibForm s = θ := by
       intro θ hθ
@@ -3641,7 +3632,7 @@ theorem complete_recursive_isDecidable
         ⟨T₀, hT₀_mem, deriv_of_checkDeriv hcheck⟩
       simp [hmod]
     | false =>
-      simp only [𝓢                 , ↓reduceIte] at hcheck
+      simp only [Bool.false_eq_true, ↓reduceIte] at hcheck
       have hnot_eq : OForm.imp (OForm.imp (ofMathlibForm φ) OForm.bot) OForm.bot =
           OForm.imp (ofMathlibForm φ.not) OForm.bot := by
         simp [ofMathlibForm]
