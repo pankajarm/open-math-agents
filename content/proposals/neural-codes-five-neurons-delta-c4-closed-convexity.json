@@ -1,0 +1,22 @@
+{
+  "id": "neural-codes-five-neurons-delta-c4-closed-convexity",
+  "title": "Closed convexity of the 4096 locally good five-neuron codes on the complex Δ(C4)",
+  "statement": "A *neural code* on $n$ neurons is a set $\\mathcal C$ of subsets of $[n]=\\{1,\\dots,n\\}$ (codewords) that contains the empty set. Sets $U_1,\\dots,U_n\\subseteq\\mathbb R^d$ *realize* $\\mathcal C$ if, for every $\\sigma\\subseteq[n]$, $\\sigma\\in\\mathcal C$ exactly when the atom $\\bigcap_{i\\in\\sigma}U_i\\setminus\\bigcup_{j\\notin\\sigma}U_j$ is nonempty (the atom of $\\emptyset$ is $\\mathbb R^d\\setminus\\bigcup_j U_j$). The code is *closed convex* if it has a realization by closed convex sets in some $\\mathbb R^d$.\n\nWrite codewords as strings, e.g. $2345=\\{2,3,4,5\\}$. Let $\\Delta(C4)$ be the simplicial complex on $[5]$ with facets $2345, 123, 134, 145$, and let\n$$C4=\\{2345,123,134,145,13,14,23,34,45,3,4,\\emptyset\\},$$\nthe code of the facets and the mandatory faces of $\\Delta(C4)$ (faces with non-contractible link). (We use the labeling of Liu and of Ruys de Perez–Matusevich–Shiu; Goldrup–Phillipson's code \"C4\" is the same code with neurons 2 and 3 swapped.) The other twelve faces of $\\Delta(C4)$ are\n$$O=\\{1,2,5,12,15,24,25,35,234,235,245,345\\}.$$\nThe $2^{12}=4096$ codes $C4\\cup S$ with $S\\subseteq O$ are exactly the locally good codes on five neurons whose simplicial complex is $\\Delta(C4)$.\n\n**Problem (Liu, Open Problem 6.1).** Determine, for each $S\\subseteq O$, whether $C4\\cup S$ is closed convex.",
+  "why_open": "Goldrup and Phillipson (arXiv:1909.09004) classified open convexity of five-neuron codes except on the complex $\\Delta(C4)$; Gambacini, Jeffs, Macdonald and Shiu (arXiv:1912.00963) note that, for their Conjecture 3.13 (every locally good code on at most 7 neurons is open or closed convex), the only five-neuron codes left to analyze are those with this complex. On $\\Delta(C4)$, open convexity is decided by Ruys de Perez, Matusevich and Shiu (arXiv:2108.04995, Prop. 6.11): open convex iff the code contains 1, 234 or 345 (the realization of $C4\\cup\\{234\\}$ used there is attributed to a manuscript of Magaña and Phillipson cited as in preparation; we found no preprint). For closed convexity, codes containing 1 are max-intersection-complete, hence closed convex (Cruz, Giusti, Itskov, Kronholm, arXiv:1609.03502); $C4$ itself is closed convex (Cruz et al., Fig. 2.2a; Liu, Prop. 3.1); and Liu (arXiv:2612.03391, December 2026, Thm 4.4) shows $C4\\cup\\{25\\}$ is not closed convex. Published results thus decide closed convexity for only 2050 of the 4096 codes (the 2048 containing 1, $C4$, and $C4\\cup\\{25\\}$). Liu leaves the full closed-convexity classification of the 4096 codes open (Open Problem 6.1).\n\nDisclosure by the proposer (work done with AI agents on 27 December 2026, not peer reviewed): (a) explicit realizations by rational polytopes in $\\mathbb R^2$ or $\\mathbb R^3$, each checked in exact rational arithmetic with witness points and Farkas certificates, for 362 of the 510 codes other than $C4$ and $C4\\cup\\{25\\}$ that contain none of $1$, $234$, $345$; (b) a short argument, from one nondegenerate realization of $C4\\cup\\{234\\}$ and the monotonicity of nondegenerate convexity, that the 1536 codes containing 234 or 345 but not 1 are closed convex; (c) unreviewed paper arguments, generalising Liu's, that 118 further codes are not closed convex. 30 codes remain undecided by us. We are glad to share the realization data and per-code Lean statements, and would welcome a per-code split of this problem if the maintainers prefer one.",
+  "references": [
+    "https://arxiv.org/abs/2612.03391",
+    "https://arxiv.org/abs/1909.09004",
+    "https://arxiv.org/abs/2108.04995",
+    "https://arxiv.org/abs/1609.03502",
+    "https://arxiv.org/abs/1912.00963"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Convex & Discrete Geometry"
+  ],
+  "authors": [
+    "W. Liu"
+  ],
+  "year": 2026,
+  "proposer": "pankajarm"
+}
