@@ -1,0 +1,62 @@
+-- corrects: mo-247422
+import Mathlib
+
+/-!
+# Gamma function in terms of a linear function
+
+Source: https://mathoverflow.net/questions/247422
+Credit: @pankajarm
+
+The source observes that the plot of Γ(x+1)^(1/x) for x > 0 looks like a straight line at all
+scales, proposes Γ(x+1) ≈ ((1 - e^(-γ)) x + e^(-γ))^x for x > 0 (γ the Euler-Mascheroni constant)
+and asks how to substantiate this. The site asks for a precise statement with proof: in what
+sense the approximation holds, or a proof that it fails on some range, and to justify or refute
+that Γ(x+1)^(1/x) is close to a linear function of x for all x > 0.
+
+The former edition stated only that Γ(n+1) = n! for natural n. Neither the function Γ(x+1)^(1/x)
+nor the proposed line occurred in it.
+
+The theorem below gives the full verdict. Write G x = Γ(x+1)^(1/x) and
+L x = (1 - e^(-γ)) x + e^(-γ).
+
+1. The proposed line is the chord of G through x = 0 and x = 1: G x tends to e^(-γ) = L 0 as x
+   tends to 0 from the right, and G 1 = L 1.
+2. The approximation fails for large x. The ratio G x / L x tends to e^(-1) / (1 - e^(-γ)) as
+   x tends to infinity, and this limit is strictly less than 1 (it is about 0.839), so Γ(x+1) and
+   (L x)^x are not asymptotically equal, not even after taking x-th roots. The absolute error
+   L x - G x tends to infinity.
+3. No other line works either. G x - x / e tends to infinity, and for all real a and b the
+   difference G x - (a x + b) is unbounded on x > 0. So G is not within bounded distance of any
+   affine function; the straight look of the plot is the statement G x / x → 1 / e only.
+
+Conventions. The power is the real power `Real.rpow`; for x > 0 the base Γ(x+1) is positive, so
+it is the usual x-th root. Every clause only uses G at x > 0 (limits at 0 from the right and at
+infinity, the point 1, and an explicit x > 0). Scope: the source does not define ≈, so no single
+formal claim is fixed by it; this edition settles the limit at 0, the behaviour at infinity
+against the proposed line, and against every line. It gives no explicit two-sided numerical
+bounds for G / L on all of x > 0.
+-/
+
+namespace OMA.S_mo_247422_c2
+
+open Filter Topology
+
+/-- `G x = Γ(x+1)^(1/x)`, the function whose plot the source observes. -/
+noncomputable def G (x : ℝ) : ℝ := Real.Gamma (x + 1) ^ (1 / x)
+
+/-- `L x = (1 - e^(-γ)) x + e^(-γ)`, the linear function proposed in the source. -/
+noncomputable def L (x : ℝ) : ℝ :=
+  (1 - Real.exp (-Real.eulerMascheroniConstant)) * x + Real.exp (-Real.eulerMascheroniConstant)
+
+theorem main :
+    Tendsto G (𝓝[>] 0) (𝓝 (Real.exp (-Real.eulerMascheroniConstant))) ∧
+    G 1 = L 1 ∧
+    Tendsto (fun x => G x / L x) atTop
+      (𝓝 (Real.exp (-1) / (1 - Real.exp (-Real.eulerMascheroniConstant)))) ∧
+    Real.exp (-1) / (1 - Real.exp (-Real.eulerMascheroniConstant)) < 1 ∧
+    Tendsto (fun x => L x - G x) atTop atTop ∧
+    Tendsto (fun x => G x - x / Real.exp 1) atTop atTop ∧
+    ∀ a b : ℝ, ¬ ∃ C : ℝ, ∀ x : ℝ, 0 < x → |G x - (a * x + b)| ≤ C := by
+  sorry
+
+end OMA.S_mo_247422_c2
