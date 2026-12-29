@@ -1,0 +1,95 @@
+import OMAStatements.S_oeis_a267186_c2
+import Mathlib
+
+namespace OMA.P_oeis_a267186_c2
+open OMA.S_oeis_a267186_c2 PowerSeries
+
+lemma T_zero (j : ℕ) : T 0 j = 0 := by rw [T]; simp
+lemma T_self (i : ℕ) : T i i = 0 := by rw [T]; simp
+lemma T_gt {i j : ℕ} (h : j < i) : T i j = T j i + 1 := by
+  rw [T]; rw [dif_neg (by omega), dif_pos h]
+lemma T_lt {i j : ℕ} (h0 : i ≠ 0) (h : i < j) : T i j = T i (j - i) + 1 := by
+  rw [T]; rw [dif_neg (by omega), dif_neg (by omega)]
+
+lemma T31 : T 3 1 = 3 := by
+  rw [T_gt (by norm_num), T_lt (by norm_num) (by norm_num), T_lt (by norm_num) (by norm_num), T_self]
+lemma T32 : T 3 2 = 4 := by
+  rw [T_gt (by norm_num), T_lt (by norm_num) (by norm_num), T_gt (by norm_num),
+    T_lt (by norm_num) (by norm_num), T_self]
+
+lemma T3 (q : ℕ) : T 3 (3 * q + 3) = q ∧ T 3 (3 * q + 4) = q + 4 ∧ T 3 (3 * q + 5) = q + 5 := by
+  induction q with
+  | zero =>
+    refine ⟨T_self 3, ?_, ?_⟩
+    · rw [T_lt (by norm_num) (by norm_num)]; exact congrArg (· + 1) T31
+    · rw [T_lt (by norm_num) (by norm_num)]; exact congrArg (· + 1) T32
+  | succ q ih =>
+    obtain ⟨h0, h1, h2⟩ := ih
+    refine ⟨?_, ?_, ?_⟩
+    · rw [T_lt (by norm_num) (by omega), show 3 * (q + 1) + 3 - 3 = 3 * q + 3 by omega, h0]
+    · rw [T_lt (by norm_num) (by omega), show 3 * (q + 1) + 4 - 3 = 3 * q + 4 by omega, h1]
+    · rw [T_lt (by norm_num) (by omega), show 3 * (q + 1) + 5 - 3 = 3 * q + 5 by omega, h2]
+
+lemma a_form (q : ℕ) : a (3 * q + 6) = q + 2 ∧ a (3 * q + 4) = q + 5 ∧ a (3 * q + 5) = q + 6 := by
+  refine ⟨?_, ?_, ?_⟩
+  · unfold a; rw [T_gt (by omega), show 3 * q + 6 = 3 * (q + 1) + 3 by ring, (T3 (q + 1)).1]
+  · unfold a; rw [T_gt (by omega), (T3 q).2.1]
+  · unfold a; rw [T_gt (by omega), (T3 q).2.2]
+
+lemma a0 : a 0 = 0 := T_zero 3
+lemma a1 : a 1 = 2 := by unfold a; rw [T_lt (by norm_num) (by norm_num), T_lt (by norm_num) (by norm_num), T_self]
+lemma a2 : a 2 = 3 := by
+  unfold a; rw [T_lt (by norm_num) (by norm_num), T_gt (by norm_num), T_lt (by norm_num) (by norm_num), T_self]
+lemma a3 : a 3 = 0 := T_self 3
+
+lemma a4 : a 4 = 5 := (a_form 0).2.1
+lemma a5 : a 5 = 6 := (a_form 0).2.2
+lemma a6 : a 6 = 2 := (a_form 0).1
+lemma a7 : a 7 = 6 := (a_form 1).2.1
+
+/-- The recurrence for `n ≥ 8`, from the closed form. -/
+lemma rec8 (n : ℕ) (h : 7 < n) : (a n : ℤ) = a (n - 1) + a (n - 3) - a (n - 4) := by
+  obtain ⟨q, hq | hq | hq⟩ : ∃ q, n = 3 * q + 8 ∨ n = 3 * q + 9 ∨ n = 3 * q + 10 :=
+    ⟨(n - 8) / 3, by omega⟩
+  · subst hq
+    rw [show 3 * q + 8 = 3 * (q + 1) + 5 by ring, (a_form (q + 1)).2.2,
+      show 3 * (q + 1) + 5 - 1 = 3 * (q + 1) + 4 by omega, (a_form (q + 1)).2.1,
+      show 3 * (q + 1) + 5 - 3 = 3 * q + 5 by omega, (a_form q).2.2,
+      show 3 * (q + 1) + 5 - 4 = 3 * q + 4 by omega, (a_form q).2.1]
+    push_cast; ring
+  · subst hq
+    rw [show 3 * q + 9 = 3 * (q + 1) + 6 by ring, (a_form (q + 1)).1,
+      show 3 * (q + 1) + 6 - 1 = 3 * (q + 1) + 5 by omega, (a_form (q + 1)).2.2,
+      show 3 * (q + 1) + 6 - 3 = 3 * q + 6 by omega, (a_form q).1,
+      show 3 * (q + 1) + 6 - 4 = 3 * q + 5 by omega, (a_form q).2.2]
+    push_cast; ring
+  · subst hq
+    rw [show 3 * q + 10 = 3 * (q + 2) + 4 by ring, (a_form (q + 2)).2.1,
+      show 3 * (q + 2) + 4 - 1 = 3 * (q + 1) + 6 by omega, (a_form (q + 1)).1,
+      show 3 * (q + 2) + 4 - 3 = 3 * (q + 1) + 4 by omega, (a_form (q + 1)).2.1,
+      show 3 * (q + 2) + 4 - 4 = 3 * q + 6 by omega, (a_form q).1]
+    push_cast; ring
+
+lemma gf : mk (fun n => (a n : ℤ)) * ((1 - X) ^ 2 * (1 + X + X ^ 2)) =
+      (X * (2 + X - 3 * X ^ 2 + 3 * X ^ 3 - X ^ 5 - X ^ 6) : PowerSeries ℤ) := by
+  have hD : ((1 - X) ^ 2 * (1 + X + X ^ 2) : PowerSeries ℤ) = 1 - X ^ 1 - X ^ 3 + X ^ 4 := by ring
+  have hN : (X * (2 + X - 3 * X ^ 2 + 3 * X ^ 3 - X ^ 5 - X ^ 6) : PowerSeries ℤ)
+      = C 2 * X ^ 1 + X ^ 2 - C 3 * X ^ 3 + C 3 * X ^ 4 - X ^ 6 - X ^ 7 := by
+    simp only [map_ofNat]; ring
+  rw [hD, hN, mul_add, mul_sub, mul_sub, mul_one]
+  ext n
+  simp only [map_add, map_sub, coeff_mul_X_pow', coeff_mk, coeff_X_pow, coeff_C]
+  by_cases h8 : 7 < n
+  · have hr := rec8 n h8
+    rw [if_pos (by omega), if_pos (by omega), if_pos (by omega), if_pos (by omega),
+      if_neg (by omega), if_neg (by omega), if_pos (by omega), if_neg (by omega),
+      if_pos (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+    linarith
+  · have : n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 ∨ n = 5 ∨ n = 6 ∨ n = 7 := by omega
+    rcases this with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      simp [a0, a1, a2, a3, a4, a5, a6, a7]
+
+end OMA.P_oeis_a267186_c2
+
+theorem OMA.solution : type_of% @OMA.S_oeis_a267186_c2.main :=
+  ⟨OMA.P_oeis_a267186_c2.rec8, OMA.P_oeis_a267186_c2.gf⟩
