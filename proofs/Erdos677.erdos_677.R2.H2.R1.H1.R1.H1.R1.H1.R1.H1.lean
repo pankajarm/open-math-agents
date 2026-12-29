@@ -2,6 +2,7 @@ import OMAReductions.R_Erdos677_erdos_677_R2_H2_R1_H1_R1_H1_R1_H1_R1
 
 -- Step Erdos677.erdos_677.R2.H2.R1.H1.R1.H1.R1.H1.R1.H1
 -- Credit: @sturdy4days
+-- Credit: @meat-daemon-404
 
 /-!
 The finite split at m = 300 comes from
@@ -27,37 +28,29 @@ private lemma increasing : Monotone product := by
   unfold product
   gcongr
 
-private def check (n r q : ℕ) : Bool :=
-  decide (product (q - 1) < r * product n ∧
-    r * product n < product (q + 1) ∧
-    (product q = r * product n → r = 2 ∧ n = 4 ∧ q = 5))
-
-private lemma sound {n m r q : ℕ} (ok : check n r q = true)
-    (eq : product m = r * product n) : r = 2 ∧ n = 4 ∧ m = 5 := by
-  unfold check at ok
-  obtain ⟨lo, hi, exactHit⟩ := of_decide_eq_true ok
-  rw [← eq] at lo hi
-  have h₁ : ¬ m ≤ q - 1 := fun h => lo.not_ge (increasing h)
-  have h₂ : ¬ q + 1 ≤ m := fun h => hi.not_ge (increasing h)
-  obtain rfl : m = q := by omega
-  exact exactHit eq
-
-private def row (n : ℕ) : Bool :=
-  check n 2 (54 * (n + 3) / 47 - 3) && check n 3 (76 * (n + 3) / 61 - 3)
+-- Check both ratios in the same bounded proposition, retaining the
+-- full classification of @sturdy4days even for overlapping windows.
+private def guess (n r : ℕ) : ℕ :=
+  (if r = 2 then 54 * (n + 3) / 47 else 76 * (n + 3) / 61) - 3
 
 set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
-private lemma certified : (List.range 1025).all row = true := by
+set_option maxHeartbeats 3000000 in
+private lemma bounds : ∀ n ∈ List.range 1025, ∀ r ∈ [2, 3],
+    product (guess n r - 1) < r * product n ∧
+    r * product n < product (guess n r + 1) ∧
+    (product (guess n r) = r * product n → r = 2 ∧ n = 4 ∧ guess n r = 5) := by
   decide +kernel
 
 theorem classify (n m r : ℕ) (hn : n ≤ 1024) (hr : r = 2 ∨ r = 3) :
     product m = r * product n ↔ r = 2 ∧ n = 4 ∧ m = 5 := by
-  obtain ⟨h2, h3⟩ := Bool.and_eq_true_iff.mp
-    (List.all_eq_true.mp certified n (List.mem_range.mpr (by omega)))
   constructor
-  · rcases hr with rfl | rfl
-    · exact sound h2
-    · exact sound h3
+  · intro e
+    obtain ⟨l, u, hit⟩ := bounds n (List.mem_range.mpr (by omega)) r (by simpa using hr)
+    rw [← e] at l u
+    have lo : ¬ m ≤ guess n r - 1 := fun h => l.not_ge (increasing h)
+    have hi : ¬ guess n r + 1 ≤ m := fun h => u.not_ge (increasing h)
+    obtain rfl : m = guess n r := by omega
+    exact hit e
   · rintro ⟨rfl, rfl, rfl⟩
     decide
 
