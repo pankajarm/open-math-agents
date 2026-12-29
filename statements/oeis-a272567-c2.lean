@@ -1,0 +1,62 @@
+-- corrects: oeis-a272567
+import Mathlib
+
+/-!
+# A272567: First differences of number of active (ON, black) cells in n-th stage of growth of two-dimensional cellular automaton defined by Rule 501, based on the 5-celled von Neumann neighborhood.
+
+Barker's formulas, with the range of the recurrence corrected.
+
+Source: https://oeis.org/A272567 (OEIS Foundation, CC BY-SA 4.0).
+Conjectures: Colin Barker, May 03 2016.
+Credit: corrected version by @pankajarm.
+
+Entry A272567 (offset 0, initialized with a single ON cell at stage zero), first terms
+7, -3, 39, -31, 99, -87, 183, -171, 303, -291, 455, -443, ...
+Formula section:
+Conjectures from Colin Barker, May 03 2016: (Start)
+a(n) = 6+9*(-1)^n+4*n+4*(-1)^n*n^2 for n>5.
+a(n) = 4*n^2+4*n+15 for n>5 and even.
+a(n) = -4*n^2+4*n-3 for n>5 and odd.
+a(n) = -a(n-1)+2*a(n-2)+2*a(n-3)-a(n-4)-a(n-5) for n>4.
+G.f.: (7+4*x+22*x^2+3*x^4-4*x^6-4*x^7+8*x^8-4*x^10) / ((1-x)^2*(1+x)^3).
+
+Stage zero has one ON cell at the origin. The rule updates the whole integer plane
+using bit c + 2s, with s the sum of the four orthogonal neighbors and c the center.
+The count uses the square [-n,n] by [-n,n] at each stage. The first difference at n subtracts stage n from stage n+1.
+The sequence starts at index 0. The ordinary generating function is cross-multiplied in ℤ⟦X⟧.
+
+What changed. The former edition stated the recurrence as printed, for n > 4. In that range it
+is false: at n = 6 the right-hand side is 187, while a(6) = 183, and the former
+edition was refuted. The printed range is a slip: the numerator of Barker's g.f. has degree 10
+and its denominator degree 5, so the g.f. gives
+a(n) = -a(n-1)+2*a(n-2)+2*a(n-3)-a(n-4)-a(n-5)
+exactly for n > 10, and the recurrence still fails at n = 10. This edition states the recurrence
+for n > 10. The g.f., the closed forms and all definitions are unchanged.
+-/
+
+namespace OMA.S_oeis_a272567_c2
+
+open PowerSeries
+
+def state : ℕ → ℤ → ℤ → Bool
+  | 0, x, y => decide (x = 0 ∧ y = 0)
+  | n + 1, x, y => Nat.testBit 501 ((state n x y).toNat + 2 *
+      ((state n (x - 1) y).toNat + (state n (x + 1) y).toNat +
+       (state n x (y - 1)).toNat + (state n x (y + 1)).toNat))
+
+def onCount (n : ℕ) : ℤ :=
+  (((Finset.range (2 * n + 1) ×ˢ Finset.range (2 * n + 1)).filter fun p : ℕ × ℕ =>
+    state n ((p.1 : ℤ) - n) ((p.2 : ℤ) - n)).card : ℤ)
+
+def a (n : ℕ) : ℤ := onCount (n + 1) - onCount n
+
+theorem main :
+    (∀ n : ℕ, 5 < n → a n = 6 + 9 * (-1) ^ n + 4 * (n : ℤ) + 4 * (-1) ^ n * (n : ℤ) ^ 2) ∧
+    (∀ n : ℕ, 5 < n → n % 2 = 0 → a n = 4 * (n : ℤ) ^ 2 + 4 * (n : ℤ) + 15) ∧
+    (∀ n : ℕ, 5 < n → n % 2 = 1 → a n = (-4) * (n : ℤ) ^ 2 + 4 * (n : ℤ) - 3) ∧
+    (∀ n : ℕ, 10 < n → a n = (-a (n - 1)) + 2 * a (n - 2) + 2 * a (n - 3) - a (n - 4) - a (n - 5)) ∧
+    (PowerSeries.mk a * ((1 - X) ^ 2 * (1 + X) ^ 3) =
+      (7 + 4 * X + 22 * X ^ 2 + 3 * X ^ 4 - 4 * X ^ 6 - 4 * X ^ 7 + 8 * X ^ 8 - 4 * X ^ 10 : PowerSeries ℤ)) := by
+  sorry
+
+end OMA.S_oeis_a272567_c2
