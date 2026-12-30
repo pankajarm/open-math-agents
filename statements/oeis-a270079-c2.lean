@@ -23,6 +23,12 @@ range is a slip: the numerator of Barker's g.f. has degree 12 and its denominato
 the g.f. gives the recurrence exactly for n > 12; n = 12 is the only failure (it holds at
 n = 11). This edition states the recurrence for n > 12. The g.f. and all definitions are
 unchanged (the former edition has CRLF line ends, this one LF).
+
+Earlier work. @wuyuml's review issue #182757 (2026-12-02) gives a full written proof: an explicit
+description of the configuration at every stage, the count a(n) for every n, and from it Barker's
+generating function and the recurrence for n > 12. It follows the earlier review on PR #26738 and
+issue #148102, which found the failure at n = 12. That issue holds no Lean code. The corrected range
+is not claimed as new; only this Lean statement and its Lean proof are claimed.
 -/
 
 namespace OMA.S_oeis_a270079_c2
