@@ -50,6 +50,10 @@ batch PR 171751 (opened 2026-12-01, merged 2026-12-02; its mo-57962 files did no
 a Lean statement with proof of the existence of positive factors. What this edition adds is a Lean
 proof of the convergence of the iteration and of the uniqueness up to the free factor; the
 mathematics is Sinkhorn's.
+PythonProgrammer77 also published a written answer on 2026-12-27 (github.com/PythonProgrammer77/open-math-agents, commit
+c18882488b44, research/LTS-2026-12-27-Hundred/notes/mo-57962.md): existence and uniqueness of the
+factors for every positive rectangular matrix by a strictly convex minimization, and convergence of
+the alternate normalization by coordinate descent. Only the Lean proof is ours.
 -/
 
 namespace OMA.S_mo_57962_c2
