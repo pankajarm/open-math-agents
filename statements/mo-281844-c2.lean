@@ -32,6 +32,12 @@ disproof. @nlhoahiep #239590 (2026-12-09) shortened the disproof.
 in a batch. @Tachy #197334 (2026-12-05) reported the missing bundle condition,
 confirmed by @sassmama27 and @CydeWeys. The maintainer review of 2026-12-13
 identifies the missing homotopy invariance theorem.
+In Lean, the TauCeti library (github.com/TauCetiProject/TauCeti, commit f21b3a6cc6d7,
+2026-11-05, TauCeti/Topology/Homotopy/HurewiczFibration/LocallyTrivial.lean) proves
+`isHurewiczFibration_of_partitionOfUnity_trivialization`: a projection with local trivializations
+and a subordinate partition of unity is a Hurewicz fibration, which gives a continuous lift of the
+homotopy. The homeomorphism onto PB p H and the homeomorphism from PB p f to PB p g, with a lift
+chosen so that the inverse is continuous, are not stated there.
 The mathematics is published. Only this Lean statement and its Lean proof are claimed.
 -/
 
