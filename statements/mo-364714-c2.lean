@@ -51,7 +51,8 @@ the map is injective exactly when the three lines ℝ e_i are distinct and lie i
 otherwise there are collisions at the same positive k. Its Lean file ProjectedDirections.lean
 checks the identity (e ⋅ w)(e × u) - (e ⋅ u)(e × w) = -P_e (u × w) for unit e and two solutions of
 an explicit rational example with k > 0 on the coordinate axes; the classification itself is a
-written proof there. This edition claims only the Lean statement and proof of non-injectivity
+written proof there. That Lean example already answers the displayed question (explicit data
+with two solutions), with k > 0. This edition claims only the Lean statement and proof of non-injectivity
 through the k = 0 degeneracy for every choice of e_1, e_2, e_3; the observation of that
 degeneracy is his.
 -/
