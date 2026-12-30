@@ -28,6 +28,13 @@ as printed, and the bounds in the first have to read n+2 and n+3.
 **What changed.** The former edition states the comment literally, with b(n) = a(n)/a(n+1), and
 its merged disproof uses that this ratio is at most 1. Its docstring already notes the values
 620/101 > 6 and 620/101 - 101/20 > 1. The definition of a(n) is unchanged.
+
+**Earlier work.** Hirofumi Nakano's repository github.com/nakanoh/oeis-lean4-disproofs (created on
+GitHub 2026-12-24, last pushed 2026-12-25; file A323274_Disproof.lean) proves in Lean, from exact
+rational bounds on the remainder e - (1/0! + ... + 1/n!), that a(4) = 101 and a(5) = 620, and so
+that the first conjecture fails at n = 4 both as printed (101/620 < 5) and with the ratio read as
+a(n+1)/a(n) (620/101 > 6). That covers the case n = 4 only. This edition claims only the statement
+and proof of items 1 to 3 for all n; the values a(4), a(5) and the failure at n = 4 are in his file.
 -/
 
 namespace OMA.S_oeis_a323274_c2
