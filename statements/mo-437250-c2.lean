@@ -33,6 +33,10 @@ of lefttosolve2/open-math-agents, CydeWeys, 2026-12-04).
 Earlier work. The theorem of Moore quoted above is the case of all n, and the asker reports the case
 s = 2. The question had no answer and no comment on 2026-12-29, and no proof for general s was found in
 the issues and pull requests of the repository.
+PythonProgrammer77 published a written proof of the answer yes for every s on 2026-12-28 (github.com/PythonProgrammer77/open-math-agents,
+commit 51a50ef4bd71, research/LTS-2026-12-27-Thousand/notes/mo-437250.md), by another route (the
+intersection of the fields L^(q^n) is the algebraic closure, and the ranks of the b_i stabilize). The
+answer is not new here; what is ours is the Lean proof and the converse stated with it.
 
 Route of the proof. Suppose the w_i are linearly independent over the algebraic closure k of F_q inside K.
 A minimal valuation ring of K containing k has residue field k. Subtracting k-multiples of the w_i of
