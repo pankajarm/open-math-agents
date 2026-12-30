@@ -43,7 +43,11 @@ the series, which starts at x^2 as in the entry.
 Earlier work. The sequence and the empirical recurrence are due to
 R. H. Hardin (2009), the generating function and the closed formula were
 conjectured by Colin Barker (2018). The parent statement was submitted by
-@VestigeClub. Upstream review issue 200485 (CydeWeys) records that the
+@VestigeClub (upstream PR 41229, merged 2026-11-28). The parent's lines,
+for the parent's automaton, were proved in Lean by @marcusbuffett
+(upstream PR 45281, opened 2026-11-28, merged 2026-11-29) and by
+@VestigeClub in the open upstream PR 45593 (2026-11-28); this edition
+does not claim those. Upstream review issue 200485 (CydeWeys) records that the
 parent defines a(n) through an unverified automaton instead of the
 arrays. In a comment on that issue (2026-12-15) Cameron-Lyons gives the
 automaton argument in prose (diagonal layers, three connectivity tests)
