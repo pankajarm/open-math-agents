@@ -46,6 +46,11 @@ PR 174064 (opened 2026-12-01, merged 2026-12-03; its mo-247422 files did not lan
 Lean statement with proof that Γ(x+1) / (L x)^x does not tend to 1 at infinity. What this edition
 adds is a Lean proof of the rest: the limit at 0 and the value at 1, the limit of G / L at infinity
 and its value below 1, the divergences, and that no affine function is within bounded distance.
+PythonProgrammer77 published a written answer on 2026-12-27 (github.com/PythonProgrammer77/open-math-agents, commit d7d6113ad2ec,
+research/mo-247422/README.md, with a Lean file GammaLine.lean for its moment and optimality lemmas):
+the limit e^(-γ) at 0, the value 1 at 1, the limit s/b of the ratio of the line to G at infinity,
+strict concavity of G and the best line in relative error. Those results are theirs or classical;
+what is ours is the Lean proof of the clauses below.
 -/
 
 namespace OMA.S_mo_247422_c2
