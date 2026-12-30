@@ -42,7 +42,15 @@ the Schur elements of a group algebra: with respect to the form ⟨ , ⟩ the Sc
 Iwahori-Hecke Algebras, chapter 7), together with the fact that the reduced trace of a split
 semisimple algebra is the sum of the irreducible characters. No answer in terms of the group
 elements alone is given: the coefficients ∑_χ χ(g⁻¹) of ζ are the row sums of the character
-table. No other edition of this problem was found.
+table.
+
+Earlier edition by @AndrewG179: upstream batch PR 172997 (opened 2026-12-01, merged 2026-12-02;
+its mo-485976 files did not land on main) has a Lean statement with proof that, for a splitting
+and a K-linear map whose values are the sums of the block traces, writes that map through the
+block traces of the group elements and gives a central unit ζ with t(ab) = ⟨a, bζ⟩ whose
+coefficient at g is t(g⁻¹). That existence and those coefficients are theirs. What this edition
+adds is the uniqueness of the reduced trace and of ζ, and the scalars |G| / n by which ζ acts on
+the blocks (the Schur elements).
 
 The former edition stated only Maschke's theorem (KG is semisimple), which is in Mathlib; it
 was proved by @cdev9, @faddat and @xor2k.
