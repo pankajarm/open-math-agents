@@ -22,6 +22,11 @@ coefficients in terms of G; read from left to right it says that no other coeffi
 The former edition asserted only that some coefficients exist. It did not say what they are, which
 is the thing the problem text asks for, and it was stated for fields in the lowest universe only.
 
+Earlier work. @tempico's closed statement pull request #112178 (2026-11-29) asks for one
+coefficient array for all messages and gives the same coefficients in its docstring,
+L k i j = ∑ p, G' p i * G k p * G' p j for a two-sided inverse G' of G; it states existence only,
+without a proof. That no other coefficients work, and the Lean proof, are ours.
+
 Conventions. Vectors are functions on Fin n, `a * b` is the pointwise product, `G *ᵥ a` is the
 matrix times the vector, and `G⁻¹` is the matrix inverse, which is the two-sided inverse because G
 is assumed to be a unit of the matrix ring. The field is arbitrary; the source allows one to
