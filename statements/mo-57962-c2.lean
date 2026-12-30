@@ -40,6 +40,16 @@ Scope decisions.
   uniqueness: changing the sign of all l i and all a j keeps N.
 - m ≥ 1 and n ≥ 1 are assumed (for m = 0 or n = 0 there is no matrix entry and 1/m or 1/n has no
   meaning). Rows and columns are indexed by Fin m and Fin n.
+
+Earlier work. The source page has no answer; a comment by alex (2011) names this the matrix
+scaling problem and points to its literature. The result is classical: the existence of the
+factors, the uniqueness of N and the convergence of the alternate normalization of rows and
+columns go back to R. Sinkhorn (Ann. Math. Statist. 35 (1964) 876-879, for square matrices;
+Amer. Math. Monthly 74 (1967) 402-405, for prescribed row and column sums). @AndrewG179's upstream
+batch PR 171751 (opened 2026-12-01, merged 2026-12-02; its mo-57962 files did not land on main) has
+a Lean statement with proof of the existence of positive factors. What this edition adds is a Lean
+proof of the convergence of the iteration and of the uniqueness up to the free factor; the
+mathematics is Sinkhorn's.
 -/
 
 namespace OMA.S_mo_57962_c2
