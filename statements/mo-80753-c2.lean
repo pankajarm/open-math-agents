@@ -35,6 +35,14 @@ there and the question has no answer post. The proof given with this edition fol
 p-adic integers are sent into the unit ball of K because 1 + p x^l is an l-th power for every
 prime l other than p, and the value group of K is discrete.
 
+In Lean, the TauCeti library (github.com/TauCetiProject/TauCeti, commit a0668ff6f902, 2026-12-25,
+TauCeti/NumberTheory/LocalField/RingHom/Padic.lean) proves
+`subsingleton_ringHom_padic_of_finiteDimensional` (there is only one ring homomorphism from the
+p-adic numbers to a finite-dimensional extension, with no topology assumed) and
+`RingEquiv.toPadicAlgEquiv`; part 1 follows from the first, part 2 by composition, and part 3 from
+a bound in Mathlib. That file was not compiled here. Only this Lean statement and its Lean proof
+are claimed.
+
 Not stated here: question (a), which asks for an explanation and has no formal content, and the
 remark that the group in 3 can be nontrivial (for instance for a quadratic extension).
 -/
