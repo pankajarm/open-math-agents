@@ -38,6 +38,15 @@ The former edition stated that the series has sum ₂φ₁(q, q; 0; q, tq) if an
 ₂φ₁ defined as the sum of the same terms this is only the statement that the series converges
 exactly for |tq| < 1, so it gave no simplification of f.
 
+Earlier work. The identification in part 2 is the answer on the source page. Part 3 is Heine's
+transformation of ₂φ₁ at a = b = q, c = 0, z = tq, followed by two short simplifications. In Lean,
+that transformation is already proved in github.com/VladimirReshetnikov/ProveIt (commit 6fa4e1ad,
+2026-09-01, Analysis/FabiusFunction/Lean/FabiusFunction/HeineTransformation.lean,
+`Fabius.heine_transformation`, for ‖q‖ < 1, ‖b‖ < 1 and ‖z‖ < 1), and as an identity of formal power
+series in Google DeepMind's library github.com/google-deepmind/formal-papers (commit 73c76b4ba558,
+PaperLib/NumberTheory/QSeries/HeineTransform.lean). Those files were not compiled here. Only this
+Lean statement and its Lean proof are claimed.
+
 Conventions. (a;q)_n = ∏_{j=0}^{n-1} (1 - a q^j), so (q;q)_n = ∏_{j=1}^{n} (1 - q^j) as in the
 source. (q;q)_∞ = ∏_{j ≥ 1} (1 - q^j); for 0 < q < 1 this product converges and is not zero. The
 ₂φ₁ series is ∑_n (a;q)_n (b;q)_n / ((c;q)_n (q;q)_n) z^n, the standard definition (Gasper and
