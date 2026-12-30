@@ -60,6 +60,13 @@ Earlier work:
   differences inequality, which this corrected edition reproves and applies to the supremum `S`.
   Batch PR #172990 (`@hafidh561`, created 2026-12-01, merged 2026-12-13) only replaced
   `proofs/mo-198338.lean` with a shorter proof.
+- Google DeepMind's library github.com/google-deepmind/formal-papers (commit 73c76b4ba558,
+  2026-12-04), PaperLib/Probability/EmpiricalProcess/RademacherGeneralization.lean, proves
+  general tail bounds with Rademacher averages in Lean, for example
+  `measureReal_population_sub_empiricalRademacherComplexity_ge_le` (a bounded-differences tail
+  bound for the gap between the population and the empirical Rademacher complexity). The singleton
+  and two-function classes, the bounds on `E[S]` and the comparisons with Hoeffding's inequality
+  are not stated there.
 - Review issue #194775 (`@LordMike`, 2026-12-05, confirmed by `@jswiergo`, `@jwiedeman`, and
   `@CydeWeys`) contained prose review discussion only and no Lean proof of the comparisons or
   `E[S]` analysis.
