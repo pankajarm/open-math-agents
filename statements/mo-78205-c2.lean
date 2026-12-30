@@ -48,7 +48,13 @@ Conventions and reading choices.
 * In dimension 1 the "ellipsoid" is a pair of points and uniqueness fails, so `n ≥ 2`.
 
 Earlier work. The question has no answer on MathOverflow, and its two comments ask for the
-motivation and link to the related question 78204.
+motivation and link to the related question 78204. Earlier edition by @AndrewG179: upstream batch
+PR 172384 (opened 2026-12-01, merged 2026-12-02; its mo-78205 files did not land on main) has a Lean
+statement with proof of an if-and-only-if condition for a unique axis-parallel ellipsoid through two
+points `p, q` of `ℝⁿ` with `p i ≠ q i` for every `i` and with given outer unit normals there. For
+`n = 2`, `p = (x, 0)` and `q = (0, y)` it gives the planar condition of 2, which is therefore theirs.
+What this edition adds is the counterexample of 1, and the condition of 3 and the uniqueness of 4
+for `n` points on the `n` axes.
 -/
 
 namespace OMA.S_mo_78205_c2
