@@ -42,9 +42,17 @@ Earlier work. Google DeepMind's library github.com/google-deepmind/formal-papers
 Hurwitz–Radon theorem in Lean: `isHurwitzAdmissible_self_iff` says that a real bilinear
 sum-of-squares formula of type [r, n, n] exists exactly when r ≤ ρ(n). An `m × n` design as above
 gives such a formula with r = m, so the upper bound in the second item follows from that theorem by a
-short translation. Designs whose entries are single variables with a sign, on which the lower bound
-and the existence halves of the other items rest, are not stated there. Only this Lean statement and
-its Lean proof are claimed.
+short translation. Designs whose entries are single variables with a sign are not stated there, but
+they follow in a few lines from github.com/cslib-community/cslib-frontier (commit 51e3505c69ea,
+2026-12-09, pull request 12875 there), file
+CslibFrontier/Foundations/Algebra/HurwitzRadonCompositionAndPfisterForms.lean: its theorem
+`exists_int_isHurwitzSystem` gives, for every n ≥ 1, ρ(n) − 1 skew-symmetric, pairwise
+anticommuting integer n × n matrices with square −1. Such matrices are signed permutation matrices,
+and together with the identity their rows xᵀM give a ρ(n) × n design. The same file proves the
+upper bound (`radon_hurwitz_composition_iff`) and the case n ∈ {1, 2, 4, 8}
+(`hurwitz_sum_of_squares_iff`) over every field of characteristic other than 2. Neither file was
+compiled here, and the translation to this statement was not checked in Lean. No part of the
+theorem is claimed as new; only this Lean statement and its Lean proof are offered.
 
 The former edition stated only that square designs exist for `n = 2, 4, 8`, a fact which the source
 mentions as known. It said nothing about the largest `m`, which is the question.
