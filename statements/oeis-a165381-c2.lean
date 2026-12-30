@@ -45,13 +45,18 @@ which starts at x^2 as in the entry.
 Earlier work. The sequence and the empirical recurrence are due to
 R. H. Hardin (2009), the generating function and the closed formula were
 conjectured by Colin Barker (2018). The parent statement was submitted by
-@VestigeClub. Upstream review issue 200487 (CydeWeys) records that the
-parent defines a(n) through an unverified automaton instead of the
-arrays. For the sibling entry A165373 (the same arrays without the
+@VestigeClub (upstream PR 41289, merged 2026-11-28). The parent's three
+lines, for the parent's automaton, were proved in Lean by @marcusbuffett
+(upstream PR 45318, opened 2026-11-28, merged 2026-11-29, a 75-state
+transfer certificate checked by the kernel) and by @VestigeClub in the
+open upstream PR 45649 (2026-11-28); this edition does not claim those.
+Upstream review issue 200487 (CydeWeys) records that the parent defines
+a(n) through an unverified automaton instead of the arrays. For the sibling entry A165373 (the same arrays without the
 neighbour rule) a comment by Cameron-Lyons on upstream issue 200485
 (2026-12-15) describes an automaton argument over diagonal layers in
 prose and reports a Lean proof for all n >= 2, with no file linked. No
-proof for A165381 was found upstream. The proof given with this edition
+upstream proof of the three lines for the array count itself was found;
+that link from the arrays is what this edition adds. The proof given with this edition
 is a Lean formalisation of the transfer argument that underlies Hardin's
 and Barker's lines: the cells are added one at a time in reading order,
 the state is the last three cells with their connections, and the
