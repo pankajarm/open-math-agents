@@ -49,6 +49,11 @@ that classification with the uniqueness of the exponents and the converse made e
 accompanying proof does not use duality: it maps the `d`-th power of the product of all `ℤ_p`
 onto `G`, shows that the kernel is a product of `ℤ_p`-submodules and applies the Smith normal
 form over each `ℤ_p`.
+PythonProgrammer77 published the same classification with the same route (a surjection from the
+d-th power of the profinite integers, a kernel that splits over the primes, the Smith normal form
+over each `ℤ_p`, and intrinsic invariants) as a written answer on 2026-12-27 (github.com/PythonProgrammer77/open-math-agents,
+commit 39ff81ba6aa8, research/LTS-2026-12-27-ThreeHundred/notes/mo-437070.md). Only the Lean proof
+is ours.
 
 The former edition stated the discrete theorem only: every finitely generated abelian group is
 `ℤ ^ n` times a finite direct sum of cyclic groups of prime power order. Nothing profinite
