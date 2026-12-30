@@ -33,8 +33,11 @@ p ≡ 1 (mod 8) and a(p) = 2 otherwise. The conjecture for all n is a comment in
 without Lean, was published earlier by @mariebks in upstream issue 183917 (2026-12-02): the
 exact value s(n) = max(2^min(e,4) - 1, c(p) for odd p dividing n) with c(5) = 4, c(29) = 3,
 c(p) = 1 for p ≡ 1 (mod 8) and 2 otherwise, which contains the corrected conjecture. The
-mathematics of the conjecture is therefore theirs; what is new here is only the Lean proof,
-which goes by the same steps as the part of that issue that gives the uniform bound. It does
+mathematics of the conjecture is therefore theirs. @oniondas had also already proved it in Lean
+(github.com/oniondas/matrices-mod-n-conjectures, commit ebb9fdab, 2026-11-28,
+OeisConjectures/A227784.lean, `level_eq_fifteen_iff`, `level_eq_seven_iff`, `level_le_four`; the
+same file is in oniondas/oeis-counting-conjectures); that file was not compiled here. Only this
+Lean statement and its Lean proof are claimed. The proof goes by the same steps as the part of that issue that gives the uniform bound. It does
 not use the 1981 theorem: for
 an odd prime p the Cauchy-Davenport theorem shows that every residue mod p is a sum of four
 fourth powers; such a representation of -1 lifts to every power of p; mod 2^e with e ≥ 4
