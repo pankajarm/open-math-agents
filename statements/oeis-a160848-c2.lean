@@ -42,6 +42,12 @@ recurrence starting at n = 22. That issue has no Lean; the result stated
 here is theirs, and only the Lean formalization and its proof are claimed
 by this edition.
 
+In Lean, github.com/Foundation-0/math0 (commit e4162525, 2026-10-24,
+lean/Math0/Frontier/OEIS/A160848.lean, `Math0.Frontier.A160848.result`)
+already proves the recurrence for n > 21 from its own geometric count of
+point sets; that file was not compiled here, and the recurrence is not
+claimed as new.
+
 Source: https://oeis.org/A160848
 Credit: @pankajarm
 -/
