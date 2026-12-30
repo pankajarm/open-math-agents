@@ -43,12 +43,17 @@ sum.
 Acad. Sci. 36 (1950), 31-35), quoted by the asker from Horn and Johnson. That a compact operator
 need not have eigenvalues, with the Volterra operator as the example, is a comment by Christian
 Remling on the question. A full written proof for compact operators was posted by
-@PythonProgrammer77 on 2026-12-27 in a comment on review issue 190577 of this repository: every
-finite k, what becomes of the equality case, and a Volterra example in which the total sums
-differ; the Lean file that goes with it checks only the last finite inequality. The proof here
-was written independently and follows the classical route for matrices: a triangular (Schur)
-basis for the chosen eigenvalues and Ky Fan's maximum principle for sums of eigenvalues of a
-self-adjoint operator. What is claimed here is the Lean proof of the whole statement.
+@PythonProgrammer77 on 2026-12-27 in a comment on review issue 190577 of this repository, with
+files in research/mo-301063 of github.com/PythonProgrammer77/open-math-agents (commit
+688bc37b07f2, "Partial sums for compact operators and a trace defect"): every finite k, what
+becomes of the equality case, and a Volterra example in which the total sums differ; the Lean file
+that goes with it, CompactSums.lean, checks only the last finite inequality. This problem was
+chosen, and the triangular basis, the eigenvalue list, Ky Fan's bound and the finite case were
+written, before we knew of that answer; the Volterra part was written in Lean after we learned
+that the answer existed, without reading it. The proof follows the classical route for matrices:
+a triangular (Schur) basis for the chosen eigenvalues and Ky Fan's maximum principle for sums of
+eigenvalues of a self-adjoint operator. What is claimed here is the Lean proof of the whole
+statement; the result itself, for compact operators, was published first in his answer.
 -/
 
 open MeasureTheory
