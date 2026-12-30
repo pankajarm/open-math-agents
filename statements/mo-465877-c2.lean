@@ -25,6 +25,10 @@ the full image of ψ), so it is not E_8-like or Leech-like, and it is not unimod
 sense; the source's remark on unimodularity is about the Gram matrix of the vectors ψ(p), which
 span the larger lattice.
 
+Earlier work. A comment of 2026-12-17 by @Cameron-Lyons on the review issue #226450 (opened by
+@jswiergo on 2026-12-08) already identifies Γ in prose as the vectors with even coordinate sum,
+the union of the lattices D_n. Only this Lean statement and its Lean proof are claimed.
+
 The former edition stated only that the kernel K(a,b) = ⟨ψ(a),ψ(b)⟩ is positive semidefinite on
 positive integers. The lattice Γ did not occur in it, and the question (which lattice is Γ) was
 not addressed.
