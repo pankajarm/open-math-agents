@@ -5,7 +5,7 @@ import Mathlib
 # A077026: a(n) = Sum_{k=1..n} floor(n/k + 1)-floor(n/k + 1/2); Irwin's formula with the missing k = n term restored
 
 Source: https://oeis.org/A077026 (conjecture by Benedict W. J. Irwin, Sep 22 2016)
-Credit: corrected version by @pankajarm.
+Credit: @pankajarm
 
 Entry (offset 1): a(n) = Sum_{k=1..n} floor(n/k + 1)-floor(n/k + 1/2).
 Formula section:
@@ -18,6 +18,11 @@ stops at k = n-1, where f is last defined with a nonzero modulus; the former edi
 at n = 1 (a(1) = 1 against the empty sum 0). This edition adds that term back:
   a(n) = 1 + Sum_{k=1..n-1} (1 - f(n,k)) for every n >= 1.
 The definitions of a and f are those of the former edition; nothing else differs.
+
+Earlier work. The same corrected identity, a(n) = 1 + Sum_{k=1..n-1} (1 - f(n,k)) for every n >= 1,
+was published with a written proof (summand-by-summand comparison after k = n - d) by kolinhuang0427 on
+2026-11-27 (github.com/kolinhuang0427/open-math-results, commit 5697c5af6a42,
+targets/oeis-A077026/COUNTEREXAMPLE.md). The correction is theirs; only the Lean proof is ours.
 
 Conventions: offset 1 as in OEIS, so `n ≥ 1`. The summand of `a(n)` is
 `floor(n/k + 1) - floor(n/k + 1/2)` with `n/k` real division and `Int.floor`, summed over
