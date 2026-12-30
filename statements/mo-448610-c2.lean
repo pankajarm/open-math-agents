@@ -39,6 +39,10 @@ serierum singularium, 1811), and closed formulas for generalized quadratic Gauss
 Berndt, Evans and Williams, Gauss and Jacobi Sums (1998), Chapter 1. The former edition, stated
 by @Genbox and proved by @qdrs, covered n = 3, 5, 7 up to sign: the square of the sum is
 -3, 5, -7.
+PythonProgrammer77 published the same evaluation, for every n and every primitive n-th root, as a
+written answer on 2026-12-27 (github.com/PythonProgrammer77/open-math-agents, commit 026104698153,
+research/LTS-2026-12-27-ThreeHundred/notes/mo-448610.md), from the classical Gauss sum formula.
+The formula is not ours; only the Lean proof is.
 
 Conventions. `jacobiSym a b` is Mathlib's Jacobi symbol (a | b) for an integer a and a natural
 number b; `Real.sqrt` is the nonnegative square root; `n / 2` is division of natural numbers.
