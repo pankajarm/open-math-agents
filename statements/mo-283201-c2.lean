@@ -47,6 +47,13 @@ There is no answer on the source page; the triage note of this edition observed 
 `(p, 0), (x₀, 1)` the form `s` is `(p², m + 2 p x₀, (p x₀² + m x₀ + n)/p)`, Dirichlet's composite of
 `g` with itself.
 
+Earlier edition by @AndrewG179: upstream batch PR 171905 (opened 2026-12-01, merged 2026-12-02; its
+mo-283201 files did not land on main) has a Lean statement with proof of the change of variables:
+for a basis of the lattice, the form at the basis is `p` times a form `(p², ±B, C)` with
+`B = m + 2 p k`, taken at a unimodular change of the variables. That identity is theirs. What this
+edition adds is the class-group statements `[s] = [f]^(±2)` and, for the second lattice,
+`[t] = [f]^(±4)`.
+
 The former edition proved only the side remark `s₁² - 4 s₂ s₀ = m² - 4 p n` (the discriminant is
 unchanged), as `... → s₁ ^ 2 - 4 * s₂ * s₀ = m ^ 2 - 4 * p * n`; it stated nothing about the class of
 `s`, nothing about squares, and nothing about the second (`p³`) question.
