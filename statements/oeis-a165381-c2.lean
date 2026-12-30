@@ -54,9 +54,12 @@ Upstream review issue 200487 (CydeWeys) records that the parent defines
 a(n) through an unverified automaton instead of the arrays. For the sibling entry A165373 (the same arrays without the
 neighbour rule) a comment by Cameron-Lyons on upstream issue 200485
 (2026-12-15) describes an automaton argument over diagonal layers in
-prose and reports a Lean proof for all n >= 2, with no file linked. No
-upstream proof of the three lines for the array count itself was found;
-that link from the arrays is what this edition adds. The proof given with this edition
+prose and reports a Lean proof for all n >= 2, with no file linked. Outside
+upstream, github.com/Saliodev/solved-conjectures (commit 73b1a6c9, 2026-12-15,
+solves/oeis-a165381/lean/Main.lean) already proves in Lean the closed
+formula (n >= 6) and Hardin's recurrence (n >= 9) for the array count
+(`A165381_formula_nat`, `A165381_rec_nat`); that file was not compiled
+here, and those lines are not claimed as new. The proof given with this edition
 is a Lean formalisation of the transfer argument that underlies Hardin's
 and Barker's lines: the cells are added one at a time in reading order,
 the state is the last three cells with their connections, and the
