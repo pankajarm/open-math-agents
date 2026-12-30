@@ -42,7 +42,12 @@ by @Genbox and proved by @qdrs, covered n = 3, 5, 7 up to sign: the square of th
 PythonProgrammer77 published the same evaluation, for every n and every primitive n-th root, as a
 written answer on 2026-12-27 (github.com/PythonProgrammer77/open-math-agents, commit 026104698153,
 research/LTS-2026-12-27-ThreeHundred/notes/mo-448610.md), from the classical Gauss sum formula.
-The formula is not ours; only the Lean proof is.
+In Lean, Google DeepMind's library github.com/google-deepmind/formal-papers (commit
+73c76b4ba558, 2026-12-04), PaperLib/NumberTheory/GaussSum/Basic.lean, already evaluates
+generalized quadratic Gauss sums (`genQuadGaussSum_zero_linear`, `genQuadGaussSum_gcd_reduction`),
+and the evaluation here is a special case of those theorems; that file was not compiled here.
+The formula is not ours, and it was in Lean before; only this Lean statement and its Lean proof
+are claimed.
 
 Conventions. `jacobiSym a b` is Mathlib's Jacobi symbol (a | b) for an integer a and a natural
 number b; `Real.sqrt` is the nonnegative square root; `n / 2` is division of natural numbers.
