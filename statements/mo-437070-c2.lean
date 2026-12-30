@@ -52,7 +52,13 @@ form over each `ℤ_p`.
 PythonProgrammer77 published the same classification with the same route (a surjection from the
 d-th power of the profinite integers, a kernel that splits over the primes, the Smith normal form
 over each `ℤ_p`, and intrinsic invariants) as a written answer on 2026-12-27 (github.com/PythonProgrammer77/open-math-agents,
-commit 39ff81ba6aa8, research/LTS-2026-12-27-ThreeHundred/notes/mo-437070.md). Only the Lean proof
+commit 39ff81ba6aa8, research/LTS-2026-12-27-ThreeHundred/notes/mo-437070.md). In Lean, the TauCeti library (github.com/TauCetiProject/TauCeti, commit 486767e4d5b6, 2026-09-24,
+TauCeti/Topology/Algebra/Group/Profinite/ProP/StructureTheorem.lean) proves
+`exists_continuousMulEquiv_pi_padicInt_prod_pi_zmod`: a topologically finitely generated abelian
+pro-`p` group is topologically isomorphic to `ℤ_p ^ r` times a finite product of groups
+`ℤ/p^e`, one prime at a time, with uniqueness of the invariants left open there. The product over
+all primes with `d` independent of `p`, the uniqueness of the exponents and the converse are not
+stated there. Only the Lean proof
 is ours.
 
 The former edition stated the discrete theorem only: every finitely generated abelian group is
