@@ -36,10 +36,24 @@ u ⬝ᵥ u = 1, which is the same for real vectors. P_i v is written v - (e_i �
 condition e_i ⋅ u ≠ 0 is part of `IsSolution`.
 
 Scope. The theorem holds for all unit vectors e_1, e_2, e_3, with no condition on their position
-(they may be dependent or equal; the source imposes none). The solutions exhibited have k = 0.
-Whether two solutions with k ≠ 0 and u' ≠ ±u can share the same q_i is not asked separately in the
-source and is not decided here. The source's remarks that the system has no solution when
-e_i ⋅ q_i ≠ 0 and that the equations amount to 8 quadrics are background and are not restated.
+(they may be dependent or equal; the source imposes none). The solutions exhibited have k = 0, the
+degenerate case in which v = 0 gives zero data for every admissible u. The case k ≠ 0 is not part
+of this theorem; it has a written answer by PythonProgrammer77, described below. The source's
+remarks that the system has no solution when e_i ⋅ q_i ≠ 0 and that the equations amount to 8
+quadrics are background and are not restated.
+
+Earlier work. PythonProgrammer77 answered the question in a comment on upstream review issue
+#197651 (2026-12-27, 12:50 UTC), with files in research/mo-364714 of
+github.com/PythonProgrammer77/open-math-agents (commit a919076cd6a2, "When three projected
+measurements determine the direction"). That answer already names both the sign change u ↦ -u and
+the k = 0 degeneracy used in this edition, and gives a written classification for k ≠ 0 up to sign:
+the map is injective exactly when the three lines ℝ e_i are distinct and lie in one plane, and
+otherwise there are collisions at the same positive k. Its Lean file ProjectedDirections.lean
+checks the identity (e ⋅ w)(e × u) - (e ⋅ u)(e × w) = -P_e (u × w) for unit e and two solutions of
+an explicit rational example with k > 0 on the coordinate axes; the classification itself is a
+written proof there. This edition claims only the Lean statement and proof of non-injectivity
+through the k = 0 degeneracy for every choice of e_1, e_2, e_3; the observation of that
+degeneracy is his.
 -/
 
 namespace OMA.S_mo_364714_c2
