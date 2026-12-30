@@ -35,6 +35,17 @@ infinity, the point 1, and an explicit x > 0). Scope: the source does not define
 formal claim is fixed by it; this edition settles the limit at 0, the behaviour at infinity
 against the proposed line, and against every line. It gives no explicit two-sided numerical
 bounds for G / L on all of x > 0.
+
+Earlier work. The source page has no answer. Its comments of 2016-08-13 already say much of the
+verdict informally: მამუკა ჯიბლაძე (Mamuka Jibladze) gives the Maclaurin series of G, with constant
+term e^(-γ) and linear term (π²/12) e^(-γ) rather than 1 - e^(-γ); Michael Renardy notes that the
+slope of G falls from about 0.461 to about 0.368 = 1/e at infinity, so it is not constant; Gottfried
+Helms gives the series of ln Γ(1+x) / x; Wolfgang computes a limit of (G x - x) / (1 - x) and links
+the follow-up question 247434. G x / x → 1/e is Stirling's formula. @AndrewG179's upstream batch
+PR 174064 (opened 2026-12-01, merged 2026-12-03; its mo-247422 files did not land on main) has a
+Lean statement with proof that Γ(x+1) / (L x)^x does not tend to 1 at infinity. What this edition
+adds is a Lean proof of the rest: the limit at 0 and the value at 1, the limit of G / L at infinity
+and its value below 1, the divergences, and that no affine function is within bounded distance.
 -/
 
 namespace OMA.S_mo_247422_c2
