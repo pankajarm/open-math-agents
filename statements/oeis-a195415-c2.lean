@@ -34,6 +34,13 @@ Earlier work.
   a(n + p^(r-1) (p-1)) ≡ a(n) (mod p^r) for odd p and n ≥ r. The theorem below is the case r = 1 of that
   result together with the integrality; the result is theirs. The parity pattern and the prime powers are
   not stated here.
+* M. V. Prizmic, "Bala's periodicity conjectures for twenty-three OEIS sequences with e.g.f. of the
+  form G(e^x - 1)" (paper/bala_egf_periodicity.pdf in github.com/markprizmic1-source/oeis-conjecture-proofs,
+  commit 09731f1 of 2026-11-28), Corollary 3, already lists A195415 among the entries for which the period
+  p - 1 holds at every odd prime, as a corollary of a general theorem on e.g.f.s G(e^x - 1) first proved by
+  P. Danesh (Cambridge Open Engage preprint, 2026-08-26, doi 10.33774/coe-2026-4d6jr); it passes from
+  A221077 to A195415 by a(n) = A221077(n)/4^(n-1). This written proof is earlier than issue 183492, so the
+  result is not new here; this edition claims only its Lean formulation and proof.
 * The Omega Institute, trureturing (https://www.trureturing.org/research/oeis-a221077-tanh-power-prime-period/,
   dated 2026-09-09, linked from issue 183492), has the earliest Lean result on the sibling entry A221077, the
   derivatives without the division by 4^(n-1): a module TanhPowerPrimePeriod with the period p - 1 at odd
