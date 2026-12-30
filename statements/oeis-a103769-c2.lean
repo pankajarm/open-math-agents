@@ -5,7 +5,7 @@ import Mathlib
 # A103769: Trinomial transform of central binomial coefficients A001405.
 
 Source: https://oeis.org/A103769
-Credit: corrected version by @pankajarm (former edition by @vivanpoddar).
+Credit: @pankajarm (former edition by @vivanpoddar).
 
 A103769 (offset 0) begins 1, 4, 21, 123, 757, 4788, 30817, 200784, 1320093, ...
 As in the former edition, the sequence is defined by the explicit double sum of the entry,
@@ -30,6 +30,13 @@ singularities are x = 0, 4/3, 1/3 and 1/7: the leading terms of the five coeffic
 567 x^4 - 1152 x^3 + 615 x^2 - 122 x + 8 = (3x-4)*(3x-1)*(7x-1)*(9x-2) with the corrected 8,
 while with the printed 2 in place of 8 that quartic has no rational root. No proof of the
 conjecture is recorded in the entry.
+
+Earlier work. The same corrected recurrence, with leading coefficient 4*n*(2n+1), is in the public
+repository github.com/falker47/oeis-recurrences (MIT; pushed once, 2026-12-24 08:45 UTC), listed in
+its congetture_errate.csv and proved in Lean in lean/Prove/A103769_319_corretta.lean for the
+coefficients of a power series assumed to satisfy the algebraic equations of the closed g.f.
+(van Hoeij's form). The correction is not ours. What this edition adds is the recurrence for the
+entry's double sum itself, with no generating function assumed.
 -/
 
 namespace OMA.S_oeis_a103769_c2
