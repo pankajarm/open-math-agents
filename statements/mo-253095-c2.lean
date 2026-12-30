@@ -37,6 +37,15 @@ matrices with `n/2 + 1` rows can always be found. With the definition the source
 experiment, not as a proof, and it is not a hypothesis of the question. So it is not assumed here, and the
 theorem records that it fails.
 
+Earlier work. Google DeepMind's library github.com/google-deepmind/formal-papers (commit
+73c76b4ba558, 2026-12-04), PaperLib/LinearAlgebra/QuadraticForm/HurwitzRadon.lean, proves the
+Hurwitz–Radon theorem in Lean: `isHurwitzAdmissible_self_iff` says that a real bilinear
+sum-of-squares formula of type [r, n, n] exists exactly when r ≤ ρ(n). An `m × n` design as above
+gives such a formula with r = m, so the upper bound in the second item follows from that theorem by a
+short translation. Designs whose entries are single variables with a sign, on which the lower bound
+and the existence halves of the other items rest, are not stated there. Only this Lean statement and
+its Lean proof are claimed.
+
 The former edition stated only that square designs exist for `n = 2, 4, 8`, a fact which the source
 mentions as known. It said nothing about the largest `m`, which is the question.
 -/
