@@ -1,71 +1,67 @@
 import OMAStatements.S_mo_119510_c2
 import Mathlib.Data.Real.Basic
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Logic.ExistsUnique
+import Mathlib.Data.Fin.SuccPred
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Tactic.Ring
 
 open OMA.S_mo_119510_c2
 
 theorem OMA.solution : type_of% @OMA.S_mo_119510_c2.main := by
-  intro n _ a hp hd
-  have inj : Function.Injective a := by
-    intro i j h
-    rcases lt_trichotomy i j with hij | hij | hij
-    · exact ((hd i j hij).ne h.symm).elim
-    · exact hij
-    · exact ((hd j i hij).ne h).elim
-  have sgn : ∀ i j : ℕ, (1 - a j / a i < 0 ↔ j < i) := by
-    intro i j
-    rw [sub_neg, one_lt_div₀ (hp i)]
-    constructor
-    · intro h
-      rcases lt_trichotomy i j with e | e | e
-      · exact (lt_asymm h (hd i j e)).elim
-      · subst j
-        exact (lt_irrefl _ h).elim
-      · exact e
-    · exact hd j i
-  have prod : ∀ i N, indexAt a i N = (-1:ℤ)^(min i N) := by
-    intro i N
-    induction N with
-    | zero => simp [indexAt]
-    | succ N ih =>
-      unfold indexAt at ih ⊢
-      rw [Finset.prod_range_succ, ih]
-      by_cases h : N < i
-      · rw [if_neg h.ne, if_pos ((sgn i N).mpr h),
-            min_eq_right (by omega), min_eq_right (by omega), pow_succ]
-      · rw [if_neg ((sgn i N).not.mpr h), ite_self, mul_one,
-            min_eq_left (by omega), min_eq_left (by omega)]
-  have val : ∀ i, i < 2*n+1 → indexAt a i (2*n+1) = (-1:ℤ)^i := by
-    intro i h
-    rw [prod, min_eq_left h.le]
-  refine ⟨?_, ?_, val, ?_⟩
-  · rintro x ⟨i,hi⟩
-    constructor
-    · rintro ⟨c,hc⟩
-      refine ⟨i,hi,?_⟩
-      intro j hj
-      exact Fin.ext (inj ((mul_right_cancel₀ hj (hc j)).trans
-          (mul_right_cancel₀ hi (hc i)).symm))
-    · rintro ⟨j,_,hj⟩
-      refine ⟨a j.val, ?_⟩
-      intro k
-      by_cases h : x k = 0
-      · rw [h, mul_zero, mul_zero]
-      · rw [hj k h]
-  · intro i j hij
-    refine ⟨?_, sgn i j⟩
-    intro h
-    exact hij (inj ((div_eq_one_iff_eq (hp i).ne').mp (sub_eq_zero.mp h).symm).symm)
-  · have alt : ∀ k : ℕ, (∑ i ∈ Finset.range (2*k+1), (-1:ℤ)^i) = 1 := by
-      intro k
-      induction k with
-      | zero => simp
-      | succ k ih =>
-        rw [show 2*(k+1)+1=2*k+1+1+1 by omega, Finset.sum_range_succ,
-            Finset.sum_range_succ, ih, pow_succ _ (2*k+1)]
+  intro M O f _ _ N d J m n S H P hPS hND hUp
+  have base (e : Fix (lifted O f)) : f e.val.1 = e.val.1 :=
+    congrArg (fun u : Disk O => u.1) e.property
+  let E : Fix f ≃ Fix (lifted O f) :=
+    { toFun := fun x => ⟨sectionAt O x.val, congrArg (sectionAt O) x.property⟩
+      invFun := fun e => ⟨e.val.1, base e⟩
+      left_inv := fun x => rfl
+      right_inv := fun e => by
+        apply Subtype.ext
+        change sectionAt O e.val.1 = e.val
+        have hh : sectionAt O (f e.val.1) = e.val := e.property
+        rw [base e] at hh
+        exact hh }
+  have determinant (x : M) :
+      det (N+1) (displacement (normal (J x))) = det N (displacement (J x)) := by
+    rw [det, Finset.sum_eq_single (0 : Fin (N+1))]
+    · have minor : (fun r c : Fin N =>
+          displacement (normal (J x)) r.succ ((0 : Fin (N+1)).succAbove c)) =
+          displacement (J x) := by
+        funext r c
+        simp [displacement, normal]
+      rw [minor]
+      simp [displacement, normal]
+    · intro j _ hj
+      simp [displacement, normal, Ne.symm hj]
+    · simp
+  have tr : lef (upstairs S H P) = lef H := by
+    unfold lef
+    apply Finset.sum_congr rfl
+    intro k _
+    congr 1
+    unfold upstairs
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [Finset.sum_comm]
+    calc
+      _ = ∑ j, H k i j * (∑ b, P k j b * S k b i) := by
+        apply Finset.sum_congr rfl
+        intro j _
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro b _
         ring
-    refine Eq.trans ?_ (alt n)
-    exact Finset.sum_congr rfl (fun i hi => val i (Finset.mem_range.mp hi))
+      _ = _ := by simp [hPS]
+  refine ⟨⟨E,fun x => rfl⟩,determinant,tr,?_⟩
+  have hup := hUp (by
+    intro e
+    rw [determinant]
+    exact hND ⟨e.val.1,base e⟩)
+  refine Eq.trans ?_ (hup.trans tr)
+  apply Fintype.sum_equiv E
+  intro x
+  change indexAt (J x.val) = indexAt (normal (J x.val))
+  unfold indexAt
+  rw [determinant]
