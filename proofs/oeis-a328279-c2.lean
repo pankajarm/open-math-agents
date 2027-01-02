@@ -7,8 +7,8 @@ namespace OMA.P_oeis_a328279_c2
 lemma rep_succ (u : ℕ) : rep (u + 1) = 100 * rep u + 1 := by simp [rep]
 
 /-- Hasler formula at 8 * u + 10. -/
-lemma v2 (u : ℕ) : a (8 * u + 10) = 17000 * rep u + 182 := by
-  unfold a
+lemma v2 (u : ℕ) : hasler (8 * u + 10) = 17000 * rep u + 182 := by
+  unfold hasler
   have e1 : (8 * u + 10 - 10) / 4 = 2 * u := by omega
   have e2 : (8 * u + 10 - 10) % 4 = 0 := by omega
   split_ifs with hc hd
@@ -18,8 +18,8 @@ lemma v2 (u : ℕ) : a (8 * u + 10) = 17000 * rep u + 182 := by
     omega
 
 /-- Hasler formula at 8 * u + 11. -/
-lemma v3 (u : ℕ) : a (8 * u + 11) = 26000 * rep u + 273 := by
-  unfold a
+lemma v3 (u : ℕ) : hasler (8 * u + 11) = 26000 * rep u + 273 := by
+  unfold hasler
   have e1 : (8 * u + 11 - 10) / 4 = 2 * u := by omega
   have e2 : (8 * u + 11 - 10) % 4 = 1 := by omega
   split_ifs with hc hd
@@ -29,8 +29,8 @@ lemma v3 (u : ℕ) : a (8 * u + 11) = 26000 * rep u + 273 := by
     omega
 
 /-- Hasler formula at 8 * u + 12. -/
-lemma v4 (u : ℕ) : a (8 * u + 12) = 35000 * rep u + 364 := by
-  unfold a
+lemma v4 (u : ℕ) : hasler (8 * u + 12) = 35000 * rep u + 364 := by
+  unfold hasler
   have e1 : (8 * u + 12 - 10) / 4 = 2 * u := by omega
   have e2 : (8 * u + 12 - 10) % 4 = 2 := by omega
   split_ifs with hc hd
@@ -40,8 +40,8 @@ lemma v4 (u : ℕ) : a (8 * u + 12) = 35000 * rep u + 364 := by
     omega
 
 /-- Hasler formula at 8 * u + 13. -/
-lemma v5 (u : ℕ) : a (8 * u + 13) = 44000 * rep u + 455 := by
-  unfold a
+lemma v5 (u : ℕ) : hasler (8 * u + 13) = 44000 * rep u + 455 := by
+  unfold hasler
   have e1 : (8 * u + 13 - 10) / 4 = 2 * u := by omega
   have e2 : (8 * u + 13 - 10) % 4 = 3 := by omega
   split_ifs with hc hd
@@ -51,8 +51,8 @@ lemma v5 (u : ℕ) : a (8 * u + 13) = 44000 * rep u + 455 := by
     omega
 
 /-- Hasler formula at 8 * u + 14. -/
-lemma v6 (u : ℕ) : a (8 * u + 14) = 170000 * rep u + 1728 := by
-  unfold a
+lemma v6 (u : ℕ) : hasler (8 * u + 14) = 170000 * rep u + 1728 := by
+  unfold hasler
   have e1 : (8 * u + 14 - 10) / 4 = 2 * u + 1 := by omega
   have e2 : (8 * u + 14 - 10) % 4 = 0 := by omega
   split_ifs with hc hd
@@ -64,8 +64,8 @@ lemma v6 (u : ℕ) : a (8 * u + 14) = 170000 * rep u + 1728 := by
     ring
 
 /-- Hasler formula at 8 * u + 15. -/
-lemma v7 (u : ℕ) : a (8 * u + 15) = 260000 * rep u + 2637 := by
-  unfold a
+lemma v7 (u : ℕ) : hasler (8 * u + 15) = 260000 * rep u + 2637 := by
+  unfold hasler
   have e1 : (8 * u + 15 - 10) / 4 = 2 * u + 1 := by omega
   have e2 : (8 * u + 15 - 10) % 4 = 1 := by omega
   split_ifs with hc hd
@@ -77,8 +77,8 @@ lemma v7 (u : ℕ) : a (8 * u + 15) = 260000 * rep u + 2637 := by
     ring
 
 /-- Hasler formula at 8 * u + 16. -/
-lemma v8 (u : ℕ) : a (8 * u + 16) = 350000 * rep u + 3546 := by
-  unfold a
+lemma v8 (u : ℕ) : hasler (8 * u + 16) = 350000 * rep u + 3546 := by
+  unfold hasler
   have e1 : (8 * u + 16 - 10) / 4 = 2 * u + 1 := by omega
   have e2 : (8 * u + 16 - 10) % 4 = 2 := by omega
   split_ifs with hc hd
@@ -90,8 +90,8 @@ lemma v8 (u : ℕ) : a (8 * u + 16) = 350000 * rep u + 3546 := by
     ring
 
 /-- Hasler formula at 8 * u + 17. -/
-lemma v9 (u : ℕ) : a (8 * u + 17) = 440000 * rep u + 4455 := by
-  unfold a
+lemma v9 (u : ℕ) : hasler (8 * u + 17) = 440000 * rep u + 4455 := by
+  unfold hasler
   have e1 : (8 * u + 17 - 10) / 4 = 2 * u + 1 := by omega
   have e2 : (8 * u + 17 - 10) % 4 = 3 := by omega
   split_ifs with hc hd
@@ -104,8 +104,8 @@ lemma v9 (u : ℕ) : a (8 * u + 17) = 440000 * rep u + 4455 := by
 
 /-- The order-nine recurrence on the eight residue classes above index 18. -/
 lemma stepRec (u e : ℕ) (he : e < 8) :
-    (a (8 * u + 19 + e) : ℤ) = a (8 * u + 18 + e) + 9 * a (8 * u + 15 + e)
-      - 9 * a (8 * u + 14 + e) + 10 * a (8 * u + 11 + e) - 10 * a (8 * u + 10 + e) := by
+    (hasler (8 * u + 19 + e) : ℤ) = hasler (8 * u + 18 + e) + 9 * hasler (8 * u + 15 + e)
+      - 9 * hasler (8 * u + 14 + e) + 10 * hasler (8 * u + 11 + e) - 10 * hasler (8 * u + 10 + e) := by
   rcases (by omega : e = 0 ∨ e = 1 ∨ e = 2 ∨ e = 3 ∨ e = 4 ∨ e = 5 ∨ e = 6 ∨ e = 7) with
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · -- e = 0
@@ -191,7 +191,7 @@ lemma stepRec (u e : ℕ) (he : e < 8) :
 
 /-- The recurrence at every index from 19 on. -/
 lemma recAll (n : ℕ) (hn : 19 ≤ n) :
-    (a n : ℤ) = a (n - 1) + 9 * a (n - 4) - 9 * a (n - 5) + 10 * a (n - 8) - 10 * a (n - 9) := by
+    (hasler n : ℤ) = hasler (n - 1) + 9 * hasler (n - 4) - 9 * hasler (n - 5) + 10 * hasler (n - 8) - 10 * hasler (n - 9) := by
   obtain ⟨u, e, he, hne⟩ : ∃ u e, e < 8 ∧ n = 8 * u + 19 + e :=
     ⟨(n - 19) / 8, (n - 19) % 8, by omega, by omega⟩
   have h1 : n - 1 = 8 * u + 18 + e := by omega
@@ -204,18 +204,18 @@ lemma recAll (n : ℕ) (hn : 19 ≤ n) :
 
 /-- The same combination at index 18 misses by 460. -/
 lemma gap18 :
-    (a 18 : ℤ) - (a 17 + 9 * a 14 - 9 * a 13 + 10 * a 10 - 10 * a 9) = -460 := by
-  have q18 : a 18 = 17182 := by decide
-  have q17 : a 17 = 4455 := by decide
-  have q14 : a 14 = 1728 := by decide
-  have q13 : a 13 = 455 := by decide
-  have q10 : a 10 = 182 := by decide
-  have q9 : a 9 = 9 := by decide
+    (hasler 18 : ℤ) - (hasler 17 + 9 * hasler 14 - 9 * hasler 13 + 10 * hasler 10 - 10 * hasler 9) = -460 := by
+  have q18 : hasler 18 = 17182 := by decide
+  have q17 : hasler 17 = 4455 := by decide
+  have q14 : hasler 14 = 1728 := by decide
+  have q13 : hasler 13 = 455 := by decide
+  have q10 : hasler 10 = 182 := by decide
+  have q9 : hasler 9 = 9 := by decide
   rw [q18, q17, q14, q13, q10, q9]
   norm_num
 
 /-- The 40 printed terms. -/
-lemma dataOK : ∀ i, i < 40 → a (i + 1) = data.getD i 0 := by decide
+lemma dataOK : ∀ i, i < 40 → hasler (i + 1) = dataList.getD i 0 := by decide
 
 end OMA.P_oeis_a328279_c2
 
