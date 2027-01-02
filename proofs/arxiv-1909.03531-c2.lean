@@ -1,79 +1,64 @@
 import OMAStatements.S_arxiv_1909_03531_c2
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.Module.LinearMap.Basic
-import Mathlib.Logic.ExistsUnique
-import Mathlib.Tactic.Positivity
+import Mathlib.Data.Rat.Lemmas
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
 
 open OMA.S_arxiv_1909_03531_c2
 
+private theorem fullCol (p : Poly) : Gen col p := by
+  rcases p with ⟨u,v,x,y⟩
+  have hu := Gen.partialD false true (Gen.seed (d:=col))
+  have hv := Gen.partialD false false (Gen.seed (d:=col))
+  have hy := Gen.polarization false true 1 (by decide) (Gen.seed (d:=col))
+  have h := Gen.linear 1 1 (Gen.linear u (-v) hu hv)
+    (Gen.linear x y (Gen.seed (d:=col)) hy)
+  simpa [mix, diff, polar, coeff, col] using h
+
+private theorem rowKer (p : Poly) : Gen row p ↔ proj p = (0,0,0) := by
+  constructor
+  · intro H
+    induction H with
+    | seed => simp [proj,row]
+    | @linear p r a b _ _ hp hr =>
+      simp [proj] at hp hr
+      simp [proj,mix,hp.2.1,hp.2.2,hr.2.1,hr.2.2]
+      linear_combination a * hp.1 + b * hr.1
+    | @partialD p i j _ hp =>
+      simp [proj] at hp
+      cases j <;> simp [proj,diff,coeff,hp.2.1,hp.2.2]
+    | @polarization p i k r _ _ hp =>
+      simp [proj] at hp
+      by_cases h : r = 1 <;> cases k <;> simp [proj,polar,h,coeff,hp.2.1,hp.2.2]
+  · rcases p with ⟨u,v,x,y⟩
+    simp [proj]
+    intro huv hx hy
+    have he : v = -u := by linarith
+    subst v
+    subst x
+    subst y
+    have hh := Gen.linear u 0 (Gen.seed (d:=row)) (Gen.seed (d:=row))
+    simpa [mix, row] using hh
+
 theorem OMA.solution : type_of% @OMA.S_arxiv_1909_03531_c2.main := by
-  intro V av mv n a _ E F v d hv e0 bracket
-  have gen (i : ℕ) (hi : i ≤ d) : Gen d E F v i (string F v i) := by
-    induction i with
-    | zero => exact Gen.top
-    | succ i ih => exact Gen.next hi (ih (by omega))
-  have lower (i : ℕ) (hi : i < d) :
-      E (string F v (i+1)) = (((i:ℚ)+1)*(d-i)) • string F v i := by
-    induction i with
-    | zero =>
-      change E (F (string F v 0)) = _
-      rw [bracket 0 _ (gen 0 (by omega))]
-      simp [string,e0]
-    | succ i ih =>
-      rw [string,bracket (i+1) _ (gen _ (by omega)),ih (by omega),map_smul]
-      rw [← string, ← add_smul]
-      push_cast
-      congr 1
-      ring
-  have nonzero (i : ℕ) (hi : i ≤ d) : string F v i ≠ 0 := by
-    induction i with
-    | zero => exact hv
-    | succ i ih =>
-      intro hz
-      have h := lower i hi
-      rw [hz,map_zero] at h
-      have pos : (0:ℚ) < d-i := sub_pos.mpr (by exact_mod_cast (show i < d from hi))
-      have hn : ((i:ℚ)+1)*(d-i) ≠ 0 := by positivity
-      apply ih (by omega)
-      have he := congrArg (fun x : V => (((i:ℚ)+1)*(d-i))⁻¹ • x) h
-      simpa only [← mul_smul,inv_mul_cancel₀ hn, one_smul, smul_zero] using he.symm
-  have span (i x) (h : Gen d E F v i x) :
-      i ≤ d ∧ ∃ c : ℚ, x = c • string F v i := by
-    induction h with
-    | top => exact ⟨by omega,1,by simp [string]⟩
-    | add _ _ ih jh =>
-      obtain ⟨hi,c,rfl⟩ := ih
-      obtain ⟨_,b,rfl⟩ := jh
-      exact ⟨hi,c+b,(add_smul ..).symm⟩
-    | scale c _ ih =>
-      obtain ⟨hi,b,rfl⟩ := ih
-      exact ⟨hi,c*b,(mul_smul ..).symm⟩
-    | next hi _ ih =>
-      obtain ⟨_,c,rfl⟩ := ih
-      exact ⟨hi,c,map_smul ..⟩
-    | @prev j y _ ih =>
-      obtain ⟨hj,c,rfl⟩ := ih
-      exact ⟨by omega,c*(((j:ℚ)+1)*(d-j)),by rw [map_smul,lower j hj,← mul_smul]⟩
-  intro i hi
-  refine ⟨nonzero i hi,?_,?_⟩
-  · intro x
+  refine ⟨?_,fun p => ⟨fullCol p,rowKer p⟩,?_,?_,?_⟩
+  · intro a b x₁ x₂ y₁ y₂
+    simp [value,row,col]
+    ring
+  · rintro ⟨a,b,c⟩
+    exact ⟨⟨a,0,b,c⟩,fullCol _,by simp [proj]⟩
+  · intro q t s p
     constructor
-    · intro h
-      obtain ⟨c,hc⟩ := (span i x h).2
-      refine ⟨c,hc,?_⟩
-      intro b hb
-      by_contra hne
-      have hz : (b-c) • string F v i = 0 := by rw [sub_smul,← hb,← hc,sub_self]
-      have he := congrArg (fun x : V => (b-c)⁻¹ • x) hz
-      apply nonzero i hi
-      simpa [← mul_smul,inv_mul_cancel₀ (sub_ne_zero.mpr hne)] using he
-    · rintro ⟨c,rfl,_⟩
-      exact Gen.scale c (gen i hi)
-  · intro T s hT hc x hx
-    have action (j : ℕ) : T (string F v j) = s • string F v j := by
-      induction j with
-      | zero => exact hT
-      | succ j ih => rw [string,hc,ih,map_smul]
-    obtain ⟨c,rfl⟩ := (span i x hx).2
-    rw [map_smul,action,smul_comm]
+    · cases s <;> simp [proj,act,onCol,add_comm]
+    · rw [rowKer,rowKer]
+      intro h
+      simp [proj] at h
+      have hv : p.v = -p.u := by linarith [h.1]
+      cases s <;> simp [act,proj,onRow,h.2.1,h.2.2,hv]
+  · intro q t hq h1 h2
+    have hd : q - t ≠ 0 := sub_ne_zero.mpr hq
+    simp [nabla,frob,trCol,onCol,onRow]
+    all_goals repeat' constructor
+    all_goals field_simp
+    all_goals ring
