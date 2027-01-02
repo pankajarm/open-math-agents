@@ -1,0 +1,2510 @@
+import OMAStatements.S_oeis_a079559_c2
+import Mathlib
+
+/-!
+Part (i): the proof on upstream main (proofs/oeis-a079559.lean), which is the shortened proof of
+PR #319141 by @Ciphore (merged 2026-12-21; the original proof is PR #54864 by @xor2k),
+copied with its namespace renamed to `P079559i`
+and some comment lines removed; otherwise only `private` was dropped from `main_proof`.
+Part (ii): the fixed point of a ↦ aab, b ↦ b satisfies W(m+1) = W(m) W(m) b, and a partition of
+n with 2^(m+1)-1 ≤ n ≤ 2^(m+2)-2 must use the part 2^(m+1)-1, so parts n = parts (n - (2^(m+1)-1))
+below 2^(m+2)-2 and parts (2^(m+2)-2) = 0. By @pankajarm.
+-/
+open Bool renaming noConfusion → 𝓇
+open Finset renaming univ → 𝒰,mem_filter → 𝒴,mem_univ → 𝓃,mem_Icc → 𝓆,mem_coe → 𝓊,range → 𝓋,mem_sdiff → 𝓌,mem_insert_of_mem → 𝓍,Icc → 𝓖,card_le_card → 𝓜,mem_range → 𝓨,subset_univ → 𝓮,mem_insert → 𝓰,card_univ → 𝓵,ssubset_iff_subset_ne → 𝓺,mem_Ico → 𝓿,mem_insert_self → 𝔄,mem_singleton → 𝔊,notMem_empty → 𝔏,finite_toSet → 𝔐,card_lt_card → 𝔑,card_range → 𝔘,sum_congr → 𝔚,card_pair → 𝔛,Ico → 𝔭,sum_le_sum → 𝔶,sum_insert → 𝔷,sum_boole → 𝔸,sum_add_distrib → 𝔹,sum_Icc_succ_top → 𝔾,sdiff_subset → 𝕀,sdiff_disjoint → 𝕁,range_eq_Ico → 𝕂,nonempty_iff_ne_empty → 𝕃,mem_union → 𝕄,induction_on → 𝕆,filter_subset_filter → 𝕊,eq_of_subset_of_card_le → 𝕌,disjoint_filter_filter → 𝕍,card_union_of_disjoint → 𝕎,card_sdiff_add_card_eq_card → 𝕏,card_pos → 𝕐,card_insert_of_notMem → 𝕒,card_eq_zero → 𝕓,card_bij → 𝕔,card → 𝕕
+open Fintype renaming card → 𝓯,card_fin → 𝓲,card_fun → 𝔴,card_bool → 𝔵
+open Function renaming iterate_succ_apply' → 𝓶,onFun → 𝔳
+open List renaming replicate → 𝒜,append_assoc → 𝒞,eq_nil_of_length_eq_zero → 𝒢,length_append → 𝒥,length → 𝒦,length_replicate → 𝒩,take_of_length_le → 𝒪,nil_append → 𝒬,take_append_of_le_length → 𝒯,getLast?_eq_some_getLast → 𝒱,toFinset_card_of_nodup → 𝒲,drop_append_of_le_length → 𝒵,length_singleton → 𝒶,cons_ne_nil → 𝒷,replicate_succ' → 𝒸,isChain_cons_cons → 𝒻,isChain_append → 𝒽,length_pos_of_ne_nil → 𝒾,head?_eq_some_head → 𝒿,take_left → 𝓀,drop_left → 𝓁,mem_replicate → 𝓂,mem_toFinset → 𝓅,take_append_drop → 𝓉,append_cancel_right → 𝓎,replicate_add → 𝓏,take → 𝓐,append_ne_nil_of_left_ne_nil → 𝓑,nodup_append → 𝓒,isChain_singleton → 𝓓,nodup_iff_injective_getElem → 𝓔,take_append → 𝓗,head_eq_getElem → 𝓙,getLast_append_of_ne_nil → 𝓚,replicate_succ → 𝓠,getElem?_append_right → 𝓥,getElem?_append_left → 𝓦,getLast? → 𝓧,getLast_eq_getElem → 𝓩,getElem?_replicate → 𝓪,reverse_replicate → 𝓫,reverseRecOn → 𝓳,getElem_ofFn → 𝓴,drop_suffix → 𝓷,cons_append → 𝓸,getLast?_append_of_ne_nil → 𝓹,take_left' → 𝓼,length_nil → 𝓽,append_nil → 𝓾,head_cons → 𝔀,head_append_of_ne_nil → 𝔁,head_mem → 𝔂,isChain_iff_getElem → 𝔃,drop → 𝔅,drop_of_length_le → 𝔉,nodup_singleton → 𝔓,reverse_append → 𝔖,getElem_of_mem → 𝔗,reverse_cons → 𝔟,take_prefix → 𝔢,reverse_nil → 𝔣,length_ofFn → 𝔤,length_drop → 𝔥,filter_cons → 𝔦,drop_append → 𝔧,take_take → 𝔩,drop_zero → 𝔪,drop_drop → 𝔫,ofFn → 𝔰,toFinset_filter → 𝕖,take_replicate → 𝕗,takeWhile_replicate → 𝕘,takeWhile_append_of_pos → 𝕙,reverse → 𝕚,prefix_rfl → 𝕛,ofFn_injective → 𝕜,nil_infix → 𝕝,mem_singleton → 𝕞,mem_of_mem_take → 𝕟,mem_append_left → 𝕠,mem_append → 𝕡,map_cons → 𝕢,length_take → 𝕣,length_eq_zero_iff → 𝕤,length_dropLast → 𝕥,isChain_nil → 𝕦,infix_rfl → 𝕧,head?_cons → 𝕨,getLast_singleton → 𝕩,getLast_cons → 𝕪,getLast_append_singleton → 𝕫,getElem_take → 𝕬,getElem_mem → 𝕭,getElem_cons_zero → 𝕮,getElem_cons_succ → 𝕯,flatMap_append → 𝕰,filter_nil → 𝕱,ext_getElem → 𝕲,drop_succ_cons → 𝕳,dropLast_append_getLast → 𝕴,append_of_mem → 𝕵,append_inj_right' → 𝕶,append_inj_left' → 𝕷,append_cancel_left → 𝕸
+open List.IsInfix renaming trans → 𝓘
+open Nat renaming one_le_pow → 𝒳,mod_eq_of_lt → 𝓈,pow_le_pow_right → 𝓛,min_eq_left → 𝓬,mod_lt → 𝓱,zero_le → 𝓻,sub_self → 𝔍,eq_zero_of_le_zero → 𝔎,add_mod → 𝔔,pos_of_ne_zero → 𝔞,div_add_mod → 𝔨,mod_self → 𝔮,mul_mod → 𝔯
+open Option renaming mem_def → 𝓣
+open Set renaming mem_setOf_eq → 𝒹,ncard_image_of_injective → 𝓢,ncard_coe_finset → 𝓭,mem_image → 𝔇,ncard_image_of_injOn → 𝔈,mem_singleton_iff → 𝔒,ncard_singleton → 𝔙,ncard_union_eq → 𝔜,disjoint_left → 𝔡,mem_union → 𝔬
+
+
+open OMA.S_oeis_a079559_c2
+
+namespace P079559i
+
+open Finset
+
+/-! ## Shared closed form `F k` -/
+
+private def F (k : ℕ) : ℕ :=
+  ∑ j ∈ 𝓖          1 k, min (2 ^ j) (k + 1 - j)
+
+private lemma F_zero : F 0 = 0 := by
+  simp [F]
+
+private lemma F_succ (k : ℕ) :
+    F (k + 1) = F k + ((𝓋            (k + 1)).filter (fun t => k + 1 ≤ 2 ^ (t + 1) + t)).card := by
+  unfold F
+  rw [𝔾                       (by omega : 1 ≤ k + 1)]
+  have hlast : min (2 ^ (k + 1)) (k + 1 + 1 - (k + 1)) = 1 := by
+    have hpow : 1 ≤ 2 ^ (k + 1) := 𝒳              _ _ (by decide)
+    omega
+  rw [hlast]
+  have hsplit :
+      ∑ j ∈ 𝓖          1 k, min (2 ^ j) (k + 1 + 1 - j) =
+      ∑ j ∈ 𝓖          1 k, (min (2 ^ j) (k + 1 - j) + if k + 1 - j < 2 ^ j then 1 else 0) := by
+    apply 𝔚                rfl
+    intro j hj
+    have hj1 : 1 ≤ j := (𝓆.mp              hj).1
+    have hjk : j ≤ k := (𝓆.mp              hj).2
+    split_ifs <;> omega
+  rw [hsplit, 𝔹                     ]
+  have hcard :
+      ((𝓋            (k + 1)).filter (fun t => k + 1 ≤ 2 ^ (t + 1) + t)).card =
+      (∑ j ∈ 𝓖          1 k, if k + 1 - j < 2 ^ j then 1 else 0) + 1 := by
+    rw [𝕂                  , 𝔸               , Nat.cast_id]
+    have hsplitR :
+        (𝔭          0 (k + 1)).filter (fun t => k + 1 ≤ 2 ^ (t + 1) + t) =
+        insert k ((𝔭          0 k).filter (fun t => k + 1 ≤ 2 ^ (t + 1) + t)) := by
+      ext t
+      simp only [𝒴                , 𝓿             , 𝓰                ]
+      constructor
+      · rintro ⟨⟨_, ht⟩, hle⟩
+        by_cases htk : t = k
+        · exact Or.inl htk
+        · exact Or.inr ⟨⟨𝓻           _, by omega⟩, hle⟩
+      · rintro (rfl | ⟨⟨_, ht⟩, hle⟩)
+        · refine ⟨⟨𝓻           _, by omega⟩, ?_⟩
+          have : 1 ≤ 2 ^ (t + 1) := 𝒳              _ _ (by decide)
+          omega
+        · exact ⟨⟨𝓻           _, by omega⟩, hle⟩
+    rw [hsplitR, 𝕒                            (by simp)]
+    congr 1
+    apply 𝕔               (fun t _ => t + 1)
+    · intro t ht
+      simp only [𝒴                , 𝓿             , 𝓆             ] at ht ⊢
+      exact ⟨⟨by omega, by omega⟩, by omega⟩
+    · intro t₁ _ t₂ _ h; omega
+    · intro j hj
+      simp only [𝒴                , 𝓆             ] at hj
+      refine ⟨j - 1, ?_, by omega⟩
+      simp only [𝒴                , 𝓿             ]
+      have h1 : j - 1 + 1 = j := by omega
+      rw [h1]
+      exact ⟨⟨𝓻           _, by omega⟩, by omega⟩
+  omega
+
+/-! ## Part 1: `A006697 k = F k + 1` -/
+
+private def w (m : ℕ) : List Bool := σ^[m] [true]
+
+private lemma σ_append (u v : List Bool) : σ (u ++ v) = σ u ++ σ v := by
+  simp [σ, 𝕰                  ]
+
+private lemma w_zero : w 0 = [true] := rfl
+
+private lemma w_succ (m : ℕ) : w (m + 1) = w m ++ w m ++ [false] := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    have hstep : w (m + 2) = σ (w (m + 1)) := 𝓶                            σ (m + 1) [true]
+    have hstep0 : σ (w m) = w (m + 1) := (𝓶                            σ m [true]).symm
+    conv_lhs => rw [hstep, ih, σ_append, σ_append, hstep0]
+    rfl
+
+private lemma w_length (m : ℕ) : (w m).length = 2 ^ (m + 1) - 1 := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    rw [w_succ, 𝒥                 , 𝒥                 , 𝒶                    , ih]
+    have h1 : 1 ≤ 2 ^ (m + 1) := 𝒳              _ _ (by decide)
+    have h2 : 2 ^ (m + 1 + 1) = 2 ^ (m + 1) + 2 ^ (m + 1) := by ring
+    omega
+
+private lemma two_pow_succ_ge (m : ℕ) : m + 2 ≤ 2 ^ (m + 1) := by
+  induction m with
+  | zero => decide
+  | succ k ih =>
+    have h : 2 ^ (k + 1 + 1) = 2 * 2 ^ (k + 1) := by ring
+    omega
+
+private lemma w_prefix_succ (m : ℕ) : w m <+: w (m + 1) := by
+  rw [w_succ]
+  exact ⟨w m ++ [false], by simp [𝒞                ]⟩
+
+private lemma w_prefix_mono {m n : ℕ} (h : m ≤ n) : w m <+: w n := by
+  induction h with
+  | refl => exact 𝕛              
+  | step _ ih => exact ih.trans (w_prefix_succ _)
+
+private lemma w_head_true (m : ℕ) : ∃ r, w m = true :: r := by
+  induction m with
+  | zero => exact ⟨[], rfl⟩
+  | succ m ih =>
+    rcases ih with ⟨r, hr⟩
+    rw [w_succ, hr]
+    exact ⟨r ++ (true :: r) ++ [false], rfl⟩
+
+private lemma w_head_true_true {m : ℕ} (hm : 1 ≤ m) : ∃ r, w m = true :: true :: r := by
+  have hpre : w 1 <+: w m := w_prefix_mono hm
+  rcases hpre with ⟨s, hs⟩
+  have hw1 : w 1 = [true, true, false] := rfl
+  rw [hw1] at hs
+  exact ⟨false :: s, hs.symm⟩
+
+private lemma w_end_true_rep (m : ℕ) :
+    ∃ p, w m = p ++ [true] ++ 𝒜              m false := by
+  induction m with
+  | zero => exact ⟨[], rfl⟩
+  | succ m ih =>
+    rcases ih with ⟨p, hp⟩
+    refine ⟨w m ++ p, ?_⟩
+    rw [w_succ, hp, 𝒸                   ]
+    simp [𝒞                ]
+
+private lemma w_suffix_rep (m : ℕ) : 𝒜              m false <:+ w m := by
+  rcases w_end_true_rep m with ⟨p, hp⟩
+  exact ⟨p ++ [true], by rw [hp, 𝒞                ]⟩
+
+private lemma not_prefix_of_head_ne {a b : Bool} {l₁ l₂ : List Bool}
+    (hne : a ≠ b) : ¬ (a :: l₁ <+: b :: l₂) := by
+  rintro ⟨t, ht⟩
+  injection ht with h _
+  exact hne h
+
+private lemma not_suffix_of_last_ne {l₁ l₂ : List Bool} {a b : Bool}
+    (hne : a ≠ b) : ¬ (l₁ ++ [a] <:+ l₂ ++ [b]) := by
+  rintro ⟨t, ht⟩
+  have h := congrArg 𝓧             ht
+  simp at h
+  exact hne h
+
+/-- Helper: decomposing an infix of `A ++ B` into inside `A`, inside `B`, or crossing the boundary. -/
+private lemma infix_append_cases {α : Type*} {u A B : List α} (h : u <:+: A ++ B) :
+    u <:+: A ∨ u <:+: B ∨
+      ∃ s₁ s₂ : List α, s₁ ≠ [] ∧ s₂ ≠ [] ∧ u = s₁ ++ s₂ ∧ s₁ <:+ A ∧ s₂ <+: B := by
+  rcases h with ⟨l, r, hlr⟩
+  by_cases hl : l.length + u.length ≤ A.length
+  · left
+    have h1 : (l ++ u ++ r).take (l.length + u.length) = l ++ u := by
+      rw [𝓼               (by simp)]
+    have h2 : A.take (l.length + u.length) = l ++ u := by
+      rw [← h1, hlr, 𝒯                             hl]
+    refine ⟨l, A.drop (l.length + u.length), ?_⟩
+    rw [← h2, 𝓉                    ]
+  · by_cases hl2 : A.length ≤ l.length
+    · right; left
+      have hB : (l ++ u ++ r).drop A.length = B := by
+        rw [hlr, 𝓁             ]
+      rw [𝒞                , 𝒵                             hl2] at hB
+      exact ⟨l.drop A.length, r, by simpa [𝒞                ] using hB⟩
+    · right; right
+      have hlt1 : l.length < A.length := by omega
+      have hlt2 : A.length < l.length + u.length := by omega
+      set k := A.length - l.length
+      have hk1 : 0 < k := by omega
+      have hk2 : k < u.length := by omega
+      refine ⟨u.take k, u.drop k, ?_, ?_, (𝓉                     k u).symm, ?_, ?_⟩
+      · intro hemp
+        have := congrArg 𝒦           hemp
+        rw [𝕣               , 𝓽              ] at this; omega
+      · intro hemp
+        have := congrArg 𝒦           hemp
+        rw [𝔥               , 𝓽              ] at this; omega
+      · refine ⟨l, ?_⟩
+        have h1 : (l ++ u ++ r).take A.length = A := by rw [hlr, 𝓀             ]
+        rw [𝒞                , 𝓗               , 𝒪                      (by omega),
+            𝒯                             (by omega)] at h1
+        exact h1
+      · refine ⟨r, ?_⟩
+        have h1 : (l ++ u ++ r).drop A.length = B := by rw [hlr, 𝓁             ]
+        rw [𝒞                , 𝔧               , 𝔉                      (by omega),
+            𝒬              , 𝒵                             (by omega)] at h1
+        exact h1
+
+/-- Maximum run of consecutive `false` in `w m` has length at most `m`. -/
+private lemma no_rep_false_succ_in_w (m : ℕ) : ¬ (𝒜              (m + 1) false <:+: w m) := by
+  induction m with
+  | zero =>
+    rintro ⟨l, r, h⟩
+    have hmem : false ∈ w 0 := by rw [← h]; simp
+    simp [w_zero] at hmem
+  | succ m ih =>
+    intro h
+    rw [w_succ] at h
+    rcases infix_append_cases h with h1 | h2 | ⟨s₁, s₂, hs₁, hs₂, heq, hsuf, hpre⟩
+    · rcases infix_append_cases h1 with ha | hb | ⟨t₁, t₂, ht₁, ht₂, hteq, _, htpre⟩
+      · exact ih (𝓘                  (by
+          refine ⟨[], [false], ?_⟩; simp [𝒸                   ]) ha)
+      · exact ih (𝓘                  (by
+          refine ⟨[], [false], ?_⟩; simp [𝒸                   ]) hb)
+      · -- `t₂` is a nonempty prefix of `w m`, so it starts with `true`, but `t₂` is a suffix of `replicate (m+2) false`!
+        rcases w_head_true m with ⟨r, hr⟩
+        rcases htpre with ⟨q, hq⟩
+        rw [hr] at hq
+        cases t₂ with
+        | nil => exact ht₂ rfl
+        | cons b bs =>
+          have hb : b = true := by injection hq
+          have hmem : b ∈ 𝒜              (m + 2) false := by
+            rw [hteq]; simp
+          rw [𝓂                 ] at hmem
+          rw [hb] at hmem
+          exact 𝓇                hmem.2
+    · -- `replicate (m + 2) false <:+: [false]` impossible since length `m + 2 ≥ 2 > 1`
+      have hle := h2.length_le
+      simp at hle
+    · -- `s₂` is a nonempty prefix of `[false]`, so `s₂ = [false]`, hence `s₁ = replicate (m+1) false` and `s₁ <:+ w m ++ w m`
+      have hs₂len : s₂.length ≤ 1 := by
+        have := hpre.length_le; simpa using this
+      cases s₂ with
+      | nil => exact hs₂ rfl
+      | cons b bs =>
+        cases bs with
+        | cons _ _ => simp at hs₂len
+        | nil =>
+          have hs₁eq : s₁ = 𝒜              (m + 1) false := by
+            have h1 := congrArg 𝒦           heq
+            simp at h1
+            have h2 := congrArg (𝓐         (m + 1)) heq
+            rw [𝕗                  , 𝓬               (by omega),
+                𝒯                             (by omega), 𝒪                      (by omega)] at h2
+            exact h2.symm
+          rw [hs₁eq] at hsuf
+          -- because `w m` has length ≥ 1 and ends with `replicate m false`, while if `m+1 ≤ (w m).length` it is a suffix of `w m`!
+          have hwlen : m + 1 ≤ (w m).length ∨ (w m).length < m + 1 := le_or_gt _ _
+          rcases hwlen with hle | hgt
+          · rcases hsuf with ⟨t, ht⟩
+            have hdrop := congrArg (fun l => l.drop (t.length)) ht
+            have hsufB : 𝒜              (m + 1) false <:+ w m := by
+              have hlen1 : (w m ++ w m).length = (t ++ 𝒜              (m + 1) false).length := by rw [ht]
+              simp only [𝒥                 , 𝒩                    ] at hlen1
+              refine ⟨(w m).take ((w m).length - (m + 1)), ?_⟩
+              have hdrop2 := congrArg (fun l => l.drop (w m).length) ht
+              rw [𝓁             , 𝒵                             (by omega)] at hdrop2
+              have h3 : t.drop (w m).length = (w m).take ((w m).length - (m + 1)) := by
+                have h4 := congrArg (fun l => l.take ((w m).length - (m + 1))) hdrop2
+                rw [𝒯                             (by simp; omega),
+                    𝒪                      (by simp; omega)] at h4
+                exact h4
+              rw [← h3]
+              exact hdrop2
+            exact ih hsufB.isInfix
+          · -- `(w m).length < m + 1`: impossible since `2^(m+1) - 1 ≥ m + 1` for all `m`!
+            have hpow := two_pow_succ_ge m
+            rw [w_length] at hgt
+            omega
+
+/-- Any `u <:+ A ++ B` with `u.length ≤ B.length` satisfies `u <:+ B`. -/
+private lemma suffix_of_suffix_append_of_le {α : Type*} {u A B : List α}
+    (h : u <:+ A ++ B) (hle : u.length ≤ B.length) : u <:+ B := by
+  rcases h with ⟨t, ht⟩
+  have hlen : t.length + u.length = A.length + B.length := by
+    have := congrArg 𝒦           ht; simpa using this
+  have hdrop := congrArg (𝔅         A.length) ht
+  rw [𝓁             , 𝒵                             (by omega)] at hdrop
+  exact ⟨t.drop A.length, hdrop⟩
+
+/-- Any `u <:+ A ++ B` with `B.length ≤ u.length` has `B <:+ u` and `u.take (u.length - B.length) <:+ A`. -/
+private lemma suffix_append_of_ge {α : Type*} {u A B : List α}
+    (h : u <:+ A ++ B) (hge : B.length ≤ u.length) :
+    ∃ s, u = s ++ B ∧ s <:+ A := by
+  rcases h with ⟨t, ht⟩
+  have hlen : t.length + u.length = A.length + B.length := by
+    have := congrArg 𝒦           ht; simpa using this
+  have hA : t ++ u.take (A.length - t.length) = A := by
+    have h1 := congrArg (𝓐         A.length) ht
+    rw [𝓀             , 𝓗               , 𝒪                      (by omega)] at h1
+    exact h1
+  have hB : u.drop (A.length - t.length) = B := by
+    have h1 := congrArg (𝔅         A.length) ht
+    rw [𝓁             , 𝔧               , 𝔉                      (by omega), 𝒬              ] at h1
+    exact h1
+  refine ⟨u.take (A.length - t.length), ?_, ⟨t, hA⟩⟩
+  rw [← hB, 𝓉                    ]
+
+/-- Two suffixes of the same list are comparable by suffix order. -/
+private lemma suffix_or_suffix_of_suffix {α : Type*} {u v L : List α}
+    (hu : u <:+ L) (hv : v <:+ L) : u <:+ v ∨ v <:+ u := by
+  rcases hu with ⟨tu, htu⟩
+  rcases hv with ⟨tv, htv⟩
+  have hlen : tu.length + u.length = tv.length + v.length := by
+    have := congrArg 𝒦           (htu.trans htv.symm); simpa using this
+  by_cases hle : u.length ≤ v.length
+  · left
+    have hd := congrArg (𝔅         tv.length) (htu.trans htv.symm)
+    rw [𝓁             , 𝒵                             (by omega)] at hd
+    exact ⟨tu.drop tv.length, hd⟩
+  · right
+    have hd := congrArg (𝔅         tu.length) (htv.trans htu.symm)
+    rw [𝓁             , 𝒵                             (by omega)] at hd
+    exact ⟨tv.drop tu.length, hd⟩
+
+/-- A prefix of a list `A ++ B` of length `≤ A.length` is a prefix of `A`. -/
+private lemma prefix_of_prefix_append_of_le {α : Type*} {u A B : List α}
+    (h : u <+: A ++ B) (hle : u.length ≤ A.length) : u <+: A := by
+  rcases h with ⟨r, hr⟩
+  refine ⟨r.take (A.length - u.length), ?_⟩
+  have h1 := congrArg (𝓐         A.length) hr
+  rw [𝓀             , 𝓗               , 𝒪                      hle] at h1
+  exact h1
+
+/-- If `v` is a suffix of `w m` with `v.length = k` and `v <:+ replicate t false ++ w t`?
+Helper: `t + 2 ≤ 2 ^ (t + 1)` so `(w t).length ≥ t + 1`. -/
+private lemma len_w_ge (t : ℕ) : t + 1 ≤ (w t).length := by
+  rw [w_length]
+  have hpow : t + 2 ≤ 2 ^ (t + 1) := by
+    induction t with
+    | zero => decide
+    | succ k ih =>
+      have : 2 ^ (k + 1 + 1) = 2 * 2 ^ (k + 1) := by ring
+      omega
+  omega
+
+/-- Helper: if `l` ends with `true :: replicate t false` and `l <:+ replicate r false` (for any `r`), contradiction. -/
+private lemma not_suffix_replicate_false {p : List Bool} {t r : ℕ} :
+    ¬ (p ++ [true] ++ 𝒜              t false <:+ 𝒜              r false) := by
+  rintro ⟨q, hq⟩
+  have hmem : true ∈ 𝒜              r false := by rw [← hq]; simp
+  rw [𝓂                 ] at hmem
+  exact 𝓇                hmem.2
+
+/-- Helper: `p ++ [true] ++ replicate t false` cannot be a suffix of `l ++ replicate (t+1) false`. -/
+private lemma not_end_true_rep_suffix_rep_succ {p l : List Bool} {t : ℕ} :
+    ¬ (p ++ [true] ++ 𝒜              t false <:+ l ++ 𝒜              (t + 1) false) := by
+  intro h
+  have hlen : (𝒜              (t + 1) false).length ≤ (p ++ [true] ++ 𝒜              t false).length := by
+    simp
+  rcases suffix_append_of_ge h hlen with ⟨s, hs, _⟩
+  have hrev := congrArg 𝕚            hs
+  rw [𝓠                  ] at hrev
+  simp only [𝔖                  , 𝔟                , 𝔣               , 𝒬              ,
+      𝓫                     , 𝒞                ] at hrev
+  have h3 := 𝕸                       hrev
+  injection h3 with htf _
+  exact 𝓇                htf
+
+/-- Lemma A: Every occurrence of `u ++ [false]` (where `u = p ++ [true] ++ replicate t false`) in `w m`
+has either `u <:+ replicate t false ++ w t` or `[true] ++ replicate t false ++ w t <:+ u`. -/
+private lemma false_ext_ctx :
+    ∀ m t (p : List Bool),
+      p ++ [true] ++ 𝒜              t false ++ [false] <:+: w m →
+      (p ++ [true] ++ 𝒜              t false) <:+ 𝒜              t false ++ w t ∨
+      ([true] ++ 𝒜              t false ++ w t) <:+ (p ++ [true] ++ 𝒜              t false) := by
+  intro m
+  induction m with
+  | zero =>
+    intro t p h
+    have hmem : false ∈ w 0 := by
+      rcases h with ⟨l, r, hlr⟩
+      rw [← hlr]; simp
+    simp [w_zero] at hmem
+  | succ m ih =>
+    intro t p h
+    set u := p ++ [true] ++ 𝒜              t false
+    have huf : u ++ [false] = p ++ [true] ++ 𝒜              (t + 1) false := by
+      simp [u, 𝒸                   , 𝒞                ]
+    by_cases hmt : m < t
+    · exfalso
+      have hrep : 𝒜              (m + 2) false <:+: w (m + 1) := by
+        have h1 : 𝒜              (m + 2) false <:+: 𝒜              (t + 1) false := by
+          refine ⟨[], 𝒜              (t + 1 - (m + 2)) false, ?_⟩
+          rw [𝒬              , ← 𝓏                 , show m + 2 + (t + 1 - (m + 2)) = t + 1 by omega]
+        have h2 : 𝒜              (t + 1) false <:+: u ++ [false] := by
+          rw [huf]; exact ⟨p ++ [true], [], by simp⟩
+        exact h1.trans (h2.trans h)
+      exact no_rep_false_succ_in_w (m + 1) hrep
+    · -- Now `t ≤ m`. Split `m = t` vs `t + 1 ≤ m`.
+      by_cases hmeq : m = t
+      · subst hmeq
+        -- `w (m + 1) = w m ++ w m ++ [false]`.
+        -- `u ++ [false]` contains `replicate (m + 1) false`, which cannot occur in `w m ++ w m`!
+        rw [w_succ] at h
+        rcases infix_append_cases h with h1 | h2 | ⟨s₁, s₂, hs₁, hs₂, heq, hsuf, hpre⟩
+        · -- Inside `w m ++ w m`: impossible since `replicate (m + 1) false` cannot occur in `w m ++ w m`!
+          exfalso
+          have hrep : 𝒜              (m + 1) false <:+: w m ++ w m := by
+            have hsub : 𝒜              (m + 1) false <:+: u ++ [false] := by
+              rw [huf]; exact ⟨p ++ [true], [], by simp⟩
+            exact hsub.trans h1
+          rcases infix_append_cases hrep with ha | hb | ⟨t₁, t₂, _, ht₂, hteq, _, htpre⟩
+          · exact no_rep_false_succ_in_w m ha
+          · exact no_rep_false_succ_in_w m hb
+          · rcases w_head_true m with ⟨r, hr⟩
+            rcases htpre with ⟨q, hq⟩
+            rw [hr] at hq
+            cases t₂ with
+            | nil => exact ht₂ rfl
+            | cons b bs =>
+              have hb : b = true := by injection hq
+              have hmem : b ∈ 𝒜              (m + 1) false := by rw [hteq]; simp
+              rw [𝓂                 ] at hmem
+              rw [hb] at hmem
+              exact 𝓇                hmem.2
+        · exfalso
+          have hle := h2.length_le; simp [u] at hle; omega
+        · -- Crossing `(w m ++ w m) | [false]`: `s₂ = [false]`, so `s₁ = u` and `u <:+ w m ++ w m`!
+          have hs₂len : s₂.length ≤ 1 := by have := hpre.length_le; simpa using this
+          cases s₂ with
+          | nil => exact absurd rfl hs₂
+          | cons b bs =>
+            cases bs with
+            | cons _ _ => simp at hs₂len
+            | nil =>
+              have hs₁u : s₁ = u := by
+                have hlen : s₁.length = u.length := by
+                  have := congrArg 𝒦           heq; simp at this; omega
+                have htake := congrArg (𝓐         u.length) heq
+                rw [𝓀             , 𝒯                             (by omega),
+                    𝒪                      (by omega)] at htake
+                exact htake.symm
+              rw [hs₁u] at hsuf
+              rcases w_end_true_rep m with ⟨q, hq⟩
+              have hv : ([true] ++ 𝒜              m false ++ w m) <:+ w m ++ w m := by
+                refine ⟨q, ?_⟩
+                conv_rhs => lhs; rw [hq]
+                simp [𝒞                ]
+              rcases suffix_or_suffix_of_suffix hsuf hv with hle | hge
+              · -- `u <:+ [true] ++ replicate m false ++ w m`
+                by_cases heqlen : u.length = ([true] ++ 𝒜              m false ++ w m).length
+                · right
+                  rcases hle with ⟨d, hd⟩
+                  have hdlen : d.length = 0 := by
+                    have := congrArg 𝒦           hd
+                    simp only [𝒥                 ] at this heqlen
+                    omega
+                  rw [𝒢                             hdlen, 𝒬              ] at hd
+                  rw [hd]
+                · left
+                  have hlt : u.length ≤ (𝒜              m false ++ w m).length := by
+                    have := hle.length_le; simp at this heqlen ⊢; omega
+                  have hle' : u <:+ [true] ++ (𝒜              m false ++ w m) := by
+                    simpa [𝒞                ] using hle
+                  exact suffix_of_suffix_append_of_le hle' hlt
+              · exact Or.inr hge
+      · -- Now `t + 1 ≤ m`!
+        have htm : t + 1 ≤ m := by omega
+        rw [w_succ] at h
+        rcases infix_append_cases h with h1 | h2 | ⟨s₁, s₂, hs₁, hs₂, heq, hsuf_outer, hpre⟩
+        · rcases infix_append_cases h1 with ha | hb | ⟨s₁, s₂, hs₁, hs₂, heq, _, hpre⟩
+          · exact ih t p ha
+          · exact ih t p hb
+          · -- Crossing `w m | w m`: `s₁ ++ s₂ = u ++ [false] = p ++ [true] ++ replicate (t+1) false`.
+            -- First show `s₂.length ≥ t + 2`!
+            have hs₂_ge : t + 2 ≤ s₂.length := by
+              by_contra hlt
+              push_neg at hlt
+              rcases w_head_true_true (by omega : 1 ≤ m) with ⟨r, hr⟩
+              rcases hpre with ⟨q, hq⟩
+              rw [hr] at hq
+              -- AND `s₂` is a suffix of `p ++ [true] ++ replicate (t+1) false` of length ≤ `t+1`,
+              have hs₂_suf : s₂ <:+ 𝒜              (t + 1) false := by
+                have h1 : s₂ <:+ (p ++ [true]) ++ 𝒜              (t + 1) false := by
+                  refine ⟨s₁, ?_⟩
+                  rw [← heq, huf, 𝒞                ]
+                exact suffix_of_suffix_append_of_le h1 (by simp; omega)
+              cases s₂ with
+              | nil => exact hs₂ rfl
+              | cons b bs =>
+                have hb : b = true := by injection hq
+                rcases hs₂_suf with ⟨d, hd⟩
+                have hmem : b ∈ 𝒜              (t + 1) false := by rw [← hd]; simp
+                rw [𝓂                 ] at hmem
+                rw [hb] at hmem
+                exact 𝓇                hmem.2
+            -- Write `s₂ = p₂ ++ [true] ++ replicate (t+1) false`!
+            have hs₂_form : ∃ p₂, s₂ = p₂ ++ [true] ++ 𝒜              t false ++ [false] := by
+              have hsuf2 : [true] ++ 𝒜              (t + 1) false <:+ s₂ := by
+                have h1 : [true] ++ 𝒜              (t + 1) false <:+ s₁ ++ s₂ := by
+                  rw [← heq, huf]; exact ⟨p, by simp [𝒞                ]⟩
+                exact suffix_of_suffix_append_of_le h1 (by simp; omega)
+              rcases hsuf2 with ⟨p₂, hp₂⟩
+              refine ⟨p₂, ?_⟩
+              rw [← hp₂, 𝒸                   ]
+              simp [𝒞                ]
+            rcases hs₂_form with ⟨p₂, hp₂⟩
+            have ih2 := ih t p₂ (hp₂ ▸ hpre.isInfix)
+            have hu₂_suf : p₂ ++ [true] ++ 𝒜              t false <:+ u := by
+              refine ⟨s₁, ?_⟩
+              have h1 : s₁ ++ (p₂ ++ [true] ++ 𝒜              t false) ++ [false] = u ++ [false] := by
+                rw [𝒞                , ← hp₂, ← heq]
+              exact 𝓎                        h1
+            rcases ih2 with hle | hge
+            · -- Show this branch is impossible because `s₂ <+: w m`, `w (t+1) <+: w m`,
+              -- so `s₂.length ≥ (w (t+1)).length`, contradicting `u₂.length ≤ t + (w t).length`!
+              exfalso
+              have hwt1 : w (t + 1) <+: w m := w_prefix_mono htm
+              have hs₂_lt : s₂.length < (w (t + 1)).length := by
+                have h1 := hle.length_le
+                have h2 : s₂.length = (p₂ ++ [true] ++ 𝒜              t false).length + 1 := by
+                  rw [hp₂, 𝒥                 , 𝒶                    ]
+                have h3 : (w (t + 1)).length = 2 * (w t).length + 1 := by
+                  rw [w_succ]; simp; omega
+                have h4 := len_w_ge t
+                simp only [𝒥                 , 𝒶                    , 𝒩                    ] at h1 h2
+                omega
+              -- Since both `s₂` and `w (t+1)` are prefixes of `w m` and `s₂.length < (w (t+1)).length`,
+              -- `s₂` is a prefix of `w t ++ w t`!
+              have hs₂_pre_wt1 : s₂ <+: w (t + 1) := by
+                rcases hpre with ⟨r₁, hr₁⟩
+                rcases hwt1 with ⟨r₂, hr₂⟩
+                have ht1 := congrArg (𝓐         (w (t + 1)).length) (hr₁.trans hr₂.symm)
+                rw [𝓀             , 𝓗               , 𝒪                      (by omega)] at ht1
+                exact ⟨r₁.take ((w (t + 1)).length - s₂.length), ht1⟩
+              rw [w_succ] at hs₂_pre_wt1
+              have hs₂_pre_ww : s₂ <+: w t ++ w t :=
+                prefix_of_prefix_append_of_le hs₂_pre_wt1 (by
+                  rw [w_succ] at hs₂_lt; simp at hs₂_lt ⊢; omega)
+              have hrep : 𝒜              (t + 1) false <:+: w t ++ w t := by
+                have hsub : 𝒜              (t + 1) false <:+: s₂ := by
+                  rw [hp₂, 𝒞                , show 𝒜              t false ++ [false] = 𝒜              (t + 1) false by
+                    rw [𝒸                   ]]
+                  exact ⟨p₂ ++ [true], [], by simp [𝒞                ]⟩
+                exact hsub.trans hs₂_pre_ww.isInfix
+              rcases infix_append_cases hrep with ha | hb | ⟨x₁, x₂, _, hx₂, hxeq, _, hxpre⟩
+              · exact no_rep_false_succ_in_w t ha
+              · exact no_rep_false_succ_in_w t hb
+              · rcases w_head_true t with ⟨r, hr⟩
+                rcases hxpre with ⟨q, hq⟩
+                rw [hr] at hq
+                cases x₂ with
+                | nil => exact hx₂ rfl
+                | cons b bs =>
+                  have hb : b = true := by injection hq
+                  have hmem : b ∈ 𝒜              (t + 1) false := by rw [hxeq]; simp
+                  rw [𝓂                 ] at hmem
+                  rw [hb] at hmem
+                  exact 𝓇                hmem.2
+            · exact Or.inr (hge.trans hu₂_suf)
+        · exfalso; have := h2.length_le; simp [u] at this; omega
+        · -- Crossing `(w m ++ w m) | [false]`: then `u ++ [false]` ends at the end of `w (m + 1)`.
+          -- Impossible since `w (m + 1)` ends with `replicate (m + 1) false` and `m + 1 ≥ t + 2`!
+          exfalso
+          have hs₂len : s₂.length ≤ 1 := by have := hpre.length_le; simpa using this
+          cases s₂ with
+          | nil => exact hs₂ rfl
+          | cons b bs =>
+            cases bs with
+            | cons _ _ => simp at hs₂len
+            | nil =>
+              have hs₁u : s₁ = u := by
+                have hlen : s₁.length = u.length := by
+                  have := congrArg 𝒦           heq; simp at this; omega
+                have htake := congrArg (𝓐         u.length) heq
+                rw [𝓀             , 𝒯                             (by omega),
+                    𝒪                      (by omega)] at htake
+                exact htake.symm
+              rcases w_end_true_rep m with ⟨q, hq⟩
+              have hwm_end : ∃ l, w m ++ w m = l ++ 𝒜              (t + 1) false := by
+                refine ⟨w m ++ q ++ [true] ++ 𝒜              (m - (t + 1)) false, ?_⟩
+                conv_lhs => rhs; rw [hq]
+                rw [show 𝒜              m false =
+                    𝒜              (m - (t + 1)) false ++ 𝒜              (t + 1) false by
+                  rw [← 𝓏                 , show m - (t + 1) + (t + 1) = m by omega]]
+                simp [𝒞                ]
+              rcases hwm_end with ⟨l, hl⟩
+              rw [hs₁u, hl] at hsuf_outer
+              exact not_end_true_rep_suffix_rep_succ hsuf_outer
+
+/-- Helper: `p ++ [true] ++ replicate t false ++ [true]` cannot occur in `w m` for `m ≤ t`. -/
+private lemma no_true_rep_true_in_w_le :
+    ∀ m t (p : List Bool), m ≤ t →
+      ¬ (p ++ [true] ++ 𝒜              t false ++ [true] <:+: w m) := by
+  intro m
+  induction m with
+  | zero =>
+    intro t p _ h
+    have := h.length_le; simp [w_zero] at this; omega
+  | succ m ih =>
+    intro t p hmt h
+    by_cases hlt : m + 1 < t
+    · have hrep : 𝒜              (m + 2) false <:+: w (m + 1) := by
+        have h1 : 𝒜              (m + 2) false <:+: 𝒜              t false := by
+          refine ⟨[], 𝒜              (t - (m + 2)) false, ?_⟩
+          rw [𝒬              , ← 𝓏                 , show m + 2 + (t - (m + 2)) = t by omega]
+        have h2 : 𝒜              t false <:+: p ++ [true] ++ 𝒜              t false ++ [true] :=
+          ⟨p ++ [true], [true], by simp [𝒞                ]⟩
+        exact h1.trans (h2.trans h)
+      exact no_rep_false_succ_in_w (m + 1) hrep
+    · -- `t = m + 1`!
+      have hteq : t = m + 1 := by omega
+      subst hteq
+      rw [w_succ] at h
+      rcases infix_append_cases h with h1 | h2 | ⟨s₁, s₂, _, hs₂, heq, _, hpre⟩
+      · -- Inside `w m ++ w m`: `replicate (m + 1) false` cannot occur in `w m ++ w m`!
+        have hrep : 𝒜              (m + 1) false <:+: w m ++ w m :=
+          𝓘                  ⟨p ++ [true], [true], by simp [𝒞                ]⟩ h1
+        rcases infix_append_cases hrep with ha | hb | ⟨x₁, x₂, _, hx₂, hxeq, _, hxpre⟩
+        · exact no_rep_false_succ_in_w m ha
+        · exact no_rep_false_succ_in_w m hb
+        · rcases w_head_true m with ⟨r, hr⟩
+          rcases hxpre with ⟨q, hq⟩
+          rw [hr] at hq
+          cases x₂ with
+          | nil => exact hx₂ rfl
+          | cons b bs =>
+            have hb : b = true := by injection hq
+            have hmem : b ∈ 𝒜              (m + 1) false := by rw [hxeq]; simp
+            rw [𝓂                 ] at hmem
+            rw [hb] at hmem
+            exact 𝓇                hmem.2
+      · have := h2.length_le; simp at this; omega
+      · -- `s₂` is a nonempty prefix of `[false]`, so `s₂ = [false]`, contradicting `heq` ending in `true`!
+        have hs₂len : s₂.length ≤ 1 := by have := hpre.length_le; simpa using this
+        cases s₂ with
+        | nil => exact hs₂ rfl
+        | cons b bs =>
+          cases bs with
+          | cons _ _ => simp at hs₂len
+          | nil =>
+            rcases hpre with ⟨q, hq⟩
+            have hb : b = false := by injection hq
+            subst hb
+            have hlast := congrArg 𝓧             heq
+            rw [𝓹                              _ (𝒷                _ _),
+                𝓹                              _ (𝒷                _ _)] at hlast
+            simp at hlast
+
+/-- Lemma B: Every occurrence of `u ++ [true]` (where `u = p ++ [true] ++ replicate t false`) in `w m`
+has either `u <:+ replicate t false ++ w t` or `[false] ++ replicate t false ++ w t <:+ u`. -/
+private lemma true_ext_ctx :
+    ∀ m t (p : List Bool),
+      p ++ [true] ++ 𝒜              t false ++ [true] <:+: w m →
+      (p ++ [true] ++ 𝒜              t false) <:+ 𝒜              t false ++ w t ∨
+      ([false] ++ 𝒜              t false ++ w t) <:+ (p ++ [true] ++ 𝒜              t false) := by
+  intro m
+  induction m with
+  | zero =>
+    intro t p h
+    have := h.length_le; simp [w_zero] at this; omega
+  | succ m ih =>
+    intro t p h
+    set u := p ++ [true] ++ 𝒜              t false
+    by_cases hmt : m < t
+    · exact absurd h (no_true_rep_true_in_w_le (m + 1) t p (by omega))
+    · by_cases hmeq : m = t
+      · subst hmeq
+        -- `w (m + 1) = w m ++ w m ++ [false]`.
+        -- `u ++ [true]` ends with `true`, so it must sit inside `w m ++ w m`.
+        rw [w_succ] at h
+        rcases infix_append_cases h with h1 | h2 | ⟨_, s₂, _, hs₂, heq, _, hpre⟩
+        · rcases infix_append_cases h1 with ha | hb | ⟨s₁, s₂, hs₁, hs₂, heq, hsuf, hpre⟩
+          · exact absurd ha (no_true_rep_true_in_w_le m m p le_rfl)
+          · exact absurd hb (no_true_rep_true_in_w_le m m p le_rfl)
+          · -- Crossing `w m | w m`:
+            -- If `s₂.length ≥ 2`, then either `s₂.length ≤ m + 1` (impossible, starts with `true` vs `false`)
+            by_cases hs₂1 : s₂.length = 1
+            · -- `s₂ = [true]`, so `s₁ = u` and `u <:+ w m <:+ replicate m false ++ w m`!
+              have hs₁u : s₁ = u := by
+                have hlen : s₁.length = u.length := by
+                  have := congrArg 𝒦           heq; simp at this; omega
+                have htake := congrArg (𝓐         u.length) heq
+                rw [𝓀             , 𝒯                             (by omega),
+                    𝒪                      (by omega)] at htake
+                exact htake.symm
+              rw [hs₁u] at hsuf
+              left
+              exact hsuf.trans ⟨𝒜              m false, rfl⟩
+            · exfalso
+              have hs₂_ge2 : 2 ≤ s₂.length := by
+                cases s₂ with
+                | nil => exact absurd rfl hs₂
+                | cons _ bs =>
+                  cases bs with
+                  | nil => simp at hs₂1
+                  | cons _ _ => simp
+              by_cases hs₂_le : s₂.length ≤ m + 1
+              · -- `s₂ <:+ replicate m false ++ [true]` with `2 ≤ s₂.length ≤ m + 1`, so `s₂` starts with `false`!
+                have hs₂_suf : s₂ <:+ 𝒜              m false ++ [true] := by
+                  have hsub : s₂ <:+ (p ++ [true]) ++ (𝒜              m false ++ [true]) := by
+                    refine ⟨s₁, ?_⟩
+                    rw [← heq]; simp [u, 𝒞                ]
+                  exact suffix_of_suffix_append_of_le hsub (by simp; omega)
+                rcases w_head_true m with ⟨r, hr⟩
+                rcases hpre with ⟨q, hq⟩
+                rw [hr] at hq
+                cases s₂ with
+                | nil => exact hs₂ rfl
+                | cons b bs =>
+                  have hb : b = true := by injection hq
+                  rcases hs₂_suf with ⟨d, hd⟩
+                  have hlen : d.length < m := by
+                    have := congrArg 𝒦           hd; simp at this hs₂_ge2; omega
+                  have htake := congrArg (fun l => l[d.length]?) hd
+                  rw [𝓥                          (le_refl _), 𝔍           ] at htake
+                  rw [𝓦                         (by simp; omega), 𝓪                      ] at htake
+                  simp [hlen, hb] at htake
+              · -- `s₂.length ≥ m + 2`, so `[true] ++ replicate m false ++ [true] <:+ s₂ <:+: w m`!
+                have hsuf2 : [true] ++ 𝒜              m false ++ [true] <:+ s₂ := by
+                  have hsub : [true] ++ 𝒜              m false ++ [true] <:+ s₁ ++ s₂ := by
+                    rw [← heq]; exact ⟨p, by simp [u, 𝒞                ]⟩
+                  exact suffix_of_suffix_append_of_le hsub (by simp; omega)
+                rcases hsuf2 with ⟨p₂, hp₂⟩
+                have hseq : p₂ ++ [true] ++ 𝒜              m false ++ [true] = s₂ := by
+                  simpa [𝒞                ] using hp₂
+                exact no_true_rep_true_in_w_le m m p₂ le_rfl (hseq ▸ hpre.isInfix)
+        · exfalso; have := h2.length_le; simp [u] at this; omega
+        · exfalso
+          have hs₂len : s₂.length ≤ 1 := by have := hpre.length_le; simpa using this
+          cases s₂ with
+          | nil => exact hs₂ rfl
+          | cons b bs =>
+            cases bs with
+            | cons _ _ => simp at hs₂len
+            | nil =>
+              rcases hpre with ⟨q, hq⟩
+              have hb : b = false := by injection hq
+              have hlast := congrArg 𝓧             heq
+              simp [hb] at hlast
+      · -- Now `t + 1 ≤ m`!
+        have htm : t + 1 ≤ m := by omega
+        rw [w_succ] at h
+        rcases infix_append_cases h with h1 | h2 | ⟨_, s₂, _, hs₂, heq, _, hpre⟩
+        · rcases infix_append_cases h1 with ha | hb | ⟨s₁, s₂, hs₁, hs₂, heq, hsuf, hpre⟩
+          · exact ih t p ha
+          · exact ih t p hb
+          · -- Crossing `w m | w m`:
+            by_cases hs₂1 : s₂.length = 1
+            · exfalso
+              have hs₁u : s₁ = u := by
+                have hlen : s₁.length = u.length := by
+                  have := congrArg 𝒦           heq; simp at this; omega
+                have htake := congrArg (𝓐         u.length) heq
+                rw [𝓀             , 𝒯                             (by omega),
+                    𝒪                      (by omega)] at htake
+                exact htake.symm
+              rw [hs₁u] at hsuf
+              rcases w_end_true_rep m with ⟨q, hq⟩
+              have hwm : w m = (q ++ [true] ++ 𝒜              (m - (t + 1)) false) ++
+                  𝒜              (t + 1) false := by
+                rw [hq, show 𝒜              m false =
+                    𝒜              (m - (t + 1)) false ++ 𝒜              (t + 1) false by
+                  rw [← 𝓏                 , show m - (t + 1) + (t + 1) = m by omega]]
+                simp [𝒞                ]
+              rw [hwm] at hsuf
+              exact not_end_true_rep_suffix_rep_succ hsuf
+            · -- `s₂.length ≥ 2`
+              have hs₂_ge2 : 2 ≤ s₂.length := by
+                cases s₂ with
+                | nil => exact absurd rfl hs₂
+                | cons _ bs =>
+                  cases bs with
+                  | nil => simp at hs₂1
+                  | cons _ _ => simp
+              by_cases hs₂_le : s₂.length ≤ t + 1
+              · -- `s₂ <:+ replicate t false ++ [true]` with `2 ≤ s₂.length ≤ t + 1`: starts with `false`, contradiction!
+                exfalso
+                have hs₂_suf : s₂ <:+ 𝒜              t false ++ [true] := by
+                  have hsub : s₂ <:+ (p ++ [true]) ++ (𝒜              t false ++ [true]) := by
+                    refine ⟨s₁, ?_⟩
+                    rw [← heq]; simp [u, 𝒞                ]
+                  exact suffix_of_suffix_append_of_le hsub (by simp; omega)
+                rcases w_head_true m with ⟨r, hr⟩
+                rcases hpre with ⟨q, hq⟩
+                rw [hr] at hq
+                cases s₂ with
+                | nil => exact hs₂ rfl
+                | cons b bs =>
+                  have hb : b = true := by injection hq
+                  rcases hs₂_suf with ⟨d, hd⟩
+                  have hlen : d.length < t := by
+                    have := congrArg 𝒦           hd; simp at this hs₂_ge2; omega
+                  have htake := congrArg (fun l => l[d.length]?) hd
+                  rw [𝓥                          (le_refl _), 𝔍           ] at htake
+                  rw [𝓦                         (by simp; omega), 𝓪                      ] at htake
+                  simp [hlen, hb] at htake
+              · -- `s₂.length ≥ t + 2`! So `s₂ = p₂ ++ [true] ++ replicate t false ++ [true]`.
+                have hsuf2 : [true] ++ 𝒜              t false ++ [true] <:+ s₂ := by
+                  have hsub : [true] ++ 𝒜              t false ++ [true] <:+ s₁ ++ s₂ := by
+                    rw [← heq]; exact ⟨p, by simp [u, 𝒞                ]⟩
+                  exact suffix_of_suffix_append_of_le hsub (by simp; omega)
+                rcases hsuf2 with ⟨p₂, hp₂⟩
+                have hs₂_eq : s₂ = p₂ ++ [true] ++ 𝒜              t false ++ [true] := by
+                  rw [← hp₂]; simp [𝒞                ]
+                have hu₂_eq : s₁ ++ (p₂ ++ [true] ++ 𝒜              t false) = u := by
+                  have h1 : s₁ ++ (p₂ ++ [true] ++ 𝒜              t false) ++ [true] = u ++ [true] := by
+                    rw [𝒞                , ← hs₂_eq, ← heq]
+                  exact 𝓎                        h1
+                have ih2 := ih t p₂ (hs₂_eq ▸ hpre.isInfix)
+                rcases ih2 with hle | hge
+                · -- `u₂ <:+ replicate t false ++ w t`, AND `s₂ = u₂ ++ [true] <+: w m`!
+                  set u₂ := p₂ ++ [true] ++ 𝒜              t false
+                  -- First show `u₂ = w t`!
+                  have hu₂_ge : (w t).length ≤ u₂.length := by
+                    by_contra hlt
+                    push_neg at hlt
+                    have hwt_pre : w t <+: w m := w_prefix_mono (by omega)
+                    have hs₂_le_wt : s₂.length ≤ (w t).length := by
+                      rw [hs₂_eq]
+                      simp only [𝒥                 , 𝒶                    , 𝒩                    ] at hlt ⊢
+                      omega
+                    have hs₂_pre_wt : s₂ <+: w t := by
+                      rcases hpre with ⟨r₁, hr₁⟩
+                      rcases hwt_pre with ⟨r₂, hr₂⟩
+                      have ht1 := congrArg (𝓐         (w t).length) (hr₁.trans hr₂.symm)
+                      rw [𝓀             , 𝓗               , 𝒪                      hs₂_le_wt] at ht1
+                      exact ⟨r₁.take ((w t).length - s₂.length), ht1⟩
+                    exact no_true_rep_true_in_w_le t t p₂ le_rfl (hs₂_eq ▸ hs₂_pre_wt.isInfix)
+                  have hu₂_le : u₂.length ≤ (w t).length := by
+                    by_contra hgt
+                    push_neg at hgt
+                    rcases hle with ⟨d, hd⟩
+                    have hdlen : d.length < t := by
+                      have := congrArg 𝒦           hd; simp at this; omega
+                    rcases w_head_true m with ⟨r, hr⟩
+                    rcases hpre with ⟨q, hq⟩
+                    rw [hr, hs₂_eq] at hq
+                    have hu₂_head : u₂[0]? = some true := by
+                      have hq' : u₂ ++ [true] ++ q = true :: r := hq
+                      cases h_u₂ : u₂ with
+                      | nil => simp [u₂] at h_u₂
+                      | cons b bs =>
+                        rw [h_u₂] at hq'
+                        simp only [𝓸               ] at hq'
+                        have : b = true := by injection hq'
+                        simp [this]
+                    have htake := congrArg (fun l => l[d.length]?) hd
+                    rw [𝓥                          (le_refl _), 𝔍           , hu₂_head] at htake
+                    rw [𝓦                         (by simp; omega), 𝓪                      ] at htake
+                    simp [hdlen] at htake
+                  have hu₂_wt : u₂ = w t := by
+                    have h1 := suffix_of_suffix_append_of_le hle hu₂_le
+                    rcases h1 with ⟨d, hd⟩
+                    have hd0 : d.length = 0 := by
+                      have := congrArg 𝒦           hd; simp at this; omega
+                    rw [𝒢                             hd0, 𝒬              ] at hd
+                    exact hd
+                  rw [hu₂_wt] at hu₂_eq
+                  have hs₁_rep : s₁ <:+ 𝒜              t false ∨ 𝒜              (t + 1) false <:+ s₁ := by
+                    rcases w_end_true_rep m with ⟨q, hq⟩
+                    have hwm : 𝒜              (t + 1) false <:+ w m := by
+                      refine ⟨q ++ [true] ++ 𝒜              (m - (t + 1)) false, ?_⟩
+                      rw [hq, show 𝒜              m false =
+                          𝒜              (m - (t + 1)) false ++ 𝒜              (t + 1) false by
+                        rw [← 𝓏                 , show m - (t + 1) + (t + 1) = m by omega]]
+                      simp [𝒞                ]
+                    rcases suffix_or_suffix_of_suffix hsuf hwm with hle' | hge'
+                    · by_cases hs₁_eq : s₁.length = t + 1
+                      · right
+                        rcases hle' with ⟨d, hd⟩
+                        have hd0 : d.length = 0 := by
+                          have := congrArg 𝒦           hd; simp at this; omega
+                        rw [𝒢                             hd0, 𝒬              ] at hd
+                        rw [hd]
+                      · left
+                        have hlt' : s₁.length ≤ t := by
+                          have := hle'.length_le; simp at this; omega
+                        have hle'' : s₁ <:+ [false] ++ 𝒜              t false := by
+                          simpa [𝓠                  ] using hle'
+                        exact suffix_of_suffix_append_of_le hle'' (by simp; omega)
+                    · exact Or.inr hge'
+                  rcases hs₁_rep with hs₁_le | hs₁_ge
+                  · left
+                    rcases hs₁_le with ⟨d, hd⟩
+                    refine ⟨d, ?_⟩
+                    rw [← hu₂_eq, ← 𝒞                , hd]
+                  · right
+                    rcases hs₁_ge with ⟨d, hd⟩
+                    refine ⟨d, ?_⟩
+                    rw [← hu₂_eq, ← hd, 𝓠                  ]
+                    simp [𝒞                ]
+                · right
+                  exact hge.trans ⟨s₁, hu₂_eq⟩
+        · exfalso; have := h2.length_le; simp [u] at this; omega
+        · exfalso
+          have hs₂len : s₂.length ≤ 1 := by have := hpre.length_le; simpa using this
+          cases s₂ with
+          | nil => exact hs₂ rfl
+          | cons b bs =>
+            cases bs with
+            | cons _ _ => simp at hs₂len
+            | nil =>
+              rcases hpre with ⟨q, hq⟩
+              have hb : b = false := by injection hq
+              have hlast := congrArg 𝓧             heq
+              simp [hb] at hlast
+
+
+
+/-! ### Exact right-special factor characterization -/
+
+private def IsFac (u : List Bool) : Prop := ∃ m : ℕ, u <:+: w m
+private def IsRS (u : List Bool) : Prop := IsFac (u ++ [true]) ∧ IsFac (u ++ [false])
+
+private def rsWord (k t : ℕ) : List Bool :=
+  (𝒜              t false ++ w t).drop (2 ^ (t + 1) + t - 1 - k)
+
+private lemma rsWord_len {k t : ℕ} (hk : k ≤ 2 ^ (t + 1) + t - 1) :
+    (rsWord k t).length = k := by
+  unfold rsWord
+  rw [𝔥               , 𝒥                 , 𝒩                    , w_length]
+  have h1 : 1 ≤ 2 ^ (t + 1) := 𝒳              _ _ (by decide)
+  omega
+
+private lemma rsWord_suffix {k t : ℕ} :
+    rsWord k t <:+ 𝒜              t false ++ w t :=
+  𝓷                _ _
+
+private lemma rsWord_isRS {k t : ℕ} : IsRS (rsWord k t) := by
+  constructor
+  · -- `rsWord k t ++ [true] <:+: w (t + 2)`
+    refine ⟨t + 2, ?_⟩
+    have hsuf : rsWord k t ++ [true] <:+ 𝒜              t false ++ w t ++ [true] := by
+      rcases rsWord_suffix (k := k) (t := t) with ⟨d, hd⟩
+      exact ⟨d, by rw [← 𝒞                , hd]⟩
+    have hinf : 𝒜              t false ++ w t ++ [true] <:+: w (t + 2) := by
+      rcases w_end_true_rep (t + 1) with ⟨q, hq⟩
+      rcases w_head_true t with ⟨r, hr⟩
+      have hpre1 : 𝒜              t false <:+ w (t + 1) := by
+        refine ⟨q ++ [true] ++ [false], ?_⟩
+        rw [hq, 𝓠                  ]
+        simp [𝒞                ]
+      rcases hpre1 with ⟨a, ha⟩
+      refine ⟨a, r ++ [false, false], ?_⟩
+      rw [w_succ (t + 1)]
+      conv_rhs => lhs; lhs; rw [← ha]
+      conv_rhs => lhs; rhs; rw [w_succ t]; lhs; rhs; rw [hr]
+      simp [𝒞                ]
+    exact hsuf.isInfix.trans hinf
+  · -- `rsWord k t ++ [false] <:+: w (t + 1)`
+    refine ⟨t + 1, ?_⟩
+    have hsuf : rsWord k t ++ [false] <:+ 𝒜              t false ++ w t ++ [false] := by
+      rcases rsWord_suffix (k := k) (t := t) with ⟨d, hd⟩
+      exact ⟨d, by rw [← 𝒞                , hd]⟩
+    have hinf : 𝒜              t false ++ w t ++ [false] <:+: w (t + 1) := by
+      rw [w_succ t]
+      rcases w_suffix_rep t with ⟨a, ha⟩
+      refine ⟨a, [], ?_⟩
+      rw [𝓾              , ← 𝒞                , ← 𝒞                , ha]
+    exact hsuf.isInfix.trans hinf
+
+/-- Trailing `false` count of a list of `Bool`. -/
+private def trailingFalse (l : List Bool) : ℕ :=
+  (l.reverse.takeWhile (fun b => !b)).length
+
+private lemma trailingFalse_replicate (n : ℕ) :
+    trailingFalse (𝒜              n false) = n := by
+  unfold trailingFalse
+  simp [𝓫                     , 𝕘                       ]
+
+private lemma trailingFalse_append_true_rep (p : List Bool) (t : ℕ) :
+    trailingFalse (p ++ [true] ++ 𝒜              t false) = t := by
+  unfold trailingFalse
+  simp only [𝔖                  , 𝔟                , 𝔣               , 𝒬              ,
+      𝓫                     , 𝒞                ]
+  rw [𝕙                            (by intro b hb; rw [𝓂                 ] at hb; simp [hb.2])]
+  simp
+
+private lemma rsWord_trailingFalse {k t : ℕ} (htk : t ≤ k) (hk : k ≤ 2 ^ (t + 1) + t - 1) :
+    trailingFalse (rsWord k t) = t := by
+  by_cases heq : t = k
+  · subst heq
+    have hrep : rsWord t t = 𝒜              t false := by
+      have hsuf1 : rsWord t t <:+ 𝒜              t false ++ w t := rsWord_suffix
+      have hsuf2 : 𝒜              t false <:+ 𝒜              t false ++ w t :=
+        (w_suffix_rep t).trans ⟨𝒜              t false, rfl⟩
+      rcases suffix_or_suffix_of_suffix hsuf1 hsuf2 with h1 | h2
+      · rcases h1 with ⟨d, hd⟩
+        have hd0 : d.length = 0 := by
+          have := congrArg 𝒦           hd
+          rw [𝒥                 , 𝒩                    , rsWord_len hk] at this
+          omega
+        rw [𝒢                             hd0, 𝒬              ] at hd
+        exact hd
+      · rcases h2 with ⟨d, hd⟩
+        have hd0 : d.length = 0 := by
+          have := congrArg 𝒦           hd
+          rw [𝒥                 , 𝒩                    , rsWord_len hk] at this
+          omega
+        rw [𝒢                             hd0, 𝒬              ] at hd
+        exact hd.symm
+    rw [hrep, trailingFalse_replicate]
+  · -- `t < k`: `rsWord k t` has `[true] ++ replicate t false` as a suffix!
+    have hsuf1 : rsWord k t <:+ 𝒜              t false ++ w t := rsWord_suffix
+    rcases w_end_true_rep t with ⟨q, hq⟩
+    have hsuf2 : [true] ++ 𝒜              t false <:+ 𝒜              t false ++ w t := by
+      refine ⟨𝒜              t false ++ q, ?_⟩
+      rw [hq]; simp [𝒞                ]
+    rcases suffix_or_suffix_of_suffix hsuf1 hsuf2 with h1 | h2
+    · rcases h1 with ⟨d, hd⟩
+      have hd0 : d.length = 0 := by
+        have := congrArg 𝒦           hd
+        rw [𝒥                 , rsWord_len hk] at this
+        simp only [𝒥                 , 𝒶                    , 𝒩                    ] at this
+        omega
+      rw [𝒢                             hd0, 𝒬              ] at hd
+      rw [hd]
+      simpa using trailingFalse_append_true_rep [] t
+    · rcases h2 with ⟨p, hp⟩
+      rw [← hp, ← 𝒞                ]
+      exact trailingFalse_append_true_rep p t
+
+/-- Decomposition of any list into either all `false` or `p ++ [true] ++ replicate t false`. -/
+private lemma list_bool_split_trailing (u : List Bool) :
+    u = 𝒜              u.length false ∨
+      ∃ p t, u = p ++ [true] ++ 𝒜              t false := by
+  induction u using 𝓳                 with
+  | nil => left; rfl
+  | append_singleton l b ih =>
+    cases b with
+    | true =>
+      right
+      exact ⟨l, 0, by simp⟩
+    | false =>
+      rcases ih with hl | ⟨p, t, hp⟩
+      · left
+        rw [𝒥                 , 𝒶                    , 𝒸                   ]
+        congr 1
+      · right
+        exact ⟨p, t + 1, by rw [hp, 𝒸                   ]; simp [𝒞                ]⟩
+
+private lemma isRS_iff_exists_rsWord {k : ℕ} {u : List Bool} (hlen : u.length = k) :
+    IsRS u ↔ ∃ t ≤ k, k ≤ 2 ^ (t + 1) + t - 1 ∧ u = rsWord k t := by
+  constructor
+  · rintro ⟨⟨m₁, h₁⟩, ⟨m₂, h₂⟩⟩
+    rcases list_bool_split_trailing u with hall | ⟨p, t, rfl⟩
+    · refine ⟨k, le_rfl, ?_, ?_⟩
+      · have : 1 ≤ 2 ^ (k + 1) := 𝒳              _ _ (by decide)
+        omega
+      · rw [hall, hlen]
+        have hsuf1 : rsWord k k <:+ 𝒜              k false ++ w k := rsWord_suffix
+        have hsuf2 : 𝒜              k false <:+ 𝒜              k false ++ w k :=
+          (w_suffix_rep k).trans ⟨𝒜              k false, rfl⟩
+        have hlen1 : (rsWord k k).length = k := rsWord_len (by
+          have : 1 ≤ 2 ^ (k + 1) := 𝒳              _ _ (by decide); omega)
+        rcases suffix_or_suffix_of_suffix hsuf1 hsuf2 with ha | hb
+        · rcases ha with ⟨d, hd⟩
+          have hd0 : d.length = 0 := by
+            have := congrArg 𝒦           hd
+            rw [𝒥                 , hlen1, 𝒩                    ] at this; omega
+          rw [𝒢                             hd0, 𝒬              ] at hd
+          exact hd.symm
+        · rcases hb with ⟨d, hd⟩
+          have hd0 : d.length = 0 := by
+            have := congrArg 𝒦           hd
+            rw [𝒥                 , hlen1, 𝒩                    ] at this; omega
+          rw [𝒢                             hd0, 𝒬              ] at hd
+          exact hd
+    · have htk : t ≤ k := by simp at hlen; omega
+      have hA := false_ext_ctx m₂ t p h₂
+      have hB := true_ext_ctx m₁ t p h₁
+      have hsuf : p ++ [true] ++ 𝒜              t false <:+ 𝒜              t false ++ w t := by
+        rcases hA with hA1 | hA2
+        · exact hA1
+        · rcases hB with hB1 | hB2
+          · exact hB1
+          · exfalso
+            rcases suffix_or_suffix_of_suffix hA2 hB2 with h1 | h2
+            · rcases h1 with ⟨d, hd⟩
+              have hd0 : d.length = 0 := by
+                have := congrArg 𝒦           hd
+                simp only [𝒥                 , 𝒶                    , 𝒩                    ] at this; omega
+              rw [𝒢                             hd0, 𝒬              ] at hd
+              simp at hd
+            · rcases h2 with ⟨d, hd⟩
+              have hd0 : d.length = 0 := by
+                have := congrArg 𝒦           hd
+                simp only [𝒥                 , 𝒶                    , 𝒩                    ] at this; omega
+              rw [𝒢                             hd0, 𝒬              ] at hd
+              simp at hd
+      have hk : k ≤ 2 ^ (t + 1) + t - 1 := by
+        have := hsuf.length_le
+        rw [hlen, 𝒥                 , 𝒩                    , w_length] at this
+        have : 1 ≤ 2 ^ (t + 1) := 𝒳              _ _ (by decide)
+        omega
+      refine ⟨t, htk, hk, ?_⟩
+      rcases hsuf with ⟨d, hd⟩
+      have hdlen : d.length = 2 ^ (t + 1) + t - 1 - k := by
+        have := congrArg 𝒦           hd
+        rw [𝒥                 , hlen, 𝒥                 , 𝒩                    , w_length] at this
+        have : 1 ≤ 2 ^ (t + 1) := 𝒳              _ _ (by decide)
+        omega
+      unfold rsWord
+      rw [← hdlen, ← hd, 𝓁             ]
+  · rintro ⟨t, _, _, rfl⟩
+    exact rsWord_isRS
+
+/-- Every factor of `w` has at least one right extension (`u ++ [true]` or `u ++ [false]`). -/
+private lemma isFac_has_right_ext {u : List Bool} (h : IsFac u) :
+    IsFac (u ++ [true]) ∨ IsFac (u ++ [false]) := by
+  rcases h with ⟨m, l, r, hlr⟩
+  cases r with
+  | nil =>
+    right
+    refine ⟨m + 1, w m ++ l, [], ?_⟩
+    rw [𝓾              ] at hlr
+    rw [w_succ, 𝓾              , ← hlr]
+    simp [𝒞                ]
+  | cons b bs =>
+    cases b with
+    | true =>
+      left
+      exact ⟨m, l, bs, by rw [← hlr]; simp [𝒞                ]⟩
+    | false =>
+      right
+      exact ⟨m, l, bs, by rw [← hlr]; simp [𝒞                ]⟩
+
+private lemma isFac_init_of_append {u : List Bool} {b : Bool} (h : IsFac (u ++ [b])) :
+    IsFac u := by
+  rcases h with ⟨m, l, r, hlr⟩
+  exact ⟨m, l, b :: r, by rw [← hlr]; simp [𝒞                ]⟩
+
+private lemma set_list_bool_len_eq_range (k : ℕ) :
+    {u : List Bool | u.length = k} = Set.range (𝔰         : (Fin k → Bool) → List Bool) := by
+  ext u
+  simp only [𝒹               , Set.mem_range]
+  constructor
+  · intro hu
+    refine ⟨fun i => u[i.val]'(by rw [hu]; exact i.isLt), ?_⟩
+    apply 𝕲                (by simp [hu])
+    intro i h1 h2; simp
+  · rintro ⟨f, rfl⟩
+    exact 𝔤               
+
+private lemma finite_list_bool_len (k : ℕ) :
+    ({u : List Bool | u.length = k}).Finite := by
+  rw [set_list_bool_len_eq_range]
+  exact Set.finite_range _
+
+private lemma finite_facs (k : ℕ) :
+    {u : List Bool | u.length = k ∧ IsFac u}.Finite :=
+  (finite_list_bool_len k).subset (fun _ hu => hu.1)
+
+private lemma A006697_zero : A006697 0 = 1 := by
+  have hset : {u : List Bool | u.length = 0 ∧ ∃ m : ℕ, u <:+: σ^[m] [true]} = {[]} := by
+    ext u
+    simp only [𝒹               , 𝔒                    , 𝕤                      ]
+    constructor
+    · exact fun h => h.1
+    · rintro rfl
+      exact ⟨rfl, 0, 𝕝             ⟩
+  unfold A006697
+  rw [hset, 𝔙                  ]
+
+private lemma A006697_succ (k : ℕ) :
+    A006697 (k + 1) = A006697 k +
+      ((𝓋            (k + 1)).filter (fun t => k + 1 ≤ 2 ^ (t + 1) + t)).card := by
+  set S0 : Set (List Bool) := {u | u.length = k ∧ IsFac u}
+  set S1 : Set (List Bool) := {v | v.length = k + 1 ∧ IsFac v}
+  set ST : Set (List Bool) := {u | u.length = k ∧ IsFac (u ++ [true])}
+  set SF : Set (List Bool) := {u | u.length = k ∧ IsFac (u ++ [false])}
+  have hfin0 : S0.Finite := finite_facs k
+  have hfinT : ST.Finite := hfin0.subset (fun u hu => ⟨hu.1, isFac_init_of_append hu.2⟩)
+  have hfinF : SF.Finite := hfin0.subset (fun u hu => ⟨hu.1, isFac_init_of_append hu.2⟩)
+  have hS1_eq : S1 = (fun u => u ++ [true]) '' ST ∪ (fun u => u ++ [false]) '' SF := by
+    ext v
+    simp only [S1, ST, SF, 𝒹               , 𝔬            , 𝔇            ]
+    constructor
+    · rintro ⟨hvlen, hvfac⟩
+      cases v using 𝓳                 with
+      | nil => simp at hvlen
+      | append_singleton u b =>
+        simp at hvlen
+        cases b with
+        | true => exact Or.inl ⟨u, ⟨hvlen, hvfac⟩, rfl⟩
+        | false => exact Or.inr ⟨u, ⟨hvlen, hvfac⟩, rfl⟩
+    · rintro (⟨u, ⟨hu, hf⟩, rfl⟩ | ⟨u, ⟨hu, hf⟩, rfl⟩)
+      · exact ⟨by simp [hu], hf⟩
+      · exact ⟨by simp [hu], hf⟩
+  have hdisj : Disjoint ((fun u => u ++ [true]) '' ST) ((fun u => u ++ [false]) '' SF) := by
+    rw [𝔡                ]
+    rintro v ⟨u₁, _, rfl⟩ ⟨u₂, _, heq⟩
+    have := congrArg 𝓧             heq
+    simp at this
+  have hS1_card : S1.ncard = ST.ncard + SF.ncard := by
+    rw [hS1_eq, 𝔜                  hdisj (hfinT.image _) (hfinF.image _),
+        𝓢                            _ (fun _ _ h => 𝓎                        h),
+        𝓢                            _ (fun _ _ h => 𝓎                        h)]
+  have hS0_eq : S0 = ST ∪ SF := by
+    ext u
+    simp only [S0, ST, SF, 𝒹               , 𝔬            ]
+    constructor
+    · rintro ⟨hu, hf⟩
+      rcases isFac_has_right_ext hf with ht | hf'
+      · exact Or.inl ⟨hu, ht⟩
+      · exact Or.inr ⟨hu, hf'⟩
+    · rintro (⟨hu, ht⟩ | ⟨hu, hf'⟩)
+      · exact ⟨hu, isFac_init_of_append ht⟩
+      · exact ⟨hu, isFac_init_of_append hf'⟩
+  have hinc : (ST ∪ SF).ncard + (ST ∩ SF).ncard = ST.ncard + SF.ncard :=
+    Set.ncard_union_add_ncard_inter ST SF hfinT hfinF
+  have hRS_card : (ST ∩ SF).ncard =
+      ((𝓋            (k + 1)).filter (fun t => k + 1 ≤ 2 ^ (t + 1) + t)).card := by
+    set Tfin : Finset ℕ := (𝓋            (k + 1)).filter (fun t => k + 1 ≤ 2 ^ (t + 1) + t)
+    have himg : ST ∩ SF = (rsWord k) '' (Tfin : Set ℕ) := by
+      ext u
+      simp only [ST, SF, Set.mem_inter_iff, 𝒹               , 𝔇            , 𝓊             ,
+          Tfin, 𝒴                , 𝓨               ]
+      constructor
+      · rintro ⟨⟨hu, ht⟩, ⟨_, hf⟩⟩
+        have hrs := (isRS_iff_exists_rsWord hu).mp ⟨ht, hf⟩
+        rcases hrs with ⟨t, htk, hkle, rfl⟩
+        have h1 : 1 ≤ 2 ^ (t + 1) := 𝒳              _ _ (by decide)
+        exact ⟨t, ⟨by omega, by omega⟩, rfl⟩
+      · rintro ⟨t, ⟨htk, hkle⟩, rfl⟩
+        have h1 : 1 ≤ 2 ^ (t + 1) := 𝒳              _ _ (by decide)
+        have hlen := rsWord_len (k := k) (t := t) (by omega)
+        have hrs := rsWord_isRS (k := k) (t := t)
+        exact ⟨⟨hlen, hrs.1⟩, ⟨hlen, hrs.2⟩⟩
+    rw [himg, 𝔈                       ]
+    · exact 𝓭                    Tfin
+    · intro t₁ ht₁ t₂ ht₂ heq
+      simp only [𝓊             , Tfin, 𝒴                , 𝓨               ] at ht₁ ht₂
+      have h1 : 1 ≤ 2 ^ (t₁ + 1) := 𝒳              _ _ (by decide)
+      have h2 : 1 ≤ 2 ^ (t₂ + 1) := 𝒳              _ _ (by decide)
+      have ht1 := rsWord_trailingFalse (k := k) (t := t₁) (by omega) (by omega)
+      have ht2 := rsWord_trailingFalse (k := k) (t := t₂) (by omega) (by omega)
+      rw [heq] at ht1
+      omega
+  change S1.ncard = S0.ncard + _
+  rw [hS1_card, hS0_eq, ← hinc, hRS_card]
+
+private lemma A006697_eq_F_add_one (k : ℕ) : A006697 k = F k + 1 := by
+  induction k with
+  | zero => rw [A006697_zero, F_zero]
+  | succ k ih => rw [A006697_succ, F_succ, ih]; omega
+
+/-! ## Part 2: `A094913 k = F k` -/
+
+/-! ### Upper bound: `distinctInfixes w ≤ F w.length` -/
+
+private lemma card_list_bool_len (j : ℕ) :
+    ({u : List Bool | u.length = j}).ncard = 2 ^ j := by
+  rw [set_list_bool_len_eq_range, ← Set.image_univ,
+      𝓢                            _ 𝕜                  ,
+      Set.ncard_univ, Nat.card_eq_fintype_card, 𝔴               , 𝔵                ,
+      𝓲               ]
+
+private lemma infixes_of_len_finite (w : List Bool) (j : ℕ) :
+    ({u : List Bool | u.length = j ∧ u <:+: w}).Finite :=
+  (finite_list_bool_len j).subset (fun _ h => h.1)
+
+private lemma infixes_of_len_le_pow (w : List Bool) (j : ℕ) :
+    ({u : List Bool | u.length = j ∧ u <:+: w}).ncard ≤ 2 ^ j := by
+  rw [← card_list_bool_len j]
+  exact Set.ncard_le_ncard (fun _ h => h.1) (finite_list_bool_len j)
+
+private lemma infixes_of_len_subset_windows (w : List Bool) (j : ℕ) (hj : j ≤ w.length) :
+    {u : List Bool | u.length = j ∧ u <:+: w} =
+      (fun i : ℕ => (w.drop i).take j) '' (𝓋            (w.length + 1 - j) : Set ℕ) := by
+  ext u
+  simp only [𝒹               , 𝔇            , 𝓊             , 𝓨               ]
+  constructor
+  · rintro ⟨hu, l, r, hlr⟩
+    have hl : l.length < w.length + 1 - j := by
+      have := congrArg 𝒦           hlr; simp [hu] at this; omega
+    refine ⟨l.length, hl, ?_⟩
+    rw [← hlr, 𝒞                , 𝓁             , 𝓼               hu]
+  · rintro ⟨i, hi, rfl⟩
+    refine ⟨by simp; omega, w.take i, w.drop (i + j), ?_⟩
+    rw [𝒞                , ← 𝔫             , 𝓉                    , 𝓉                    ]
+
+private lemma infixes_of_len_le_sub (w : List Bool) (j : ℕ) (hj : j ≤ w.length) :
+    ({u : List Bool | u.length = j ∧ u <:+: w}).ncard ≤ w.length + 1 - j := by
+  rw [infixes_of_len_subset_windows w j hj]
+  calc ((fun i : ℕ => (w.drop i).take j) '' (𝓋            (w.length + 1 - j) : Set ℕ)).ncard
+      ≤ (𝓋            (w.length + 1 - j) : Set ℕ).ncard :=
+        Set.ncard_image_le (𝔐                   _)
+    _ = w.length + 1 - j := by rw [𝓭                   , 𝔘                ]
+
+private lemma distinctInfixes_eq_sum (w : List Bool) :
+    distinctInfixes w =
+      ∑ j ∈ 𝓖          1 w.length, ({u : List Bool | u.length = j ∧ u <:+: w}).ncard := by
+  unfold distinctInfixes
+  have hbi : {u : List Bool | u ≠ [] ∧ u <:+: w} =
+      ⋃ j ∈ (𝓖          1 w.length : Set ℕ), {u : List Bool | u.length = j ∧ u <:+: w} := by
+    ext u
+    simp only [𝒹               , Set.mem_iUnion, 𝓊             , 𝓆             ]
+    constructor
+    · rintro ⟨hne, hinf⟩
+      have hpos : 1 ≤ u.length := by cases u with | nil => exact absurd rfl hne | cons _ _ => simp
+      exact ⟨u.length, ⟨hpos, hinf.length_le⟩, rfl, hinf⟩
+    · rintro ⟨j, ⟨hj1, _⟩, rfl, hinf⟩
+      exact ⟨by intro h; simp [h] at hj1, hinf⟩
+  rw [hbi]
+  have hdisj : (𝓖          1 w.length : Set ℕ).PairwiseDisjoint
+      (fun j => {u : List Bool | u.length = j ∧ u <:+: w}) := by
+    intro j₁ _ j₂ _ hne
+    rw [𝔳             , 𝔡                ]
+    rintro u ⟨h1, _⟩ ⟨h2, _⟩
+    exact hne (h1.symm.trans h2)
+  -- Prove by induction on the finset
+  have hgen : ∀ (s : Finset ℕ) (f : ℕ → Set (List Bool)),
+      (s : Set ℕ).PairwiseDisjoint f → (∀ j ∈ s, (f j).Finite) →
+      (⋃ j ∈ (s : Set ℕ), f j).ncard = ∑ j ∈ s, (f j).ncard := by
+    intro s
+    induction s using 𝕆                   with
+    | empty => intro _ _ _; simp
+    | @insert a s ha ih =>
+      intro f hd hf
+      have hbi' : (⋃ j ∈ (insert a s : Finset ℕ), f j) = f a ∪ ⋃ j ∈ (s : Set ℕ), f j := by
+        ext x; simp
+      change (⋃ j ∈ (insert a s : Finset ℕ), f j).ncard = _
+      rw [hbi', 𝔷                 ha]
+      have hdisj_a : Disjoint (f a) (⋃ j ∈ (s : Set ℕ), f j) := by
+        rw [Set.disjoint_iUnion₂_right]
+        intro j hj
+        exact hd (𝓊.mpr              (𝔄                      a s))
+          (𝓊.mpr              (𝓍                        hj)) (fun h => ha (h ▸ hj))
+      have hfin_a : (f a).Finite := hf a (𝔄                      a s)
+      have hfin_s : (⋃ j ∈ (s : Set ℕ), f j).Finite :=
+        (𝔐                   s).biUnion (fun j hj => hf j (𝓍                        hj))
+      rw [𝔜                  hdisj_a hfin_a hfin_s,
+          ih f (hd.subset (by intro x hx; exact 𝓍                        hx))
+            (fun j hj => hf j (𝓍                        hj))]
+  exact hgen (𝓖          1 w.length) _ hdisj (fun j _ => infixes_of_len_finite w j)
+
+private lemma distinctInfixes_le_F (w : List Bool) :
+    distinctInfixes w ≤ F w.length := by
+  rw [distinctInfixes_eq_sum, F]
+  apply 𝔶                
+  intro j hj
+  have hle : j ≤ w.length := (𝓆.mp              hj).2
+  exact le_min (infixes_of_len_le_pow w j) (infixes_of_len_le_sub w j hle)
+
+/-! ### Finite balanced digraphs: cycle extraction, Eulerian tour, and trail extension -/
+
+section Digraph
+
+variable {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+
+private def Balanced (src dst : E → V) (S : Finset E) : Prop :=
+  ∀ v : V, (S.filter (fun e => dst e = v)).card = (S.filter (fun e => src e = v)).card
+
+private def IsTrail (src dst : E → V) (L : List E) : Prop :=
+  L.Nodup ∧ L.IsChain (fun e₁ e₂ => dst e₁ = src e₂)
+
+private def IsClosedTrail (src dst : E → V) (L : List E) : Prop :=
+  IsTrail src dst L ∧ ∃ h : L ≠ [], dst (L.getLast h) = src (L.head h)
+
+private lemma trail_degree_balance (src dst : E → V) (L : List E) (hL : L ≠ [])
+    (hch : L.IsChain (fun e₁ e₂ => dst e₁ = src e₂)) (v : V) :
+    (L.filter (fun e => decide (dst e = v))).length + (if src (L.head hL) = v then 1 else 0) =
+    (L.filter (fun e => decide (src e = v))).length + (if dst (L.getLast hL) = v then 1 else 0) := by
+  induction L with
+  | nil => exact absurd rfl hL
+  | cons e₁ rest ih =>
+    cases rest with
+    | nil =>
+      simp only [𝔀             , 𝕩                     , 𝔦               , 𝕱              ,
+        𝓽              ]
+      by_cases h1 : dst e₁ = v <;> by_cases h2 : src e₁ = v <;> simp [h1, h2]
+    | cons e₂ rest' =>
+      have hne : e₂ :: rest' ≠ [] := 𝒷                _ _
+      have h12 : dst e₁ = src e₂ := 𝒻.mp                      hch |>.1
+      have hch' : (e₂ :: rest').IsChain (fun a b => dst a = src b) := 𝒻.mp                      hch |>.2
+      have hrec := ih hne hch'
+      simp only [𝔀             , 𝕪                 hne, 𝔦               ] at hrec ⊢
+      by_cases h1 : dst e₁ = v <;> by_cases h2 : src e₁ = v
+      · simp [h1, h2, ← h12] at hrec ⊢; omega
+      · simp [h1, h2, ← h12] at hrec ⊢; omega
+      · simp [h1, h2, ← h12] at hrec ⊢; omega
+      · simp [h1, h2, ← h12] at hrec ⊢; omega
+
+private lemma closedTrail_balanced (src dst : E → V) (C : List E)
+    (hC : IsClosedTrail src dst C) : Balanced src dst C.toFinset := by
+  rcases hC with ⟨⟨hnodup, hch⟩, hne, hcl⟩
+  intro v
+  have hbal := trail_degree_balance src dst C hne hch v
+  rw [hcl] at hbal
+  have hlen : (C.filter (fun e => dst e = v)).length = (C.filter (fun e => src e = v)).length := by
+    omega
+  have hcard : ∀ (p : E → Bool), (C.toFinset.filter (fun e => p e)).card = (C.filter p).length := by
+    intro p
+    rw [← 𝕖                   , 𝒲                           (hnodup.filter p)]
+  have h1 := hcard (fun e => decide (dst e = v))
+  have h2 := hcard (fun e => decide (src e = v))
+  simp only [decide_eq_true_eq] at h1 h2
+  rw [h1, h2]
+  exact hlen
+
+private lemma balanced_sdiff (src dst : E → V) {S : Finset E} {C : List E}
+    (hS : Balanced src dst S) (hC : IsClosedTrail src dst C) (hsub : C.toFinset ⊆ S) :
+    Balanced src dst (S \ C.toFinset) := by
+  have hCb := closedTrail_balanced src dst C hC
+  intro v
+  have hdisj : ∀ (p : E → Prop) [DecidablePred p],
+      ((S \ C.toFinset).filter p).card + (C.toFinset.filter p).card = (S.filter p).card := by
+    intro p _
+    rw [← 𝕎                             (𝕍                             𝕁                    )]
+    congr 1
+    ext e
+    simp only [𝕄               , 𝒴                , 𝓌               ]
+    constructor
+    · rintro (⟨⟨he, _⟩, hp⟩ | ⟨he, hp⟩)
+      · exact ⟨he, hp⟩
+      · exact ⟨hsub he, hp⟩
+    · rintro ⟨he, hp⟩
+      by_cases hmem : e ∈ C.toFinset
+      · exact Or.inr ⟨hmem, hp⟩
+      · exact Or.inl ⟨⟨he, hmem⟩, hp⟩
+  have h1 := hdisj (fun e => dst e = v)
+  have h2 := hdisj (fun e => src e = v)
+  have h3 := hS v
+  have h4 := hCb v
+  omega
+
+/-- Extract a closed trail starting with `e₀` inside any balanced edge set `S` containing `e₀`. -/
+private lemma extract_closed_trail (src dst : E → V) (S : Finset E)
+    (hS : Balanced src dst S) (e₀ : E) (he₀ : e₀ ∈ S) :
+    ∃ C : List E, IsClosedTrail src dst C ∧ (∀ e ∈ C, e ∈ S) ∧ C.head? = some e₀ := by
+  -- Strong induction on `n = S.card - P.length` starting from `P = [e₀]`
+  suffices haux : ∀ n (P : List E), IsTrail src dst P → (∀ e ∈ P, e ∈ S) →
+      P.head? = some e₀ → S.card - P.length ≤ n →
+      ∃ C : List E, IsClosedTrail src dst C ∧ (∀ e ∈ C, e ∈ S) ∧ C.head? = some e₀ by
+    exact haux S.card [e₀] ⟨𝔓                    e₀, 𝓓                      e₀⟩
+      (by simp [he₀]) rfl (by omega)
+  intro n
+  induction n with
+  | zero =>
+    intro P ⟨hnodup, hch⟩ hsub hhead hle
+    have hne : P ≠ [] := by intro h; simp [h] at hhead
+    have hcard : P.toFinset.card = S.card := by
+      have h1 : P.toFinset ⊆ S := fun e he => hsub e (𝓅.mp                 he)
+      have h2 := 𝓜                   h1
+      rw [𝒲                           hnodup] at h2 ⊢
+      omega
+    have hPeq : P.toFinset = S :=
+      𝕌                              (fun e he => hsub e (𝓅.mp                 he)) (by omega)
+    -- Since `P.toFinset = S`, `P` is balanced at every vertex, hence `dst P.getLast = src P.head`!
+    have hcl : dst (P.getLast hne) = src (P.head hne) := by
+      by_contra hneq
+      have hbal := trail_degree_balance src dst P hne hch (dst (P.getLast hne))
+      have h1 : src (P.head hne) ≠ dst (P.getLast hne) := Ne.symm hneq
+      simp only [if_neg h1, ↓reduceIte] at hbal
+      have hSbal := hS (dst (P.getLast hne))
+      rw [← hPeq] at hSbal
+      have hcard' : ∀ (p : E → Prop) [DecidablePred p],
+          (P.toFinset.filter p).card = (P.filter (fun e => decide (p e))).length := by
+        intro p _
+        have hfeq : P.toFinset.filter p = (P.filter (fun e => decide (p e))).toFinset := by
+          ext e; simp
+        rw [hfeq, 𝒲                           (hnodup.filter _)]
+      have hc1 := hcard' (fun e => dst e = dst (P.getLast hne))
+      have hc2 := hcard' (fun e => src e = dst (P.getLast hne))
+      rw [hc1, hc2] at hSbal
+      omega
+    exact ⟨P, ⟨⟨hnodup, hch⟩, hne, hcl⟩, hsub, hhead⟩
+  | succ n ih =>
+    intro P ⟨hnodup, hch⟩ hsub hhead hle
+    have hne : P ≠ [] := by intro h; simp [h] at hhead
+    by_cases hcl : dst (P.getLast hne) = src (P.head hne)
+    · exact ⟨P, ⟨⟨hnodup, hch⟩, hne, hcl⟩, hsub, hhead⟩
+    · -- There is an unused edge in `S` leaving `u = dst (P.getLast hne)`!
+      set u := dst (P.getLast hne)
+      have hbal := trail_degree_balance src dst P hne hch u
+      have hneq : src (P.head hne) ≠ u := Ne.symm hcl
+      have hequ : dst (P.getLast hne) = u := rfl
+      rw [if_neg hneq, if_pos hequ] at hbal
+      have hcard' : ∀ (p : E → Prop) [DecidablePred p],
+          (P.toFinset.filter p).card = (P.filter (fun e => decide (p e))).length := by
+        intro p _
+        have hfeq : P.toFinset.filter p = (P.filter (fun e => decide (p e))).toFinset := by
+          ext e; simp
+        rw [hfeq, 𝒲                           (hnodup.filter _)]
+      have hc1 := hcard' (fun e => dst e = u)
+      have hc2 := hcard' (fun e => src e = u)
+      have hsubF : P.toFinset ⊆ S := fun e he => hsub e (𝓅.mp                 he)
+      have hle_dst : (P.toFinset.filter (fun e => dst e = u)).card ≤
+          (S.filter (fun e => dst e = u)).card :=
+        𝓜                   (𝕊                           _ hsubF)
+      have hlt_src : (P.toFinset.filter (fun e => src e = u)).card <
+          (S.filter (fun e => src e = u)).card := by
+        rw [← hS u, hc2]; rw [hc1] at hle_dst; omega
+      have hex : ∃ e' ∈ S, src e' = u ∧ e' ∉ P := by
+        by_contra hall
+        push_neg at hall
+        have hsub' : S.filter (fun e => src e = u) ⊆ P.toFinset.filter (fun e => src e = u) := by
+          intro e he
+          simp only [𝒴                , 𝓅                ] at he ⊢
+          exact ⟨hall e he.1 he.2, he.2⟩
+        have := 𝓜                   hsub'
+        omega
+      rcases hex with ⟨e', he'S, he'src, he'nP⟩
+      have hP'nodup : (P ++ [e']).Nodup := by
+        rw [𝓒                ]
+        exact ⟨hnodup, 𝔓                    e', fun a ha b hb => by
+          simp at hb; subst hb; exact fun h => he'nP (h ▸ ha)⟩
+      have hP'ch : (P ++ [e']).IsChain (fun a b => dst a = src b) := by
+        rw [𝒽                  ]
+        refine ⟨hch, 𝓓                      e', ?_⟩
+        intro a ha b hb
+        rw [𝒱                             hne] at ha
+        injection ha with ha; subst ha
+        simp at hb; subst hb
+        exact he'src.symm
+      have hP'head : (P ++ [e']).head? = some e₀ := by
+        cases P with
+        | nil => exact absurd rfl hne
+        | cons x xs => simpa using hhead
+      have hP'sub : ∀ e ∈ P ++ [e'], e ∈ S := by
+        intro e he; simp at he; rcases he with h | rfl; exact hsub e h; exact he'S
+      have hP'le : S.card - (P ++ [e']).length ≤ n := by
+        have hPlen : P.length < S.card := by
+          have : P.toFinset ⊂ S := 𝓺.mpr                            ⟨hsubF, fun h => by
+            rw [← h] at he'S; exact he'nP (𝓅.mp                 he'S)⟩
+          have hlt := 𝔑                   this
+          rwa [𝒲                           hnodup] at hlt
+        simp; omega
+      exact ih (P ++ [e']) ⟨hP'nodup, hP'ch⟩ hP'sub hP'head hP'le
+
+/-- Rotate a closed trail `T` so that it starts with a given edge `e ∈ T`. -/
+private lemma rotate_closed_trail (src dst : E → V) {T : List E}
+    (hT : IsClosedTrail src dst T) {e : E} (he : e ∈ T) :
+    ∃ T' : List E, IsClosedTrail src dst T' ∧ T'.head? = some e ∧
+      T'.length = T.length ∧ (∀ x, x ∈ T' ↔ x ∈ T) := by
+  rcases 𝕵                  he with ⟨l₁, l₂, rfl⟩
+  rcases hT with ⟨⟨hnodup, hch⟩, hne, hcl⟩
+  set T' := (e :: l₂) ++ l₁
+  have hmem : ∀ x, x ∈ T' ↔ x ∈ l₁ ++ e :: l₂ := by
+    intro x; simp [T']; tauto
+  have hlen : T'.length = (l₁ ++ e :: l₂).length := by simp [T']; omega
+  have hhead : T'.head? = some e := rfl
+  have hnodup' : T'.Nodup := by
+    rw [𝓒                ] at hnodup ⊢
+    rcases hnodup with ⟨h1, h2, hd⟩
+    exact ⟨h2, h1, fun a ha b hb h => hd b hb a ha h.symm⟩
+  have hch_split := 𝒽.mp                   hch
+  have hch1 : l₁.IsChain (fun a b => dst a = src b) := hch_split.1
+  have hch2 : (e :: l₂).IsChain (fun a b => dst a = src b) := hch_split.2.1
+  have hch_link := hch_split.2.2
+  have hne2 : e :: l₂ ≠ [] := 𝒷                _ _
+  have hT'ne : T' ≠ [] := 𝓑                                 hne2 _
+  have hch' : T'.IsChain (fun a b => dst a = src b) := by
+    rw [𝒽                  ]
+    refine ⟨hch2, hch1, ?_⟩
+    intro a ha b hb
+    cases l₁ with
+    | nil => simp at hb
+    | cons x xs =>
+      simp only [𝕨              , 𝓣             , Option.some.injEq] at hb
+      subst hb
+      have hlast : (x :: xs ++ e :: l₂).getLast hne = (e :: l₂).getLast hne2 :=
+        𝓚                             _ hne2
+      rw [𝒱                             hne2] at ha
+      injection ha with ha; subst ha
+      rw [← hlast, hcl]
+      rfl
+  have hcl' : dst (T'.getLast hT'ne) = src (T'.head hT'ne) := by
+    cases l₁ with
+    | nil =>
+      simpa [T'] using hcl
+    | cons x xs =>
+      have hne1 : x :: xs ≠ [] := 𝒷                _ _
+      have hlast : T'.getLast hT'ne = (x :: xs).getLast hne1 :=
+        𝓚                             _ hne1
+      rw [hlast]
+      have hlink := hch_link ((x :: xs).getLast hne1)
+        (𝓣.mpr              (𝒱                             hne1)) e (𝓣.mpr              rfl)
+      exact hlink
+  exact ⟨T', ⟨⟨hnodup', hch'⟩, hT'ne, hcl'⟩, hhead, hlen, hmem⟩
+
+/-- Splice two edge-disjoint closed trails `T` and `D` that share a vertex (`src e = src d`). -/
+private lemma splice_closed_trails (src dst : E → V) {T D : List E}
+    (hT : IsClosedTrail src dst T) (hD : IsClosedTrail src dst D)
+    (hdisj : ∀ x, x ∈ T → x ∉ D)
+    {e : E} (he : e ∈ T) (hd : ∃ hDne : D ≠ [], src (D.head hDne) = src e) :
+    ∃ T' : List E, IsClosedTrail src dst T' ∧
+      T'.length = T.length + D.length ∧ (∀ x, x ∈ T' ↔ x ∈ T ∨ x ∈ D) := by
+  rcases rotate_closed_trail src dst hT he with ⟨T₁, hT₁, hT₁head, hT₁len, hT₁mem⟩
+  rcases hT₁ with ⟨⟨hn1, hch1⟩, hne1, hcl1⟩
+  rcases hD with ⟨⟨hn2, hch2⟩, hne2, hcl2⟩
+  rcases hd with ⟨_, hsrc⟩
+  have hT₁_src : src (T₁.head hne1) = src e := by
+    have : T₁.head hne1 = e := by
+      rw [𝒿                       hne1] at hT₁head; injection hT₁head
+    rw [this]
+  refine ⟨T₁ ++ D, ?_, by simp [hT₁len], fun x => by simp [hT₁mem]⟩
+  have hnodup : (T₁ ++ D).Nodup := by
+    rw [𝓒                ]
+    exact ⟨hn1, hn2, fun a ha b hb h => hdisj a ((hT₁mem a).mp ha) (h ▸ hb)⟩
+  have hch : (T₁ ++ D).IsChain (fun a b => dst a = src b) := by
+    rw [𝒽                  ]
+    refine ⟨hch1, hch2, ?_⟩
+    intro a ha b hb
+    rw [𝒱                             hne1] at ha; injection ha with ha; subst ha
+    rw [𝒿                       hne2] at hb; injection hb with hb; subst hb
+    rw [hcl1, hT₁_src, hsrc]
+  have hne : T₁ ++ D ≠ [] := 𝓑                                 hne1 _
+  have hcl : dst ((T₁ ++ D).getLast hne) = src ((T₁ ++ D).head hne) := by
+    rw [𝓚                             _ hne2, hcl2, hsrc, ← hT₁_src,
+        𝔁                          hne1]
+  exact ⟨⟨hnodup, hch⟩, hne, hcl⟩
+
+/-- Eulerian cycle theorem for strongly connected balanced finite digraphs. -/
+private lemma exists_euler_cycle (src dst : E → V)
+    (hBal : Balanced src dst 𝒰          )
+    (hNonempty : Nonempty E)
+    (hConn : ∀ u v : V, ∃ P : List E, P.IsChain (fun a b => dst a = src b) ∧
+      (P = [] ∧ u = v ∨ ∃ h : P ≠ [], src (P.head h) = u ∧ dst (P.getLast h) = v)) :
+    ∃ T : List E, IsClosedTrail src dst T ∧ ∀ e : E, e ∈ T := by
+  suffices haux : ∀ n (T : List E), IsClosedTrail src dst T →
+      (𝒰           \ T.toFinset).card ≤ n →
+      ∃ T' : List E, IsClosedTrail src dst T' ∧ ∀ e : E, e ∈ T' by
+    rcases hNonempty with ⟨e₀⟩
+    rcases extract_closed_trail src dst 𝒰           hBal e₀ (𝓃               e₀) with ⟨T₀, hT₀, _, _⟩
+    exact haux (𝓯            E) T₀ hT₀ (by
+      calc (𝒰           \ T₀.toFinset).card ≤ (𝒰           : Finset E).card :=
+            𝓜                   𝕀                  
+        _ = 𝓯            E := 𝓵               )
+  intro n
+  induction n with
+  | zero =>
+    intro T hT hle
+    have hemp : 𝒰           \ T.toFinset = ∅ := 𝕓.mp                   (𝔎                      hle)
+    refine ⟨T, hT, fun e => ?_⟩
+    by_contra hne
+    have : e ∈ 𝒰           \ T.toFinset := 𝓌.mpr                ⟨𝓃               e, by simpa using hne⟩
+    rw [hemp] at this
+    exact 𝔏                   e this
+  | succ n ih =>
+    intro T hT hle
+    set S := 𝒰           \ T.toFinset
+    by_cases hSemp : S = ∅
+    · refine ⟨T, hT, fun e => ?_⟩
+      by_contra hne
+      have : e ∈ S := 𝓌.mpr                ⟨𝓃               e, by simpa using hne⟩
+      rw [hSemp] at this
+      exact 𝔏                   e this
+    · -- Find an edge `e₁ ∈ S` whose `src e₁` is `src e` for some `e ∈ T`!
+      have hex_bridge : ∃ e₁ ∈ S, ∃ e ∈ T, src e₁ = src e := by
+        rcases 𝕃.mpr                            hSemp with ⟨e_any, he_any⟩
+        rcases hT.2 with ⟨hTne, _⟩
+        set v₀ := src (T.head hTne)
+        rcases hConn v₀ (src e_any) with ⟨P, hPch, hP⟩
+        rcases hP with ⟨_, heqv⟩ | ⟨hPne, hPhead, hPlast⟩
+        · exact ⟨e_any, he_any, T.head hTne, 𝔂             hTne, heqv.symm⟩
+        · -- Walk along `P` from `v₀` (visited by `T`) to `src e_any`; either `src e_any` is visited by `T`
+          -- or there is a first edge of `P` whose `src` is visited by `T` and which is NOT in `T`!
+          by_cases hlast : ∃ e ∈ T, src e = src e_any
+          · rcases hlast with ⟨e, heT, hsrc⟩
+            exact ⟨e_any, he_any, e, heT, hsrc.symm⟩
+          · -- Prove by induction on `P`: if `src P.head` is in `src '' T` and `dst P.getLast` is NOT in `src '' T`,
+            -- then some edge `e₁ ∈ P` has `e₁ ∈ S` and `src e₁ ∈ src '' T`!
+            have hTclosed_vert : ∀ e ∈ T, ∃ e' ∈ T, src e' = dst e := by
+              intro e he
+              rcases rotate_closed_trail src dst hT he with ⟨T₁, ⟨⟨_, hch1⟩, hne1, hcl1⟩, hhead1, _, hmem1⟩
+              cases T₁ with
+              | nil => exact absurd rfl hne1
+              | cons a rest =>
+                simp at hhead1; subst hhead1
+                cases rest with
+                | nil =>
+                  exact ⟨a, he, hcl1.symm⟩
+                | cons b bs =>
+                  have hab : dst a = src b := (𝒻.mp                      hch1).1
+                  exact ⟨b, (hmem1 b).mp (by simp), hab.symm⟩
+            have hwalk : ∀ (Q : List E) (hQne : Q ≠ []),
+                Q.IsChain (fun a b => dst a = src b) →
+                (∃ e ∈ T, src e = src (Q.head hQne)) →
+                ¬ (∃ e ∈ T, src e = dst (Q.getLast hQne)) →
+                ∃ e₁ ∈ S, ∃ e ∈ T, src e₁ = src e := by
+              intro Q
+              induction Q with
+              | nil => intro h; exact absurd rfl h
+              | cons q qs ihQ =>
+                intro _ hQch hstart hnotend
+                by_cases hqT : q ∈ T
+                · rcases hTclosed_vert q hqT with ⟨e', he'T, hsrc'⟩
+                  cases qs with
+                  | nil =>
+                    exact absurd ⟨e', he'T, hsrc'⟩ hnotend
+                  | cons q₂ qs₂ =>
+                    have hq12 : dst q = src q₂ := (𝒻.mp                      hQch).1
+                    exact ihQ (𝒷                _ _) (𝒻.mp                      hQch).2
+                      ⟨e', he'T, hsrc'.trans hq12⟩ hnotend
+                · rcases hstart with ⟨e, heT, hsrc⟩
+                  exact ⟨q, 𝓌.mpr                ⟨𝓃               q, by simpa using hqT⟩,
+                    e, heT, hsrc.symm⟩
+            exact hwalk P hPne hPch
+              ⟨T.head hTne, 𝔂             hTne, hPhead.symm⟩
+              (by rwa [hPlast])
+      rcases hex_bridge with ⟨e₁, he₁S, e, heT, hsrc⟩
+      have hSbal : Balanced src dst S := balanced_sdiff src dst hBal hT (𝓮                  _)
+      rcases extract_closed_trail src dst S hSbal e₁ he₁S with ⟨D, hD, hDsub, hDhead⟩
+      have hDne : D ≠ [] := hD.2.1
+      have hDhead_eq : D.head hDne = e₁ := by
+        rw [𝒿                       hDne] at hDhead; injection hDhead
+      have hdisj : ∀ x, x ∈ T → x ∉ D := by
+        intro x hxT hxD
+        have hxS := hDsub x hxD
+        simp [S] at hxS
+        exact hxS hxT
+      rcases splice_closed_trails src dst hT hD hdisj heT ⟨hDne, by rw [hDhead_eq, hsrc]⟩ with
+        ⟨T', hT', hT'len, hT'mem⟩
+      have hlt : (𝒰           \ T'.toFinset).card < S.card := by
+        apply 𝔑                  
+        rw [𝓺                           ]
+        refine ⟨?_, ?_⟩
+        · intro x hx
+          simp only [S, 𝓌               , 𝓃              , 𝓅                , true_and] at hx ⊢
+          intro hxT; exact hx ((hT'mem x).mpr (Or.inl hxT))
+        · intro heq
+          have he₁_in : e₁ ∈ 𝒰           \ T'.toFinset := by rw [heq]; exact he₁S
+          simp only [𝓌               , 𝓃              , 𝓅                , true_and] at he₁_in
+          exact he₁_in ((hT'mem e₁).mpr (Or.inr (hDhead_eq ▸ 𝔂             hDne)))
+      exact ih T' hT' (by omega)
+
+/-- Extend a closed trail `T` that already visits every vertex of a balanced graph
+to a trail of any length `L` with `T.length ≤ L ≤ Fintype.card E`. -/
+private lemma extend_spanning_closed_trail (src dst : E → V)
+    (hBal : Balanced src dst 𝒰          )
+    (L : ℕ) (hL : L ≤ 𝓯            E)
+    (T₀ : List E) (hT₀ : IsClosedTrail src dst T₀)
+    (hSpan₀ : ∀ v : V, ∃ e ∈ T₀, src e = v)
+    (hT₀le : T₀.length ≤ L) :
+    ∃ P : List E, IsTrail src dst P ∧ P.length = L ∧
+      ∀ v : V, ∃ e ∈ P, src e = v := by
+  suffices haux : ∀ n (T : List E), IsClosedTrail src dst T →
+      (∀ v : V, ∃ e ∈ T, src e = v) → T.length ≤ L → L - T.length ≤ n →
+      ∃ P : List E, IsTrail src dst P ∧ P.length = L ∧ ∀ v : V, ∃ e ∈ P, src e = v by
+    exact haux (L - T₀.length) T₀ hT₀ hSpan₀ hT₀le le_rfl
+  intro n
+  induction n with
+  | zero =>
+    intro T hT hSpan hTle hdiff
+    exact ⟨T, hT.1, by omega, hSpan⟩
+  | succ n ih =>
+    intro T hT hSpan hTle hdiff
+    by_cases heq : T.length = L
+    · exact ⟨T, hT.1, heq, hSpan⟩
+    · set S := 𝒰           \ T.toFinset
+      have hSnonempty : S.Nonempty := by
+        apply 𝕐.mp              
+        have hsum := 𝕏                                  (s := T.toFinset) (t := 𝒰          ) (𝓮                  _)
+        rw [𝓵               , 𝒲                           hT.1.1] at hsum
+        change S.card + T.length = 𝓯            E at hsum
+        omega
+      rcases hSnonempty with ⟨e₁, he₁S⟩
+      have hSbal : Balanced src dst S := balanced_sdiff src dst hBal hT (𝓮                  _)
+      rcases extract_closed_trail src dst S hSbal e₁ he₁S with ⟨D, hD, hDsub, hDhead⟩
+      have hDne : D ≠ [] := hD.2.1
+      have hDhead_eq : D.head hDne = e₁ := by
+        rw [𝒿                       hDne] at hDhead; injection hDhead
+      have hdisj : ∀ x, x ∈ T → x ∉ D := by
+        intro x hxT hxD
+        have hxS := hDsub x hxD
+        simp [S] at hxS; exact hxS hxT
+      rcases hSpan (src e₁) with ⟨e, heT, hsrc⟩
+      by_cases hsum : T.length + D.length ≤ L
+      · rcases splice_closed_trails src dst hT hD hdisj heT ⟨hDne, by rw [hDhead_eq, hsrc]⟩ with
+          ⟨T', hT', hT'len, hT'mem⟩
+        have hDpos : 0 < D.length := 𝒾                         hDne
+        exact ih T' hT' (fun v => by
+          rcases hSpan v with ⟨ev, hevT, hveq⟩
+          exact ⟨ev, (hT'mem ev).mpr (Or.inl hevT), hveq⟩) (by omega) (by omega)
+      · -- `T.length < L < T.length + D.length`: rotate `T` to start at `e`, append `D.take (L - T.length)`!
+        rcases rotate_closed_trail src dst hT heT with ⟨T₁, ⟨⟨hn1, hch1⟩, hne1, hcl1⟩, hT₁head, hT₁len, hT₁mem⟩
+        set r := L - T.length
+        have hrpos : 0 < r := by omega
+        have hrlt : r < D.length := by omega
+        set D' := D.take r
+        have hD'ne : D' ≠ [] := by
+          intro h; have := congrArg 𝒦           h; simp [D', 𝓬               (le_of_lt hrlt)] at this; omega
+        have hD'head : D'.head hD'ne = e₁ := by
+          have h1 : D'[0]'(𝒾                         hD'ne) = D[0]'(𝒾                         hDne) :=
+            𝕬                
+          rw [← 𝓙                    hD'ne, ← 𝓙                    hDne] at h1
+          rw [h1, hDhead_eq]
+        have hT₁_src : src (T₁.head hne1) = src e := by
+          have : T₁.head hne1 = e := by
+            rw [𝒿                       hne1] at hT₁head; injection hT₁head
+          rw [this]
+        refine ⟨T₁ ++ D', ⟨?_, ?_⟩, ?_, ?_⟩
+        · rw [𝓒                ]
+          refine ⟨hn1, hD.1.1.take, fun a ha b hb h => ?_⟩
+          exact hdisj a ((hT₁mem a).mp ha) (h ▸ 𝕟                    hb)
+        · rw [𝒽                  ]
+          refine ⟨hch1, hD.1.2.take r, ?_⟩
+          intro a ha b hb
+          rw [𝒱                             hne1] at ha; injection ha with ha; subst ha
+          rw [𝒿                       hD'ne] at hb; injection hb with hb; subst hb
+          rw [hcl1, hT₁_src, hD'head, hsrc]
+        · simp [D', hT₁len, 𝓬               (le_of_lt hrlt)]; omega
+        · intro v
+          rcases hSpan v with ⟨ev, hevT, hveq⟩
+          exact ⟨ev, 𝕠                    D' ((hT₁mem ev).mpr hevT), hveq⟩
+
+end Digraph
+
+/-! ### De Bruijn graphs `G_m` and bit encoding -/
+
+private def toBits : (m : ℕ) → ℕ → List Bool
+  | 0, _ => []
+  | m + 1, n => toBits m (n / 2) ++ [n % 2 == 1]
+
+private lemma toBits_length (m n : ℕ) : (toBits m n).length = m := by
+  induction m generalizing n with
+  | zero => rfl
+  | succ m ih => simp [toBits, ih]
+
+private lemma toBits_mod (m n : ℕ) : toBits m (n % 2 ^ m) = toBits m n := by
+  induction m generalizing n with
+  | zero => rfl
+  | succ m ih =>
+    simp only [toBits]
+    congr 1
+    · have hdiv : n % 2 ^ (m + 1) / 2 = (n / 2) % 2 ^ m := by
+        rw [pow_succ', Nat.mod_mul_right_div_self]
+      rw [hdiv, ih]
+    · have hmod : n % 2 ^ (m + 1) % 2 = n % 2 := by
+        have hdvd : 2 ∣ 2 ^ (m + 1) := dvd_pow_self 2 (Nat.succ_ne_zero m)
+        exact Nat.mod_mod_of_dvd n hdvd
+      rw [hmod]
+
+private lemma toBits_succ_cons (m n : ℕ) :
+    toBits (m + 1) n = (n / 2 ^ m % 2 == 1) :: toBits m (n % 2 ^ m) := by
+  induction m generalizing n with
+  | zero => simp [toBits]
+  | succ m ih =>
+    rw [toBits, ih (n / 2)]
+    simp only [𝓸               ]
+    congr 1
+    · rw [Nat.div_div_eq_div_mul, ← pow_succ']
+    · rw [toBits_mod, toBits_mod]
+      rfl
+
+private lemma toBits_inj {m a b : ℕ} (ha : a < 2 ^ m) (hb : b < 2 ^ m)
+    (h : toBits m a = toBits m b) : a = b := by
+  induction m generalizing a b with
+  | zero => omega
+  | succ m ih =>
+    simp only [toBits] at h
+    have h1 := 𝕷                     h (by simp [toBits_length])
+    have h2 := 𝕶                      h (by simp [toBits_length])
+    simp only [List.cons.injEq, and_true] at h2
+    have hdiv : a / 2 = b / 2 := ih (by omega) (by omega) h1
+    have hmod : a % 2 = b % 2 := by
+      have ha2 : a % 2 = 0 ∨ a % 2 = 1 := by omega
+      have hb2 : b % 2 = 0 ∨ b % 2 = 1 := by omega
+      rcases ha2 with ha | ha <;> rcases hb2 with hb | hb <;> simp [ha, hb] at h2 ⊢
+    omega
+
+private lemma toBits_surj (m : ℕ) (u : List Bool) (hu : u.length = m) :
+    ∃ n < 2 ^ m, toBits m n = u := by
+  induction m generalizing u with
+  | zero =>
+    cases u with
+    | nil => exact ⟨0, by decide, rfl⟩
+    | cons _ _ => simp at hu
+  | succ m ih =>
+    cases u using 𝓳                 with
+    | nil => simp at hu
+    | append_singleton l b =>
+      simp at hu
+      rcases ih l hu with ⟨n, hn, hnl⟩
+      have hpow : 2 ^ (m + 1) = 2 * 2 ^ m := by ring
+      refine ⟨2 * n + if b then 1 else 0, ?_, ?_⟩
+      · cases b <;> simp <;> omega
+      · cases b
+        · simp [toBits, hnl]
+        · simp [toBits, hnl, show (2 * n + 1) / 2 = n by omega, show (2 * n + 1) % 2 = 1 by omega]
+
+private def dbSrc (m : ℕ) (e : Fin (2 ^ (m + 1))) : Fin (2 ^ m) :=
+  ⟨e.val / 2, by have := e.isLt; have hpow : 2 ^ (m + 1) = 2 * 2 ^ m := (by ring); omega⟩
+
+private def dbDst (m : ℕ) (e : Fin (2 ^ (m + 1))) : Fin (2 ^ m) :=
+  ⟨e.val % 2 ^ m, 𝓱          _ (𝔞                  (by positivity))⟩
+
+private lemma db_balanced (m : ℕ) : Balanced (dbSrc m) (dbDst m) 𝒰           := by
+  intro v
+  have h1 : (𝒰.filter           (fun e : Fin (2 ^ (m + 1)) => dbSrc m e = v)).card = 2 := by
+    have hset : 𝒰.filter           (fun e : Fin (2 ^ (m + 1)) => dbSrc m e = v) =
+        {⟨2 * v.val, by have := v.isLt; rw [pow_succ]; omega⟩,
+         ⟨2 * v.val + 1, by have := v.isLt; rw [pow_succ]; omega⟩} := by
+      ext e
+      simp only [𝒴                , 𝓃              , true_and, 𝓰                ,
+          𝔊                   , dbSrc, Fin.ext_iff]
+      omega
+    rw [hset, 𝔛               ]
+    intro h; injection h with h; omega
+  have h2 : (𝒰.filter           (fun e : Fin (2 ^ (m + 1)) => dbDst m e = v)).card = 2 := by
+    have hset : 𝒰.filter           (fun e : Fin (2 ^ (m + 1)) => dbDst m e = v) =
+        {⟨v.val, by have := v.isLt; rw [pow_succ]; omega⟩,
+         ⟨v.val + 2 ^ m, by have := v.isLt; rw [pow_succ]; omega⟩} := by
+      ext e
+      simp only [𝒴                , 𝓃              , true_and, 𝓰                ,
+          𝔊                   , dbDst, Fin.ext_iff]
+      have hv := v.isLt
+      have he := e.isLt
+      have hpow : 2 ^ (m + 1) = 2 * 2 ^ m := by ring
+      constructor
+      · intro hm
+        have hlt2 : e.val / 2 ^ m < 2 := Nat.div_lt_of_lt_mul (by linarith)
+        have hdm := 𝔨               e.val (2 ^ m)
+        have hq : e.val / 2 ^ m = 0 ∨ e.val / 2 ^ m = 1 := by
+          revert hlt2; generalize e.val / 2 ^ m = q; intro hq; omega
+        rcases hq with h0 | h1
+        · left; rw [h0] at hdm; omega
+        · right; rw [h1] at hdm; omega
+      · rintro (h | h)
+        · rw [h, 𝓈                hv]
+        · rw [h, Nat.add_mod_right, 𝓈                hv]
+    rw [hset, 𝔛               ]
+    intro h; injection h with h
+    have : 0 < 2 ^ m := 𝔞                  (by positivity)
+    omega
+  rw [h1, h2]
+
+private lemma db_connected (m : ℕ) (u v : Fin (2 ^ m)) :
+    ∃ P : List (Fin (2 ^ (m + 1))), P.IsChain (fun a b => dbDst m a = dbSrc m b) ∧
+      (P = [] ∧ u = v ∨ ∃ h : P ≠ [], dbSrc m (P.head h) = u ∧ dbDst m (P.getLast h) = v) := by
+  by_cases huv : u = v
+  · exact ⟨[], 𝕦               , Or.inl ⟨rfl, huv⟩⟩
+  · -- Shift in the `m` bits of `v` one by one starting from `u`!
+    -- from `u` to `(u * 2^k + r) % 2^m` for any `r < 2^k`!
+    suffices hstep : ∀ k (u : Fin (2 ^ m)) (r : ℕ), r < 2 ^ k → 0 < k →
+        ∃ P : List (Fin (2 ^ (m + 1))), P.IsChain (fun a b => dbDst m a = dbSrc m b) ∧
+          ∃ h : P ≠ [], dbSrc m (P.head h) = u ∧
+            (dbDst m (P.getLast h)).val = (u.val * 2 ^ k + r) % 2 ^ m by
+      by_cases hm : m = 0
+      · subst hm
+        have hu := u.isLt; have hv := v.isLt
+        exact absurd (Fin.ext (by simp at hu hv; omega)) huv
+      · rcases hstep m u v.val v.isLt (by omega) with ⟨P, hPch, hPne, hPs, hPd⟩
+        refine ⟨P, hPch, Or.inr ⟨hPne, hPs, Fin.ext ?_⟩⟩
+        rw [hPd, Nat.mul_add_mod_self_right, 𝓈                v.isLt]
+    intro k
+    induction k with
+    | zero => intro _ _ _ h; omega
+    | succ k ih =>
+      intro u r hr _
+      cases k with
+      | zero =>
+        have hr2 : r < 2 := by simpa using hr
+        let e : Fin (2 ^ (m + 1)) := ⟨2 * u.val + r, by have := u.isLt; rw [pow_succ]; omega⟩
+        refine ⟨[e], 𝓓                      e, 𝒷                _ _, Fin.ext ?_, ?_⟩
+        · change (2 * u.val + r) / 2 = u.val; omega
+        · change (2 * u.val + r) % 2 ^ m = (u.val * 2 ^ 1 + r) % 2 ^ m
+          congr 1; ring
+      | succ k' =>
+        have hq : r / 2 < 2 ^ (k' + 1) := by
+          have h1 : 2 ^ (k' + 1 + 1) = 2 * 2 ^ (k' + 1) := by ring
+          omega
+        rcases ih u (r / 2) hq (by omega) with ⟨P, hPch, hPne, hPs, hPd⟩
+        set w := dbDst m (P.getLast hPne)
+        let e : Fin (2 ^ (m + 1)) := ⟨2 * w.val + r % 2, by have := w.isLt; rw [pow_succ]; omega⟩
+        refine ⟨P ++ [e], ?_, 𝓑                                 hPne _, ?_, ?_⟩
+        · rw [𝒽                  ]
+          refine ⟨hPch, 𝓓                      e, fun a ha b hb => ?_⟩
+          rw [𝒱                             hPne] at ha; injection ha with ha; subst ha
+          simp at hb; subst hb
+          exact Fin.ext (by change w.val = (2 * w.val + r % 2) / 2; omega)
+        · rw [𝔁                          hPne]; exact hPs
+        · rw [𝕫                            ]
+          change (2 * w.val + r % 2) % 2 ^ m = (u.val * 2 ^ (k' + 2) + r) % 2 ^ m
+          rw [hPd, 𝔔          , 𝔯          , Nat.mod_mod, ← 𝔯          , ← 𝔔          ]
+          congr 1
+          have h1 : 2 ^ (k' + 2) = 2 * 2 ^ (k' + 1) := by ring
+          have h2 : r = 2 * (r / 2) + r % 2 := (𝔨               r 2).symm
+          calc 2 * (u.val * 2 ^ (k' + 1) + r / 2) + r % 2
+              = u.val * (2 * 2 ^ (k' + 1)) + (2 * (r / 2) + r % 2) := by ring
+            _ = u.val * 2 ^ (k' + 2) + r := by rw [← h1, ← h2]
+
+/-- Every `G_m` (`m ≥ 1`) has a Hamiltonian closed trail (length `2^m`, visiting all `2^m` vertices). -/
+private lemma db_hamiltonian_cycle (m : ℕ) (hm : 1 ≤ m) :
+    ∃ H : List (Fin (2 ^ (m + 1))), IsClosedTrail (dbSrc m) (dbDst m) H ∧
+      H.length = 2 ^ m ∧ ∀ v : Fin (2 ^ m), ∃ e ∈ H, dbSrc m e = v := by
+  cases m with
+  | zero => omega
+  | succ m' =>
+    -- Use Eulerian cycle of `G_{m'}` (edges = `Fin (2^(m'+1))` = vertices of `G_{m'+1}`!)
+    have hneE : Nonempty (Fin (2 ^ (m' + 1))) := ⟨⟨0, by positivity⟩⟩
+    rcases exists_euler_cycle (dbSrc m') (dbDst m') (db_balanced m') hneE (db_connected m') with
+      ⟨C, ⟨⟨hCnodup, hCch⟩, hCne, hCcl⟩, hCall⟩
+    have hClen : C.length = 2 ^ (m' + 1) := by
+      have h1 : C.toFinset = 𝒰           := by
+        ext e; simp [hCall e]
+      have h2 := congrArg 𝕕           h1
+      rw [𝒲                           hCnodup, 𝓵               , 𝓲               ] at h2
+      exact h2
+    -- whenever `dbDst m' v₁ = dbSrc m' v₂`!
+    let liftEdge : Fin (2 ^ (m' + 1)) → Fin (2 ^ (m' + 1)) → Fin (2 ^ (m' + 2)) :=
+      fun v₁ v₂ => ⟨2 * v₁.val + v₂.val % 2, by
+        have := v₁.isLt; have hpow : 2 ^ (m' + 2) = 2 * 2 ^ (m' + 1) := (by ring); omega⟩
+    have hlift_src : ∀ v₁ v₂, dbSrc (m' + 1) (liftEdge v₁ v₂) = v₁ := fun v₁ v₂ =>
+      Fin.ext (by change (2 * v₁.val + v₂.val % 2) / 2 = v₁.val; omega)
+    have hlift_dst : ∀ v₁ v₂, dbDst m' v₁ = dbSrc m' v₂ →
+        dbDst (m' + 1) (liftEdge v₁ v₂) = v₂ := by
+      intro v₁ v₂ hlink
+      apply Fin.ext
+      change (2 * v₁.val + v₂.val % 2) % 2 ^ (m' + 1) = v₂.val
+      have h1 : v₁.val % 2 ^ m' = v₂.val / 2 := congrArg Fin.val hlink
+      have hv2 := v₂.isLt
+      have hpow : 2 ^ (m' + 1) = 2 * 2 ^ m' := by ring
+      have hdiv : (2 * v₁.val) % (2 * 2 ^ m') = 2 * (v₁.val % 2 ^ m') := Nat.mul_mod_mul_left 2 v₁.val (2 ^ m')
+      have hlt : 2 * (v₁.val % 2 ^ m') + v₂.val % 2 < 2 ^ (m' + 1) := by omega
+      have hmod1 : (2 * v₁.val) % 2 ^ (m' + 1) = 2 * (v₁.val % 2 ^ m') := by
+        simpa [← hpow] using hdiv
+      have hmod2 : (v₂.val % 2) % 2 ^ (m' + 1) = v₂.val % 2 := 𝓈                (by omega)
+      rw [𝔔          , hmod1, hmod2, 𝓈                hlt]
+      omega
+    -- Build `H` of length `C.length` using `List.ofFn`!
+    let H : List (Fin (2 ^ (m' + 2))) :=
+      𝔰         (fun i : Fin C.length =>
+        liftEdge (C[i.val]) (C[(i.val + 1) % C.length]'(𝓱          _ (𝒾                         hCne))))
+    have hHlen : H.length = 2 ^ (m' + 1) := by simp [H, hClen]
+    have hCpos : 0 < C.length := 𝒾                         hCne
+    have hHne : H ≠ [] := by
+      intro h; have := congrArg 𝒦           h; rw [hHlen] at this; simp at this
+    have hClink : ∀ i : ℕ, (hi : i < C.length) →
+        dbDst m' C[i] = dbSrc m' (C[(i + 1) % C.length]'(𝓱          _ hCpos)) := by
+      intro i hi
+      by_cases hlast : i + 1 < C.length
+      · have hidx : C[(i + 1) % C.length]'(𝓱          _ hCpos) = C[i + 1]'hlast := by
+          congr 1; exact 𝓈                hlast
+        rw [hidx]
+        exact 𝔃.mp                        hCch i hlast
+      · have hieq : i = C.length - 1 := by omega
+        have hmod : (i + 1) % C.length = 0 := by
+          rw [show i + 1 = C.length by omega, 𝔮           ]
+        have hidx0 : C[(i + 1) % C.length]'(𝓱          _ hCpos) = C[0]'hCpos := by
+          congr 1
+        rw [hidx0]
+        have h1 : C[i] = C.getLast hCne := by
+          rw [𝓩                      ]; congr 1
+        have h2 : C[0]'hCpos = C.head hCne := (𝓙                    hCne).symm
+        rw [h1, h2]
+        exact hCcl
+    refine ⟨H, ⟨⟨?_, ?_⟩, hHne, ?_⟩, hHlen, ?_⟩
+    · -- `H.Nodup` (since `dbSrc (m'+1) H[i] = C[i]` and `C.Nodup`!)
+      rw [𝓔                               ]
+      intro ⟨i, hi⟩ ⟨j, hj⟩ heq
+      have hi' : i < C.length := by simpa [H] using hi
+      have hj' : j < C.length := by simpa [H] using hj
+      have hsrc := congrArg (dbSrc (m' + 1)) heq
+      simp only [H, 𝓴                , hlift_src] at hsrc
+      have hij := 𝓔.mp                                hCnodup
+        (a₁ := ⟨i, hi'⟩) (a₂ := ⟨j, hj'⟩) hsrc
+      exact Fin.ext (by simpa using congrArg Fin.val hij)
+    · -- `H.IsChain`
+      rw [𝔃                       ]
+      intro i hi
+      have hi' : i + 1 < C.length := by simpa [H] using hi
+      simp only [H, 𝓴                ]
+      rw [hlift_dst _ _ (hClink i (by omega)), hlift_src]
+      congr 1; exact 𝓈                hi'
+    · -- Closed: `dbDst (H.getLast) = dbSrc (H.head)`
+      rw [𝓩                      , 𝓙                   ]
+      simp only [H, 𝔤               , 𝓴                ]
+      rw [hlift_dst _ _ (hClink (C.length - 1) (by omega)), hlift_src]
+      have hmod : (C.length - 1 + 1) % C.length = 0 := by
+        rw [Nat.sub_add_cancel hCpos, 𝔮           ]
+      congr 1
+    · -- Visits every vertex `v : Fin (2^(m'+1))`
+      intro v
+      have hvC := hCall v
+      rcases 𝔗                   hvC with ⟨i, hi, rfl⟩
+      refine ⟨H[i]'(by simp [H, hi]), 𝕭                _, ?_⟩
+      simp [H, hlift_src]
+
+/-- Every `m ≥ 1` and `L` with `2^m - 1 ≤ L ≤ 2^(m+1)` admits a trail of length `L` in `G_m`
+whose vertices cover all `2^m` vertices! -/
+private lemma db_spanning_trail (m L : ℕ) (hm : 1 ≤ m) (hL1 : 2 ^ m - 1 ≤ L) (hL2 : L ≤ 2 ^ (m + 1)) :
+    ∃ P : List (Fin (2 ^ (m + 1))), IsTrail (dbSrc m) (dbDst m) P ∧ P.length = L ∧
+      ∃ hP : P ≠ [], ∀ v : Fin (2 ^ m),
+        (∃ e ∈ P, dbSrc m e = v) ∨ dbDst m (P.getLast hP) = v := by
+  rcases db_hamiltonian_cycle m hm with ⟨H, hH, hHlen, hHspan⟩
+  by_cases hdrop : L = 2 ^ m - 1
+  · -- Drop the last edge of `H`!
+    set P := H.dropLast
+    have hH2 : 2 ≤ H.length := by
+      rw [hHlen]
+      have : 2 ^ 1 ≤ 2 ^ m := 𝓛                    (by decide) hm
+      simpa using this
+    have hPlen : P.length = L := by rw [𝕥                   , hHlen, hdrop]
+    have hPne : P ≠ [] := by intro h; simp [h] at hPlen; omega
+    have hHsplit : H = P ++ [H.getLast hH.2.1] := (𝕴                            hH.2.1).symm
+    have hPnodup : P.Nodup := (𝓒.mp                 (hHsplit ▸ hH.1.1)).1
+    have hPch : P.IsChain (fun a b => dbDst m a = dbSrc m b) :=
+      (𝒽.mp                   (hHsplit ▸ hH.1.2)).1
+    refine ⟨P, ⟨hPnodup, hPch⟩, hPlen, hPne, fun v => ?_⟩
+    rcases hHspan v with ⟨e, heH, rfl⟩
+    rw [hHsplit, 𝕡              , 𝕞                 ] at heH
+    rcases heH with heP | rfl
+    · exact Or.inl ⟨e, heP, rfl⟩
+    · right
+      have hlink := (𝒽.mp                   (hHsplit ▸ hH.1.2)).2.2
+        (P.getLast hPne) (𝓣.mpr              (𝒱                             hPne))
+        (H.getLast hH.2.1) (𝓣.mpr              rfl)
+      exact hlink
+  · have hHle : H.length ≤ L := by omega
+    rcases extend_spanning_closed_trail (dbSrc m) (dbDst m) (db_balanced m) L
+        (by simpa [𝓲               ] using hL2) H hH hHspan hHle with
+      ⟨P, hP, hPlen, hPspan⟩
+    have hPne : P ≠ [] := by
+      intro h; simp [h] at hPlen
+      have : 2 ≤ 2 ^ m := by
+        have := 𝓛                    (by decide : 1 ≤ 2) hm; simpa using this
+      omega
+    exact ⟨P, hP, hPlen, hPne, fun v => Or.inl (hPspan v)⟩
+
+/-- Convert a nonempty trail in `G_m` to a binary word of length `m + P.length`. -/
+private def trailWord (m : ℕ) (P : List (Fin (2 ^ (m + 1)))) (hP : P ≠ []) : List Bool :=
+  toBits m (dbSrc m (P.head hP)).val ++ P.map (fun e => e.val % 2 == 1)
+
+private lemma trailWord_length (m : ℕ) (P : List (Fin (2 ^ (m + 1)))) (hP : P ≠ []) :
+    (trailWord m P hP).length = m + P.length := by
+  simp [trailWord, toBits_length]
+
+private lemma trailWord_drop_one (m : ℕ) (e₁ e₂ : Fin (2 ^ (m + 1))) (rest : List (Fin (2 ^ (m + 1))))
+    (hlink : dbDst m e₁ = dbSrc m e₂) :
+    (trailWord m (e₁ :: e₂ :: rest) (𝒷                _ _)).drop 1 =
+      trailWord m (e₂ :: rest) (𝒷                _ _) := by
+  change (toBits m (dbSrc m e₁).val ++ (e₁.val % 2 == 1) ::
+      (e₂ :: rest).map (fun e => e.val % 2 == 1)).drop 1 =
+      toBits m (dbSrc m e₂).val ++ (e₂ :: rest).map (fun e => e.val % 2 == 1)
+  have h2 : toBits m (dbSrc m e₁).val ++ (e₁.val % 2 == 1) ::
+      (e₂ :: rest).map (fun e => e.val % 2 == 1) =
+      toBits (m + 1) e₁.val ++ (e₂ :: rest).map (fun e => e.val % 2 == 1) := by
+    simp [toBits, dbSrc, 𝒞                ]
+  rw [h2, toBits_succ_cons, 𝓸               , 𝕳                  , 𝔪             ]
+  have hdst : e₁.val % 2 ^ m = (dbSrc m e₂).val := congrArg Fin.val hlink
+  rw [hdst]
+
+private lemma trailWord_window_succ (m : ℕ) (P : List (Fin (2 ^ (m + 1)))) (hP : P ≠ [])
+    (hch : P.IsChain (fun a b => dbDst m a = dbSrc m b))
+    (i : ℕ) (hi : i < P.length) :
+    ((trailWord m P hP).drop i).take (m + 1) = toBits (m + 1) (P[i]).val := by
+  induction P generalizing i with
+  | nil => exact absurd rfl hP
+  | cons e₁ rest ih =>
+    cases i with
+    | zero =>
+      simp only [𝔪             , 𝕮                     ]
+      unfold trailWord
+      simp only [𝔀             , 𝕢            ]
+      have h2 : toBits m (dbSrc m e₁).val ++ (e₁.val % 2 == 1) ::
+          rest.map (fun e => e.val % 2 == 1) =
+          toBits (m + 1) e₁.val ++ rest.map (fun e => e.val % 2 == 1) := by
+        simp [toBits, dbSrc, 𝒞                ]
+      rw [h2, 𝓼               (toBits_length (m + 1) e₁.val)]
+    | succ i' =>
+      cases rest with
+      | nil => simp at hi
+      | cons e₂ rest' =>
+        have h12 : dbDst m e₁ = dbSrc m e₂ := (𝒻.mp                      hch).1
+        have hch' : (e₂ :: rest').IsChain (fun a b => dbDst m a = dbSrc m b) :=
+          (𝒻.mp                      hch).2
+        rw [𝕯                     , show i' + 1 = 1 + i' by omega, ← 𝔫             ,
+            trailWord_drop_one m e₁ e₂ rest' h12]
+        exact ih (𝒷                _ _) hch' i' (by simpa using hi)
+
+private lemma trailWord_has_src (m : ℕ) (P : List (Fin (2 ^ (m + 1)))) (hP : P ≠ [])
+    (hch : P.IsChain (fun a b => dbDst m a = dbSrc m b))
+    {e : Fin (2 ^ (m + 1))} (he : e ∈ P) :
+    toBits m (dbSrc m e).val <:+: trailWord m P hP := by
+  rcases 𝔗                   he with ⟨i, hi, rfl⟩
+  have hwin := trailWord_window_succ m P hP hch i hi
+  have hinf1 : toBits (m + 1) P[i].val <:+: trailWord m P hP := by
+    rw [← hwin]
+    exact (𝔢                _ _).isInfix.trans (𝓷                _ _).isInfix
+  have hinf2 : toBits m (dbSrc m P[i]).val <:+: toBits (m + 1) P[i].val := by
+    exact ⟨[], [P[i].val % 2 == 1], by simp [toBits, dbSrc]⟩
+  exact hinf2.trans hinf1
+
+private lemma trailWord_has_dst_last (m : ℕ) (P : List (Fin (2 ^ (m + 1)))) (hP : P ≠ [])
+    (hch : P.IsChain (fun a b => dbDst m a = dbSrc m b)) :
+    toBits m (dbDst m (P.getLast hP)).val <:+: trailWord m P hP := by
+  have hi : P.length - 1 < P.length := Nat.sub_lt (𝒾                         hP) Nat.one_pos
+  have hwin := trailWord_window_succ m P hP hch (P.length - 1) hi
+  rw [← 𝓩                       hP] at hwin
+  have hinf1 : toBits (m + 1) (P.getLast hP).val <:+: trailWord m P hP := by
+    rw [← hwin]
+    exact (𝔢                _ _).isInfix.trans (𝓷                _ _).isInfix
+  have hinf2 : toBits m (dbDst m (P.getLast hP)).val <:+: toBits (m + 1) (P.getLast hP).val := by
+    rw [toBits_succ_cons]
+    exact ⟨[(P.getLast hP).val / 2 ^ m % 2 == 1], [], by simp [dbDst]⟩
+  exact hinf2.trans hinf1
+
+/-- Lower bound: for every `k`, there exists `w` of length `k` with `distinctInfixes w = F k`. -/
+private lemma exists_word_distinctInfixes_eq_F (k : ℕ) :
+    ∃ w : List Bool, w.length = k ∧ distinctInfixes w = F k := by
+  by_cases hk0 : k = 0
+  · subst hk0
+    refine ⟨[], rfl, ?_⟩
+    rw [F_zero]
+    unfold distinctInfixes
+    have hemp : {u : List Bool | u ≠ [] ∧ u <:+: []} = ∅ := by
+      ext u; simp only [𝒹               , Set.mem_empty_iff_false, iff_false, not_and]
+      intro hne hinf; exact hne (𝒢                             (𝔎                      hinf.length_le))
+    rw [hemp, Set.ncard_empty]
+  · by_cases hk1 : k = 1
+    · subst hk1
+      refine ⟨[true], rfl, ?_⟩
+      have hF1 : F 1 = 1 := by simp [F]
+      rw [hF1]
+      unfold distinctInfixes
+      have hset : {u : List Bool | u ≠ [] ∧ u <:+: [true]} = {[true]} := by
+        ext u
+        simp only [𝒹               , 𝔒                    ]
+        constructor
+        · rintro ⟨hne, l, r, hlr⟩
+          cases u with
+          | nil => exact absurd rfl hne
+          | cons b bs =>
+            have hlen := congrArg 𝒦           hlr
+            simp at hlen
+            have hl0 : l = [] := 𝒢                             (by omega)
+            have hr0 : r = [] := 𝒢                             (by omega)
+            have hbs0 : bs = [] := 𝒢                             (by omega)
+            subst hl0 hr0 hbs0
+            simpa using hlr
+        · rintro rfl; exact ⟨by simp, 𝕧             ⟩
+      rw [hset, 𝔙                  ]
+    · -- Now `k ≥ 2`! Pick the largest `m ≥ 1` with `2^m + m - 1 ≤ k` (so `k < 2^(m+1) + m`).
+      have hex_m : ∃ m : ℕ, 1 ≤ m ∧ 2 ^ m + m - 1 ≤ k ∧ k < 2 ^ (m + 1) + m := by
+        have hlt : ∃ M, k < 2 ^ (M + 1) + M := ⟨k, by
+          have : k < 2 ^ (k + 1) := lt_trans (Nat.lt_two_pow_self (n := k))
+            (Nat.pow_lt_pow_right (by decide) (Nat.lt_succ_self k))
+          omega⟩
+        let m := Nat.find hlt
+        have hm_lt : k < 2 ^ (m + 1) + m := Nat.find_spec hlt
+        have hm_pos : 1 ≤ m := by
+          by_contra h0
+          have hm0 : m = 0 := by omega
+          rw [hm0] at hm_lt
+          omega
+        have hm_ge : 2 ^ m + m - 1 ≤ k := by
+          have hprev := Nat.find_min hlt (show m - 1 < m by omega)
+          have h1 : m - 1 + 1 = m := by omega
+          rw [h1] at hprev
+          omega
+        exact ⟨m, hm_pos, hm_ge, hm_lt⟩
+      rcases hex_m with ⟨m, hm1, hlo, hhi⟩
+      set L := k - m
+      have hL1 : 2 ^ m - 1 ≤ L := by omega
+      have hL2 : L ≤ 2 ^ (m + 1) := by omega
+      rcases db_spanning_trail m L hm1 hL1 hL2 with ⟨P, ⟨hPnodup, hPch⟩, hPlen, hPne, hPspan⟩
+      set w := trailWord m P hPne
+      have hmk : m ≤ k := by have : 1 ≤ 2 ^ m := 𝒳              _ _ (by decide); omega
+      have hwlen : w.length = k := by rw [trailWord_length, hPlen]; omega
+      refine ⟨w, hwlen, ?_⟩
+      rw [distinctInfixes_eq_sum, hwlen, F]
+      apply 𝔚                rfl
+      intro j hj
+      have hj1 : 1 ≤ j := (𝓆.mp              hj).1
+      have hjk : j ≤ k := (𝓆.mp              hj).2
+      by_cases hjm : j ≤ m
+      · -- Every binary word of length `j` appears in `w`!
+        have hpow_le : 2 ^ j ≤ k + 1 - j := by
+          have h1 : 2 ^ j + j ≤ 2 ^ m + m := by
+            have := 𝓛                    (by decide : 1 ≤ 2) hjm
+            omega
+          omega
+        rw [min_eq_left hpow_le]
+        have hfull : {u : List Bool | u.length = j ∧ u <:+: w} = {u : List Bool | u.length = j} := by
+          ext u
+          simp only [𝒹               , and_iff_left_iff_imp]
+          intro hu
+          -- Pad `u` to length `m` with `false`s, find vertex `v` with `toBits m v = u ++ rep`,
+          have hpadlen : (u ++ 𝒜              (m - j) false).length = m := by simp [hu]; omega
+          rcases toBits_surj m (u ++ 𝒜              (m - j) false) hpadlen with ⟨n, hn, hnbits⟩
+          have hv : toBits m n <:+: w := by
+            rcases hPspan ⟨n, hn⟩ with ⟨e, heP, hsrc⟩ | hdst
+            · have hsrc' : (dbSrc m e).val = n := congrArg Fin.val hsrc
+              rw [← hsrc']; exact trailWord_has_src m P hPne hPch heP
+            · have hdst' : (dbDst m (P.getLast hPne)).val = n := congrArg Fin.val hdst
+              rw [← hdst']; exact trailWord_has_dst_last m P hPne hPch
+          rw [hnbits] at hv
+          exact 𝓘                  ⟨[], 𝒜              (m - j) false, by simp⟩ hv
+        rw [hfull, card_list_bool_len]
+      · -- `j ≥ m + 1`: all `k + 1 - j` windows of length `j` in `w` are pairwise distinct!
+        have hjm1 : m + 1 ≤ j := by omega
+        have hsub_le : k + 1 - j ≤ 2 ^ j := by
+          have h1 : 2 ^ (m + 1) ≤ 2 ^ j := 𝓛                    (by decide : 1 ≤ 2) hjm1
+          omega
+        rw [min_eq_right hsub_le]
+        rw [infixes_of_len_subset_windows w j (by omega), hwlen, 𝔈                       ]
+        · rw [𝓭                   , 𝔘                ]
+        · intro i₁ hi₁ i₂ hi₂ heq
+          simp only [𝓊             , 𝓨               ] at hi₁ hi₂
+          have hi₁' : i₁ < P.length := by omega
+          have hi₂' : i₂ < P.length := by omega
+          -- Take prefix of length `m + 1` of both sides!
+          have htake := congrArg (𝓐         (m + 1)) heq
+          rw [𝔩             , 𝔩             , 𝓬               hjm1] at htake
+          rw [trailWord_window_succ m P hPne hPch i₁ hi₁',
+              trailWord_window_succ m P hPne hPch i₂ hi₂'] at htake
+          have hval := toBits_inj (P[i₁]).isLt (P[i₂]).isLt htake
+          have hfin : P[i₁] = P[i₂] := Fin.ext hval
+          have hinj := 𝓔.mp                                hPnodup
+            (a₁ := ⟨i₁, hi₁'⟩) (a₂ := ⟨i₂, hi₂'⟩) hfin
+          exact congrArg Fin.val hinj
+
+private lemma A094913_eq_F (k : ℕ) : A094913 k = F k := by
+  unfold A094913
+  apply le_antisymm
+  · apply csSup_le
+    · rcases exists_word_distinctInfixes_eq_F k with ⟨w, hw, hdw⟩
+      exact ⟨F k, w, hw, hdw⟩
+    · rintro d ⟨w, hw, rfl⟩
+      rw [← hw]
+      exact distinctInfixes_le_F w
+  · apply le_csSup
+    · refine ⟨F k, ?_⟩
+      rintro d ⟨w, hw, rfl⟩
+      rw [← hw]
+      exact distinctInfixes_le_F w
+    · rcases exists_word_distinctInfixes_eq_F k with ⟨w, hw, hdw⟩
+      exact ⟨w, hw, hdw⟩
+
+theorem main_proof : ∀ k : ℕ, A006697 k = A094913 k + 1 := by
+  intro k
+  rw [A006697_eq_F_add_one, A094913_eq_F]
+
+end P079559i
+
+
+namespace P079559c2
+open OMA.S_oeis_a079559_c2
+
+lemma σ_append (u v : List Bool) : σ (u ++ v) = σ u ++ σ v := by
+  simp [σ, List.flatMap_append]
+
+lemma it_append (m : ℕ) (u v : List Bool) : σ^[m] (u ++ v) = σ^[m] u ++ σ^[m] v := by
+  induction m generalizing u v with
+  | zero => rfl
+  | succ m ih => rw [Function.iterate_succ_apply, Function.iterate_succ_apply,
+      Function.iterate_succ_apply, σ_append, ih]
+
+lemma it_false (m : ℕ) : σ^[m] [false] = [false] := by
+  induction m with
+  | zero => rfl
+  | succ m ih => rw [Function.iterate_succ_apply', ih]; rfl
+
+lemma W_succ (m : ℕ) : σ^[m+1] [true] = σ^[m] [true] ++ σ^[m] [true] ++ [false] := by
+  rw [Function.iterate_succ_apply, show σ [true] = [true] ++ [true] ++ [false] from rfl,
+    it_append, it_append, it_false]
+
+lemma W_len (m : ℕ) : (σ^[m] [true]).length + 1 = 2 ^ (m + 1) := by
+  induction m with
+  | zero => rfl
+  | succ m ih => rw [W_succ]; simp only [List.length_append, List.length_singleton]; rw [pow_succ]; omega
+
+lemma mem_parts (n : ℕ) (J : Finset ℕ) :
+    J ∈ (Finset.Icc 1 n).powerset.filter (fun J => ∑ j ∈ J, (2 ^ j - 1) = n) ↔
+      (∀ j ∈ J, 1 ≤ j) ∧ ∑ j ∈ J, (2 ^ j - 1) = n := by
+  simp only [Finset.mem_filter, Finset.mem_powerset]
+  constructor
+  · rintro ⟨h1, h2⟩
+    exact ⟨fun j hj => (Finset.mem_Icc.1 (h1 hj)).1, h2⟩
+  · rintro ⟨h1, h2⟩
+    refine ⟨fun j hj => Finset.mem_Icc.2 ⟨h1 j hj, ?_⟩, h2⟩
+    have := Finset.single_le_sum (f := fun j => 2 ^ j - 1) (fun _ _ => Nat.zero_le _) hj
+    have := Nat.lt_two_pow_self (n := j)
+    omega
+
+lemma small (m : ℕ) (J : Finset ℕ) (h : ∀ j ∈ J, 1 ≤ j ∧ j ≤ m) :
+    ∑ j ∈ J, (2 ^ j - 1) + 2 ≤ 2 ^ (m + 1) := by
+  induction m generalizing J with
+  | zero =>
+    have : J = ∅ := Finset.eq_empty_of_forall_notMem fun j hj => by have := h j hj; omega
+    subst this; simp
+  | succ m ih =>
+    have hp : 2 ^ (m + 2) = 2 * 2 ^ (m + 1) := by ring
+    by_cases hm : m + 1 ∈ J
+    · rw [← Finset.add_sum_erase _ _ hm]
+      have := ih (J.erase (m + 1)) fun j hj => by
+        have := h j (Finset.mem_of_mem_erase hj); have := Finset.ne_of_mem_erase hj; omega
+      omega
+    · have := ih J fun j hj => by have := h j hj; have : j ≠ m + 1 := fun e => hm (e ▸ hj); omega
+      omega
+
+lemma big (J : Finset ℕ) (j : ℕ) (hj : j ∈ J) : 2 ^ j - 1 ≤ ∑ i ∈ J, (2 ^ i - 1) :=
+  Finset.single_le_sum (f := fun j => 2 ^ j - 1) (fun _ _ => Nat.zero_le _) hj
+
+/-- The structure of a partition of `n` with `2^(m+1) - 1 ≤ n < 2^(m+2) - 1`. -/
+lemma top (m n : ℕ) (J : Finset ℕ) (h1 : ∀ j ∈ J, 1 ≤ j) (hs : ∑ j ∈ J, (2 ^ j - 1) = n)
+    (hl : 2 ^ (m + 1) - 1 ≤ n) (hu : n < 2 ^ (m + 2) - 1) :
+    m + 1 ∈ J ∧ ∀ j ∈ J.erase (m + 1), 1 ≤ j ∧ j ≤ m := by
+  have hle : ∀ j ∈ J, j ≤ m + 1 := fun j hj => by
+    by_contra hc
+    have := big J j hj
+    have := Nat.pow_le_pow_right (by norm_num : 1 ≤ 2) (show m + 2 ≤ j by omega)
+    omega
+  have hm : m + 1 ∈ J := by
+    by_contra hc
+    have := small m J fun j hj => ⟨h1 j hj, by
+      have := hle j hj; have : j ≠ m + 1 := fun e => hc (e ▸ hj); omega⟩
+    omega
+  refine ⟨hm, fun j hj => ⟨h1 j (Finset.mem_of_mem_erase hj), ?_⟩⟩
+  have := hle j (Finset.mem_of_mem_erase hj); have := Finset.ne_of_mem_erase hj; omega
+
+lemma parts_shift (m n : ℕ) (hl : 2 ^ (m + 1) - 1 ≤ n) (hu : n < 2 * (2 ^ (m + 1) - 1)) :
+    parts n = parts (n - (2 ^ (m + 1) - 1)) := by
+  have hp : 2 ^ (m + 2) = 2 * 2 ^ (m + 1) := by ring
+  have h0 : 1 ≤ 2 ^ (m + 1) := Nat.one_le_two_pow
+  unfold parts
+  refine Finset.card_nbij' (fun J => J.erase (m + 1)) (fun J => insert (m + 1) J) ?_ ?_ ?_ ?_
+  · intro J hJ
+    dsimp only
+    rw [Finset.mem_coe, mem_parts] at hJ ⊢
+    obtain ⟨hm, hr⟩ := top m n J hJ.1 hJ.2 hl (by omega)
+    refine ⟨fun j hj => (hr j hj).1, ?_⟩
+    rw [← Finset.add_sum_erase _ _ hm] at hJ
+    omega
+  · intro J hJ
+    rw [Finset.mem_coe, mem_parts] at hJ ⊢
+    have hr : ∀ j ∈ J, j ≤ m := fun j hj => by
+      by_contra hc
+      have := big J j hj
+      have := Nat.pow_le_pow_right (by norm_num : 1 ≤ 2) (show m + 1 ≤ j by omega)
+      omega
+    have hn : m + 1 ∉ J := fun h => by have := hr _ h; omega
+    refine ⟨fun j hj => ?_, ?_⟩
+    · rcases Finset.mem_insert.1 hj with rfl | hj
+      · omega
+      · exact hJ.1 j hj
+    · rw [Finset.sum_insert hn]; omega
+  · intro J hJ
+    rw [Finset.mem_coe, mem_parts] at hJ
+    exact Finset.insert_erase (top m n J hJ.1 hJ.2 hl (by omega)).1
+  · intro J hJ
+    rw [Finset.mem_coe, mem_parts] at hJ
+    have hn : m + 1 ∉ J := fun h => by
+      have := big J _ h
+      omega
+    exact Finset.erase_insert hn
+
+lemma parts_zero (m : ℕ) : parts (2 * (2 ^ (m + 1) - 1)) = 0 := by
+  have hp : 2 ^ (m + 2) = 2 * 2 ^ (m + 1) := by ring
+  have h0 : 2 ≤ 2 ^ (m + 1) := by
+    have := Nat.pow_le_pow_right (by norm_num : 1 ≤ 2) (show 1 ≤ m + 1 by omega); simpa using this
+  unfold parts
+  rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
+  intro J hJ
+  rw [mem_parts] at hJ
+  obtain ⟨hm, hr⟩ := top m _ J hJ.1 hJ.2 (by omega) (by omega)
+  have := small m _ hr
+  have := hJ.2
+  rw [← Finset.add_sum_erase _ _ hm] at this
+  omega
+
+lemma part_ii : ∀ m n : ℕ, n < (σ^[m] [true]).length →
+    parts n = if (σ^[m] [true]).getD n false then 1 else 0 := by
+  intro m
+  induction m with
+  | zero =>
+    intro n hn
+    have : n = 0 := by simp at hn; omega
+    subst this
+    decide
+  | succ m ih =>
+    intro n hn
+    have hL := W_len m
+    rw [W_succ] at hn ⊢
+    simp only [List.length_append, List.length_singleton] at hn
+    set L := (σ^[m] [true]).length with hLdef
+    have hL' : L = 2 ^ (m + 1) - 1 := by omega
+    rcases lt_or_ge n L with h | h
+    · rw [List.getD_append _ _ _ _ (by simp; omega), List.getD_append _ _ _ _ h]
+      exact ih n h
+    rcases lt_or_ge n (L + L) with h2 | h2
+    · rw [List.getD_append _ _ _ _ (by simp; omega), List.getD_append_right _ _ _ _ h,
+        parts_shift m n (by omega) (by omega), ← hL']
+      exact ih _ (by omega)
+    · have : n = L + L := by omega
+      subst this
+      rw [List.getD_append_right _ _ _ _ (by rw [List.length_append]), List.length_append, Nat.sub_self]
+      simp only [List.getD_cons_zero]
+      rw [show L + L = 2 * (2 ^ (m + 1) - 1) by omega]
+      exact parts_zero m
+
+end P079559c2
+
+theorem OMA.solution : type_of% @OMA.S_oeis_a079559_c2.main :=
+  ⟨P079559i.main_proof, P079559c2.part_ii⟩
