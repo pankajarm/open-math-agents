@@ -1,0 +1,276 @@
+import OMAStatements.S_oeis_a208638_c2
+
+/-!
+# Proof of `oeis-a208638-c2`
+
+- Part 1 (`parent_barker`, `recA`): Transfer-matrix proof of Barker's g.f., closed form, and
+  Hardin's recurrence, preserved from `proofs/oeis-a208638.lean` (first proof PR 38712 by
+  `@ppleskov`, shortened on main by `@Cameron-Lyons`, blob `ff3562efb4d0`).
+- Part 2 (`carey_pascal_rect`): Evaluation of the top and bottom edges of Carey's centered
+  height-2 width-`n` rectangle in Pascal's triangle via `Nat.sum_range_choose`, showing
+  `pascalRectEdgeSum n = 10 * 2^n - 2 * n - 10 = 2 * a n` for all `n ≥ 1`.
+
+Credit: `@pankajarm`; extending `oeis-a208638` by `@ppleskov` (statement PR 34574, first proof
+PR 38712) and `@Cameron-Lyons` (shortener on main, blob `ff3562efb4d0`).
+-/
+
+namespace A208638C2
+
+open OMA.S_oeis_a208638_c2 Finset PowerSeries
+
+private abbrev R := Fin 3 → Fin 2
+private def grid {n : ℕ} (x : Fin n → R) : Fin 3 → Fin n → Fin 2 := fun i j => x j i
+
+-- Two exclusions concern consecutive columns. A left/right-up pair spans three.
+private def fits (c d : R) := ∀ i t : Fin 3, i.val + 1 = t.val →
+  (c i = c t → d i ≠ c t) ∧ (c t = d t → d i ≠ d t)
+private def across (b c d : R) := ∀ i t : Fin 3, i.val + 1 = t.val → b t = c t → d i ≠ c t
+
+private def adjDec (P : Fin 3 → Fin 3 → Prop) [DecidableRel P] :
+    Decidable (∀ i t, i.val + 1 = t.val → P i t) :=
+  decidable_of_iff (P 0 1 ∧ P 1 2) (by simp [Fin.forall_fin_succ])
+
+private instance (c d : R) : Decidable (fits c d) :=
+  adjDec fun i t => (c i = c t → d i ≠ c t) ∧ (c t = d t → d i ≠ d t)
+private instance (b c d : R) : Decidable (across b c d) :=
+  adjDec fun i t => b t = c t → d i ≠ c t
+
+private abbrev chain {n : ℕ} (x : Fin n → R) :=
+  (∀ j k : Fin n, j.val + 1 = k.val → fits (x j) (x k)) ∧
+    ∀ j k l : Fin n, j.val + 1 = k.val → k.val + 1 = l.val → across (x j) (x k) (x l)
+
+set_option maxHeartbeats 1000000 in
+private lemma bridge {n : ℕ} (x : Fin n → R) : Cond (grid x) ↔ chain x := by
+  simp only [Cond, eqNbrs, Finset.card_le_one, mem_filter, mem_univ, true_and, Prod.forall,
+    Prod.mk.injEq]
+  unfold grid
+  constructor
+  · intro h
+    constructor
+    · intro j k a i t b
+      constructor
+      · intro e f
+        have g := h t j i j ⟨.inr (.inl ⟨b, rfl⟩), e⟩ i k ⟨.inr (.inr ⟨b, a.symm⟩), f⟩
+        omega
+      intro e f
+      have g := h t k t j ⟨.inl ⟨rfl, a⟩, e⟩ i k ⟨.inr (.inl ⟨b, rfl⟩), f⟩
+      omega
+    intro j k l a b i t u e f
+    have g := h t k t j ⟨.inl ⟨rfl, a⟩, e⟩ i l ⟨.inr (.inr ⟨u, b.symm⟩), f⟩
+    omega
+  rintro ⟨h, g⟩ i j t k ⟨a, e⟩ u l ⟨b, f⟩
+  rcases a with ⟨rfl, a⟩ | ⟨a, rfl⟩ | ⟨a, A⟩ <;>
+    rcases b with ⟨rfl, b⟩ | ⟨b, rfl⟩ | ⟨b, B⟩ <;> try omega
+  · exact False.elim ((h k l a u t b).2 e f)
+  · exact False.elim (g k j l a B.symm u t b e f)
+  · exact False.elim ((h l k b t u a).2 f e)
+  · obtain rfl : t = u := by omega
+    exact False.elim ((h k l B.symm t i a).1 e f)
+  · exact False.elim (g l j k b A.symm t u a f e)
+  · obtain rfl : t = u := by omega
+    exact False.elim ((h l k A.symm t i a).1 f e)
+
+private lemma first {n} (x : Fin (n + 1) → R) : RowMajorNew (grid x) ↔ x 0 0 = 0 := by
+  constructor
+  · intro h
+    by_contra b
+    obtain ⟨i, j, y, _⟩ := h 0 0 0 (Fin.pos_of_ne_zero b)
+    simp at y
+  intro h i j u e
+  change u < x j i at e
+  refine ⟨0, 0, ?_, h.trans (by omega)⟩
+  by_cases y : i = 0
+  · subst i
+    exact .inr ⟨rfl, Fin.pos_of_ne_zero (by intro t; subst j; omega)⟩
+  exact .inl (Fin.pos_of_ne_zero y)
+
+private abbrev allowed (p : Option R) (c d : R) := p.elim True (fun b => across b c d)
+private instance (p : Option R) (c d : R) : Decidable (allowed p c d) := by
+  cases p <;> simp only [allowed, Option.elim] <;> infer_instance
+private abbrev tailOk {n} (p : Option R) (c : R) (x : Fin n → R) :=
+  chain (Fin.cons c x) ∧ (∀ j, j.val = 0 → allowed p c (x j))
+
+private noncomputable instance {n} (p : Option R) (c : R) (x : Fin n → R) :
+    Decidable (tailOk p c x) := Classical.propDecidable _
+
+private lemma consChain {n} (c : R) (x : Fin n → R) :
+    chain (Fin.cons c x) ↔ chain x ∧ (∀ j, j.val = 0 → fits c (x j)) ∧
+    ∀ j k, j.val = 0 → j.val + 1 = k.val → across c (x j) (x k) := by
+  unfold chain
+  simp only [Fin.forall_fin_succ, Fin.val_zero, Fin.val_succ, Fin.cons_zero, Fin.cons_succ,
+    Nat.add_right_cancel_iff, Nat.add_one_ne_zero, false_implies, implies_true, true_and]
+  grind
+
+private def choices (p : Option R) := p.elim univ (fun b => univ.filter (fits b))
+
+private def moves (p : Option R) (c : R) : Finset R :=
+  (choices c).filter (allowed p c)
+private def Q : ℕ → Option R → R → ℕ
+  | 0, _, _ => 1
+  | n + 1, p, c => ∑ d ∈ moves p c, Q n c d
+
+private lemma ways (n : ℕ) (p : Option R) (c : R) :
+    (∑ x : Fin n → R, if tailOk p c x then 1 else 0) = Q n p c := by
+  induction n generalizing p c with
+  | zero => simp [Q, tailOk, chain]
+  | succ n ih =>
+    rw [Q, moves, show choices c = univ.filter (fits c) by rfl, filter_filter, sum_filter,
+      ← (Fin.consEquiv (fun _ => R)).sum_comp, Fintype.sum_prod_type]
+    refine sum_congr rfl fun d _ => ?_
+    have h (x : Fin n → R) :
+        tailOk p c (Fin.cons d x) ↔ (fits c d ∧ allowed p c d) ∧ tailOk c d x := by
+      unfold tailOk
+      rw [consChain c]
+      have a (r : R) : allowed (some c) d r ↔ across c d r := Iff.rfl
+      simp only [Fin.forall_fin_succ, Fin.val_zero, Fin.val_succ, Fin.cons_zero, Fin.cons_succ,
+        Nat.add_right_cancel_iff, Nat.add_one_ne_zero, false_implies, implies_true, true_and,
+        forall_const, a]
+      grind
+    change (∑ x : Fin n → R, if tailOk p c (Fin.cons d x) then 1 else 0) = _
+    split
+    · rename_i g
+      rw [← ih]
+      exact sum_congr rfl fun x _ => if_congr ((h x).trans (and_iff_right g)) rfl rfl
+    next g => simp only [h, g, false_and, if_false, sum_const_zero]
+
+private def heads := univ.filter (fun c : R => c 0 = 0)
+private def A (n : ℕ) := ∑ c ∈ heads, Q n none c
+
+private lemma total (n : ℕ) : a (n + 1) = A n := by
+  let e : (Fin (n + 1) → R) ≃ (Fin 3 → Fin (n + 1) → Fin 2) :=
+    ⟨grid, Function.swap, fun _ => rfl, fun _ => rfl⟩
+  rw [a, card_filter, ← e.sum_comp, ← (Fin.consEquiv (fun _ => R)).sum_comp,
+    Fintype.sum_prod_type, A, heads, sum_filter]
+  refine sum_congr rfl fun c _ => ?_
+  change (∑ x : Fin n → R, if Cond (grid (Fin.cons c x)) ∧ RowMajorNew (grid (Fin.cons c x))
+    then 1 else 0) = _
+  by_cases g : c 0 = 0
+  · rw [if_pos g, ← ways]
+    refine sum_congr rfl fun x _ => if_congr ?_ rfl rfl
+    simp [bridge, first, g, tailOk, allowed]
+  simp [first, g]
+
+private instance (priority := high) {α : Type} (s : Finset α) (P : α → Prop) [DecidablePred P] :
+    Decidable (∀ x ∈ s, P x) := Finset.decidableDforallFinset
+
+set_option maxHeartbeats 6000000 in
+private lemma recQ (n : ℕ) (p : Option R) (hp : p ∈ univ) (c : R) (hc : c ∈ choices p) :
+    Q (n + 3) p c + 5 * Q (n + 1) p c = 4 * Q (n + 2) p c + 2 * Q n p c := by
+  induction n generalizing p c with
+  | zero =>
+    revert p c
+    decide +kernel
+  | succ n ih =>
+    have e (k : ℕ) : Q k.succ p c = ∑ d ∈ moves p c, Q k c d := by rw [Q]
+    simp only [Nat.succ_add, e, mul_sum, ← sum_add_distrib]
+    exact sum_congr rfl fun d h => ih c (mem_univ _) d (mem_filter.mp h).1
+
+private lemma recA (n : ℕ) : (a (n + 4) : ℚ) + 5 * a (n + 2) = 4 * a (n + 3) + 2 * a (n + 1) := by
+  have h : A (n + 3) + 5 * A (n + 1) = 4 * A (n + 2) + 2 * A n := by
+    simp only [A, mul_sum, ← sum_add_distrib]
+    exact sum_congr rfl fun c _ => recQ n none (mem_univ _) c (mem_univ _)
+  rw [← total, ← total, ← total, ← total] at h
+  exact_mod_cast h
+
+private lemma vals : a 1 = 4 ∧ a 2 = 13 ∧ a 3 = 32 := by
+  have f : ∀ k : Fin 3, A k.val = [4, 13, 32][k.val]?.getD 0 := by decide +kernel
+  simp_rw [← total] at f
+  simpa [Fin.forall_fin_succ] using f
+
+set_option maxHeartbeats 2500000 in
+private lemma parent_barker :
+    PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * ((1 - X) ^ 2 * (1 - 2 * X)) =
+      X * (4 - 3 * X) ∧
+    ∀ n : ℕ, 1 ≤ n → (a n : ℚ) = 5 * 2 ^ n - n - 5 := by
+  constructor
+  · ring_nf
+    ext n
+    by_cases h : n ≤ 3
+    · interval_cases n <;> simp [vals, ← map_ofNat C, coeff_X, coeff_X_pow, coeff_mul_X_pow'] <;> norm_num
+    obtain ⟨k, rfl⟩ : ∃ k, n = k + 4 := ⟨n - 4, by omega⟩
+    simp (disch := omega) [← map_ofNat C, coeff_X, coeff_X_pow, coeff_mul_X_pow', Nat.add_sub_assoc]
+    linear_combination recA k
+  intro n hn
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    by_cases sm : n ≤ 3
+    · interval_cases n <;> norm_num [vals]
+    obtain ⟨k, rfl⟩ : ∃ k, n = k + 4 := ⟨n - 4, by omega⟩
+    have e := recA k
+    rw [ih (k + 1) (by omega) (by omega),
+      ih (k + 2) (by omega) (by omega),
+      ih (k + 3) (by omega) (by omega)] at e
+    push_cast at e ⊢
+    simp only [pow_add] at e ⊢
+    linear_combination e
+
+private lemma carey_pascal_rect (n : ℕ) (hn : 1 ≤ n) :
+    2 * a n = pascalRectEdgeSum n ∧
+    a n = pascalRectEdgeSum n / 2 ∧
+    (a n : ℚ) = (pascalRectEdgeSum n : ℚ) / 2 := by
+  have htop : (∑ k ∈ Finset.Icc 1 n, (n + 1).choose k) + 2 = 2 ^ (n + 1) := by
+    have hfull := Nat.sum_range_choose (n + 1)
+    rw [Finset.sum_range_succ, Finset.sum_range_succ'] at hfull
+    simp only [Nat.choose_self, Nat.choose_zero_right] at hfull
+    have hshift : ∑ k ∈ Finset.range n, (n + 1).choose (k + 1) =
+        ∑ k ∈ Finset.Icc 1 n, (n + 1).choose k := by
+      refine Finset.sum_nbij (fun k => k + 1) ?_ ?_ ?_ ?_
+      · intro k hk; simp only [Finset.mem_range, Finset.mem_Icc] at hk ⊢; omega
+      · intro a _ b _ h; dsimp only at h; omega
+      · intro k hk
+        simp only [Finset.mem_coe, Finset.mem_Icc] at hk
+        exact ⟨k - 1, Finset.mem_coe.mpr (Finset.mem_range.mpr (by omega)), by dsimp only; omega⟩
+      · intro _ _; rfl
+    rw [hshift] at hfull
+    omega
+  have hbot : (∑ k ∈ Finset.Icc 2 (n + 1), (n + 3).choose k) + 2 * n + 8 = 2 ^ (n + 3) := by
+    have hfull := Nat.sum_range_choose (n + 3)
+    rw [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ',
+      Finset.sum_range_succ'] at hfull
+    simp only [zero_add, Nat.choose_self, Nat.choose_zero_right, Nat.choose_one_right,
+      Nat.choose_succ_self_right] at hfull
+    have hshift : ∑ k ∈ Finset.range n, (n + 3).choose (k + 1 + 1) =
+        ∑ k ∈ Finset.Icc 2 (n + 1), (n + 3).choose k := by
+      refine Finset.sum_nbij (fun k => k + 2) ?_ ?_ ?_ ?_
+      · intro k hk; simp only [Finset.mem_range, Finset.mem_Icc] at hk ⊢; omega
+      · intro a _ b _ h; dsimp only at h; omega
+      · intro k hk
+        simp only [Finset.mem_coe, Finset.mem_Icc] at hk
+        exact ⟨k - 2, Finset.mem_coe.mpr (Finset.mem_range.mpr (by omega)), by dsimp only; omega⟩
+      · intro _ _; rfl
+    rw [hshift] at hfull
+    omega
+  have hclosed := parent_barker.2 n hn
+  have h2a : 2 * a n = pascalRectEdgeSum n := by
+    suffices hq : ((2 * a n : ℕ) : ℚ) = (pascalRectEdgeSum n : ℚ) by exact_mod_cast hq
+    have htopq : ((∑ k ∈ Finset.Icc 1 n, (n + 1).choose k : ℕ) : ℚ) + 2 = (2 : ℚ) ^ (n + 1) := by
+      exact_mod_cast htop
+    have hbotq : ((∑ k ∈ Finset.Icc 2 (n + 1), (n + 3).choose k : ℕ) : ℚ) + 2 * (n : ℚ) + 8 =
+        (2 : ℚ) ^ (n + 3) := by
+      exact_mod_cast hbot
+    unfold pascalRectEdgeSum
+    push_cast at htopq hbotq ⊢
+    rw [pow_succ] at htopq
+    rw [pow_succ, pow_succ, pow_succ] at hbotq
+    linarith
+  refine ⟨h2a, ?_, ?_⟩
+  · omega
+  · have hq : (2 : ℚ) * (a n : ℚ) = (pascalRectEdgeSum n : ℚ) := by exact_mod_cast h2a
+    linarith
+
+private lemma hardin_rec (n : ℕ) (hn : 4 ≤ n) :
+    (a n : ℤ) = 4 * (a (n - 1) : ℤ) - 5 * (a (n - 2) : ℤ) + 2 * (a (n - 3) : ℤ) := by
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + 4 := ⟨n - 4, by omega⟩
+  have h := recA k
+  simp only [show k + 4 - 1 = k + 3 by omega, show k + 4 - 2 = k + 2 by omega,
+    show k + 4 - 3 = k + 1 by omega]
+  have hq : ((a (k + 4) : ℤ) : ℚ) =
+      ((4 * (a (k + 3) : ℤ) - 5 * (a (k + 2) : ℤ) + 2 * (a (k + 1) : ℤ) : ℤ) : ℚ) := by
+    push_cast
+    linarith
+  exact_mod_cast hq
+
+end A208638C2
+
+theorem OMA.solution : type_of% @OMA.S_oeis_a208638_c2.main :=
+  ⟨A208638C2.parent_barker, A208638C2.carey_pascal_rect, A208638C2.hardin_rec⟩
